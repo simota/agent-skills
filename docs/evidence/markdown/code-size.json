@@ -1,0 +1,30 @@
+{
+  "rule": "Physical newline-separated lines in the four modified production Python files and all three new Python verification/test files; not a count of the entire prompt repository and not a code-reduction claim.",
+  "production": [
+    {
+      "path": "_common/scripts/_markdown.py",
+      "baseline_physical_lines": 123,
+      "final_physical_lines": 209
+    },
+    {
+      "path": "_common/scripts/_recipes.py",
+      "baseline_physical_lines": 57,
+      "final_physical_lines": 54
+    },
+    {
+      "path": "_common/scripts/routing-oracle.py",
+      "baseline_physical_lines": 973,
+      "final_physical_lines": 973
+    },
+    {
+      "path": "_common/scripts/validate-recipes.py",
+      "baseline_physical_lines": 336,
+      "final_physical_lines": 349
+    }
+  ],
+  "new_verification_files": {
+    "_common/scripts/test_markdown_properties.py": 412,
+    "_common/scripts/check_markdown_history.py": 498,
+    "_common/scripts/benchmark_markdown.py": 241
+  }
+}

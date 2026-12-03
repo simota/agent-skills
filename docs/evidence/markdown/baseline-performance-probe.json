@@ -1,0 +1,12 @@
+{
+  "without_inline_code": {
+    "seconds": 1.3590202699997462,
+    "characters": 131839,
+    "unchanged": true
+  },
+  "without_html_comments": {
+    "seconds": 2.729430913000215,
+    "characters": 131839,
+    "unchanged": true
+  }
+}

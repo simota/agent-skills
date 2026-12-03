@@ -1,0 +1,94 @@
+Scanned 90 skill(s); 6 finding(s):
+
+[P3] 6
+  attest               S2   attest/SKILL.md: SKILL.md body ~7355 tokens > 7000 (over Anthropic 5000 rec)
+  echo                 S2   echo/SKILL.md: SKILL.md body ~7038 tokens > 7000 (over Anthropic 5000 rec)
+  launch               S2   launch/SKILL.md: SKILL.md body ~7076 tokens > 7000 (over Anthropic 5000 rec)
+  nexus                S2   nexus/SKILL.md: SKILL.md body ~7009 tokens > 7000 (over Anthropic 5000 rec)
+  sherpa               S2   sherpa/SKILL.md: SKILL.md body ~7083 tokens > 7000 (over Anthropic 5000 rec)
+  vitrine              S2   vitrine/SKILL.md: SKILL.md body ~7014 tokens > 7000 (over Anthropic 5000 rec)
+OK  no findings across 3 skill(s)
+project-local validation OK: 3 skills mirrored and shared refs resolved
+[WARN]  gateway
+  - R-REC-04: 11 recipes exceeds recommended 7 and warn threshold 10 — consolidation review candidate
+
+Checked 93 skills | 0 errors | 1 warnings | 0 infos (VERBOSE)
+[WARNING] RO-3: DESIGN_AUDIT: same-agent verify — `Pixel` immediately precedes its own `Pixel[verify]` verify step in Recipe Hints: Pixel[gap], Pixel[verify], Pixel[audit] (reviewed exception — accepted self-measurement loop, see RO3_REVIEWED_EXCEPTIONS)
+
+Routing Oracle: 0 errors | 1 warnings
+lint-instructions: OK (90 skills, 2 instruction files)
+lint-contracts: OK (93 skills, 58 contracts, 9 spine)
+lint-lessons: OK (4 lessons, all mechanised)
+PASS  item 1 (bug subcommand routes directly)
+PASS  item 2 (memory leak carve-out -> bug)
+PASS  item 3 (CVE keyword -> security)
+PASS  item 4 (clean up keyword -> refactor)
+PASS  item 5 (optimize is measure-first)
+PASS  item 6 (polish (feature-scoped) -> kaizen)
+PASS  item 7 (improve the design REDIRECT -> anneal/restyle)
+PASS  item 8 (design weaknesses keyword -> anneal)
+PASS  item 9 (redesign the screen keyword -> restyle)
+PASS  item 10 (loop shape-resolves to goal/converge/local-orbit/apex)
+PASS  item 11 (goal keyword row -> goal)
+PASS  item 12 (feature subcommand/keyword exists)
+PASS  item 13 (end-to-end feature keyword -> apex)
+PASS  item 15 (spec out keyword -> spec)
+PASS  item 16 (self-driving team charter keyword -> charter)
+PASS  item 17 (gedanken worked example matches verbatim)
+PASS  item 18 (evolve this feature keyword -> delve)
+PASS  item 19 (map the system keyword -> cartograph)
+PASS  item 20 (how did we get here keyword -> chronicle)
+PASS  item 36 (named-figure keyword -> FIGURE_CHANNELING (Magi))
+PASS  item 37 (Magi conclave hands the verdict to Magi decide)
+PASS  item 38 (invention alone does not imply build intent)
+PASS  item 39 (explicit invention-and-build intent -> eureka ship=true)
+PASS  item 40 (crucible proves the operability floor)
+PASS  item 41 (silhouette requires a settled brand)
+PASS  item 42 (lattice requires a system of record)
+PASS  item 43 (chorus requires multiple platforms)
+PASS  item 44 (assay never infers permission to apply changes)
+PASS  item 21 (must-have keyword -> essential)
+PASS  item 22 (dead weight keyword -> trim)
+PASS  item 23 (copy this product keyword -> clone)
+PASS  item 24 (once-in-a-lifetime keyword -> wish)
+PASS  item 25 (best possible design keyword -> runway)
+PASS  item 26 (generate a full package keyword -> package)
+PASS  item 27 (bare /Nexus -> proactive mode)
+PASS  item 45 (review-to-zero keyword -> quell)
+PASS  item 46 (behavior-preserving review loop -> quell profile=refactor)
+PASS  item 47 (design review-to-zero keyword -> burnish)
+PASS  item 48 (burnish subcommand registered)
+PASS  item 49 (mutation-survivor keyword -> whet)
+PASS  item 50 (whet subcommand registered)
+PASS  item 51 (scanner sweep -> security mode=to-zero)
+PASS  item 52 (budget sweep -> optimize mode=to-zero)
+PASS  item 53 (docs-contradict-code keyword -> verity)
+PASS  item 54 (verity subcommand registered)
+PASS  item 55 (spec-code drift splits register-vs-fix (anneal guard))
+PASS  item 56 (docs-vs-code drift splits scope-vs-record (pdm guard))
+PASS  item 57 (ADR-drift keyword -> abide)
+PASS  item 58 (abide subcommand registered)
+PASS  item 59 (verity-vs-abide splits on the change anchor)
+PASS  item 60 (vague-prompt keyword -> PROMPT_SPEC (Chisel))
+PASS  item 61 (PROMPT_SPEC requires supplied prompt text (over-capture guard))
+PASS  item 62 (SPECIFY is gated, not unconditional)
+PASS  item 63 (SPECIFY sits between CHAIN_SELECT and EXECUTE)
+PASS  item 64 (SPECIFY runs only after Ask First resolves)
+PASS  item 65 (product/MVP build routes to deliver)
+PASS  item 28 (switch profile keyword -> pack)
+SKIPPED (judgment item)  item 29 (out-of-coverage LADDER walk (patent filing, Probe-Ladder E2E)) -- requires live compass Gap-mode + architect proposal spawn
+SKIPPED (judgment item)  item 30 (out-of-coverage LADDER walk (travel booking)) -- requires live compass Gap-mode + architect proposal spawn
+SKIPPED (judgment item)  item 31 (ambiguous stress test: bare "optimize") -- requires live GATE context_confidence scoring
+SKIPPED (judgment item)  item 32 (ambiguous stress test: bare "landing page") -- requires live REDIRECT disambiguation judgment
+SKIPPED (judgment item)  item 33 (out-of-coverage LADDER walk (formal verification)) -- requires live compass Gap-mode + architect proposal spawn
+SKIPPED (judgment item)  item 34 (out-of-coverage LADDER walk (commercial lease)) -- requires live compass Gap-mode + architect proposal spawn
+SKIPPED (judgment item)  item 35 (out-of-coverage LADDER walk (BACnet/Modbus OT)) -- requires live compass Gap-mode + architect proposal spawn
+PASS  stale-agent-check -- none of 39 retired agents referenced in task-battery.md
+
+Task Battery Check: 57/57 mechanical PASS | 0 FAIL | 7 SKIPPED (judgment) | 0 STALE
+hooks off — run 'make hooks' so these run without being remembered
+..............................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................
+----------------------------------------------------------------------
+Ran 542 tests in 252.582s
+
+OK

@@ -1,0 +1,11 @@
+{
+  "command": [
+    "make",
+    "check"
+  ],
+  "commit": "b17017cb8d32e0334c57fc540bf372989643da39",
+  "returncode": 0,
+  "seconds": 310.1470869499999,
+  "isolated_worktree": true,
+  "TMPDIR": "../work-evidence/baseline-tmp"
+}

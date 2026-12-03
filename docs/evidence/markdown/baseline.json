@@ -1,0 +1,17 @@
+{
+  "baseline_commit": "b17017cb8d32e0334c57fc540bf372989643da39",
+  "baseline_clean": true,
+  "baseline_shallow": false,
+  "baseline_reachable_commits": 2408,
+  "property_test_count": 27,
+  "baseline_property_failures": 740,
+  "baseline_property_errors": 0,
+  "bounded_token_sequences": 37449,
+  "seed": "0x4D41524B",
+  "test_sha256": "44db16bb005c08c656ba45bbb5ccd2e1dda3b097df2dbd0a5890aca0293bf8ae",
+  "baseline_log_sha256": "42da15e1eb757d88485d39c18bd324d7ad2b314424dd69ff0c90d00f8ca672a4",
+  "baseline_imports": "All _common/scripts/*.py from baseline revision, with only the current property test added.",
+  "historical_defect_families": 11,
+  "new_baseline_defect_families": 8,
+  "intermediate_candidate_regressions": 1
+}

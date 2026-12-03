@@ -176,9 +176,14 @@ def parse_rows(block: str, errors: list[str] | None = None):
 
 def heading_issues(content: str) -> list[str]:
     issues = []
-    content = active_text(content)
     has_recipes = recipe_section(content) is not None
     has_dispatch = markdown_section(content, "Subcommand Dispatch") is not None
+    # A comment closer replaced with spaces can manufacture a line-start
+    # heading. Only original ATX starts can supply a decorated declaration.
+    content = "\n".join(
+        visible if re.match(r"^ {0,3}#{1,6}[ \t]+", original) else ""
+        for original, visible in zip(content.split("\n"), active_text(content).split("\n"))
+    )
     decorated = re.findall(r"^ {0,3}## Subcommand Dispatch[^\S\n]+(?!#+[ \t]*$)\S.*$",
                            content, re.MULTILINE)
     if has_recipes and not has_dispatch:
@@ -197,10 +202,18 @@ def default_dispatches(content: str) -> list[str]:
     section = markdown_section(content, "Subcommand Dispatch")
     if section is None:
         return []
-    return re.findall(
-        r"^ {0,3}(?:(?:[-*+]|\d{1,9}[.)])[ \t]+)?\*\*Default dispatch:\*\*\s*`((?:phase|workflow):[A-Za-z][A-Za-z0-9_-]*)`",
-        active_text(section), re.MULTILINE,
-    )
+    prefix = r"^ {0,3}(?:(?:[-*+]|\d{1,9}[.)])[ \t]+)?\*\*Default dispatch:\*\*"
+    visible = active_text(section)
+    original_lines = section.split("\n")
+    dispatches = []
+    line_number = previous = 0
+    for match in re.finditer(prefix + r"\s*`((?:phase|workflow):[A-Za-z][A-Za-z0-9_-]*)`",
+                             visible, re.MULTILINE):
+        line_number += visible.count("\n", previous, match.start())
+        previous = match.start()
+        if re.match(prefix, original_lines[line_number]):
+            dispatches.append(match.group(1))
+    return dispatches
 
 
 def validate(skill: str, path: Path) -> tuple[list[str], list[str], list[str]]:

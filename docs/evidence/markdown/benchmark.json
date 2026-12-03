@@ -1,0 +1,570 @@
+{
+  "baseline_commit": "b17017cb8d32e0334c57fc540bf372989643da39",
+  "final_head": "b17017cb8d32e0334c57fc540bf372989643da39",
+  "source_sha256": {
+    "baseline": "7a1077ec75fc3d4a65e693183b8be738a824ff51d9ae5a7926c25c5db7fade29",
+    "final": "389e38093552c2724c6d41581fe475100b46d04c93f3b050a4e40b33116ba569"
+  },
+  "harness_sha256": "5240e7c60ebb0dc1e083d9fd471749736a93f814ccb4ef4aac0de9f1923ae22c",
+  "environment": {
+    "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "cpu_count": 9,
+    "workers": 1
+  },
+  "method": {
+    "samples": 7,
+    "warmups": 1,
+    "order": "alternating",
+    "cache": "none",
+    "initialization_timed": false,
+    "peak_allocation": "separate tracemalloc run; not total RSS"
+  },
+  "adversarial": [
+    {
+      "function": "without_inline_code",
+      "distinct_lengths": 128,
+      "characters": 8383,
+      "input_sha256": "b97712fdb9aeaf4ef7a95ac45f07bb655204fa0b968f3736f0f1aa34f19db54f",
+      "outputs_equal": true,
+      "baseline": {
+        "wall_seconds": [
+          0.021035875,
+          0.021236088,
+          0.02086678,
+          0.02127031,
+          0.02092058,
+          0.021226753,
+          0.020631313
+        ],
+        "cpu_seconds": [
+          0.021043447,
+          0.021239157,
+          0.020856981,
+          0.021273568,
+          0.02092426,
+          0.02101161,
+          0.020632968
+        ],
+        "median_seconds": 0.021035875,
+        "min_seconds": 0.020631313,
+        "max_seconds": 0.02127031,
+        "stdev_seconds": 0.00023680554591156943,
+        "peak_python_bytes": 564494
+      },
+      "final": {
+        "wall_seconds": [
+          0.00015196,
+          6.0451e-05,
+          8.7643e-05,
+          6.0782e-05,
+          8.8955e-05,
+          6.1262e-05,
+          8.9665e-05
+        ],
+        "cpu_seconds": [
+          0.000153558,
+          6.1081e-05,
+          8.8361e-05,
+          6.1281e-05,
+          8.9522e-05,
+          6.1701e-05,
+          9.0294e-05
+        ],
+        "median_seconds": 8.7643e-05,
+        "min_seconds": 6.0451e-05,
+        "max_seconds": 0.00015196,
+        "stdev_seconds": 3.234196984017605e-05,
+        "peak_python_bytes": 25847
+      },
+      "median_speedup": 240.01774243236767,
+      "conservative_speedup": 135.76805080284285,
+      "final_over_baseline": 0.004166358661096817
+    },
+    {
+      "function": "without_html_comments",
+      "distinct_lengths": 128,
+      "characters": 8383,
+      "input_sha256": "b97712fdb9aeaf4ef7a95ac45f07bb655204fa0b968f3736f0f1aa34f19db54f",
+      "outputs_equal": true,
+      "baseline": {
+        "wall_seconds": [
+          0.042209959,
+          0.050018995,
+          0.044531148,
+          0.041796995,
+          0.041393805,
+          0.042430222,
+          0.041395006
+        ],
+        "cpu_seconds": [
+          0.042215125,
+          0.050023578,
+          0.044512012,
+          0.041774751,
+          0.04139627,
+          0.042434991,
+          0.041397912
+        ],
+        "median_seconds": 0.042209959,
+        "min_seconds": 0.041393805,
+        "max_seconds": 0.050018995,
+        "stdev_seconds": 0.0031107775156242416,
+        "peak_python_bytes": 632059
+      },
+      "final": {
+        "wall_seconds": [
+          6.189e-06,
+          4.917e-06,
+          6.37e-06,
+          4.837e-06,
+          6.129e-06,
+          4.737e-06,
+          6.159e-06
+        ],
+        "cpu_seconds": [
+          6.68e-06,
+          5.328e-06,
+          6.84e-06,
+          5.238e-06,
+          6.63e-06,
+          5.117e-06,
+          6.66e-06
+        ],
+        "median_seconds": 6.129e-06,
+        "min_seconds": 4.737e-06,
+        "max_seconds": 6.37e-06,
+        "stdev_seconds": 7.441829332195401e-07,
+        "peak_python_bytes": 108
+      },
+      "median_speedup": 6886.924294338391,
+      "conservative_speedup": 6498.242543171114,
+      "final_over_baseline": 0.00014520269967568554
+    },
+    {
+      "function": "without_inline_code",
+      "distinct_lengths": 256,
+      "characters": 33151,
+      "input_sha256": "6f4aaf97e9de26dd08a9aec1a650efaa325a80d986f67d062aace9e2b711dc1c",
+      "outputs_equal": true,
+      "baseline": {
+        "wall_seconds": [
+          0.189010858,
+          0.167771353,
+          0.169361798,
+          0.188985911,
+          0.165821115,
+          0.164056046,
+          0.166559171
+        ],
+        "cpu_seconds": [
+          0.182658447,
+          0.167751052,
+          0.169286901,
+          0.188988787,
+          0.165824464,
+          0.164047698,
+          0.16656374
+        ],
+        "median_seconds": 0.167771353,
+        "min_seconds": 0.164056046,
+        "max_seconds": 0.189010858,
+        "stdev_seconds": 0.010995767086627403,
+        "peak_python_bytes": 2164174
+      },
+      "final": {
+        "wall_seconds": [
+          0.000253243,
+          0.00015237,
+          0.000199141,
+          0.00014517,
+          0.000186201,
+          0.000138559,
+          0.000182687
+        ],
+        "cpu_seconds": [
+          0.000254287,
+          0.000153007,
+          0.000200097,
+          0.000145776,
+          0.000186967,
+          0.000139086,
+          0.000183292
+        ],
+        "median_seconds": 0.000182687,
+        "min_seconds": 0.000138559,
+        "max_seconds": 0.000253243,
+        "stdev_seconds": 3.97271993385604e-05,
+        "peak_python_bytes": 51747
+      },
+      "median_speedup": 918.3540864976709,
+      "conservative_speedup": 647.8206544702124,
+      "final_over_baseline": 0.0010889046117426257
+    },
+    {
+      "function": "without_html_comments",
+      "distinct_lengths": 256,
+      "characters": 33151,
+      "input_sha256": "6f4aaf97e9de26dd08a9aec1a650efaa325a80d986f67d062aace9e2b711dc1c",
+      "outputs_equal": true,
+      "baseline": {
+        "wall_seconds": [
+          0.350165267,
+          0.33602093,
+          0.339916861,
+          0.332216648,
+          0.335499632,
+          0.329571649,
+          0.344496375
+        ],
+        "cpu_seconds": [
+          0.348473897,
+          0.335967575,
+          0.339904736,
+          0.332085556,
+          0.335377669,
+          0.329447462,
+          0.340953562
+        ],
+        "median_seconds": 0.33602093,
+        "min_seconds": 0.329571649,
+        "max_seconds": 0.350165267,
+        "stdev_seconds": 0.00716490181459261,
+        "peak_python_bytes": 2429883
+      },
+      "final": {
+        "wall_seconds": [
+          1.985e-05,
+          1.7547e-05,
+          2.001e-05,
+          1.7577e-05,
+          2.0071e-05,
+          1.7477e-05,
+          2.016e-05
+        ],
+        "cpu_seconds": [
+          2.0321e-05,
+          1.8027e-05,
+          2.0421e-05,
+          1.7946e-05,
+          2.05e-05,
+          1.7897e-05,
+          2.064e-05
+        ],
+        "median_seconds": 1.985e-05,
+        "min_seconds": 1.7477e-05,
+        "max_seconds": 2.016e-05,
+        "stdev_seconds": 1.3340012493747276e-06,
+        "peak_python_bytes": 108
+      },
+      "median_speedup": 16928.006549118385,
+      "conservative_speedup": 16347.800049603176,
+      "final_over_baseline": 5.907370115307996e-05
+    },
+    {
+      "function": "without_inline_code",
+      "distinct_lengths": 512,
+      "characters": 131839,
+      "input_sha256": "af3440fab04051cf0bdfb328af8182717c1865544bad22779a92ff9a079d1a40",
+      "outputs_equal": true,
+      "baseline": {
+        "wall_seconds": [
+          1.316266908,
+          1.292183469,
+          1.286581601,
+          1.286743641,
+          1.294710229,
+          1.279022423,
+          1.311426375
+        ],
+        "cpu_seconds": [
+          1.316067195,
+          1.292048904,
+          1.286439182,
+          1.286381672,
+          1.293133394,
+          1.278797765,
+          1.30971387
+        ],
+        "median_seconds": 1.292183469,
+        "min_seconds": 1.279022423,
+        "max_seconds": 1.316266908,
+        "stdev_seconds": 0.013686423714069798,
+        "peak_python_bytes": 10334094
+      },
+      "final": {
+        "wall_seconds": [
+          0.000417581,
+          0.000369468,
+          0.000402549,
+          0.000398032,
+          0.000421226,
+          0.000398192,
+          0.000420696
+        ],
+        "cpu_seconds": [
+          0.000418641,
+          0.000369989,
+          0.000403379,
+          0.000398731,
+          0.000422116,
+          0.000398771,
+          0.000421406
+        ],
+        "median_seconds": 0.000402549,
+        "min_seconds": 0.000369468,
+        "max_seconds": 0.000421226,
+        "stdev_seconds": 1.8365910467104925e-05,
+        "peak_python_bytes": 111287
+      },
+      "median_speedup": 3210.002928835993,
+      "conservative_speedup": 3036.428005393779,
+      "final_over_baseline": 0.0003115261955111732
+    },
+    {
+      "function": "without_html_comments",
+      "distinct_lengths": 512,
+      "characters": 131839,
+      "input_sha256": "af3440fab04051cf0bdfb328af8182717c1865544bad22779a92ff9a079d1a40",
+      "outputs_equal": true,
+      "baseline": {
+        "wall_seconds": [
+          2.616319609,
+          2.627281932,
+          2.6267189,
+          2.562980128,
+          2.527283168,
+          2.53462653,
+          2.54997709
+        ],
+        "cpu_seconds": [
+          2.616073229,
+          2.62702531,
+          2.626529905,
+          2.562582883,
+          2.527073758,
+          2.533177748,
+          2.548421456
+        ],
+        "median_seconds": 2.562980128,
+        "min_seconds": 2.527283168,
+        "max_seconds": 2.627281932,
+        "stdev_seconds": 0.044224565419500456,
+        "peak_python_bytes": 11389307
+      },
+      "final": {
+        "wall_seconds": [
+          7.0256e-05,
+          6.7803e-05,
+          7.0326e-05,
+          6.7763e-05,
+          7.0026e-05,
+          6.8173e-05,
+          7.0106e-05
+        ],
+        "cpu_seconds": [
+          7.0995e-05,
+          6.8281e-05,
+          7.0925e-05,
+          6.8171e-05,
+          7.0485e-05,
+          6.8582e-05,
+          7.0605e-05
+        ],
+        "median_seconds": 7.0026e-05,
+        "min_seconds": 6.7763e-05,
+        "max_seconds": 7.0326e-05,
+        "stdev_seconds": 1.2218176155688243e-06,
+        "peak_python_bytes": 108
+      },
+      "median_speedup": 36600.407391540284,
+      "conservative_speedup": 35936.68299064357,
+      "final_over_baseline": 2.7322100251570893e-05
+    }
+  ],
+  "comment_present": {
+    "characters": 131873,
+    "input_sha256": "5d647819b92d2875475b99f057ea11c3e2533a95181dbb26a0af0ea303c627e2",
+    "outputs_equal": true,
+    "baseline": {
+      "wall_seconds": [
+        2.556494138,
+        2.532083341,
+        2.551732828,
+        2.677122766,
+        2.540104054,
+        2.550564439,
+        2.544575225
+      ],
+      "cpu_seconds": [
+        2.552270605,
+        2.531622775,
+        2.551562218,
+        2.676866338,
+        2.539104955,
+        2.5503191,
+        2.544399446
+      ],
+      "median_seconds": 2.550564439,
+      "min_seconds": 2.532083341,
+      "max_seconds": 2.677122766,
+      "stdev_seconds": 0.05024603230771656,
+      "peak_python_bytes": 11786013
+    },
+    "final": {
+      "wall_seconds": [
+        0.000646528,
+        0.000599426,
+        0.000642181,
+        0.000590193,
+        0.000665286,
+        0.000619867,
+        0.000612105
+      ],
+      "cpu_seconds": [
+        0.000647481,
+        0.00060008,
+        0.000642933,
+        0.000590736,
+        0.000666449,
+        0.000620491,
+        0.00061296
+      ],
+      "median_seconds": 0.000619867,
+      "min_seconds": 0.000590193,
+      "max_seconds": 0.000665286,
+      "stdev_seconds": 2.7202143676030886e-05,
+      "peak_python_bytes": 264241
+    },
+    "median_speedup": 4114.696280008454,
+    "conservative_speedup": 3806.007252519969,
+    "final_over_baseline": 0.00024303130339378183
+  },
+  "corpus": {
+    "files": 1555,
+    "characters": 14599573,
+    "manifest_sha256": "57617d1ec9db88b5e4f98491ca6de8b6cb13c9451659506200c53926a165e05c",
+    "differences": [],
+    "timings": {
+      "without_inline_code": {
+        "baseline": {
+          "wall_seconds": [
+            0.483603358,
+            0.47533066,
+            0.482048852,
+            0.498836759,
+            0.500358004,
+            0.492451621,
+            0.477514861
+          ],
+          "cpu_seconds": [
+            0.482333966,
+            0.475271967,
+            0.482015232,
+            0.498808341,
+            0.500297172,
+            0.492403221,
+            0.4774978
+          ],
+          "median_seconds": 0.483603358,
+          "min_seconds": 0.47533066,
+          "max_seconds": 0.500358004,
+          "stdev_seconds": 0.010085226054469898,
+          "peak_python_bytes": 1368089
+        },
+        "final": {
+          "wall_seconds": [
+            0.423961949,
+            0.426709609,
+            0.434801226,
+            0.429545956,
+            0.438392065,
+            0.424726766,
+            0.417445449
+          ],
+          "cpu_seconds": [
+            0.423670609,
+            0.42668441,
+            0.433402797,
+            0.42950303,
+            0.437060851,
+            0.424703161,
+            0.417403834
+          ],
+          "median_seconds": 0.426709609,
+          "min_seconds": 0.417445449,
+          "max_seconds": 0.438392065,
+          "stdev_seconds": 0.007032074179075961,
+          "peak_python_bytes": 770305
+        },
+        "median_speedup": 1.1333313049437328,
+        "conservative_speedup": 1.0842592691544268,
+        "final_over_baseline": 0.8823545203753528
+      },
+      "without_html_comments": {
+        "baseline": {
+          "wall_seconds": [
+            1.05022563,
+            1.045419173,
+            1.031416717,
+            1.030170543,
+            1.035881626,
+            1.04822287,
+            1.050865405
+          ],
+          "cpu_seconds": [
+            1.050146231,
+            1.045321965,
+            1.031027291,
+            1.030084982,
+            1.034542401,
+            1.04362222,
+            1.0507257
+          ],
+          "median_seconds": 1.045419173,
+          "min_seconds": 1.030170543,
+          "max_seconds": 1.050865405,
+          "stdev_seconds": 0.008996164316824203,
+          "peak_python_bytes": 1369106
+        },
+        "final": {
+          "wall_seconds": [
+            0.120543601,
+            0.119426152,
+            0.118496076,
+            0.11839881,
+            0.11842663,
+            0.129888678,
+            0.116195658
+          ],
+          "cpu_seconds": [
+            0.120546306,
+            0.119429018,
+            0.118487812,
+            0.118395966,
+            0.118408815,
+            0.129890998,
+            0.116198676
+          ],
+          "median_seconds": 0.118496076,
+          "min_seconds": 0.116195658,
+          "max_seconds": 0.129888678,
+          "stdev_seconds": 0.00447054316552911,
+          "peak_python_bytes": 213894
+        },
+        "median_speedup": 8.822394869852062,
+        "conservative_speedup": 7.931180445150115,
+        "final_over_baseline": 0.11334790776790164
+      }
+    },
+    "structural_differences": []
+  },
+  "gates": {
+    "adversarial_100x": true,
+    "ordinary_within_2x": true,
+    "corpus_differences_require_review": false,
+    "source_unchanged_during_run": true
+  },
+  "accepted": true,
+  "status": "complete"
+}
