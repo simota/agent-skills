@@ -4,13 +4,9 @@ from __future__ import annotations
 
 import re
 
-from _markdown import fenced_blocks, markdown_section, without_fenced_examples, without_html_comments
+from _markdown import active_text, fenced_blocks, markdown_section
 
 REGISTRY = re.compile(r"`(reference/[a-z0-9-]*recipes?-index\.md)`")
-
-
-def active_text(text: str) -> str:
-    return without_fenced_examples(without_html_comments(text))
 
 
 def recipe_section(text: str) -> str | None:
@@ -25,8 +21,9 @@ def registry_pointer(block: str) -> str | None:
 def recipe_cells(block: str):
     """Yield Recipe table rows, respecting escaped pipes inside Markdown cells."""
     in_table = False
-    for line in active_text(block).splitlines():
-        if not line.lstrip().startswith("|"):
+    for original, line in zip(block.split("\n"), active_text(block).split("\n")):
+        # Masking a comment must not turn its closing line into a table row.
+        if not original.lstrip().startswith("|") or not line.lstrip().startswith("|"):
             in_table = False
             continue
         cells = [cell.strip() for cell in re.split(r"(?<!\\)\|", line.strip())]

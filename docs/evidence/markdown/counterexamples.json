@@ -1,0 +1,268 @@
+{
+  "classification": "actual implementation counterexamples and regression checks; not a formal proof",
+  "intermediate_provenance": "Reconstructed by reversing the exact CR/empty-heading patch; SHA-256 matches the 3c819f35 snapshot recorded before independent review.",
+  "source_sha256": {
+    "baseline": "7a1077ec75fc3d4a65e693183b8be738a824ff51d9ae5a7926c25c5db7fade29",
+    "intermediate": "3c819f355cc0679d524249deac3ad75714959cd037e1dac12d9281d88f23ea02",
+    "final": "389e38093552c2724c6d41581fe475100b46d04c93f3b050a4e40b33116ba569"
+  },
+  "cases": [
+    {
+      "id": "N01",
+      "function": "markdown_section",
+      "arguments": [
+        "    <!-- example\n\n## Recipes\nreal\n",
+        "Recipes"
+      ],
+      "expected": "real\n",
+      "versions": {
+        "baseline": {
+          "actual": null,
+          "matches_expected": false
+        },
+        "intermediate": {
+          "actual": "real\n",
+          "matches_expected": true
+        },
+        "final": {
+          "actual": "real\n",
+          "matches_expected": true
+        }
+      }
+    },
+    {
+      "id": "N02",
+      "function": "without_inline_code",
+      "arguments": [
+        "`before\r\n\r\n## Recipes\r\n`after"
+      ],
+      "expected": "`before\r\n\r\n## Recipes\r\n`after",
+      "versions": {
+        "baseline": {
+          "actual": "        \n \n           \n after",
+          "matches_expected": false
+        },
+        "intermediate": {
+          "actual": "`before\r\n\r\n## Recipes\r\n`after",
+          "matches_expected": true
+        },
+        "final": {
+          "actual": "`before\r\n\r\n## Recipes\r\n`after",
+          "matches_expected": true
+        }
+      }
+    },
+    {
+      "id": "N03",
+      "function": "fenced_blocks",
+      "arguments": [
+        "a ```\nx\n```\n"
+      ],
+      "expected": [
+        ""
+      ],
+      "versions": {
+        "baseline": {
+          "actual": [
+            "x"
+          ],
+          "matches_expected": false
+        },
+        "intermediate": {
+          "actual": [
+            ""
+          ],
+          "matches_expected": true
+        },
+        "final": {
+          "actual": [
+            ""
+          ],
+          "matches_expected": true
+        }
+      }
+    },
+    {
+      "id": "N04",
+      "function": "markdown_section",
+      "arguments": [
+        "`\n<!--\n`\n\n~~~\n## Recipes\nfake\n~~~\n",
+        "Recipes"
+      ],
+      "expected": null,
+      "versions": {
+        "baseline": {
+          "actual": "fake\n~~~\n",
+          "matches_expected": false
+        },
+        "intermediate": {
+          "actual": null,
+          "matches_expected": true
+        },
+        "final": {
+          "actual": null,
+          "matches_expected": true
+        }
+      }
+    },
+    {
+      "id": "N05",
+      "function": "without_fenced_examples",
+      "arguments": [
+        "<!-- ` -->`\n```\n## Recipes\nfake\n```\n"
+      ],
+      "expected": "<!-- ` -->`\n\n\n\n\n",
+      "versions": {
+        "baseline": {
+          "actual": "<!-- ` -->`\n```\n## Recipes\nfake\n```\n",
+          "matches_expected": false
+        },
+        "intermediate": {
+          "actual": "<!-- ` -->`\n\n\n\n\n",
+          "matches_expected": true
+        },
+        "final": {
+          "actual": "<!-- ` -->`\n\n\n\n\n",
+          "matches_expected": true
+        }
+      }
+    },
+    {
+      "id": "N06",
+      "function": "markdown_section",
+      "arguments": [
+        "`literal\n# Boundary\n<!--\n## Recipes\nfake\n-->\n`end",
+        "Recipes"
+      ],
+      "expected": null,
+      "versions": {
+        "baseline": {
+          "actual": "fake\n-->\n`end",
+          "matches_expected": false
+        },
+        "intermediate": {
+          "actual": null,
+          "matches_expected": true
+        },
+        "final": {
+          "actual": null,
+          "matches_expected": true
+        }
+      }
+    },
+    {
+      "id": "N07",
+      "function": "markdown_section",
+      "arguments": [
+        "<!--\n-->```\n## Recipes\nlive\n",
+        "Recipes"
+      ],
+      "expected": "live\n",
+      "versions": {
+        "baseline": {
+          "actual": null,
+          "matches_expected": false
+        },
+        "intermediate": {
+          "actual": "live\n",
+          "matches_expected": true
+        },
+        "final": {
+          "actual": "live\n",
+          "matches_expected": true
+        }
+      }
+    },
+    {
+      "id": "N07-heading",
+      "function": "markdown_section",
+      "arguments": [
+        "<!--\n-->## Recipes\nlive\n",
+        "Recipes"
+      ],
+      "expected": null,
+      "versions": {
+        "baseline": {
+          "actual": "live\n",
+          "matches_expected": false
+        },
+        "intermediate": {
+          "actual": null,
+          "matches_expected": true
+        },
+        "final": {
+          "actual": null,
+          "matches_expected": true
+        }
+      }
+    },
+    {
+      "id": "N08",
+      "function": "markdown_section",
+      "arguments": [
+        "## Recipes\nreal\n##\nbeyond\n",
+        "Recipes"
+      ],
+      "expected": "real",
+      "versions": {
+        "baseline": {
+          "actual": "real\n##\nbeyond\n",
+          "matches_expected": false
+        },
+        "intermediate": {
+          "actual": "real\n##\nbeyond\n",
+          "matches_expected": false
+        },
+        "final": {
+          "actual": "real",
+          "matches_expected": true
+        }
+      }
+    },
+    {
+      "id": "R01",
+      "function": "without_inline_code",
+      "arguments": [
+        "`\n\r \n`"
+      ],
+      "expected": " \n  \n ",
+      "versions": {
+        "baseline": {
+          "actual": " \n  \n ",
+          "matches_expected": true
+        },
+        "intermediate": {
+          "actual": "`\n\r \n`",
+          "matches_expected": false
+        },
+        "final": {
+          "actual": " \n  \n ",
+          "matches_expected": true
+        }
+      }
+    },
+    {
+      "id": "R01-repeat",
+      "function": "without_inline_code",
+      "arguments": [
+        "`\n\r\r\n`"
+      ],
+      "expected": " \n  \n ",
+      "versions": {
+        "baseline": {
+          "actual": " \n  \n ",
+          "matches_expected": true
+        },
+        "intermediate": {
+          "actual": "`\n\r\r\n`",
+          "matches_expected": false
+        },
+        "final": {
+          "actual": " \n  \n ",
+          "matches_expected": true
+        }
+      }
+    }
+  ],
+  "accepted": true
+}

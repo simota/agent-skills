@@ -781,8 +781,8 @@ def check_corpus_subcommand_references(findings: list[Finding]):
         if tokens is None:
             continue
         allowed[name] = tokens
-        skill_text = without_fenced_examples(skill_md.read_text(encoding="utf-8"))
-        text = "\n".join(read_markdown_section(skill_text, section) or ""
+        skill_text = skill_md.read_text(encoding="utf-8")
+        text = "\n".join(active_text(read_markdown_section(skill_text, section) or "")
                          for section in ("Recipes", "Subcommand Dispatch"))
         modes[name] = {}
         for line in text.splitlines():

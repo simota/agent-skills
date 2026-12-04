@@ -1,0 +1,20 @@
+{
+  "indented_comment": [
+    "    <!-- example\n\n## Recipes\nreal\n",
+    null
+  ],
+  "crlf_paragraph": [
+    "`before\r\n\r\n## Recipes\r\n`after",
+    "        \n \n           \n after"
+  ],
+  "unicode_fence": [
+    "a ```\nx\n```\n",
+    [
+      "x"
+    ]
+  ],
+  "multiline_inline_comment": [
+    "`\n<!--\n`\n\n~~~\n## Recipes\nfake\n~~~\n",
+    "fake\n~~~\n"
+  ]
+}

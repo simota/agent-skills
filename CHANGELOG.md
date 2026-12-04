@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Fixed — Markdown source boundaries and mask cost (2026-12-04)
+
+- Shared Markdown masks classify comments, code spans, and fences in source order. Literal comment markers in multiline or indented examples cannot hide live definitions or expose fenced examples; CRLF blank paragraphs, non-LF Unicode separators, and empty ATX section boundaries are handled consistently.
+- Recipe, heading, and dispatch consumers check original line starts so masking a comment cannot manufacture a declaration. Section selection precedes example masking in the routing consumer.
+- Backtick spans use an index of maximal delimiter runs instead of repeatedly matching suffixes. The fixed 131,839-character unmatched-delimiter benchmark exceeds 100x for both inline and comment masks; ordinary-corpus measurements, memory, every timing sample, and the limited claim are recorded in [the verification report](docs/markdown-verification.md).
+- Add independent generated properties, historical execution of eleven parser defect families, preserved counterexamples, and reproduction commands. No runtime dependency is added; existing regression tests remain.
+
 ### Changed — fix ladder, premise and guard rules; plainer prose (2026-11-08 – 2026-11-14)
 
 - **`_common/MECHANISM_SELECTION.md` orders fixes by enforcement strength.** A recurring failure must move up a rung instead of gaining another sentence at the same level, and a bare prohibition must state the criterion that decides it (#68, 6a5dd40).
