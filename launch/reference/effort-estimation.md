@@ -64,7 +64,7 @@ Use these only as additive caution, not as hard truth:
 
 ## Range Reporting Rules
 
-Prefer ranges for management or client reporting:
+The generator emits these ranges for management or client reporting:
 
 ```text
 min      = expected * 0.7
@@ -74,6 +74,7 @@ max      = expected * 1.5
 
 Rules:
 - Label hours as estimates.
+- Treat the multipliers as uncalibrated assumptions, not confidence bounds or actual/billable time.
 - Do not present LOC-derived values as productivity rankings.
 - Warn when night/weekend work exceeds `10%` of activity because fatigue can distort effort signals.
 

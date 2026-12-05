@@ -1,0 +1,91 @@
+{
+  "observed_at_utc": "2026-12-05T16:20:50.900383+00:00",
+  "commands": [
+    {
+      "argv": [
+        "codex",
+        "--version"
+      ],
+      "exit": 0,
+      "stdout": "codex-cli 0.172.0-alpha.2",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "codex",
+        "login",
+        "status"
+      ],
+      "exit": 1,
+      "stdout": "",
+      "stderr": "Not logged in"
+    },
+    {
+      "argv": [
+        "node",
+        "--version"
+      ],
+      "exit": 0,
+      "stdout": "v24.22.3",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "python3",
+        "--version"
+      ],
+      "exit": 0,
+      "stdout": "Python 3.12.16",
+      "stderr": ""
+    }
+  ],
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "credential_environment_presence_only": {
+    "OPENAI_API_KEY": false,
+    "AZURE_OPENAI_API_KEY": false,
+    "ANTHROPIC_API_KEY": false
+  },
+  "python_tokenizer_modules": {
+    "tiktoken": false,
+    "tokenizers": false
+  },
+  "browser": {
+    "launcher": "/usr/bin/chromium",
+    "expected_binary": "/usr/lib/chromium/chromium",
+    "expected_binary_exists": false
+  },
+  "runner_commands": {
+    "docker": null,
+    "podman": null,
+    "nsjail": null,
+    "firejail": null,
+    "bwrap": "/usr/bin/bwrap",
+    "unshare": "/usr/bin/unshare"
+  },
+  "isolation_status": "No authenticated, authorized, independently verified per-trial model runner established. Tool availability alone does not prove isolation.",
+  "collaboration_limitation": "Tool contract states agents share filesystem and tools; fresh conversation alone does not exclude other conditions.",
+  "model_trials_executed": 0,
+  "model_id": null,
+  "model_input_tokens": null,
+  "model_exposed_skill_bytes": null,
+  "additional_browser_search": {
+    "argv": [
+      "rg",
+      "--files",
+      "/opt/codex",
+      "-g",
+      "chrome",
+      "-g",
+      "chromium",
+      "-g",
+      "firefox",
+      "-g",
+      "headless_shell",
+      "-g",
+      "chrome-headless-shell"
+    ],
+    "exit": 1,
+    "stdout": "",
+    "interpretation": "No matching runtime-owned browser executable found; not proof that every conceivable external browser is unavailable."
+  }
+}

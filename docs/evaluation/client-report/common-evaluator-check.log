@@ -1,0 +1,24 @@
+........
+----------------------------------------------------------------------
+Ran 8 tests in 1.047s
+
+OK
+baseline-source test_audit_runtime_regressions.py same-evaluator success= True
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.450s
+
+OK
+baseline-source test_exec_regressions.py same-evaluator success= True
+........
+----------------------------------------------------------------------
+Ran 8 tests in 0.952s
+
+OK
+agent-skills test_audit_runtime_regressions.py same-evaluator success= True
+.......
+----------------------------------------------------------------------
+Ran 7 tests in 0.570s
+
+OK
+agent-skills test_exec_regressions.py same-evaluator success= True

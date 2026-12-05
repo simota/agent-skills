@@ -1,0 +1,12 @@
+{
+  "repo": "/workspace/scratch/7d98aa18b72f/loading-audit/source$(touch PATH_EVALUATED)",
+  "command": [
+    "make",
+    "--no-print-directory",
+    "validate"
+  ],
+  "rc": 0,
+  "stdout": "checked\nchecked\nchecked\nchecked\nchecked\nchecked\nchecked\nchecked\nchecked\nchecked\nchecked\n",
+  "stderr": "make: TMPDIR value /tmp: No such file or directory\nmake: using default temporary directory '/tmp'\n",
+  "shell_executed_path": true
+}

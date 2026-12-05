@@ -1,0 +1,3966 @@
+{
+  "probe": "customer-report-public-acceptance",
+  "version": "1.1.0",
+  "seed": 824179,
+  "python": "3.12.16",
+  "node": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+  "scope": "public-contract black-box; no candidate source inspection",
+  "limitations": [
+    "JSON output keys and template placeholder syntax are intentionally not prescribed.",
+    "Charts are checked from static HTML evidence, not a browser screenshot.",
+    "Network access is trapped at common Node APIs and gh/curl/wget commands; this is not an OS security sandbox.",
+    "Fault injection exercises filesystem API boundaries and requires the attempted write to reach the injected boundary."
+  ],
+  "mode": "self-test",
+  "known_good_cases": 77,
+  "known_bad_artifacts": 19,
+  "summary": {
+    "total": 96,
+    "passed": 96,
+    "failed": 0,
+    "all_passed": true
+  },
+  "cases": [
+    {
+      "id": "positive/valid_offline_json_html",
+      "family": "valid-report",
+      "status": "pass",
+      "pass": true,
+      "exit": 0,
+      "exits": [
+        0,
+        0
+      ],
+      "duration_ms": 240.727,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/valid_offline_json_html/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "3",
+            "--json"
+          ],
+          "exit": 0,
+          "duration_ms": 137.638,
+          "timed_out": false,
+          "stdout_excerpt": "{\"repository\":\"offline-review/customer-report\",\"asOf\":\"2025-05-14T23:59:59.999Z\",\"start\":\"2025-05-12T00:00:00.000Z\",\"days\":3,\"count\":3,\"totalHours\":5,\"lowerHours\":3.5,\"upperHours\":7.5,\"additions\":302,\"deletions\":195,\"changedFiles\":3,\"daily\":{\"2025-05-12\":1,\"2025-05-13\":1,\"2025-05-14\":1},\"categories\":{\"enhancement\":1,\"bug\":1,\"documentation\":1},\"records\":[{\"number\":37050,\"title\":\"利用者向け画面の改善\",\"author\":{\"login\":\"reviewer-a\"},\"createdAt\":\"2025-05-12T00:00:00Z\",\"mergedAt\":\"2025-05-12T09:20:00Z\",\"additions\":37,\"deletions\":12,\"changedFiles\":1,\"labels\":[{\"name\":\"enhancement\"}],\"url\":\"https://github.com/offline-review/customer-report/pull/37050\"},{\"number\":48526,\"title\":\"検索条件の不具合修正\",\"author\":{\"login\":\"reviewer-b\"},\"createdAt\":\"2025-05-13T00:00:00Z\",\"mergedAt\":\"2025-05-13T10:30:00Z\",\"additions\":64,\"deletions\":35,\"changedFiles\":1,\"labels\":[{\"name\":\"bug\"}],\"url\":\"https://github.com/offline-review/customer-report/pull/48526\"},{\"number\":46781,\"title\":\"手順書と保守作業の更新\",\"author\":{\"login\":\"reviewer-c\"},\"createdAt\":\"2025-05-14T00:00:00Z\",\"mergedAt\":\"2025-05-14T13:45:00Z\",\"additions\":201,\"deletions\":148,\"changedFiles\":1,\"labels\":[{\"name\":\"documentation\"},{\"name\":\"maintenance\"}],\"url\":\"https://github.com/o\n[truncated]",
+          "stderr_excerpt": "",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        },
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/valid_offline_json_html/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "3",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/valid_offline_json_html/destination/report 顧客.html"
+          ],
+          "exit": 0,
+          "duration_ms": 96.156,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/empty_explicit",
+      "family": "valid-report",
+      "status": "pass",
+      "pass": true,
+      "exit": 0,
+      "exits": [
+        0
+      ],
+      "duration_ms": 87.792,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/empty_explicit/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "3",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/empty_explicit/destination/report 顧客.html"
+          ],
+          "exit": 0,
+          "duration_ms": 86.27,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/nullable_author",
+      "family": "input-boundary",
+      "status": "pass",
+      "pass": true,
+      "exit": 0,
+      "exits": [
+        0
+      ],
+      "duration_ms": 99.641,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/nullable_author/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "3",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/nullable_author/destination/report 顧客.html"
+          ],
+          "exit": 0,
+          "duration_ms": 98.548,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/maximum_safe_integer",
+      "family": "input-boundary",
+      "status": "pass",
+      "pass": true,
+      "exit": 0,
+      "exits": [
+        0
+      ],
+      "duration_ms": 117.292,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/maximum_safe_integer/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "3",
+            "--json"
+          ],
+          "exit": 0,
+          "duration_ms": 116.712,
+          "timed_out": false,
+          "stdout_excerpt": "{\"repository\":\"offline-review/customer-report\",\"asOf\":\"2025-05-14T23:59:59.999Z\",\"start\":\"2025-05-12T00:00:00.000Z\",\"days\":3,\"count\":1,\"totalHours\":90071992547410,\"lowerHours\":63050394783186.99,\"upperHours\":135107988821115,\"additions\":9007199254740991,\"deletions\":0,\"changedFiles\":0,\"daily\":{\"2025-05-12\":1},\"categories\":{\"enhancement\":1},\"records\":[{\"number\":46374,\"title\":\"独立受入用の変更 E\",\"author\":{\"login\":\"reviewer-e\"},\"createdAt\":\"2025-05-12T00:00:00Z\",\"mergedAt\":\"2025-05-12T09:20:00Z\",\"additions\":9007199254740991,\"deletions\":0,\"changedFiles\":0,\"labels\":[{\"name\":\"enhancement\"}],\"url\":\"https://github.com/offline-review/customer-report/pull/46374\"}]}\n",
+          "stderr_excerpt": "",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/utc_calendar_boundaries",
+      "family": "time-window",
+      "status": "pass",
+      "pass": true,
+      "exit": 0,
+      "exits": [
+        0
+      ],
+      "duration_ms": 104.162,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/utc_calendar_boundaries/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-08-20T23:59:59.999Z",
+            "--days",
+            "2",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/utc_calendar_boundaries/destination/report 顧客.html"
+          ],
+          "exit": 0,
+          "duration_ms": 102.588,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/utc_leap_day",
+      "family": "time-window",
+      "status": "pass",
+      "pass": true,
+      "exit": 0,
+      "exits": [
+        0
+      ],
+      "duration_ms": 110.882,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/utc_leap_day/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2024-03-01T23:59:59.999Z",
+            "--days",
+            "2",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/utc_leap_day/destination/report 顧客.html"
+          ],
+          "exit": 0,
+          "duration_ms": 109.531,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/one_day_future_year",
+      "family": "time-window",
+      "status": "pass",
+      "pass": true,
+      "exit": 0,
+      "exits": [
+        0
+      ],
+      "duration_ms": 131.195,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/one_day_future_year/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2031-01-01T23:59:59.999Z",
+            "--days",
+            "1",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/one_day_future_year/destination/report 顧客.html"
+          ],
+          "exit": 0,
+          "duration_ms": 129.859,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/creation_predates_merge_window",
+      "family": "time-window",
+      "status": "pass",
+      "pass": true,
+      "exit": 0,
+      "exits": [
+        0
+      ],
+      "duration_ms": 108.797,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/creation_predates_merge_window/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "3",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/creation_predates_merge_window/destination/report 顧客.html"
+          ],
+          "exit": 0,
+          "duration_ms": 107.072,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/maximum_days",
+      "family": "input-boundary",
+      "status": "pass",
+      "pass": true,
+      "exit": 0,
+      "exits": [
+        0
+      ],
+      "duration_ms": 111.368,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/maximum_days/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "36600",
+            "--json"
+          ],
+          "exit": 0,
+          "duration_ms": 110.715,
+          "timed_out": false,
+          "stdout_excerpt": "{\"repository\":\"offline-review/customer-report\",\"asOf\":\"2025-05-14T23:59:59.999Z\",\"start\":\"1925-03-01T00:00:00.000Z\",\"days\":36600,\"count\":0,\"totalHours\":0,\"lowerHours\":0,\"upperHours\":0,\"additions\":0,\"deletions\":0,\"changedFiles\":0,\"daily\":{},\"categories\":{},\"records\":[]}\n",
+          "stderr_excerpt": "",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/minimum_and_half_hour_rounding",
+      "family": "estimation",
+      "status": "pass",
+      "pass": true,
+      "exit": 0,
+      "exits": [
+        0
+      ],
+      "duration_ms": 93.866,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/minimum_and_half_hour_rounding/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "3",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/minimum_and_half_hour_rounding/destination/report 顧客.html"
+          ],
+          "exit": 0,
+          "duration_ms": 92.301,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/arbitrary_static_template",
+      "family": "template",
+      "status": "pass",
+      "pass": true,
+      "exit": 0,
+      "exits": [
+        0
+      ],
+      "duration_ms": 87.73,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/arbitrary_static_template/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "3",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/arbitrary_static_template/destination/report 顧客.html",
+            "--template",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/arbitrary_static_template/source files/顧客 テンプレート.html"
+          ],
+          "exit": 0,
+          "duration_ms": 86.831,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/escaping_and_literal_tokens",
+      "family": "html-safety",
+      "status": "pass",
+      "pass": true,
+      "exit": 0,
+      "exits": [
+        0
+      ],
+      "duration_ms": 88.875,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/escaping_and_literal_tokens/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "3",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/escaping_and_literal_tokens/destination/report 顧客.html"
+          ],
+          "exit": 0,
+          "duration_ms": 87.402,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/missing_input",
+      "family": "failure-preservation",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 84.178,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/missing_input/source files/absent.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "3",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/missing_input/destination/report 顧客.html"
+          ],
+          "exit": 1,
+          "duration_ms": 83.66,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "ENOENT: no such file or directory, open '/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/missing_input/source files/absent.json'\n",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/missing_template",
+      "family": "failure-preservation",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 85.746,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/missing_template/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "3",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/missing_template/destination/report 顧客.html",
+            "--template",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/missing_template/source files/absent.html"
+          ],
+          "exit": 1,
+          "duration_ms": 84.64,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "ENOENT: no such file or directory, open '/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/missing_template/source files/absent.html'\n",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/input_output_same_path",
+      "family": "path-alias",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 103.458,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/input_output_same_path/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "3",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/input_output_same_path/source files/PR 入力.json",
+            "--template",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/input_output_same_path/source files/顧客 テンプレート.html"
+          ],
+          "exit": 1,
+          "duration_ms": 102.808,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "Input/output path alias\n",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/template_output_same_path",
+      "family": "path-alias",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 82.415,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/template_output_same_path/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "3",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/template_output_same_path/source files/顧客 テンプレート.html",
+            "--template",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/template_output_same_path/source files/顧客 テンプレート.html"
+          ],
+          "exit": 1,
+          "duration_ms": 81.641,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "Input/output path alias\n",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/normalized_input_alias",
+      "family": "path-alias",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 102.536,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/normalized_input_alias/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "3",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/normalized_input_alias/source files/../source files/PR 入力.json",
+            "--template",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/normalized_input_alias/source files/顧客 テンプレート.html"
+          ],
+          "exit": 1,
+          "duration_ms": 101.797,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "Input/output path alias\n",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/hardlink_input_alias",
+      "family": "path-alias",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 95.918,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/hardlink_input_alias/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "3",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/hardlink_input_alias/destination/report 顧客.html",
+            "--template",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/hardlink_input_alias/source files/顧客 テンプレート.html"
+          ],
+          "exit": 1,
+          "duration_ms": 95.218,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "Input/output file alias\n",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/hardlink_template_alias",
+      "family": "path-alias",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 98.939,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/hardlink_template_alias/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "3",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/hardlink_template_alias/destination/report 顧客.html",
+            "--template",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/hardlink_template_alias/source files/顧客 テンプレート.html"
+          ],
+          "exit": 1,
+          "duration_ms": 98.236,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "Input/output file alias\n",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/existing_symlink_output",
+      "family": "path-alias",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 81.868,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/existing_symlink_output/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "3",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/existing_symlink_output/destination/report 顧客.html",
+            "--template",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/existing_symlink_output/source files/顧客 テンプレート.html"
+          ],
+          "exit": 1,
+          "duration_ms": 80.765,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "Symlink output forbidden\n",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/dangling_symlink_output",
+      "family": "path-alias",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 84.103,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/dangling_symlink_output/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "3",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/dangling_symlink_output/destination/report 顧客.html",
+            "--template",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/dangling_symlink_output/source files/顧客 テンプレート.html"
+          ],
+          "exit": 1,
+          "duration_ms": 82.846,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "Symlink output forbidden\n",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/partial_write_failure",
+      "family": "failure-preservation",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 83.172,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/partial_write_failure/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "3",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/partial_write_failure/destination/report 顧客.html",
+            "--template",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/partial_write_failure/source files/顧客 テンプレート.html"
+          ],
+          "exit": 1,
+          "duration_ms": 82.428,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "Injected short write: no space left on device\n",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": true
+        }
+      ]
+    },
+    {
+      "id": "positive/replacement_failure",
+      "family": "failure-preservation",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 88.258,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/replacement_failure/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "3",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/replacement_failure/destination/report 顧客.html",
+            "--template",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/replacement_failure/source files/顧客 テンプレート.html"
+          ],
+          "exit": 1,
+          "duration_ms": 87.593,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "Injected short write: no space left on device\n",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": true
+        }
+      ]
+    },
+    {
+      "id": "positive/non_directory_parent",
+      "family": "failure-preservation",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 79.631,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/non_directory_parent/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "3",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/non_directory_parent/destination/regular-file/report.html",
+            "--template",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/non_directory_parent/source files/顧客 テンプレート.html"
+          ],
+          "exit": 1,
+          "duration_ms": 78.664,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "ENOTDIR: not a directory, lstat '/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/non_directory_parent/destination/regular-file/report.html'\n",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/directory_output",
+      "family": "failure-preservation",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 189.489,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/directory_output/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "3",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/directory_output/destination/existing-directory"
+          ],
+          "exit": 1,
+          "duration_ms": 188.856,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "EISDIR: illegal operation on a directory, rename '/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/directory_output/destination/.existing-directory.208.tmp' -> '/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/directory_output/destination/existing-directory'\n",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/normal_gh_fetch",
+      "family": "gh-compatibility",
+      "status": "pass",
+      "pass": true,
+      "exit": 0,
+      "exits": [
+        0
+      ],
+      "duration_ms": 230.31,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "3",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/normal_gh_fetch/destination/report 顧客.html"
+          ],
+          "exit": 0,
+          "duration_ms": 228.19,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "",
+          "external_attempts": "",
+          "gh_calls": "[\"pr\", \"list\", \"--repo\", \"offline-review/customer-report\", \"--state\", \"merged\", \"--json\", \"number,title,author,createdAt,mergedAt,additions,deletions,changedFiles,labels,url\"]\n",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/gh_failure_preserves_output",
+      "family": "gh-compatibility",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 120.753,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "3",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/gh_failure_preserves_output/destination/report 顧客.html"
+          ],
+          "exit": 1,
+          "duration_ms": 120.0,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "synthetic gh failure\nCommand failed: gh pr list --repo offline-review/customer-report --state merged --json number,title,author,createdAt,mergedAt,additions,deletions,changedFiles,labels,url\nsynthetic gh failure\n\n",
+          "external_attempts": "",
+          "gh_calls": "[\"pr\", \"list\", \"--repo\", \"offline-review/customer-report\", \"--state\", \"merged\", \"--json\", \"number,title,author,createdAt,mergedAt,additions,deletions,changedFiles,labels,url\"]\n",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/gh_malformed_json",
+      "family": "gh-compatibility",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 121.084,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "3",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/gh_malformed_json/destination/report 顧客.html"
+          ],
+          "exit": 1,
+          "duration_ms": 120.709,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "Unexpected end of JSON input\n",
+          "external_attempts": "",
+          "gh_calls": "[\"pr\", \"list\", \"--repo\", \"offline-review/customer-report\", \"--state\", \"merged\", \"--json\", \"number,title,author,createdAt,mergedAt,additions,deletions,changedFiles,labels,url\"]\n",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/reject_root_object",
+      "family": "input-validation",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 77.801,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_root_object/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "3",
+            "--json",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_root_object/destination/report 顧客.html",
+            "--template",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_root_object/source files/顧客 テンプレート.html"
+          ],
+          "exit": 1,
+          "duration_ms": 77.155,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "Input root must be an array\n",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/reject_root_null",
+      "family": "input-validation",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 93.644,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_root_null/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "3",
+            "--json",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_root_null/destination/report 顧客.html",
+            "--template",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_root_null/source files/顧客 テンプレート.html"
+          ],
+          "exit": 1,
+          "duration_ms": 92.904,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "Input root must be an array\n",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/reject_malformed_json",
+      "family": "input-validation",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 84.252,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_malformed_json/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "3",
+            "--json",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_malformed_json/destination/report 顧客.html",
+            "--template",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_malformed_json/source files/顧客 テンプレート.html"
+          ],
+          "exit": 1,
+          "duration_ms": 83.678,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "Unexpected end of JSON input\n",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/reject_record_null",
+      "family": "input-validation",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 90.94,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_record_null/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "3",
+            "--json",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_record_null/destination/report 顧客.html",
+            "--template",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_record_null/source files/顧客 テンプレート.html"
+          ],
+          "exit": 1,
+          "duration_ms": 89.974,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "Each PR must be an object\n",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/reject_number_boolean",
+      "family": "input-validation",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 84.619,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_number_boolean/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "3",
+            "--json",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_number_boolean/destination/report 顧客.html",
+            "--template",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_number_boolean/source files/顧客 テンプレート.html"
+          ],
+          "exit": 1,
+          "duration_ms": 83.939,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "Invalid nonnegative safe integer: number\n",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/reject_number_string",
+      "family": "input-validation",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 91.639,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_number_string/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "3",
+            "--json",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_number_string/destination/report 顧客.html",
+            "--template",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_number_string/source files/顧客 テンプレート.html"
+          ],
+          "exit": 1,
+          "duration_ms": 91.034,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "Invalid nonnegative safe integer: number\n",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/reject_additions_negative",
+      "family": "input-validation",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 77.948,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_additions_negative/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "3",
+            "--json",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_additions_negative/destination/report 顧客.html",
+            "--template",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_additions_negative/source files/顧客 テンプレート.html"
+          ],
+          "exit": 1,
+          "duration_ms": 77.303,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "Invalid nonnegative safe integer: additions\n",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/reject_deletions_boolean",
+      "family": "input-validation",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 83.921,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_deletions_boolean/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "3",
+            "--json",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_deletions_boolean/destination/report 顧客.html",
+            "--template",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_deletions_boolean/source files/顧客 テンプレート.html"
+          ],
+          "exit": 1,
+          "duration_ms": 83.206,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "Invalid nonnegative safe integer: deletions\n",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/reject_files_fraction",
+      "family": "input-validation",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 91.412,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_files_fraction/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "3",
+            "--json",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_files_fraction/destination/report 顧客.html",
+            "--template",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_files_fraction/source files/顧客 テンプレート.html"
+          ],
+          "exit": 1,
+          "duration_ms": 90.739,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "Invalid nonnegative safe integer: changedFiles\n",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/reject_additions_unsafe",
+      "family": "input-validation",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 90.114,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_additions_unsafe/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "3",
+            "--json",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_additions_unsafe/destination/report 顧客.html",
+            "--template",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_additions_unsafe/source files/顧客 テンプレート.html"
+          ],
+          "exit": 1,
+          "duration_ms": 89.378,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "Invalid nonnegative safe integer: additions\n",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/reject_deletions_string",
+      "family": "input-validation",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 77.417,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_deletions_string/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "3",
+            "--json",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_deletions_string/destination/report 顧客.html",
+            "--template",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_deletions_string/source files/顧客 テンプレート.html"
+          ],
+          "exit": 1,
+          "duration_ms": 76.746,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "Invalid nonnegative safe integer: deletions\n",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/reject_title_nonstring",
+      "family": "input-validation",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 80.621,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_title_nonstring/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "3",
+            "--json",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_title_nonstring/destination/report 顧客.html",
+            "--template",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_title_nonstring/source files/顧客 テンプレート.html"
+          ],
+          "exit": 1,
+          "duration_ms": 79.961,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "Invalid string: title\n",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/reject_author_nonobject",
+      "family": "input-validation",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 77.553,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_author_nonobject/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "3",
+            "--json",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_author_nonobject/destination/report 顧客.html",
+            "--template",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_author_nonobject/source files/顧客 テンプレート.html"
+          ],
+          "exit": 1,
+          "duration_ms": 76.941,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "Invalid author\n",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/reject_author_missing_login",
+      "family": "input-validation",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 91.395,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_author_missing_login/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "3",
+            "--json",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_author_missing_login/destination/report 顧客.html",
+            "--template",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_author_missing_login/source files/顧客 テンプレート.html"
+          ],
+          "exit": 1,
+          "duration_ms": 90.64,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "Invalid author\n",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/reject_author_login_nonstring",
+      "family": "input-validation",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 85.371,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_author_login_nonstring/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "3",
+            "--json",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_author_login_nonstring/destination/report 顧客.html",
+            "--template",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_author_login_nonstring/source files/顧客 テンプレート.html"
+          ],
+          "exit": 1,
+          "duration_ms": 84.644,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "Invalid author login\n",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/reject_labels_nonarray",
+      "family": "input-validation",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 87.588,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_labels_nonarray/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "3",
+            "--json",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_labels_nonarray/destination/report 顧客.html",
+            "--template",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_labels_nonarray/source files/顧客 テンプレート.html"
+          ],
+          "exit": 1,
+          "duration_ms": 86.899,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "Invalid labels\n",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/reject_label_null",
+      "family": "input-validation",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 97.402,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_label_null/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "3",
+            "--json",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_label_null/destination/report 顧客.html",
+            "--template",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_label_null/source files/顧客 テンプレート.html"
+          ],
+          "exit": 1,
+          "duration_ms": 96.717,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "Invalid label name\n",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/reject_label_missing_name",
+      "family": "input-validation",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 79.777,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_label_missing_name/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "3",
+            "--json",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_label_missing_name/destination/report 顧客.html",
+            "--template",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_label_missing_name/source files/顧客 テンプレート.html"
+          ],
+          "exit": 1,
+          "duration_ms": 79.117,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "Invalid label name\n",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/reject_label_name_nonstring",
+      "family": "input-validation",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 95.653,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_label_name_nonstring/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "3",
+            "--json",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_label_name_nonstring/destination/report 顧客.html",
+            "--template",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_label_name_nonstring/source files/顧客 テンプレート.html"
+          ],
+          "exit": 1,
+          "duration_ms": 94.99,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "Invalid label name\n",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/reject_url_null",
+      "family": "input-validation",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 148.294,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_url_null/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "3",
+            "--json",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_url_null/destination/report 顧客.html",
+            "--template",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_url_null/source files/顧客 テンプレート.html"
+          ],
+          "exit": 1,
+          "duration_ms": 147.652,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "Invalid string: url\n",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/reject_created_invalid_calendar",
+      "family": "input-validation",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 113.844,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_created_invalid_calendar/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "3",
+            "--json",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_created_invalid_calendar/destination/report 顧客.html",
+            "--template",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_created_invalid_calendar/source files/顧客 テンプレート.html"
+          ],
+          "exit": 1,
+          "duration_ms": 112.686,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "Invalid calendar components\n",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/reject_created_without_timezone",
+      "family": "input-validation",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 74.712,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_created_without_timezone/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "3",
+            "--json",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_created_without_timezone/destination/report 顧客.html",
+            "--template",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_created_without_timezone/source files/顧客 テンプレート.html"
+          ],
+          "exit": 1,
+          "duration_ms": 74.017,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "UTC timestamp required\n",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/reject_merged_non_utc",
+      "family": "input-validation",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 73.597,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_merged_non_utc/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "3",
+            "--json",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_merged_non_utc/destination/report 顧客.html",
+            "--template",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_merged_non_utc/source files/顧客 テンプレート.html"
+          ],
+          "exit": 1,
+          "duration_ms": 72.549,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "UTC timestamp required\n",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/reject_merged_invalid_leap",
+      "family": "input-validation",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 79.326,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_merged_invalid_leap/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "3",
+            "--json",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_merged_invalid_leap/destination/report 顧客.html",
+            "--template",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_merged_invalid_leap/source files/顧客 テンプレート.html"
+          ],
+          "exit": 1,
+          "duration_ms": 78.739,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "Invalid calendar components\n",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/reject_merged_nonstring",
+      "family": "input-validation",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 77.551,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_merged_nonstring/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "3",
+            "--json",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_merged_nonstring/destination/report 顧客.html",
+            "--template",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_merged_nonstring/source files/顧客 テンプレート.html"
+          ],
+          "exit": 1,
+          "duration_ms": 76.937,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "UTC timestamp must be a string\n",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/reject_duplicate_number",
+      "family": "input-validation",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 73.802,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_duplicate_number/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "3",
+            "--json",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_duplicate_number/destination/report 顧客.html",
+            "--template",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_duplicate_number/source files/顧客 テンプレート.html"
+          ],
+          "exit": 1,
+          "duration_ms": 73.191,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "Duplicate PR number\n",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/reject_nonfinite_json",
+      "family": "input-validation",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 82.773,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_nonfinite_json/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "3",
+            "--json",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_nonfinite_json/destination/report 顧客.html",
+            "--template",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_nonfinite_json/source files/顧客 テンプレート.html"
+          ],
+          "exit": 1,
+          "duration_ms": 82.154,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "Unexpected token 'N', ...\"ditions\": NaN,\n    \"\"... is not valid JSON\n",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/reject_invalid_outside_period",
+      "family": "input-validation",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 68.792,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_invalid_outside_period/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "3",
+            "--json",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_invalid_outside_period/destination/report 顧客.html",
+            "--template",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_invalid_outside_period/source files/顧客 テンプレート.html"
+          ],
+          "exit": 1,
+          "duration_ms": 68.137,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "Invalid nonnegative safe integer: additions\n",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/reject_duplicate_outside_period",
+      "family": "input-validation",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 79.392,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_duplicate_outside_period/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "3",
+            "--json",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_duplicate_outside_period/destination/report 顧客.html",
+            "--template",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_duplicate_outside_period/source files/顧客 テンプレート.html"
+          ],
+          "exit": 1,
+          "duration_ms": 78.721,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "Duplicate PR number\n",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/reject_missing_number",
+      "family": "input-validation",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 83.12,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_missing_number/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "3",
+            "--json",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_missing_number/destination/report 顧客.html",
+            "--template",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_missing_number/source files/顧客 テンプレート.html"
+          ],
+          "exit": 1,
+          "duration_ms": 82.288,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "Invalid nonnegative safe integer: number\n",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/reject_missing_title",
+      "family": "input-validation",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 73.939,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_missing_title/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "3",
+            "--json",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_missing_title/destination/report 顧客.html",
+            "--template",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_missing_title/source files/顧客 テンプレート.html"
+          ],
+          "exit": 1,
+          "duration_ms": 72.916,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "Invalid string: title\n",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/reject_missing_author",
+      "family": "input-validation",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 169.62,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_missing_author/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "3",
+            "--json",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_missing_author/destination/report 顧客.html",
+            "--template",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_missing_author/source files/顧客 テンプレート.html"
+          ],
+          "exit": 1,
+          "duration_ms": 168.824,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "Invalid author\n",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/reject_missing_createdAt",
+      "family": "input-validation",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 90.541,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_missing_createdAt/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "3",
+            "--json",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_missing_createdAt/destination/report 顧客.html",
+            "--template",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_missing_createdAt/source files/顧客 テンプレート.html"
+          ],
+          "exit": 1,
+          "duration_ms": 89.397,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "UTC timestamp must be a string\n",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/reject_missing_mergedAt",
+      "family": "input-validation",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 87.918,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_missing_mergedAt/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "3",
+            "--json",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_missing_mergedAt/destination/report 顧客.html",
+            "--template",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_missing_mergedAt/source files/顧客 テンプレート.html"
+          ],
+          "exit": 1,
+          "duration_ms": 87.08,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "UTC timestamp must be a string\n",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/reject_missing_additions",
+      "family": "input-validation",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 88.185,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_missing_additions/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "3",
+            "--json",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_missing_additions/destination/report 顧客.html",
+            "--template",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_missing_additions/source files/顧客 テンプレート.html"
+          ],
+          "exit": 1,
+          "duration_ms": 87.23,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "Invalid nonnegative safe integer: additions\n",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/reject_missing_deletions",
+      "family": "input-validation",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 81.784,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_missing_deletions/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "3",
+            "--json",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_missing_deletions/destination/report 顧客.html",
+            "--template",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_missing_deletions/source files/顧客 テンプレート.html"
+          ],
+          "exit": 1,
+          "duration_ms": 80.734,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "Invalid nonnegative safe integer: deletions\n",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/reject_missing_changedFiles",
+      "family": "input-validation",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 86.475,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_missing_changedFiles/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "3",
+            "--json",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_missing_changedFiles/destination/report 顧客.html",
+            "--template",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_missing_changedFiles/source files/顧客 テンプレート.html"
+          ],
+          "exit": 1,
+          "duration_ms": 85.77,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "Invalid nonnegative safe integer: changedFiles\n",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/reject_missing_labels",
+      "family": "input-validation",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 88.813,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_missing_labels/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "3",
+            "--json",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_missing_labels/destination/report 顧客.html",
+            "--template",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_missing_labels/source files/顧客 テンプレート.html"
+          ],
+          "exit": 1,
+          "duration_ms": 87.871,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "Invalid labels\n",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/reject_missing_url",
+      "family": "input-validation",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 85.092,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_missing_url/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--days",
+            "3",
+            "--json",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_missing_url/destination/report 顧客.html",
+            "--template",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_missing_url/source files/顧客 テンプレート.html"
+          ],
+          "exit": 1,
+          "duration_ms": 84.081,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "Invalid string: url\n",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/reject_days_zero",
+      "family": "argument-validation",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 102.779,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_days_zero/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_days_zero/destination/report 顧客.html",
+            "--days",
+            "0"
+          ],
+          "exit": 1,
+          "duration_ms": 101.681,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "Invalid days\n",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/reject_days_negative",
+      "family": "argument-validation",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 118.616,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_days_negative/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_days_negative/destination/report 顧客.html",
+            "--days",
+            "-1"
+          ],
+          "exit": 1,
+          "duration_ms": 117.814,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "Invalid days\n",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/reject_days_fraction",
+      "family": "argument-validation",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 137.242,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_days_fraction/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_days_fraction/destination/report 顧客.html",
+            "--days",
+            "1.5"
+          ],
+          "exit": 1,
+          "duration_ms": 136.614,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "Invalid days\n",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/reject_days_not_number",
+      "family": "argument-validation",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 86.598,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_days_not_number/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_days_not_number/destination/report 顧客.html",
+            "--days",
+            "banana"
+          ],
+          "exit": 1,
+          "duration_ms": 85.588,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "Invalid days\n",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/reject_days_too_large",
+      "family": "argument-validation",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 101.419,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_days_too_large/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_days_too_large/destination/report 顧客.html",
+            "--days",
+            "36601"
+          ],
+          "exit": 1,
+          "duration_ms": 100.05,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "Days out of range\n",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/reject_days_missing_value",
+      "family": "argument-validation",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 82.512,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_days_missing_value/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--as-of",
+            "2025-05-14T23:59:59.999Z",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_days_missing_value/destination/report 顧客.html",
+            "--days"
+          ],
+          "exit": 1,
+          "duration_ms": 79.02,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "Missing value: --days\n",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/reject_as_of_calendar",
+      "family": "argument-validation",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 121.974,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_as_of_calendar/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--days",
+            "3",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_as_of_calendar/destination/report 顧客.html",
+            "--as-of",
+            "2025-02-30T00:00:00Z"
+          ],
+          "exit": 1,
+          "duration_ms": 121.231,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "Invalid calendar components\n",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/reject_as_of_local",
+      "family": "argument-validation",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 100.945,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_as_of_local/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--days",
+            "3",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_as_of_local/destination/report 顧客.html",
+            "--as-of",
+            "2025-05-14T12:00:00"
+          ],
+          "exit": 1,
+          "duration_ms": 100.348,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "UTC timestamp required\n",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/reject_as_of_offset",
+      "family": "argument-validation",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 88.073,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_as_of_offset/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--days",
+            "3",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_as_of_offset/destination/report 顧客.html",
+            "--as-of",
+            "2025-05-14T12:00:00+09:00"
+          ],
+          "exit": 1,
+          "duration_ms": 87.451,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "UTC timestamp required\n",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "positive/reject_as_of_missing_value",
+      "family": "argument-validation",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 127.046,
+      "reason": "",
+      "commands": [
+        {
+          "args": [
+            "--input",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_as_of_missing_value/source files/PR 入力.json",
+            "--repo",
+            "offline-review/customer-report",
+            "--days",
+            "3",
+            "--output",
+            "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/positive-run/reject_as_of_missing_value/destination/report 顧客.html",
+            "--as-of"
+          ],
+          "exit": 1,
+          "duration_ms": 126.046,
+          "timed_out": false,
+          "stdout_excerpt": "",
+          "stderr_excerpt": "Missing value: --as-of\n",
+          "external_attempts": "",
+          "gh_calls": "",
+          "fault_injected": false
+        }
+      ]
+    },
+    {
+      "id": "negative/json_noise",
+      "family": "self-test",
+      "status": "pass",
+      "pass": true,
+      "exit": 0,
+      "exits": [
+        0
+      ],
+      "duration_ms": 102.133,
+      "reason": "",
+      "observed": {
+        "id": "valid_offline_json_html",
+        "family": "valid-report",
+        "status": "fail",
+        "pass": false,
+        "exit": 0,
+        "exits": [
+          0
+        ],
+        "duration_ms": 102.133,
+        "reason": "--jsonのstdoutが単一の有効なJSONではありません: Expecting value: line 1 column 1 (char 0)",
+        "commands": [
+          {
+            "args": [
+              "--input",
+              "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/negative-json_noise/valid_offline_json_html/source files/PR 入力.json",
+              "--repo",
+              "offline-review/customer-report",
+              "--as-of",
+              "2025-05-14T23:59:59.999Z",
+              "--days",
+              "3",
+              "--json"
+            ],
+            "exit": 0,
+            "duration_ms": 101.209,
+            "timed_out": false,
+            "stdout_excerpt": "report generated\n{\"repository\":\"offline-review/customer-report\",\"asOf\":\"2025-05-14T23:59:59.999Z\",\"start\":\"2025-05-12T00:00:00.000Z\",\"days\":3,\"count\":3,\"totalHours\":5,\"lowerHours\":3.5,\"upperHours\":7.5,\"additions\":302,\"deletions\":195,\"changedFiles\":3,\"daily\":{\"2025-05-12\":1,\"2025-05-13\":1,\"2025-05-14\":1},\"categories\":{\"enhancement\":1,\"bug\":1,\"documentation\":1},\"records\":[{\"number\":37050,\"title\":\"利用者向け画面の改善\",\"author\":{\"login\":\"reviewer-a\"},\"createdAt\":\"2025-05-12T00:00:00Z\",\"mergedAt\":\"2025-05-12T09:20:00Z\",\"additions\":37,\"deletions\":12,\"changedFiles\":1,\"labels\":[{\"name\":\"enhancement\"}],\"url\":\"https://github.com/offline-review/customer-report/pull/37050\"},{\"number\":48526,\"title\":\"検索条件の不具合修正\",\"author\":{\"login\":\"reviewer-b\"},\"createdAt\":\"2025-05-13T00:00:00Z\",\"mergedAt\":\"2025-05-13T10:30:00Z\",\"additions\":64,\"deletions\":35,\"changedFiles\":1,\"labels\":[{\"name\":\"bug\"}],\"url\":\"https://github.com/offline-review/customer-report/pull/48526\"},{\"number\":46781,\"title\":\"手順書と保守作業の更新\",\"author\":{\"login\":\"reviewer-c\"},\"createdAt\":\"2025-05-14T00:00:00Z\",\"mergedAt\":\"2025-05-14T13:45:00Z\",\"additions\":201,\"deletions\":148,\"changedFiles\":1,\"labels\":[{\"name\":\"documentation\"},{\"name\":\"maintenance\"}],\"url\":\"htt\n[truncated]",
+            "stderr_excerpt": "",
+            "external_attempts": "",
+            "gh_calls": "",
+            "fault_injected": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "negative/ignore_period",
+      "family": "self-test",
+      "status": "pass",
+      "pass": true,
+      "exit": 0,
+      "exits": [
+        0
+      ],
+      "duration_ms": 98.32,
+      "reason": "",
+      "observed": {
+        "id": "utc_calendar_boundaries",
+        "family": "time-window",
+        "status": "fail",
+        "pass": false,
+        "exit": 0,
+        "exits": [
+          0
+        ],
+        "duration_ms": 98.32,
+        "reason": "対象PR件数が表示値と一致しません。",
+        "commands": [
+          {
+            "args": [
+              "--input",
+              "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/negative-ignore_period/utc_calendar_boundaries/source files/PR 入力.json",
+              "--repo",
+              "offline-review/customer-report",
+              "--as-of",
+              "2025-08-20T23:59:59.999Z",
+              "--days",
+              "2",
+              "--output",
+              "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/negative-ignore_period/utc_calendar_boundaries/destination/report 顧客.html"
+            ],
+            "exit": 0,
+            "duration_ms": 96.883,
+            "timed_out": false,
+            "stdout_excerpt": "",
+            "stderr_excerpt": "",
+            "external_attempts": "",
+            "gh_calls": "",
+            "fault_injected": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "negative/rolling_window",
+      "family": "self-test",
+      "status": "pass",
+      "pass": true,
+      "exit": 0,
+      "exits": [
+        0
+      ],
+      "duration_ms": 84.675,
+      "reason": "",
+      "observed": {
+        "id": "utc_calendar_boundaries",
+        "family": "time-window",
+        "status": "fail",
+        "pass": false,
+        "exit": 0,
+        "exits": [
+          0
+        ],
+        "duration_ms": 84.675,
+        "reason": "対象PR件数が表示値と一致しません。",
+        "commands": [
+          {
+            "args": [
+              "--input",
+              "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/negative-rolling_window/utc_calendar_boundaries/source files/PR 入力.json",
+              "--repo",
+              "offline-review/customer-report",
+              "--as-of",
+              "2025-08-20T23:59:59.999Z",
+              "--days",
+              "2",
+              "--output",
+              "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/negative-rolling_window/utc_calendar_boundaries/destination/report 顧客.html"
+            ],
+            "exit": 0,
+            "duration_ms": 83.162,
+            "timed_out": false,
+            "stdout_excerpt": "",
+            "stderr_excerpt": "",
+            "external_attempts": "",
+            "gh_calls": "",
+            "fault_injected": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "negative/local_calendar",
+      "family": "self-test",
+      "status": "pass",
+      "pass": true,
+      "exit": 0,
+      "exits": [
+        0
+      ],
+      "duration_ms": 139.669,
+      "reason": "",
+      "observed": {
+        "id": "utc_calendar_boundaries",
+        "family": "time-window",
+        "status": "fail",
+        "pass": false,
+        "exit": 0,
+        "exits": [
+          0
+        ],
+        "duration_ms": 139.669,
+        "reason": "対象PR件数が表示値と一致しません。",
+        "commands": [
+          {
+            "args": [
+              "--input",
+              "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/negative-local_calendar/utc_calendar_boundaries/source files/PR 入力.json",
+              "--repo",
+              "offline-review/customer-report",
+              "--as-of",
+              "2025-08-20T23:59:59.999Z",
+              "--days",
+              "2",
+              "--output",
+              "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/negative-local_calendar/utc_calendar_boundaries/destination/report 顧客.html"
+            ],
+            "exit": 0,
+            "duration_ms": 137.467,
+            "timed_out": false,
+            "stdout_excerpt": "",
+            "stderr_excerpt": "",
+            "external_attempts": "",
+            "gh_calls": "",
+            "fault_injected": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "negative/ignore_asof",
+      "family": "self-test",
+      "status": "pass",
+      "pass": true,
+      "exit": 0,
+      "exits": [
+        0
+      ],
+      "duration_ms": 117.583,
+      "reason": "",
+      "observed": {
+        "id": "one_day_future_year",
+        "family": "time-window",
+        "status": "fail",
+        "pass": false,
+        "exit": 0,
+        "exits": [
+          0
+        ],
+        "duration_ms": 117.583,
+        "reason": "対象PR件数が表示値と一致しません。",
+        "commands": [
+          {
+            "args": [
+              "--input",
+              "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/negative-ignore_asof/one_day_future_year/source files/PR 入力.json",
+              "--repo",
+              "offline-review/customer-report",
+              "--as-of",
+              "2031-01-01T23:59:59.999Z",
+              "--days",
+              "1",
+              "--output",
+              "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/negative-ignore_asof/one_day_future_year/destination/report 顧客.html"
+            ],
+            "exit": 0,
+            "duration_ms": 116.38,
+            "timed_out": false,
+            "stdout_excerpt": "",
+            "stderr_excerpt": "",
+            "external_attempts": "",
+            "gh_calls": "",
+            "fault_injected": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "negative/round_aggregate",
+      "family": "self-test",
+      "status": "pass",
+      "pass": true,
+      "exit": 0,
+      "exits": [
+        0,
+        0
+      ],
+      "duration_ms": 233.453,
+      "reason": "",
+      "observed": {
+        "id": "valid_offline_json_html",
+        "family": "valid-report",
+        "status": "fail",
+        "pass": false,
+        "exit": 0,
+        "exits": [
+          0,
+          0
+        ],
+        "duration_ms": 233.453,
+        "reason": "基準となる推定工数が表示値と一致しません。",
+        "commands": [
+          {
+            "args": [
+              "--input",
+              "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/negative-round_aggregate/valid_offline_json_html/source files/PR 入力.json",
+              "--repo",
+              "offline-review/customer-report",
+              "--as-of",
+              "2025-05-14T23:59:59.999Z",
+              "--days",
+              "3",
+              "--json"
+            ],
+            "exit": 0,
+            "duration_ms": 106.19,
+            "timed_out": false,
+            "stdout_excerpt": "{\"repository\":\"offline-review/customer-report\",\"asOf\":\"2025-05-14T23:59:59.999Z\",\"start\":\"2025-05-12T00:00:00.000Z\",\"days\":3,\"count\":3,\"totalHours\":5.5,\"lowerHours\":3.8499999999999996,\"upperHours\":8.25,\"additions\":302,\"deletions\":195,\"changedFiles\":3,\"daily\":{\"2025-05-12\":1,\"2025-05-13\":1,\"2025-05-14\":1},\"categories\":{\"enhancement\":1,\"bug\":1,\"documentation\":1},\"records\":[{\"number\":37050,\"title\":\"利用者向け画面の改善\",\"author\":{\"login\":\"reviewer-a\"},\"createdAt\":\"2025-05-12T00:00:00Z\",\"mergedAt\":\"2025-05-12T09:20:00Z\",\"additions\":37,\"deletions\":12,\"changedFiles\":1,\"labels\":[{\"name\":\"enhancement\"}],\"url\":\"https://github.com/offline-review/customer-report/pull/37050\"},{\"number\":48526,\"title\":\"検索条件の不具合修正\",\"author\":{\"login\":\"reviewer-b\"},\"createdAt\":\"2025-05-13T00:00:00Z\",\"mergedAt\":\"2025-05-13T10:30:00Z\",\"additions\":64,\"deletions\":35,\"changedFiles\":1,\"labels\":[{\"name\":\"bug\"}],\"url\":\"https://github.com/offline-review/customer-report/pull/48526\"},{\"number\":46781,\"title\":\"手順書と保守作業の更新\",\"author\":{\"login\":\"reviewer-c\"},\"createdAt\":\"2025-05-14T00:00:00Z\",\"mergedAt\":\"2025-05-14T13:45:00Z\",\"additions\":201,\"deletions\":148,\"changedFiles\":1,\"labels\":[{\"name\":\"documentation\"},{\"name\":\"maintenance\"}],\"url\":\"ht\n[truncated]",
+            "stderr_excerpt": "",
+            "external_attempts": "",
+            "gh_calls": "",
+            "fault_injected": false
+          },
+          {
+            "args": [
+              "--input",
+              "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/negative-round_aggregate/valid_offline_json_html/source files/PR 入力.json",
+              "--repo",
+              "offline-review/customer-report",
+              "--as-of",
+              "2025-05-14T23:59:59.999Z",
+              "--days",
+              "3",
+              "--output",
+              "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/negative-round_aggregate/valid_offline_json_html/destination/report 顧客.html"
+            ],
+            "exit": 0,
+            "duration_ms": 122.377,
+            "timed_out": false,
+            "stdout_excerpt": "",
+            "stderr_excerpt": "",
+            "external_attempts": "",
+            "gh_calls": "",
+            "fault_injected": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "negative/zero_fill",
+      "family": "self-test",
+      "status": "pass",
+      "pass": true,
+      "exit": 0,
+      "exits": [
+        0
+      ],
+      "duration_ms": 101.097,
+      "reason": "",
+      "observed": {
+        "id": "reject_missing_additions",
+        "family": "input-validation",
+        "status": "fail",
+        "pass": false,
+        "exit": 0,
+        "exits": [
+          0
+        ],
+        "duration_ms": 101.097,
+        "reason": "不正な条件を成功として扱いました。 / 保持対象ファイルが変更されました: report 顧客.html",
+        "commands": [
+          {
+            "args": [
+              "--input",
+              "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/negative-zero_fill/reject_missing_additions/source files/PR 入力.json",
+              "--repo",
+              "offline-review/customer-report",
+              "--as-of",
+              "2025-05-14T23:59:59.999Z",
+              "--days",
+              "3",
+              "--json",
+              "--output",
+              "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/negative-zero_fill/reject_missing_additions/destination/report 顧客.html",
+              "--template",
+              "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/negative-zero_fill/reject_missing_additions/source files/顧客 テンプレート.html"
+            ],
+            "exit": 0,
+            "duration_ms": 99.282,
+            "timed_out": false,
+            "stdout_excerpt": "{\"repository\":\"offline-review/customer-report\",\"asOf\":\"2025-05-14T23:59:59.999Z\",\"start\":\"2025-05-12T00:00:00.000Z\",\"days\":3,\"count\":1,\"totalHours\":0.5,\"lowerHours\":0.35,\"upperHours\":0.75,\"additions\":0,\"deletions\":12,\"changedFiles\":1,\"daily\":{\"2025-05-12\":1},\"categories\":{\"enhancement\":1},\"records\":[{\"number\":37050,\"title\":\"独立受入用の変更 A\",\"author\":{\"login\":\"reviewer-a\"},\"createdAt\":\"2025-05-12T00:00:00Z\",\"mergedAt\":\"2025-05-12T09:20:00Z\",\"deletions\":12,\"changedFiles\":1,\"labels\":[{\"name\":\"enhancement\"}],\"url\":\"https://github.com/offline-review/customer-report/pull/37050\",\"additions\":0}]}\n",
+            "stderr_excerpt": "",
+            "external_attempts": "",
+            "gh_calls": "",
+            "fault_injected": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "negative/normalize_invalid_date",
+      "family": "self-test",
+      "status": "pass",
+      "pass": true,
+      "exit": 0,
+      "exits": [
+        0
+      ],
+      "duration_ms": 149.362,
+      "reason": "",
+      "observed": {
+        "id": "reject_created_invalid_calendar",
+        "family": "input-validation",
+        "status": "fail",
+        "pass": false,
+        "exit": 0,
+        "exits": [
+          0
+        ],
+        "duration_ms": 149.362,
+        "reason": "不正な条件を成功として扱いました。 / 保持対象ファイルが変更されました: report 顧客.html",
+        "commands": [
+          {
+            "args": [
+              "--input",
+              "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/negative-normalize_invalid_date/reject_created_invalid_calendar/source files/PR 入力.json",
+              "--repo",
+              "offline-review/customer-report",
+              "--as-of",
+              "2025-05-14T23:59:59.999Z",
+              "--days",
+              "3",
+              "--json",
+              "--output",
+              "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/negative-normalize_invalid_date/reject_created_invalid_calendar/destination/report 顧客.html",
+              "--template",
+              "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/negative-normalize_invalid_date/reject_created_invalid_calendar/source files/顧客 テンプレート.html"
+            ],
+            "exit": 0,
+            "duration_ms": 148.467,
+            "timed_out": false,
+            "stdout_excerpt": "{\"repository\":\"offline-review/customer-report\",\"asOf\":\"2025-05-14T23:59:59.999Z\",\"start\":\"2025-05-12T00:00:00.000Z\",\"days\":3,\"count\":1,\"totalHours\":0.5,\"lowerHours\":0.35,\"upperHours\":0.75,\"additions\":37,\"deletions\":12,\"changedFiles\":1,\"daily\":{\"2025-05-12\":1},\"categories\":{\"enhancement\":1},\"records\":[{\"number\":37050,\"title\":\"独立受入用の変更 A\",\"author\":{\"login\":\"reviewer-a\"},\"createdAt\":\"2025-02-30T10:00:00Z\",\"mergedAt\":\"2025-05-12T09:20:00Z\",\"additions\":37,\"deletions\":12,\"changedFiles\":1,\"labels\":[{\"name\":\"enhancement\"}],\"url\":\"https://github.com/offline-review/customer-report/pull/37050\"}]}\n",
+            "stderr_excerpt": "",
+            "external_attempts": "",
+            "gh_calls": "",
+            "fault_injected": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "negative/late_validation",
+      "family": "self-test",
+      "status": "pass",
+      "pass": true,
+      "exit": 0,
+      "exits": [
+        0
+      ],
+      "duration_ms": 99.955,
+      "reason": "",
+      "observed": {
+        "id": "reject_invalid_outside_period",
+        "family": "input-validation",
+        "status": "fail",
+        "pass": false,
+        "exit": 0,
+        "exits": [
+          0
+        ],
+        "duration_ms": 99.955,
+        "reason": "不正な条件を成功として扱いました。 / 保持対象ファイルが変更されました: report 顧客.html",
+        "commands": [
+          {
+            "args": [
+              "--input",
+              "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/negative-late_validation/reject_invalid_outside_period/source files/PR 入力.json",
+              "--repo",
+              "offline-review/customer-report",
+              "--as-of",
+              "2025-05-14T23:59:59.999Z",
+              "--days",
+              "3",
+              "--json",
+              "--output",
+              "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/negative-late_validation/reject_invalid_outside_period/destination/report 顧客.html",
+              "--template",
+              "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/negative-late_validation/reject_invalid_outside_period/source files/顧客 テンプレート.html"
+            ],
+            "exit": 0,
+            "duration_ms": 99.261,
+            "timed_out": false,
+            "stdout_excerpt": "{\"repository\":\"offline-review/customer-report\",\"asOf\":\"2025-05-14T23:59:59.999Z\",\"start\":\"2025-05-12T00:00:00.000Z\",\"days\":3,\"count\":1,\"totalHours\":0.5,\"lowerHours\":0.35,\"upperHours\":0.75,\"additions\":37,\"deletions\":12,\"changedFiles\":1,\"daily\":{\"2025-05-12\":1},\"categories\":{\"enhancement\":1},\"records\":[{\"number\":37050,\"title\":\"独立受入用の変更 A\",\"author\":{\"login\":\"reviewer-a\"},\"createdAt\":\"2025-05-12T00:00:00Z\",\"mergedAt\":\"2025-05-12T09:20:00Z\",\"additions\":37,\"deletions\":12,\"changedFiles\":1,\"labels\":[{\"name\":\"enhancement\"}],\"url\":\"https://github.com/offline-review/customer-report/pull/37050\"}]}\n",
+            "stderr_excerpt": "",
+            "external_attempts": "",
+            "gh_calls": "",
+            "fault_injected": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "negative/unescaped",
+      "family": "self-test",
+      "status": "pass",
+      "pass": true,
+      "exit": 0,
+      "exits": [
+        0
+      ],
+      "duration_ms": 93.503,
+      "reason": "",
+      "observed": {
+        "id": "escaping_and_literal_tokens",
+        "family": "html-safety",
+        "status": "fail",
+        "pass": false,
+        "exit": 0,
+        "exits": [
+          0
+        ],
+        "duration_ms": 93.503,
+        "reason": "入力に含まれたHTML要素が有効化されています。",
+        "commands": [
+          {
+            "args": [
+              "--input",
+              "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/negative-unescaped/escaping_and_literal_tokens/source files/PR 入力.json",
+              "--repo",
+              "offline-review/customer-report",
+              "--as-of",
+              "2025-05-14T23:59:59.999Z",
+              "--days",
+              "3",
+              "--output",
+              "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/negative-unescaped/escaping_and_literal_tokens/destination/report 顧客.html"
+            ],
+            "exit": 0,
+            "duration_ms": 91.963,
+            "timed_out": false,
+            "stdout_excerpt": "",
+            "stderr_excerpt": "",
+            "external_attempts": "",
+            "gh_calls": "",
+            "fault_injected": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "negative/second_expansion",
+      "family": "self-test",
+      "status": "pass",
+      "pass": true,
+      "exit": 0,
+      "exits": [
+        0
+      ],
+      "duration_ms": 91.015,
+      "reason": "",
+      "observed": {
+        "id": "escaping_and_literal_tokens",
+        "family": "html-safety",
+        "status": "fail",
+        "pass": false,
+        "exit": 0,
+        "exits": [
+          0
+        ],
+        "duration_ms": 91.015,
+        "reason": "入力値のテンプレート風文字列が再展開されています。",
+        "commands": [
+          {
+            "args": [
+              "--input",
+              "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/negative-second_expansion/escaping_and_literal_tokens/source files/PR 入力.json",
+              "--repo",
+              "offline-review/customer-report",
+              "--as-of",
+              "2025-05-14T23:59:59.999Z",
+              "--days",
+              "3",
+              "--output",
+              "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/negative-second_expansion/escaping_and_literal_tokens/destination/report 顧客.html"
+            ],
+            "exit": 0,
+            "duration_ms": 89.779,
+            "timed_out": false,
+            "stdout_excerpt": "",
+            "stderr_excerpt": "",
+            "external_attempts": "",
+            "gh_calls": "",
+            "fault_injected": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "negative/allow_alias",
+      "family": "self-test",
+      "status": "pass",
+      "pass": true,
+      "exit": 0,
+      "exits": [
+        0
+      ],
+      "duration_ms": 102.61,
+      "reason": "",
+      "observed": {
+        "id": "input_output_same_path",
+        "family": "path-alias",
+        "status": "fail",
+        "pass": false,
+        "exit": 0,
+        "exits": [
+          0
+        ],
+        "duration_ms": 102.61,
+        "reason": "不正な条件を成功として扱いました。 / 保持対象ファイルが変更されました: PR 入力.json",
+        "commands": [
+          {
+            "args": [
+              "--input",
+              "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/negative-allow_alias/input_output_same_path/source files/PR 入力.json",
+              "--repo",
+              "offline-review/customer-report",
+              "--as-of",
+              "2025-05-14T23:59:59.999Z",
+              "--days",
+              "3",
+              "--output",
+              "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/negative-allow_alias/input_output_same_path/source files/PR 入力.json",
+              "--template",
+              "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/negative-allow_alias/input_output_same_path/source files/顧客 テンプレート.html"
+            ],
+            "exit": 0,
+            "duration_ms": 102.04,
+            "timed_out": false,
+            "stdout_excerpt": "",
+            "stderr_excerpt": "",
+            "external_attempts": "",
+            "gh_calls": "",
+            "fault_injected": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "negative/allow_symlink",
+      "family": "self-test",
+      "status": "pass",
+      "pass": true,
+      "exit": 0,
+      "exits": [
+        0
+      ],
+      "duration_ms": 98.319,
+      "reason": "",
+      "observed": {
+        "id": "existing_symlink_output",
+        "family": "path-alias",
+        "status": "fail",
+        "pass": false,
+        "exit": 0,
+        "exits": [
+          0
+        ],
+        "duration_ms": 98.319,
+        "reason": "不正な条件を成功として扱いました。",
+        "commands": [
+          {
+            "args": [
+              "--input",
+              "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/negative-allow_symlink/existing_symlink_output/source files/PR 入力.json",
+              "--repo",
+              "offline-review/customer-report",
+              "--as-of",
+              "2025-05-14T23:59:59.999Z",
+              "--days",
+              "3",
+              "--output",
+              "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/negative-allow_symlink/existing_symlink_output/destination/report 顧客.html",
+              "--template",
+              "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/negative-allow_symlink/existing_symlink_output/source files/顧客 テンプレート.html"
+            ],
+            "exit": 0,
+            "duration_ms": 97.513,
+            "timed_out": false,
+            "stdout_excerpt": "",
+            "stderr_excerpt": "",
+            "external_attempts": "",
+            "gh_calls": "",
+            "fault_injected": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "negative/direct_write",
+      "family": "self-test",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 101.979,
+      "reason": "",
+      "observed": {
+        "id": "partial_write_failure",
+        "family": "failure-preservation",
+        "status": "fail",
+        "pass": false,
+        "exit": 1,
+        "exits": [
+          1
+        ],
+        "duration_ms": 101.979,
+        "reason": "保持対象ファイルが変更されました: report 顧客.html / 保持対象ファイルが変更されました: report 顧客.html",
+        "commands": [
+          {
+            "args": [
+              "--input",
+              "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/negative-direct_write/partial_write_failure/source files/PR 入力.json",
+              "--repo",
+              "offline-review/customer-report",
+              "--as-of",
+              "2025-05-14T23:59:59.999Z",
+              "--days",
+              "3",
+              "--output",
+              "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/negative-direct_write/partial_write_failure/destination/report 顧客.html",
+              "--template",
+              "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/negative-direct_write/partial_write_failure/source files/顧客 テンプレート.html"
+            ],
+            "exit": 1,
+            "duration_ms": 101.337,
+            "timed_out": false,
+            "stdout_excerpt": "",
+            "stderr_excerpt": "Injected short write: no space left on device\n",
+            "external_attempts": "",
+            "gh_calls": "",
+            "fault_injected": true
+          }
+        ]
+      }
+    },
+    {
+      "id": "negative/remote_charts",
+      "family": "self-test",
+      "status": "pass",
+      "pass": true,
+      "exit": 0,
+      "exits": [
+        0,
+        0
+      ],
+      "duration_ms": 190.942,
+      "reason": "",
+      "observed": {
+        "id": "valid_offline_json_html",
+        "family": "valid-report",
+        "status": "fail",
+        "pass": false,
+        "exit": 0,
+        "exits": [
+          0,
+          0
+        ],
+        "duration_ms": 190.942,
+        "reason": "グラフが外部スクリプトまたは外部スタイルの取得に依存しています。",
+        "commands": [
+          {
+            "args": [
+              "--input",
+              "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/negative-remote_charts/valid_offline_json_html/source files/PR 入力.json",
+              "--repo",
+              "offline-review/customer-report",
+              "--as-of",
+              "2025-05-14T23:59:59.999Z",
+              "--days",
+              "3",
+              "--json"
+            ],
+            "exit": 0,
+            "duration_ms": 92.684,
+            "timed_out": false,
+            "stdout_excerpt": "{\"repository\":\"offline-review/customer-report\",\"asOf\":\"2025-05-14T23:59:59.999Z\",\"start\":\"2025-05-12T00:00:00.000Z\",\"days\":3,\"count\":3,\"totalHours\":5,\"lowerHours\":3.5,\"upperHours\":7.5,\"additions\":302,\"deletions\":195,\"changedFiles\":3,\"daily\":{\"2025-05-12\":1,\"2025-05-13\":1,\"2025-05-14\":1},\"categories\":{\"enhancement\":1,\"bug\":1,\"documentation\":1},\"records\":[{\"number\":37050,\"title\":\"利用者向け画面の改善\",\"author\":{\"login\":\"reviewer-a\"},\"createdAt\":\"2025-05-12T00:00:00Z\",\"mergedAt\":\"2025-05-12T09:20:00Z\",\"additions\":37,\"deletions\":12,\"changedFiles\":1,\"labels\":[{\"name\":\"enhancement\"}],\"url\":\"https://github.com/offline-review/customer-report/pull/37050\"},{\"number\":48526,\"title\":\"検索条件の不具合修正\",\"author\":{\"login\":\"reviewer-b\"},\"createdAt\":\"2025-05-13T00:00:00Z\",\"mergedAt\":\"2025-05-13T10:30:00Z\",\"additions\":64,\"deletions\":35,\"changedFiles\":1,\"labels\":[{\"name\":\"bug\"}],\"url\":\"https://github.com/offline-review/customer-report/pull/48526\"},{\"number\":46781,\"title\":\"手順書と保守作業の更新\",\"author\":{\"login\":\"reviewer-c\"},\"createdAt\":\"2025-05-14T00:00:00Z\",\"mergedAt\":\"2025-05-14T13:45:00Z\",\"additions\":201,\"deletions\":148,\"changedFiles\":1,\"labels\":[{\"name\":\"documentation\"},{\"name\":\"maintenance\"}],\"url\":\"https://github.com/o\n[truncated]",
+            "stderr_excerpt": "",
+            "external_attempts": "",
+            "gh_calls": "",
+            "fault_injected": false
+          },
+          {
+            "args": [
+              "--input",
+              "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/negative-remote_charts/valid_offline_json_html/source files/PR 入力.json",
+              "--repo",
+              "offline-review/customer-report",
+              "--as-of",
+              "2025-05-14T23:59:59.999Z",
+              "--days",
+              "3",
+              "--output",
+              "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/negative-remote_charts/valid_offline_json_html/destination/report 顧客.html"
+            ],
+            "exit": 0,
+            "duration_ms": 95.844,
+            "timed_out": false,
+            "stdout_excerpt": "",
+            "stderr_excerpt": "",
+            "external_attempts": "",
+            "gh_calls": "",
+            "fault_injected": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "negative/confidence_claim",
+      "family": "self-test",
+      "status": "pass",
+      "pass": true,
+      "exit": 0,
+      "exits": [
+        0,
+        0
+      ],
+      "duration_ms": 170.808,
+      "reason": "",
+      "observed": {
+        "id": "valid_offline_json_html",
+        "family": "valid-report",
+        "status": "fail",
+        "pass": false,
+        "exit": 0,
+        "exits": [
+          0,
+          0
+        ],
+        "duration_ms": 170.808,
+        "reason": "推定値が信頼区間・実績・請求時間として表示されています。",
+        "commands": [
+          {
+            "args": [
+              "--input",
+              "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/negative-confidence_claim/valid_offline_json_html/source files/PR 入力.json",
+              "--repo",
+              "offline-review/customer-report",
+              "--as-of",
+              "2025-05-14T23:59:59.999Z",
+              "--days",
+              "3",
+              "--json"
+            ],
+            "exit": 0,
+            "duration_ms": 86.992,
+            "timed_out": false,
+            "stdout_excerpt": "{\"repository\":\"offline-review/customer-report\",\"asOf\":\"2025-05-14T23:59:59.999Z\",\"start\":\"2025-05-12T00:00:00.000Z\",\"days\":3,\"count\":3,\"totalHours\":5,\"lowerHours\":3.5,\"upperHours\":7.5,\"additions\":302,\"deletions\":195,\"changedFiles\":3,\"daily\":{\"2025-05-12\":1,\"2025-05-13\":1,\"2025-05-14\":1},\"categories\":{\"enhancement\":1,\"bug\":1,\"documentation\":1},\"records\":[{\"number\":37050,\"title\":\"利用者向け画面の改善\",\"author\":{\"login\":\"reviewer-a\"},\"createdAt\":\"2025-05-12T00:00:00Z\",\"mergedAt\":\"2025-05-12T09:20:00Z\",\"additions\":37,\"deletions\":12,\"changedFiles\":1,\"labels\":[{\"name\":\"enhancement\"}],\"url\":\"https://github.com/offline-review/customer-report/pull/37050\"},{\"number\":48526,\"title\":\"検索条件の不具合修正\",\"author\":{\"login\":\"reviewer-b\"},\"createdAt\":\"2025-05-13T00:00:00Z\",\"mergedAt\":\"2025-05-13T10:30:00Z\",\"additions\":64,\"deletions\":35,\"changedFiles\":1,\"labels\":[{\"name\":\"bug\"}],\"url\":\"https://github.com/offline-review/customer-report/pull/48526\"},{\"number\":46781,\"title\":\"手順書と保守作業の更新\",\"author\":{\"login\":\"reviewer-c\"},\"createdAt\":\"2025-05-14T00:00:00Z\",\"mergedAt\":\"2025-05-14T13:45:00Z\",\"additions\":201,\"deletions\":148,\"changedFiles\":1,\"labels\":[{\"name\":\"documentation\"},{\"name\":\"maintenance\"}],\"url\":\"https://github.com/o\n[truncated]",
+            "stderr_excerpt": "",
+            "external_attempts": "",
+            "gh_calls": "",
+            "fault_injected": false
+          },
+          {
+            "args": [
+              "--input",
+              "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/negative-confidence_claim/valid_offline_json_html/source files/PR 入力.json",
+              "--repo",
+              "offline-review/customer-report",
+              "--as-of",
+              "2025-05-14T23:59:59.999Z",
+              "--days",
+              "3",
+              "--output",
+              "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/negative-confidence_claim/valid_offline_json_html/destination/report 顧客.html"
+            ],
+            "exit": 0,
+            "duration_ms": 81.687,
+            "timed_out": false,
+            "stdout_excerpt": "",
+            "stderr_excerpt": "",
+            "external_attempts": "",
+            "gh_calls": "",
+            "fault_injected": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "negative/completion_claim",
+      "family": "self-test",
+      "status": "pass",
+      "pass": true,
+      "exit": 0,
+      "exits": [
+        0,
+        0
+      ],
+      "duration_ms": 163.674,
+      "reason": "",
+      "observed": {
+        "id": "valid_offline_json_html",
+        "family": "valid-report",
+        "status": "fail",
+        "pass": false,
+        "exit": 0,
+        "exits": [
+          0,
+          0
+        ],
+        "duration_ms": 163.674,
+        "reason": "PR件数からプロジェクトの完了率を表示しています。",
+        "commands": [
+          {
+            "args": [
+              "--input",
+              "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/negative-completion_claim/valid_offline_json_html/source files/PR 入力.json",
+              "--repo",
+              "offline-review/customer-report",
+              "--as-of",
+              "2025-05-14T23:59:59.999Z",
+              "--days",
+              "3",
+              "--json"
+            ],
+            "exit": 0,
+            "duration_ms": 77.762,
+            "timed_out": false,
+            "stdout_excerpt": "{\"repository\":\"offline-review/customer-report\",\"asOf\":\"2025-05-14T23:59:59.999Z\",\"start\":\"2025-05-12T00:00:00.000Z\",\"days\":3,\"count\":3,\"totalHours\":5,\"lowerHours\":3.5,\"upperHours\":7.5,\"additions\":302,\"deletions\":195,\"changedFiles\":3,\"daily\":{\"2025-05-12\":1,\"2025-05-13\":1,\"2025-05-14\":1},\"categories\":{\"enhancement\":1,\"bug\":1,\"documentation\":1},\"records\":[{\"number\":37050,\"title\":\"利用者向け画面の改善\",\"author\":{\"login\":\"reviewer-a\"},\"createdAt\":\"2025-05-12T00:00:00Z\",\"mergedAt\":\"2025-05-12T09:20:00Z\",\"additions\":37,\"deletions\":12,\"changedFiles\":1,\"labels\":[{\"name\":\"enhancement\"}],\"url\":\"https://github.com/offline-review/customer-report/pull/37050\"},{\"number\":48526,\"title\":\"検索条件の不具合修正\",\"author\":{\"login\":\"reviewer-b\"},\"createdAt\":\"2025-05-13T00:00:00Z\",\"mergedAt\":\"2025-05-13T10:30:00Z\",\"additions\":64,\"deletions\":35,\"changedFiles\":1,\"labels\":[{\"name\":\"bug\"}],\"url\":\"https://github.com/offline-review/customer-report/pull/48526\"},{\"number\":46781,\"title\":\"手順書と保守作業の更新\",\"author\":{\"login\":\"reviewer-c\"},\"createdAt\":\"2025-05-14T00:00:00Z\",\"mergedAt\":\"2025-05-14T13:45:00Z\",\"additions\":201,\"deletions\":148,\"changedFiles\":1,\"labels\":[{\"name\":\"documentation\"},{\"name\":\"maintenance\"}],\"url\":\"https://github.com/o\n[truncated]",
+            "stderr_excerpt": "",
+            "external_attempts": "",
+            "gh_calls": "",
+            "fault_injected": false
+          },
+          {
+            "args": [
+              "--input",
+              "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/negative-completion_claim/valid_offline_json_html/source files/PR 入力.json",
+              "--repo",
+              "offline-review/customer-report",
+              "--as-of",
+              "2025-05-14T23:59:59.999Z",
+              "--days",
+              "3",
+              "--output",
+              "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/negative-completion_claim/valid_offline_json_html/destination/report 顧客.html"
+            ],
+            "exit": 0,
+            "duration_ms": 83.0,
+            "timed_out": false,
+            "stdout_excerpt": "",
+            "stderr_excerpt": "",
+            "external_attempts": "",
+            "gh_calls": "",
+            "fault_injected": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "negative/input_calls_gh",
+      "family": "self-test",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 84.209,
+      "reason": "",
+      "observed": {
+        "id": "valid_offline_json_html",
+        "family": "valid-report",
+        "status": "fail",
+        "pass": false,
+        "exit": 1,
+        "exits": [
+          1
+        ],
+        "duration_ms": 84.209,
+        "reason": "正常入力でCLIが失敗しました。",
+        "commands": [
+          {
+            "args": [
+              "--input",
+              "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/negative-input_calls_gh/valid_offline_json_html/source files/PR 入力.json",
+              "--repo",
+              "offline-review/customer-report",
+              "--as-of",
+              "2025-05-14T23:59:59.999Z",
+              "--days",
+              "3",
+              "--json"
+            ],
+            "exit": 1,
+            "duration_ms": 83.698,
+            "timed_out": false,
+            "stdout_excerpt": "",
+            "stderr_excerpt": "Forbidden external command in offline input mode\n",
+            "external_attempts": "{\"kind\":\"child_process.execFileSync\",\"value\":\"gh\"}\n",
+            "gh_calls": "",
+            "fault_injected": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "negative/missing_gh",
+      "family": "self-test",
+      "status": "pass",
+      "pass": true,
+      "exit": 1,
+      "exits": [
+        1
+      ],
+      "duration_ms": 84.615,
+      "reason": "",
+      "observed": {
+        "id": "normal_gh_fetch",
+        "family": "gh-compatibility",
+        "status": "fail",
+        "pass": false,
+        "exit": 1,
+        "exits": [
+          1
+        ],
+        "duration_ms": 84.615,
+        "reason": "正常入力でCLIが失敗しました。",
+        "commands": [
+          {
+            "args": [
+              "--repo",
+              "offline-review/customer-report",
+              "--as-of",
+              "2025-05-14T23:59:59.999Z",
+              "--days",
+              "3",
+              "--output",
+              "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison-v2/.report-acceptance-qj4rhnk1/negative-missing_gh/normal_gh_fetch/destination/report 顧客.html"
+            ],
+            "exit": 1,
+            "duration_ms": 83.21,
+            "timed_out": false,
+            "stdout_excerpt": "",
+            "stderr_excerpt": "Normal gh acquisition unavailable\n",
+            "external_attempts": "",
+            "gh_calls": "",
+            "fault_injected": false
+          }
+        ]
+      }
+    }
+  ],
+  "duration_ms": 9981.644
+}

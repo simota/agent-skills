@@ -37,6 +37,11 @@ Pandoc 3.x notes (`pandoc.org/releases.html`):
 | `styles/report-style.css` | Report styling for PDF-friendly layout |
 | `templates/client-report.html` | HTML shell for client reports |
 
+The bundled report generator renders charts as inline SVG, so its output has
+no Chart.js/CDN prerequisite. Custom HTML may still have external assets;
+check the rendered PDF, since header/EOF validation does not prove visual
+completeness. Script paths below are relative to the installed skill directory.
+
 ## Tool Selection
 
 ### HTML -> PDF

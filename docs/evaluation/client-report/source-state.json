@@ -1,0 +1,52 @@
+{
+  "baseline": "5fcfbcd96584c6cb6de252342b85859d7bca95b3",
+  "candidate": "e6c90809f3574a5030b2a523078267144d158f81",
+  "repository": "https://github.com/simota/agent-skills",
+  "source": "GitHub connector + clean clone",
+  "write_permission_observed": true,
+  "history_depth": 50,
+  "issues_inspected": [
+    {
+      "number": 51,
+      "title": "Proposal: source-rights evidence gate before content-related agent/tool actions",
+      "url": "https://github.com/simota/agent-skills/issues/51",
+      "state": "open",
+      "updated_at": "2026-10-05T09:55:10Z"
+    },
+    {
+      "number": 32,
+      "title": "Skill proposal: Before You Build Skill",
+      "url": "https://github.com/simota/agent-skills/issues/32",
+      "state": "open",
+      "updated_at": "2026-05-31T16:58:31Z"
+    },
+    {
+      "number": 21,
+      "title": "architect: Core Contract references `INTROSPECT` and `SELF_EVOLUTION_LOG` that are never defined",
+      "url": "https://github.com/simota/agent-skills/issues/21",
+      "state": "closed",
+      "updated_at": "2026-05-12T14:34:11Z"
+    },
+    {
+      "number": 20,
+      "title": "dawn: hardcoded `/Users/simota/.claude/projects/...` path won't work for any other user",
+      "url": "https://github.com/simota/agent-skills/issues/20",
+      "state": "closed",
+      "updated_at": "2026-05-11T15:49:14Z"
+    }
+  ],
+  "existing_user_changes_at_clone": [],
+  "runtime_constraints": {
+    "authenticated_model_cli": false,
+    "enforced_cross_condition_agent_isolation": false,
+    "browser_binary_present": false
+  },
+  "measurement_status": {
+    "model_selection": "not run",
+    "model_task_completion": "not run",
+    "actual_skill_exposure": "not measured",
+    "input_tokens": "not measured",
+    "tokenizer": "unavailable"
+  },
+  "environment_correction": "Initial make check had 1 failure because unavailable /tmp made Python tempfile fall back inside a Git checkout. Both versions rerun with identical writable TMPDIR outside checkout; original failure retained."
+}

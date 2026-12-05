@@ -1,0 +1,62 @@
+{
+  "task": "compatible-1",
+  "count": 1,
+  "condition": "A",
+  "repetition": 3,
+  "order": 2,
+  "command": [
+    "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+    "--require",
+    "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/benchmark/report-benchmark-7s1wxukh/fixed-date.cjs",
+    "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/benchmark/report-benchmark-7s1wxukh/package/scripts/generate-report.js",
+    "--repo",
+    "sample-lab/service",
+    "--days",
+    "7",
+    "--output",
+    "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/benchmark/report-benchmark-7s1wxukh/report.html"
+  ],
+  "cwd": "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/benchmark/report-benchmark-7s1wxukh",
+  "started_at_utc": "2026-12-05T16:25:30.809296+00:00",
+  "finished_at_utc": "2026-12-05T16:25:30.948919+00:00",
+  "start_perf_counter_ns": 3657080063270,
+  "finish_perf_counter_ns": 3657219666455,
+  "elapsed_seconds": 0.139603185,
+  "exit": 0,
+  "timeout": false,
+  "stdout": "Generating HTML...\nReport generated: /workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/benchmark/report-benchmark-7s1wxukh/report.html\n",
+  "stderr": "Fetching PRs...\nFound 1 PRs\nAggregating data...\n",
+  "output_bytes": 14964,
+  "output_sha256": "b406af234194b42f578e1bcd988161e76591e65e21b7106469d0d76ad5abddfe",
+  "output_file": "runs/02-compatible-1-A-r3/report.html",
+  "gh_calls": [
+    [
+      "pr",
+      "list",
+      "--state",
+      "merged",
+      "--limit",
+      "501",
+      "--search",
+      "merged:>=2026-11-30",
+      "--json",
+      "number,title,author,createdAt,mergedAt,additions,deletions,changedFiles,labels,url",
+      "--repo",
+      "sample-lab/service"
+    ]
+  ],
+  "expected_gh_call_count": 1,
+  "probes": {
+    "expected_title_count": 1,
+    "observed_title_count": 1,
+    "each_title_exactly_once": true,
+    "title_count_mismatches": {},
+    "expected_totalHours": "1.5",
+    "observed_footer_totalHours": "1.5",
+    "totalHours_matches": true,
+    "passed": true
+  },
+  "copy_matches_registration": true,
+  "package_unchanged": true,
+  "simple_quality_passed": true
+}

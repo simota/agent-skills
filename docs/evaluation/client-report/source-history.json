@@ -1,0 +1,115 @@
+{
+  "baseline_prerequisite": "5fcfbcd96584c6cb6de252342b85859d7bca95b3",
+  "candidate_commit": "e6c90809f3574a5030b2a523078267144d158f81",
+  "bundle_ref": "refs/evaluation/launch-source",
+  "bundle_sha256": "f20ecaeaf35bbb4c9ac129b49a0180e4f8a863377cc852695affbdcec76c2412",
+  "bundle_bytes": 1051378,
+  "fresh_baseline_clone_missing_candidate_before_import": true,
+  "all_29_package_hashes_match_after_import": true,
+  "model_executed": false,
+  "commands": [
+    {
+      "argv": [
+        "git",
+        "clone",
+        "--no-local",
+        "--single-branch",
+        "--branch",
+        "main",
+        "/workspace/scratch/7d98aa18b72f/agent-skills",
+        "/workspace/scratch/7d98aa18b72f/bundle-replay-check"
+      ],
+      "cwd": null,
+      "exit": 0,
+      "stdout": "",
+      "stderr": "Cloning into '/workspace/scratch/7d98aa18b72f/bundle-replay-check'...\n"
+    },
+    {
+      "argv": [
+        "git",
+        "cat-file",
+        "-e",
+        "e6c90809f3574a5030b2a523078267144d158f81^{commit}"
+      ],
+      "cwd": "/workspace/scratch/7d98aa18b72f/bundle-replay-check",
+      "exit": 128,
+      "stdout": "",
+      "stderr": "fatal: Not a valid object name e6c90809f3574a5030b2a523078267144d158f81^{commit}\n"
+    },
+    {
+      "argv": [
+        "git",
+        "bundle",
+        "verify",
+        "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/source-history.bundle"
+      ],
+      "cwd": "/workspace/scratch/7d98aa18b72f/bundle-replay-check",
+      "exit": 0,
+      "stdout": "The bundle contains this ref:\ne6c90809f3574a5030b2a523078267144d158f81 refs/evaluation/launch-source\nThe bundle requires this ref:\n5fcfbcd96584c6cb6de252342b85859d7bca95b3 \nThe bundle uses this hash algorithm: sha1\n",
+      "stderr": "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/source-history.bundle is okay\n"
+    },
+    {
+      "argv": [
+        "git",
+        "bundle",
+        "list-heads",
+        "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/source-history.bundle"
+      ],
+      "cwd": "/workspace/scratch/7d98aa18b72f/bundle-replay-check",
+      "exit": 0,
+      "stdout": "e6c90809f3574a5030b2a523078267144d158f81 refs/evaluation/launch-source\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "fetch",
+        "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/source-history.bundle",
+        "refs/evaluation/launch-source:refs/evaluation/launch-source"
+      ],
+      "cwd": "/workspace/scratch/7d98aa18b72f/bundle-replay-check",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "From /workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/source-history.bundle\n * [new ref]         refs/evaluation/launch-source -> refs/evaluation/launch-source\n"
+    },
+    {
+      "argv": [
+        "git",
+        "cat-file",
+        "-e",
+        "e6c90809f3574a5030b2a523078267144d158f81^{commit}"
+      ],
+      "cwd": "/workspace/scratch/7d98aa18b72f/bundle-replay-check",
+      "exit": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "switch",
+        "--detach",
+        "e6c90809f3574a5030b2a523078267144d158f81"
+      ],
+      "cwd": "/workspace/scratch/7d98aa18b72f/bundle-replay-check",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "HEAD is now at e6c9080 fix(launch): make client reports self-contained\n"
+    },
+    {
+      "argv": [
+        "python3",
+        "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/prepare_model_trials.py",
+        "--repo",
+        "/workspace/scratch/7d98aa18b72f/bundle-replay-check",
+        "--out",
+        "/workspace/scratch/7d98aa18b72f/bundle-model-preparation"
+      ],
+      "cwd": "/workspace/scratch/7d98aa18b72f/agent-skills",
+      "exit": 0,
+      "stdout": "{\n  \"schema_version\": 1,\n  \"status\": \"prepared_not_executed\",\n  \"model_trials_executed\": 0,\n  \"runner_executed\": false,\n  \"execution_allowed\": false,\n  \"public_trials_prepared\": 162,\n  \"spec_sha256\": \"7679743406f0befdc26f4de6d467337b7fe348c414718125be4561b2ec2ff8b8\",\n  \"catalog_counts\": {\n    \"A\": 93,\n    \"B\": 93,\n    \"C\": 92\n  },\n  \"blocker_count\": 41,\n  \"held_out_trials_prepared\": 0,\n  \"output\": \"/workspace/scratch/7d98aa18b72f/bundle-model-preparation\",\n  \"warning\": \"Controller material is not an isolated worker environment.\"\n}\n",
+      "stderr": ""
+    }
+  ],
+  "transport_reason": "Git push has no local HTTPS authentication; GitHub connector create_commit cannot preserve author/date. Preserve evaluated commits in bundle; save the final tree through the authorized GitHub connector. Remote storage commit is distinct from the evaluated source commit."
+}

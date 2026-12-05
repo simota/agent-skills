@@ -1,0 +1,104 @@
+{
+  "kind": "mutation self-check of independent development review; not held-out acceptance",
+  "initial_observation_script_sha256": "4fa8d1215c45c7374ef8c41bea1f46b01b0e5c88ebb4d8df23585880d587f335",
+  "source_sha256": "eee6a9d8c8edd238318d51bf26f849bdce33689465d8baf8133b32972b615a81",
+  "note": "Initial results.json was overwritten by a subsequent verification. This file records newly executed minimal regression mutations, not a reconstruction of that original file.",
+  "cases": [
+    {
+      "condition": "permission-loss",
+      "case": "private-mode",
+      "exit": 0,
+      "sha256": "3145d1e74c3a8f63ebbaa3d65524b9533088d1f9e6dad6a0bd74129dc170681d",
+      "mode": "0o644",
+      "pass": false
+    },
+    {
+      "condition": "permission-loss",
+      "case": "unknown-template-UNDEFINED_FIELD",
+      "exit": 1,
+      "output": "PREVIOUS",
+      "stderr": "Reading PR export...\nFound 1 PRs\nAggregating data...\nError: Unknown template field: UNDEFINED_FIELD\n",
+      "pass": true
+    },
+    {
+      "condition": "permission-loss",
+      "case": "unknown-template-UNDEFINED_FIELD_2",
+      "exit": 1,
+      "output": "PREVIOUS",
+      "stderr": "Reading PR export...\nFound 1 PRs\nAggregating data...\nError: Unknown template field: UNDEFINED_FIELD_2\n",
+      "pass": true
+    },
+    {
+      "condition": "permission-loss",
+      "case": "unknown-template-undefined_field",
+      "exit": 1,
+      "output": "PREVIOUS",
+      "stderr": "Reading PR export...\nFound 1 PRs\nAggregating data...\nError: Unknown template field: undefined_field\n",
+      "pass": true
+    },
+    {
+      "condition": "incomplete-template-check",
+      "case": "private-mode",
+      "exit": 0,
+      "sha256": "46213d26a9e7b1f14bb220666139014ee3e5c97339e5418da57d3a56a6b48086",
+      "mode": "0o600",
+      "pass": true
+    },
+    {
+      "condition": "incomplete-template-check",
+      "case": "unknown-template-UNDEFINED_FIELD",
+      "exit": 1,
+      "output": "PREVIOUS",
+      "stderr": "Reading PR export...\nFound 1 PRs\nAggregating data...\nError: Unknown template field: UNDEFINED_FIELD\n",
+      "pass": true
+    },
+    {
+      "condition": "incomplete-template-check",
+      "case": "unknown-template-UNDEFINED_FIELD_2",
+      "exit": 0,
+      "output": "<html><body>{{UNDEFINED_FIELD_2}}</body></html>",
+      "stderr": "Reading PR export...\nFound 1 PRs\nAggregating data...\n",
+      "pass": false
+    },
+    {
+      "condition": "incomplete-template-check",
+      "case": "unknown-template-undefined_field",
+      "exit": 0,
+      "output": "<html><body>{{undefined_field}}</body></html>",
+      "stderr": "Reading PR export...\nFound 1 PRs\nAggregating data...\n",
+      "pass": false
+    },
+    {
+      "condition": "source",
+      "case": "private-mode",
+      "exit": 0,
+      "sha256": "eee6a9d8c8edd238318d51bf26f849bdce33689465d8baf8133b32972b615a81",
+      "mode": "0o600",
+      "pass": true
+    },
+    {
+      "condition": "source",
+      "case": "unknown-template-UNDEFINED_FIELD",
+      "exit": 1,
+      "output": "PREVIOUS",
+      "stderr": "Reading PR export...\nFound 1 PRs\nAggregating data...\nError: Unknown template field: UNDEFINED_FIELD\n",
+      "pass": true
+    },
+    {
+      "condition": "source",
+      "case": "unknown-template-UNDEFINED_FIELD_2",
+      "exit": 1,
+      "output": "PREVIOUS",
+      "stderr": "Reading PR export...\nFound 1 PRs\nAggregating data...\nError: Unknown template field: UNDEFINED_FIELD_2\n",
+      "pass": true
+    },
+    {
+      "condition": "source",
+      "case": "unknown-template-undefined_field",
+      "exit": 1,
+      "output": "PREVIOUS",
+      "stderr": "Reading PR export...\nFound 1 PRs\nAggregating data...\nError: Unknown template field: undefined_field\n",
+      "pass": true
+    }
+  ]
+}

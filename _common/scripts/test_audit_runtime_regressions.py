@@ -66,9 +66,46 @@ console.log(JSON.stringify({focused: document.activeElement.dataset?.cat || docu
 
 @unittest.skipUnless(NODE, "Node.js is required")
 class ReportTemplateRegressions(unittest.TestCase):
+    def assert_static_charts(self, base, html):
+        """A report without a browser dependency must still render real charts."""
+        import datetime
+        import xml.etree.ElementTree as ET
+        self.assertNotRegex(html, r'<script\b|<canvas\b')
+        with tempfile.TemporaryDirectory() as temporary:
+            work = Path(temporary)
+            stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+            record = dict(number=1, title='report chart fixture', author=None,
+                          createdAt=stamp, mergedAt=stamp, additions=100, deletions=0,
+                          changedFiles=0, labels=[], url='https://github.com/example/project/pull/1')
+            fixture = work / 'prs.json'
+            fixture.write_text(json.dumps([record]))
+            gh = work / 'gh'
+            gh.write_text(f'#!{sys.executable}\nfrom pathlib import Path\nprint(Path({str(fixture)!r}).read_text())\n')
+            gh.chmod(0o755)
+            env = dict(os.environ, PATH=f'{work}{os.pathsep}{os.environ["PATH"]}')
+            env.pop('NODE_OPTIONS', None)
+            output = work / 'report.html'
+            run = subprocess.run([NODE, str(ROOT / base / 'scripts/generate-report.js'),
+                                  '--repo', 'example/project', '--output', str(output)],
+                                 env=env, cwd=work, capture_output=True, text=True, timeout=10)
+            self.assertEqual(run.returncode, 0, run.stderr)
+            rendered = output.read_text()
+            self.assertNotRegex(rendered, r'<script\b|<canvas\b')
+            self.assertIn('report chart fixture', rendered)
+            charts = re.findall(r'<svg\b.*?</svg>', rendered, re.DOTALL)
+            self.assertEqual(len(charts), 2)
+            for source in charts:
+                svg = ET.fromstring(source)
+                bars = list(svg.iter('{http://www.w3.org/2000/svg}rect'))
+                self.assertTrue(any(float(bar.attrib.get('width', 0)) > 0 for bar in bars))
+                self.assertIn('1.0h', ''.join(svg.itertext()))
+
     def test_dependency_failure_remains_visible_until_both_charts_initialize(self):
         for base in REPORT_ROOTS:
             html = (ROOT / base / "templates/client-report.html").read_text()
+            if '<canvas' not in html:
+                self.assert_static_charts(base, html)
+                continue
             self.assertRegex(html, r'<p\b[^>]*id="chartStatus"[^>]*>[^<]+</p>')
             self.assertEqual(len(re.findall(r'<canvas\b[^>]*\bdata-chartjs\b', html)), 2)
             source = re.findall(r'<script>(.*?)</script>', html, re.DOTALL)[-1]

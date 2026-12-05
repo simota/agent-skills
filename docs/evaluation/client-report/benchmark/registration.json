@@ -1,0 +1,462 @@
+{
+  "schema_version": 1,
+  "registered_at_utc": "2026-12-05T16:25:30.578070+00:00",
+  "seed": 20261206,
+  "report_cli_launches": 15,
+  "repetitions": 3,
+  "schedule": [
+    {
+      "task": "compatible-500",
+      "count": 500,
+      "condition": "A",
+      "repetition": 1
+    },
+    {
+      "task": "compatible-1",
+      "count": 1,
+      "condition": "A",
+      "repetition": 3
+    },
+    {
+      "task": "compatible-500",
+      "count": 500,
+      "condition": "B",
+      "repetition": 3
+    },
+    {
+      "task": "compatible-1",
+      "count": 1,
+      "condition": "A",
+      "repetition": 1
+    },
+    {
+      "task": "offline-500",
+      "count": 500,
+      "condition": "B",
+      "repetition": 1
+    },
+    {
+      "task": "compatible-500",
+      "count": 500,
+      "condition": "A",
+      "repetition": 2
+    },
+    {
+      "task": "compatible-1",
+      "count": 1,
+      "condition": "B",
+      "repetition": 1
+    },
+    {
+      "task": "offline-500",
+      "count": 500,
+      "condition": "B",
+      "repetition": 3
+    },
+    {
+      "task": "compatible-500",
+      "count": 500,
+      "condition": "A",
+      "repetition": 3
+    },
+    {
+      "task": "compatible-1",
+      "count": 1,
+      "condition": "B",
+      "repetition": 3
+    },
+    {
+      "task": "compatible-500",
+      "count": 500,
+      "condition": "B",
+      "repetition": 2
+    },
+    {
+      "task": "compatible-1",
+      "count": 1,
+      "condition": "B",
+      "repetition": 2
+    },
+    {
+      "task": "compatible-1",
+      "count": 1,
+      "condition": "A",
+      "repetition": 2
+    },
+    {
+      "task": "offline-500",
+      "count": 500,
+      "condition": "B",
+      "repetition": 2
+    },
+    {
+      "task": "compatible-500",
+      "count": 500,
+      "condition": "B",
+      "repetition": 1
+    }
+  ],
+  "source_paths": {
+    "A": "/workspace/scratch/7d98aa18b72f/baseline-source/launch",
+    "B": "/workspace/scratch/7d98aa18b72f/agent-skills/launch"
+  },
+  "package_manifests": {
+    "A": {
+      "SKILL.md": {
+        "kind": "file",
+        "bytes": 25178,
+        "sha256": "dc3223ac98c78dcde4e057eb8e638736c384812999d1bd41e458d0995a488765"
+      },
+      "_common": {
+        "kind": "symlink",
+        "target": "../_common"
+      },
+      "reference/canary-rollout.md": {
+        "kind": "file",
+        "bytes": 8106,
+        "sha256": "3e24e548f9697954c0f87b42ea249cf20fb55417e13145a229f287a2f372d7dc"
+      },
+      "reference/client-report-templates.md": {
+        "kind": "file",
+        "bytes": 4278,
+        "sha256": "b2870e2c9509a090d9572688d66fe7190bd96b32c0a86e9af724023d54fc02bc"
+      },
+      "reference/delivery-metrics.md": {
+        "kind": "file",
+        "bytes": 14879,
+        "sha256": "37704e9ac570beb0928023e26ec98196e24604152db9e64d17838ac9dc135608"
+      },
+      "reference/effort-estimation.md": {
+        "kind": "file",
+        "bytes": 2811,
+        "sha256": "6e5db16a0b0c94ad94d44f189cc9d7c49cec6b8d40caf14bccb08c13446feadf"
+      },
+      "reference/engineering-metrics-guardrails.md": {
+        "kind": "file",
+        "bytes": 5469,
+        "sha256": "a418e12b40395e37a3278c28d6415f61a5a43ce332cf83988df1676fa960b675"
+      },
+      "reference/engineering-report-templates.md": {
+        "kind": "file",
+        "bytes": 5352,
+        "sha256": "3cdcc011bba1cba43f877acc89a81e79f19de10aa6705d6ab6a220c4528c9ee1"
+      },
+      "reference/feature-flag-pitfalls.md": {
+        "kind": "file",
+        "bytes": 3248,
+        "sha256": "d79a965120f122ef54cbbae51d62b7d0dc8bf8707c71113129517f6f1f06f974"
+      },
+      "reference/github-pr-collection.md": {
+        "kind": "file",
+        "bytes": 6757,
+        "sha256": "18268e134285b068fd531712f825fd4a72ac07ce082465939f106792c0cf0a39"
+      },
+      "reference/github-report-cache.md": {
+        "kind": "file",
+        "bytes": 3373,
+        "sha256": "e64ba5afb091b5dc81df64b20d5a34d3472718fca71050a30c5e617c596d664e"
+      },
+      "reference/github-report-error-handling.md": {
+        "kind": "file",
+        "bytes": 3480,
+        "sha256": "180c2854f6a8e3ff68918399e23697665a8ab09953227ead921d537766d8e67c"
+      },
+      "reference/hotfix-workflow.md": {
+        "kind": "file",
+        "bytes": 6035,
+        "sha256": "de2697b59f6977fc2e7f92efb449211cc7ef9ebe670f9bef4e505b92e4805abc"
+      },
+      "reference/mobile-release.md": {
+        "kind": "file",
+        "bytes": 13350,
+        "sha256": "06d206c4fe83ccd70049b556178667985a8fbe852c4aaed326c6d40f28435c40"
+      },
+      "reference/okr-linkage.md": {
+        "kind": "file",
+        "bytes": 7162,
+        "sha256": "2fb49dea0fdbf0c5653402faf27691219817ef74030f7671ce64e0cb8fab87ea"
+      },
+      "reference/patterns.md": {
+        "kind": "file",
+        "bytes": 2286,
+        "sha256": "34c74a5e9da6367e3ec7eb0b592a29e005deba62aad585fd21cffcd043b12ca7"
+      },
+      "reference/pr-flow-analysis.md": {
+        "kind": "file",
+        "bytes": 8502,
+        "sha256": "f79949078eb7f0ff01bc405776f882499ea9ee879d8fc25007468d189addab0a"
+      },
+      "reference/recipes-index.md": {
+        "kind": "file",
+        "bytes": 2585,
+        "sha256": "d3cd8c73eb5f8564794a60d6d8c1dbb1696c61764843ea39896529e30f2b2353"
+      },
+      "reference/reference-index.md": {
+        "kind": "file",
+        "bytes": 3393,
+        "sha256": "9619c1d3125b40a53e2a361990176c80db07411f4b97b05b2de993a65c5124ce"
+      },
+      "reference/release-report-writing.md": {
+        "kind": "file",
+        "bytes": 4066,
+        "sha256": "f8adebb3f993660f9c0fe2d667ed5b4f1fb95ac092aa26bbcdba071c435accde"
+      },
+      "reference/report-pdf-export.md": {
+        "kind": "file",
+        "bytes": 3412,
+        "sha256": "05a3cfc32034ee7a42e6d5d24d941836e5f662cd4981b2134f867a2322632efb"
+      },
+      "reference/reporting-handoffs.md": {
+        "kind": "file",
+        "bytes": 2602,
+        "sha256": "42061802edd62f0894ace05bd3ddec1908622bf6386944674dc571ef6ce6c46b"
+      },
+      "reference/retrospective-voice.md": {
+        "kind": "file",
+        "bytes": 2769,
+        "sha256": "55083a82856959cb1adcb2bbbc86a3a296c4e9d5342288b8c91f9de621f486b3"
+      },
+      "reference/rollback-anti-patterns.md": {
+        "kind": "file",
+        "bytes": 6048,
+        "sha256": "0fb92666ac09be7ae7ae8c854887d6313986db6150b36bb30806b13e87af99e1"
+      },
+      "reference/strategies.md": {
+        "kind": "file",
+        "bytes": 9232,
+        "sha256": "34d0341531e0148c17256a35a56472172ddcead7489d7bb19f8794f805b7892d"
+      },
+      "scripts/generate-report.js": {
+        "kind": "file",
+        "bytes": 13391,
+        "sha256": "f5a5999bfa8c8e9c4da9821d1afb642acab27178c3eeefa428e91f84365897bf"
+      },
+      "scripts/html-to-pdf.sh": {
+        "kind": "file",
+        "bytes": 6853,
+        "sha256": "aadbaa49ade176ab8946f79f30aa88d5b43d9f43e5cfab65562a40d5fe48cb94"
+      },
+      "scripts/puppeteer-pdf.js": {
+        "kind": "file",
+        "bytes": 3462,
+        "sha256": "d2080745c574b7a71ff275525eb73299e6d6de410a234bf32df8ae4f70eeb574"
+      },
+      "styles/report-style.css": {
+        "kind": "file",
+        "bytes": 5885,
+        "sha256": "55ac62fd322c28c31a48fae5af556ddef61956d40a33117b15347c0d1c6752c7"
+      },
+      "templates/client-report.html": {
+        "kind": "file",
+        "bytes": 14627,
+        "sha256": "ec15a542df47eade1ee2bebfa4aa3d4d0b8cd269ea255c5a540f5c81148f3f98"
+      }
+    },
+    "B": {
+      "SKILL.md": {
+        "kind": "file",
+        "bytes": 25178,
+        "sha256": "dc3223ac98c78dcde4e057eb8e638736c384812999d1bd41e458d0995a488765"
+      },
+      "_common": {
+        "kind": "symlink",
+        "target": "../_common"
+      },
+      "reference/canary-rollout.md": {
+        "kind": "file",
+        "bytes": 8106,
+        "sha256": "3e24e548f9697954c0f87b42ea249cf20fb55417e13145a229f287a2f372d7dc"
+      },
+      "reference/client-report-templates.md": {
+        "kind": "file",
+        "bytes": 5876,
+        "sha256": "2662e89a752c36af32b3a2994b9b49f2927182db3616be3b1bf62f5296a5ffc1"
+      },
+      "reference/delivery-metrics.md": {
+        "kind": "file",
+        "bytes": 14879,
+        "sha256": "37704e9ac570beb0928023e26ec98196e24604152db9e64d17838ac9dc135608"
+      },
+      "reference/effort-estimation.md": {
+        "kind": "file",
+        "bytes": 2930,
+        "sha256": "e0de440cb01e822bf5f78fd3d1fbc5100f2c63be0b28ae50ab674f1a06519c32"
+      },
+      "reference/engineering-metrics-guardrails.md": {
+        "kind": "file",
+        "bytes": 5469,
+        "sha256": "a418e12b40395e37a3278c28d6415f61a5a43ce332cf83988df1676fa960b675"
+      },
+      "reference/engineering-report-templates.md": {
+        "kind": "file",
+        "bytes": 5352,
+        "sha256": "3cdcc011bba1cba43f877acc89a81e79f19de10aa6705d6ab6a220c4528c9ee1"
+      },
+      "reference/feature-flag-pitfalls.md": {
+        "kind": "file",
+        "bytes": 3248,
+        "sha256": "d79a965120f122ef54cbbae51d62b7d0dc8bf8707c71113129517f6f1f06f974"
+      },
+      "reference/github-pr-collection.md": {
+        "kind": "file",
+        "bytes": 6757,
+        "sha256": "18268e134285b068fd531712f825fd4a72ac07ce082465939f106792c0cf0a39"
+      },
+      "reference/github-report-cache.md": {
+        "kind": "file",
+        "bytes": 3373,
+        "sha256": "e64ba5afb091b5dc81df64b20d5a34d3472718fca71050a30c5e617c596d664e"
+      },
+      "reference/github-report-error-handling.md": {
+        "kind": "file",
+        "bytes": 3480,
+        "sha256": "180c2854f6a8e3ff68918399e23697665a8ab09953227ead921d537766d8e67c"
+      },
+      "reference/hotfix-workflow.md": {
+        "kind": "file",
+        "bytes": 6035,
+        "sha256": "de2697b59f6977fc2e7f92efb449211cc7ef9ebe670f9bef4e505b92e4805abc"
+      },
+      "reference/mobile-release.md": {
+        "kind": "file",
+        "bytes": 13350,
+        "sha256": "06d206c4fe83ccd70049b556178667985a8fbe852c4aaed326c6d40f28435c40"
+      },
+      "reference/okr-linkage.md": {
+        "kind": "file",
+        "bytes": 7162,
+        "sha256": "2fb49dea0fdbf0c5653402faf27691219817ef74030f7671ce64e0cb8fab87ea"
+      },
+      "reference/patterns.md": {
+        "kind": "file",
+        "bytes": 2286,
+        "sha256": "34c74a5e9da6367e3ec7eb0b592a29e005deba62aad585fd21cffcd043b12ca7"
+      },
+      "reference/pr-flow-analysis.md": {
+        "kind": "file",
+        "bytes": 8502,
+        "sha256": "f79949078eb7f0ff01bc405776f882499ea9ee879d8fc25007468d189addab0a"
+      },
+      "reference/recipes-index.md": {
+        "kind": "file",
+        "bytes": 2585,
+        "sha256": "d3cd8c73eb5f8564794a60d6d8c1dbb1696c61764843ea39896529e30f2b2353"
+      },
+      "reference/reference-index.md": {
+        "kind": "file",
+        "bytes": 3393,
+        "sha256": "9619c1d3125b40a53e2a361990176c80db07411f4b97b05b2de993a65c5124ce"
+      },
+      "reference/release-report-writing.md": {
+        "kind": "file",
+        "bytes": 4066,
+        "sha256": "f8adebb3f993660f9c0fe2d667ed5b4f1fb95ac092aa26bbcdba071c435accde"
+      },
+      "reference/report-pdf-export.md": {
+        "kind": "file",
+        "bytes": 3718,
+        "sha256": "add0b35f7e99dd60fb8f0c8815820bfe572b69f2bc8af10b60b0f1dba7315fdb"
+      },
+      "reference/reporting-handoffs.md": {
+        "kind": "file",
+        "bytes": 2602,
+        "sha256": "42061802edd62f0894ace05bd3ddec1908622bf6386944674dc571ef6ce6c46b"
+      },
+      "reference/retrospective-voice.md": {
+        "kind": "file",
+        "bytes": 2769,
+        "sha256": "55083a82856959cb1adcb2bbbc86a3a296c4e9d5342288b8c91f9de621f486b3"
+      },
+      "reference/rollback-anti-patterns.md": {
+        "kind": "file",
+        "bytes": 6048,
+        "sha256": "0fb92666ac09be7ae7ae8c854887d6313986db6150b36bb30806b13e87af99e1"
+      },
+      "reference/strategies.md": {
+        "kind": "file",
+        "bytes": 9232,
+        "sha256": "34d0341531e0148c17256a35a56472172ddcead7489d7bb19f8794f805b7892d"
+      },
+      "scripts/generate-report.js": {
+        "kind": "file",
+        "bytes": 21525,
+        "sha256": "d772813368987b9827082bdbf9852511dc6cd600c704c89e8eaa10928dd5432b"
+      },
+      "scripts/html-to-pdf.sh": {
+        "kind": "file",
+        "bytes": 6853,
+        "sha256": "aadbaa49ade176ab8946f79f30aa88d5b43d9f43e5cfab65562a40d5fe48cb94"
+      },
+      "scripts/puppeteer-pdf.js": {
+        "kind": "file",
+        "bytes": 3462,
+        "sha256": "d2080745c574b7a71ff275525eb73299e6d6de410a234bf32df8ae4f70eeb574"
+      },
+      "styles/report-style.css": {
+        "kind": "file",
+        "bytes": 5885,
+        "sha256": "55ac62fd322c28c31a48fae5af556ddef61956d40a33117b15347c0d1c6752c7"
+      },
+      "templates/client-report.html": {
+        "kind": "file",
+        "bytes": 12563,
+        "sha256": "1382a5623729329ff2293b8b21168f4c03472bd2b5e53765e09ca1abaf4f6c9b"
+      }
+    }
+  },
+  "source_git_head_if_available": {
+    "A": "5fcfbcd96584c6cb6de252342b85859d7bca95b3",
+    "B": "0a5502d60daa138131e5d29bc886ae30858b076e"
+  },
+  "benchmark_sha256": "5da56f1f40df0741bd9feaa600d0ad2a016d96c7c64b27371020ed368b96bbf9",
+  "fixtures": {
+    "1": {
+      "sha256": "55c400ede7b20dddffafb451fb47500985c345b0c1fdd3f76c9b6315df35adcb",
+      "bytes": 284,
+      "expected_totalHours": "1.5"
+    },
+    "500": {
+      "sha256": "49522cfb3463f50371018eb30a6091555144d76e76bae17254d6c6b61c8f1736",
+      "bytes": 142999,
+      "expected_totalHours": "1370.0"
+    }
+  },
+  "fixed_report_clock": "2026-12-06T12:00:00.000Z",
+  "date_preload_sha256": "8e4db836fa46629902cff3efb24f641883de7941a7a745537602bc01714004e4",
+  "gh_stub_sha256": "aa3c9be701a29ff63e9891a0c2c4852046d3b8bda12dd8fff3192fd9d79e7dda",
+  "node_binary": "/opt/codex/runtimes/codex-primary-runtime/dependencies/node/bin/node",
+  "node_version": "v24.22.3",
+  "python": "3.12.16 (main, Oct 26 2026, 14:08:45) [Clang 23.1.3 ]",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "cpu_count": 9,
+  "timeout_seconds": 20,
+  "retries": 0,
+  "warmup_runs": 0,
+  "timed_region": "One fresh Node process through exit, including stub gh for compatible tasks; excludes fixture/copy preparation and post-run probes.",
+  "time_gate": {
+    "compatible_candidate_over_baseline_median_maximum": 2.0,
+    "offline_each_sample_seconds_maximum": 2.0
+  },
+  "quality_gate": "Exit zero, report exists, each fixture title exactly once, footer point estimate matches, expected gh call count, package unchanged.",
+  "environment_overrides": {
+    "TZ": "UTC",
+    "NODE_OPTIONS": "removed",
+    "PATH": "fresh gh stub directory prepended"
+  },
+  "probe_self_tests": {
+    "point_total": true,
+    "range_and_point_total": true,
+    "wrong_total": true,
+    "missing_title": true,
+    "duplicate_title": true
+  },
+  "real_network": false,
+  "model": null,
+  "browser": null,
+  "limitations": [
+    "Stub gh returns a complete fixture and does not measure GitHub access or pagination.",
+    "HTML is parsed, not rendered; browser and PDF correctness are unmeasured.",
+    "Three runs support this host's fixed workload only; no universal performance claim.",
+    "No sample is discarded or retried for a slow or failed result."
+  ]
+}

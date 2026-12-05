@@ -1,0 +1,9 @@
+{
+  "testsRun": 26,
+  "failures": 59,
+  "errors": 0,
+  "skipped": 0,
+  "elapsedSeconds": 9.800359615999923,
+  "testFileSHA256": "1a896565f3ed2eb38cae706b87474f273a676543fa48a44ecb587aeac976e0d3",
+  "packageRoot": "/workspace/scratch/7d98aa18b72f/loading-audit/baseline-assets"
+}

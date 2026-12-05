@@ -1,0 +1,116 @@
+{
+  "kind": "disposable file/CLI load probe",
+  "records": [
+    {
+      "cli": "claude",
+      "operation": "link",
+      "repetition": 1,
+      "exit": 0,
+      "stdout": "linked  /workspace/scratch/7d98aa18b72f/test-tmp/skill-load-symu6cw3/claude/skills \u2014 92 new, 0 already linked, 0 skipped, 0 pruned\n",
+      "stderr": ""
+    },
+    {
+      "cli": "claude",
+      "operation": "link",
+      "repetition": 2,
+      "exit": 0,
+      "stdout": "linked  /workspace/scratch/7d98aa18b72f/test-tmp/skill-load-symu6cw3/claude/skills \u2014 0 new, 92 already linked, 0 skipped, 0 pruned\n",
+      "stderr": ""
+    },
+    {
+      "cli": "claude",
+      "operation": "execute-installed-entry",
+      "hashes": {
+        "SKILL.md": "dc3223ac98c78dcde4e057eb8e638736c384812999d1bd41e458d0995a488765",
+        "reference/client-report-templates.md": "2662e89a752c36af32b3a2994b9b49f2927182db3616be3b1bf62f5296a5ffc1",
+        "scripts/generate-report.js": "d772813368987b9827082bdbf9852511dc6cd600c704c89e8eaa10928dd5432b",
+        "templates/client-report.html": "1382a5623729329ff2293b8b21168f4c03472bd2b5e53765e09ca1abaf4f6c9b"
+      },
+      "exit": 0,
+      "stdout": "Generating HTML...\nReport generated: /workspace/scratch/7d98aa18b72f/test-tmp/skill-load-symu6cw3/claude-report.html\n",
+      "stderr": "Reading PR export...\nFound 0 PRs\nNo PRs found in the specified period.\nAggregating data...\n"
+    },
+    {
+      "cli": "claude",
+      "operation": "unlink",
+      "exit": 0,
+      "stdout": "unlink  /workspace/scratch/7d98aa18b72f/test-tmp/skill-load-symu6cw3/claude/skills \u2014 92 removed, 1 entries left\n",
+      "stderr": "",
+      "foreign_content_preserved": true
+    },
+    {
+      "cli": "codex",
+      "operation": "link",
+      "repetition": 1,
+      "exit": 0,
+      "stdout": "linked  /workspace/scratch/7d98aa18b72f/test-tmp/skill-load-symu6cw3/codex/skills \u2014 92 new, 0 already linked, 0 skipped, 0 pruned\n",
+      "stderr": ""
+    },
+    {
+      "cli": "codex",
+      "operation": "link",
+      "repetition": 2,
+      "exit": 0,
+      "stdout": "linked  /workspace/scratch/7d98aa18b72f/test-tmp/skill-load-symu6cw3/codex/skills \u2014 0 new, 92 already linked, 0 skipped, 0 pruned\n",
+      "stderr": ""
+    },
+    {
+      "cli": "codex",
+      "operation": "execute-installed-entry",
+      "hashes": {
+        "SKILL.md": "dc3223ac98c78dcde4e057eb8e638736c384812999d1bd41e458d0995a488765",
+        "reference/client-report-templates.md": "2662e89a752c36af32b3a2994b9b49f2927182db3616be3b1bf62f5296a5ffc1",
+        "scripts/generate-report.js": "d772813368987b9827082bdbf9852511dc6cd600c704c89e8eaa10928dd5432b",
+        "templates/client-report.html": "1382a5623729329ff2293b8b21168f4c03472bd2b5e53765e09ca1abaf4f6c9b"
+      },
+      "exit": 0,
+      "stdout": "Generating HTML...\nReport generated: /workspace/scratch/7d98aa18b72f/test-tmp/skill-load-symu6cw3/codex-report.html\n",
+      "stderr": "Reading PR export...\nFound 0 PRs\nNo PRs found in the specified period.\nAggregating data...\n"
+    },
+    {
+      "cli": "codex",
+      "operation": "unlink",
+      "exit": 0,
+      "stdout": "unlink  /workspace/scratch/7d98aa18b72f/test-tmp/skill-load-symu6cw3/codex/skills \u2014 92 removed, 1 entries left\n",
+      "stderr": "",
+      "foreign_content_preserved": true
+    },
+    {
+      "cli": "agy",
+      "operation": "link",
+      "repetition": 1,
+      "exit": 0,
+      "stdout": "linked  /workspace/scratch/7d98aa18b72f/test-tmp/skill-load-symu6cw3/agy/skills \u2014 92 new, 0 already linked, 0 skipped, 0 pruned\n",
+      "stderr": ""
+    },
+    {
+      "cli": "agy",
+      "operation": "link",
+      "repetition": 2,
+      "exit": 0,
+      "stdout": "linked  /workspace/scratch/7d98aa18b72f/test-tmp/skill-load-symu6cw3/agy/skills \u2014 0 new, 92 already linked, 0 skipped, 0 pruned\n",
+      "stderr": ""
+    },
+    {
+      "cli": "agy",
+      "operation": "execute-installed-entry",
+      "hashes": {
+        "SKILL.md": "dc3223ac98c78dcde4e057eb8e638736c384812999d1bd41e458d0995a488765",
+        "reference/client-report-templates.md": "2662e89a752c36af32b3a2994b9b49f2927182db3616be3b1bf62f5296a5ffc1",
+        "scripts/generate-report.js": "d772813368987b9827082bdbf9852511dc6cd600c704c89e8eaa10928dd5432b",
+        "templates/client-report.html": "1382a5623729329ff2293b8b21168f4c03472bd2b5e53765e09ca1abaf4f6c9b"
+      },
+      "exit": 0,
+      "stdout": "Generating HTML...\nReport generated: /workspace/scratch/7d98aa18b72f/test-tmp/skill-load-symu6cw3/agy-report.html\n",
+      "stderr": "Reading PR export...\nFound 0 PRs\nNo PRs found in the specified period.\nAggregating data...\n"
+    },
+    {
+      "cli": "agy",
+      "operation": "unlink",
+      "exit": 0,
+      "stdout": "unlink  /workspace/scratch/7d98aa18b72f/test-tmp/skill-load-symu6cw3/agy/skills \u2014 92 removed, 1 entries left\n",
+      "stderr": "",
+      "foreign_content_preserved": true
+    }
+  ]
+}

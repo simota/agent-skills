@@ -1,0 +1,18 @@
+{
+  "schema_version": 1,
+  "status": "prepared_not_executed",
+  "model_trials_executed": 0,
+  "runner_executed": false,
+  "execution_allowed": false,
+  "public_trials_prepared": 162,
+  "spec_sha256": "7679743406f0befdc26f4de6d467337b7fe348c414718125be4561b2ec2ff8b8",
+  "catalog_counts": {
+    "A": 93,
+    "B": 93,
+    "C": 92
+  },
+  "blocker_count": 41,
+  "held_out_trials_prepared": 0,
+  "output": "/workspace/scratch/7d98aa18b72f/model-preparation-final",
+  "warning": "Controller material is not an isolated worker environment."
+}
