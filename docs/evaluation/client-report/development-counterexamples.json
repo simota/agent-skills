@@ -1,0 +1,36 @@
+{
+  "kind": "development review, not acceptance evaluation",
+  "script_sha256": "eee6a9d8c8edd238318d51bf26f849bdce33689465d8baf8133b32972b615a81",
+  "cases": [
+    {
+      "case": "rounding within declared safe integers",
+      "exit": 0,
+      "reported_hours": 2251799813685248,
+      "exact_rounded_hours": "2251799813685248.5",
+      "input": {
+        "number": 1,
+        "title": "fix: counterexample",
+        "author": {
+          "login": "alice"
+        },
+        "createdAt": "2026-12-01T00:00:00Z",
+        "mergedAt": "2026-12-05T00:00:00Z",
+        "additions": 50,
+        "deletions": 0,
+        "changedFiles": 9007199254740991,
+        "labels": [],
+        "url": "https://github.com/owner/repo/pull/1"
+      },
+      "stdout": "{\n  \"meta\": {\n    \"projectName\": \"owner/repo\",\n    \"author\": \"All Contributors\",\n    \"startDate\": \"2026-11-30\",\n    \"endDate\": \"2026-12-06\",\n    \"startDateFormatted\": \"2026年11月30日\",\n    \"endDateFormatted\": \"2026年12月6日\",\n    \"generatedAt\": \"2026-12-05T15:57:14.171Z\",\n    \"generatedAtFormatted\": \"2026年12月5日\",\n    \"reportingCutoff\": \"2026-12-06T12:00:00.000Z\",\n    \"source\": \"file\",\n    \"sourceRecords\": 1,\n    \"selectedRecords\": 1\n  },\n  \"summary\": {\n    \"totalTasks\": 1,\n    \"totalHours\": \"2251799813685248.0\",\n    \"totalHoursRange\": {\n      \"min\": 1576259869579673.5,\n      \"max\": 3377699720527872\n    },\n    \"totalAdditions\": \"+50\",\n    \"totalDeletions\": \"-0\",\n    \"netChange\": 50,\n    \"completionRate\": null\n  },\n  \"prs\": [\n    {\n      \"no\": 1,\n      \"number\": 1,\n      \"title\": \"fix: counterexample\",\n      \"author\": \"alice\",\n      \"category\": \"fix\",\n      \"hours\": 2251799813685248,\n      \"hoursRange\": {\n        \"min\": 1576259869579673.5,\n        \"max\": 3377699720527872\n      },\n      \"additions\": 50,\n      \"deletions\": 0,\n      \"changedFiles\": 9007199254740991,\n      \"createdAt\": \"2026-12-01T00:00:00.000Z\",\n      \"mergedAt\": \"2026-12-05T00:00:00.000Z\",\n      \"mergedDate\": \"12/05\",\n      \"url\": \"https://github.com/owner/repo/pull/1\"\n    }\n  ],\n  \"byCategory\": {\n    \"fix\": {\n      \"count\": 1,\n      \"hours\": 2251799813685248\n    }\n  },\n  \"byDate\": {\n    \"2026-12-05\": {\n      \"count\": 1,\n      \"hours\": 2251799813685248\n    }\n  },\n  \"charts\": {\n    \"daily\": {\n      \"labels\": [\n        \"11/30\",\n        \"12/1\",\n        \"12/2\",\n        \"12/3\",\n        \"12/4\",\n        \"12/5\",\n        \"12/6\"\n      ],\n      \"data\": [\n        0,\n        0,\n        0,\n        0,\n        0,\n        2251799813685248,\n        0\n      ]\n    },\n    \"category\": {\n      \"labels\": [\n        \"Bug Fix (2251799813685248.0h)\"\n      ],\n      \"data\": [\n        2251799813685248\n      ]\n    }\n  }\n}\n",
+      "stderr": "Reading PR export...\nFound 1 PRs\nAggregating data...\n"
+    },
+    {
+      "case": "cleanup failure after publication",
+      "exit": 1,
+      "previous_output_preserved": false,
+      "stdout": "Generating HTML...\n",
+      "stderr": "Reading PR export...\nFound 1 PRs\nAggregating data...\nError: fixture EACCES during staging directory cleanup\n",
+      "staging_directories_left": 1
+    }
+  ]
+}

@@ -11,6 +11,8 @@
  *   --repo <owner/repo>  リポジトリを指定
  *   --output <file>   出力ファイル名 (default: client-report-YYYY-MM-DD.html)
  *   --template <file> 作業ディレクトリ基準のテンプレート (default: bundled client-report.html)
+ *   --input <file>    保存済み gh pr list JSON（--repo 必須、通信なし）
+ *   --as-of <iso>     UTCの報告基準時刻 (default: now)
  *   --json            JSONデータのみ出力
  *
  * 例:
@@ -26,23 +28,8 @@ const path = require('path');
 // Configuration
 // ============================================
 
-const CONFIG = {
-  // Work hours calculation weights by file type
-  fileWeights: {
-    test: 0.7,      // *.test.*, *.spec.*
-    config: 0.5,    // *.json, *.yaml, *.yml, *.toml
-    docs: 0.3,      // *.md, *.txt, *.rst
-    source: 1.0,    // default
-  },
-  // Bonus hours for new file creation
-  newFileBonus: 0.5,
-  // Minimum hours per PR
-  minHours: 0.5,
-  // Lines per hour base rate
-  linesPerHour: 100,
-  // Complexity multiplier per changed file
-  fileComplexityMultiplier: 0.25,
-};
+// Formula: lines/100 + files/4, rounded to half hours, minimum 0.5h.
+const MAX_SAFE_CENTS = BigInt(Number.MAX_SAFE_INTEGER);
 
 // ============================================
 // Argument Parsing
@@ -57,12 +44,14 @@ function parseArgs() {
     output: null,
     template: path.join(__dirname, '../templates/client-report.html'),
     json: false,
+    input: null,
     asOf: new Date().toISOString(),
+    generatedAt: new Date().toISOString(),
   };
 
   for (let i = 0; i < args.length; i++) {
     const flag = args[i];
-    if (['--days', '--author', '--repo', '--output', '--template'].includes(flag)
+    if (['--days', '--author', '--repo', '--output', '--template', '--input', '--as-of'].includes(flag)
         && (!args[i + 1] || args[i + 1].startsWith('--'))) {
       throw new Error(`Missing value for ${flag}`);
     }
@@ -85,6 +74,12 @@ function parseArgs() {
       case '--template':
         options.template = path.resolve(args[++i]);
         break;
+      case '--input':
+        options.input = path.resolve(args[++i]);
+        break;
+      case '--as-of':
+        options.asOf = utcInstant(args[++i], '--as-of');
+        break;
       case '--json':
         options.json = true;
         break;
@@ -98,6 +93,8 @@ Options:
   --repo <owner/repo> Specify repository
   --output <file>     Output file name
   --template <file>   Template file path
+  --input <file>      Saved gh PR JSON array (requires --repo; no gh/network)
+  --as-of <iso>       Reporting cutoff, YYYY-MM-DDTHH:mm:ss[.SSS]Z (default: now)
   --json              Output JSON data only
   --help              Show this help
 `);
@@ -110,10 +107,52 @@ Options:
   if (options.repo && !/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(options.repo)) {
     throw new Error('--repo must be owner/repo');
   }
+  if (options.input && !options.repo) {
+    throw new Error('--input requires --repo to identify the report source');
+  }
+  if (options.input && options.author === '@me') {
+    throw new Error('Use an explicit author login with --input; @me needs GitHub authentication');
+  }
+  if (options.input && !fs.statSync(options.input).isFile()) {
+    throw new Error('Input must be a JSON file');
+  }
   if (!options.json && !fs.statSync(options.template).isFile()) {
     throw new Error(`Template is not a file: ${options.template}`);
   }
+  if (!options.json) {
+    options.output = path.resolve(options.output || `client-report-${options.asOf.split('T')[0]}.html`);
+    validateOutput(options);
+  }
   return options;
+}
+
+function utcInstant(value, field) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/.test(value)) {
+    throw new Error(`${field} must be a UTC ISO timestamp ending in Z`);
+  }
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 19) !== value.slice(0, 19)) {
+    throw new Error(`${field} is not a valid calendar timestamp`);
+  }
+  return date.toISOString();
+}
+
+function validateOutput(options) {
+  let output;
+  try { output = fs.lstatSync(options.output); } catch (error) {
+    if (error.code !== 'ENOENT') throw error;
+  }
+  if (output && (!output.isFile() || output.isSymbolicLink())) {
+    throw new Error('Output must be a regular file, not a symlink or directory');
+  }
+  for (const source of [options.template, options.input].filter(Boolean)) {
+    const input = fs.statSync(source);
+    if (path.resolve(source) === options.output
+        || (output && input.dev === output.dev && input.ino === output.ino)) {
+      throw new Error('Input/template and output must be different files');
+    }
+  }
+  return output;
 }
 
 // ============================================
@@ -145,8 +184,11 @@ function formatDateFull(isoString) {
 function fetchPRs(options) {
   const startDate = getStartDate(options.days, options.asOf);
 
+  if (options.input) {
+    return selectPRs(JSON.parse(fs.readFileSync(options.input, 'utf-8')), options);
+  }
   const args = ['pr', 'list', '--state', 'merged', '--limit', '501',
-    '--search', `merged:>=${startDate}`,
+    '--search', `merged:>=${startDate} merged:<=${options.asOf.split('T')[0]}`,
     '--json', 'number,title,author,createdAt,mergedAt,additions,deletions,changedFiles,labels,url'];
   if (options.repo) args.push('--repo', options.repo);
   if (options.author) args.push('--author', options.author);
@@ -157,22 +199,59 @@ function fetchPRs(options) {
   if (prs.length > 500) {
     throw new Error('More than 500 PRs match; narrow --days or --author to avoid a partial report');
   }
-  const endDate = options.asOf.split('T')[0];
-  return prs.filter(pr => pr.mergedAt && pr.mergedAt.slice(0, 10) >= startDate
-    && pr.mergedAt.slice(0, 10) <= endDate);
+  return selectPRs(prs, options);
+}
+
+function selectPRs(prs, options) {
+  if (!Array.isArray(prs)) throw new Error('Input must be a PR array');
+  const seen = new Set();
+  const totals = { additions: 0, deletions: 0, changedFiles: 0 };
+  const validated = prs.map((pr, index) => {
+    const at = `PR record ${index + 1}`;
+    if (!pr || typeof pr !== 'object' || Array.isArray(pr)) throw new Error(`${at} must be an object`);
+    if (!Number.isSafeInteger(pr.number) || pr.number <= 0 || seen.has(pr.number)) {
+      throw new Error(`${at} has an invalid or duplicate PR number`);
+    }
+    seen.add(pr.number);
+    for (const field of ['title', 'url']) {
+      if (typeof pr[field] !== 'string') throw new Error(`${at}.${field} must be a string`);
+    }
+    if (pr.author !== null && (!pr.author || typeof pr.author.login !== 'string')) {
+      throw new Error(`${at}.author must have a login or be null`);
+    }
+    if (!Array.isArray(pr.labels) || pr.labels.some(label => !label || typeof label.name !== 'string')) {
+      throw new Error(`${at}.labels must contain named label objects`);
+    }
+    for (const field of Object.keys(totals)) {
+      if (!Number.isSafeInteger(pr[field]) || pr[field] < 0) {
+        throw new Error(`${at}.${field} must be a nonnegative safe integer; missing data are not zero`);
+      }
+      totals[field] += pr[field];
+      if (!Number.isSafeInteger(totals[field])) throw new Error(`Input ${field} total exceeds safe integer precision`);
+    }
+    if (!Number.isSafeInteger(totals.additions + totals.deletions)) {
+      throw new Error('Input changed-line total exceeds safe integer precision');
+    }
+    const createdAt = utcInstant(pr.createdAt, `${at}.createdAt`);
+    const mergedAt = utcInstant(pr.mergedAt, `${at}.mergedAt`);
+    if (createdAt > mergedAt) throw new Error(`${at} was merged before it was created`);
+    return { ...pr, createdAt, mergedAt };
+  });
+  options.sourceRecords = validated.length;
+  const start = `${getStartDate(options.days, options.asOf)}T00:00:00.000Z`;
+  return validated.filter(pr => pr.mergedAt >= start && pr.mergedAt <= options.asOf
+    && (!options.input || !options.author || pr.author?.login.toLowerCase() === options.author.toLowerCase()));
 }
 
 function getRepoName(options) {
   if (options.repo) return options.repo;
 
-  try {
-    const result = execFileSync('gh', ['repo', 'view', '--json', 'nameWithOwner', '-q', '.nameWithOwner'], {
+  const result = execFileSync('gh', ['repo', 'view', '--json', 'nameWithOwner', '-q', '.nameWithOwner'], {
       encoding: 'utf-8'
     });
-    return result.trim();
-  } catch {
-    return 'Unknown Repository';
-  }
+  const name = result.trim();
+  if (!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(name)) throw new Error('Cannot identify repository; pass --repo');
+  return name;
 }
 
 // ============================================
@@ -181,19 +260,26 @@ function getRepoName(options) {
 
 function calculateWorkHours(pr) {
   const { additions, deletions, changedFiles } = pr;
-  const totalLines = (additions || 0) + (deletions || 0);
+  // Round in integer arithmetic; an extreme but valid integer must not silently
+  // lose its half-hour at a binary floating-point boundary.
+  const hundredthsOfHalfHour = (BigInt(additions) + BigInt(deletions)) * 2n
+    + BigInt(changedFiles) * 50n;
+  const rounded = (hundredthsOfHalfHour + 50n) / 100n;
+  const units = rounded > 0n ? rounded : 1n;
+  if (units * 75n > MAX_SAFE_CENTS) throw new Error('Estimated hours exceed safe cent precision');
+  return Number(units) / 2;
+}
 
-  // Base calculation
-  let hours = totalLines / CONFIG.linesPerHour;
+function hoursRange(hours) {
+  const halfHours = hours * 2;
+  if (!Number.isSafeInteger(halfHours)) throw new Error('Estimated hours exceed safe integer precision');
+  const units = BigInt(halfHours);
+  if (units * 75n > MAX_SAFE_CENTS) throw new Error('Estimated hours exceed safe cent precision');
+  return { min: Number(units * 35n) / 100, max: Number(units * 75n) / 100 };
+}
 
-  // File complexity bonus
-  hours += (changedFiles || 0) * CONFIG.fileComplexityMultiplier;
-
-  // Apply minimum
-  hours = Math.max(hours, CONFIG.minHours);
-
-  // Round to 0.5h increments
-  return Math.round(hours * 2) / 2;
+function rangeText(range) {
+  return `${range.min.toFixed(2)}–${range.max.toFixed(2)}`;
 }
 
 function detectCategory(pr) {
@@ -232,9 +318,10 @@ function aggregateData(prs, options) {
     author: pr.author?.login || 'unknown',
     category: detectCategory(pr),
     hours: calculateWorkHours(pr),
-    additions: pr.additions || 0,
-    deletions: pr.deletions || 0,
-    changedFiles: pr.changedFiles || 0,
+    hoursRange: hoursRange(calculateWorkHours(pr)),
+    additions: pr.additions,
+    deletions: pr.deletions,
+    changedFiles: pr.changedFiles,
     createdAt: pr.createdAt,
     mergedAt: pr.mergedAt,
     mergedDate: formatDate(pr.mergedAt),
@@ -277,16 +364,21 @@ function aggregateData(prs, options) {
       endDate,
       startDateFormatted: formatDateFull(startDate),
       endDateFormatted: formatDateFull(endDate),
-      generatedAt: options.asOf,
-      generatedAtFormatted: formatDateFull(options.asOf),
+      generatedAt: options.generatedAt,
+      generatedAtFormatted: formatDateFull(options.generatedAt),
+      reportingCutoff: options.asOf,
+      source: options.input ? 'file' : 'github',
+      sourceRecords: options.sourceRecords,
+      selectedRecords: processedPRs.length,
     },
     summary: {
       totalTasks: processedPRs.length,
       totalHours: totalHours.toFixed(1),
+      totalHoursRange: hoursRange(totalHours),
       totalAdditions: `+${totalAdditions.toLocaleString()}`,
       totalDeletions: `-${totalDeletions.toLocaleString()}`,
       netChange: totalAdditions - totalDeletions,
-      completionRate: processedPRs.length ? '100%' : '0%',
+      completionRate: null,
     },
     prs: processedPRs,
     byCategory,
@@ -356,8 +448,14 @@ function generateHTML(data, templatePath) {
     GENERATED_DATE: data.meta.generatedAtFormatted,
     TOTAL_TASKS: data.summary.totalTasks,
     TOTAL_HOURS: data.summary.totalHours,
+    TOTAL_HOURS_RANGE: rangeText(data.summary.totalHoursRange),
     TOTAL_ADDITIONS: data.summary.totalAdditions,
-    COMPLETION_RATE: data.summary.completionRate,
+    TOTAL_DELETIONS: data.summary.totalDeletions,
+    COMPLETION_RATE: '不明（対象全件の母数なし）',
+    REPORTING_CUTOFF: data.meta.reportingCutoff,
+    DATA_SOURCE: data.meta.source === 'file' ? '保存済みPRエクスポート（網羅性は未確認）' : 'GitHubのマージ済みPR',
+    SOURCE_RECORDS: data.meta.sourceRecords,
+    SELECTED_RECORDS: data.meta.selectedRecords,
   };
   const values = Object.fromEntries(Object.entries(textValues)
     .map(([key, value]) => [key, escapeHtml(value)]));
@@ -367,10 +465,40 @@ function generateHTML(data, templatePath) {
     DAILY_DATA: JSON.stringify(data.charts.daily.data),
     CATEGORY_LABELS: JSON.stringify(data.charts.category.labels),
     CATEGORY_DATA: JSON.stringify(data.charts.category.data),
+    DAILY_CHART: generateBarChart(data.charts.daily, 'daily', '日別の参考推定工数'),
+    CATEGORY_CHART: generateBarChart(data.charts.category, 'category', 'カテゴリ別の参考推定工数'),
   });
+  // Inspect the original template only: a title may legitimately contain {{TEXT}}.
+  for (const [, key] of html.matchAll(/\{\{([\s\S]*?)\}\}/g)) {
+    if (!Object.hasOwn(values, key.trim())) throw new Error(`Unknown template field: ${key}`);
+  }
   // A single callback pass avoids interpreting $& or template-looking user text.
-  return html.replace(/\{\{([A-Z_]+)\}\}/g, (match, key) =>
-    Object.hasOwn(values, key) ? values[key] : match);
+  return html.replace(/\{\{([\s\S]*?)\}\}/g, (match, key) => values[key.trim()]);
+}
+
+function generateBarChart(chart, id, title) {
+  // Server-rendered SVG has no script, CDN, font download, or animation dependency.
+  // Keep every bucket in the SVG, including zero days; split long windows for print.
+  const max = Math.max(1, ...chart.data);
+  const chunks = [];
+  for (let offset = 0; offset < chart.labels.length; offset += 31) {
+    const labels = chart.labels.slice(offset, offset + 31);
+    const height = 42 + labels.length * 24;
+    const rows = labels.map((label, i) => {
+      const value = chart.data[offset + i];
+      const y = 34 + i * 24;
+      return `<g data-value="${value}"><text x="4" y="${y + 12}">${escapeHtml(label)}</text>`
+        + `<rect x="190" y="${y}" width="${(230 * value / max).toFixed(2)}" height="16" fill="#34495e"/>`
+        + `<text x="430" y="${y + 12}">${value.toFixed(1)}h</text></g>`;
+    }).join('\n');
+    chunks.push(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 ${height}" role="img" aria-labelledby="${id}-${offset}" style="width:100%;height:auto;break-inside:avoid;font:12px sans-serif">`
+      + `<title id="${id}-${offset}">${escapeHtml(title)}</title>`
+      + `<text x="4" y="18">${escapeHtml(title)}（基準値）</text>${rows}</svg>`);
+  }
+  if (!chart.data.some(value => value > 0)) {
+    chunks.unshift('<p class="text-muted">対象期間のマージ済みPRはありません。</p>');
+  }
+  return chunks.join('\n');
 }
 
 function generateTableRows(prs) {
@@ -379,9 +507,9 @@ function generateTableRows(prs) {
           <td class="text-center">${pr.no}</td>
           <td>${escapeHtml(pr.title)}</td>
           <td class="text-center"><span class="category-tag category-${pr.category}">${pr.category.toUpperCase()}</span></td>
-          <td class="text-right font-mono">${pr.hours.toFixed(1)}h</td>
+          <td class="text-right font-mono">${rangeText(pr.hoursRange)}h<br><small>基準 ${pr.hours.toFixed(1)}h</small></td>
           <td class="text-center">${pr.mergedDate}</td>
-          <td class="text-center"><span class="status-complete">完了</span></td>
+          <td class="text-center"><span class="status-complete">マージ済み</span></td>
         </tr>`).join('\n');
 }
 
@@ -401,7 +529,7 @@ function escapeHtml(str) {
 function main() {
   const options = parseArgs();
 
-  console.error('Fetching PRs...');
+  console.error(options.input ? 'Reading PR export...' : 'Fetching PRs...');
   const prs = fetchPRs(options);
   console.error(`Found ${prs.length} PRs`);
 
@@ -420,9 +548,29 @@ function main() {
   console.log('Generating HTML...');
   const html = generateHTML(data, options.template);
 
-  const outputFile = options.output || `client-report-${options.asOf.split('T')[0]}.html`;
-  fs.writeFileSync(outputFile, html);
-  console.log(`Report generated: ${outputFile}`);
+  publishHTML(html, options);
+  console.log(`Report generated: ${options.output}`);
+}
+
+function publishHTML(html, options) {
+  const directory = fs.mkdtempSync(path.join(path.dirname(options.output), '.client-report.'));
+  let published = false;
+  try {
+    const staged = path.join(directory, 'report.html');
+    fs.writeFileSync(staged, html, { encoding: 'utf-8', flag: 'wx' });
+    const previous = validateOutput(options);
+    if (previous) fs.chmodSync(staged, previous.mode & 0o777);
+    fs.renameSync(staged, options.output);
+    published = true;
+  } finally {
+    try {
+      fs.rmSync(directory, { recursive: true, force: true });
+    } catch (error) {
+      // Once rename commits the report, cleanup cannot truthfully be called a
+      // failed publication. Before commit, preserve the original thrown error.
+      console.error(`Warning: ${published ? 'report published; ' : ''}could not remove temporary directory ${directory}: ${error.message}`);
+    }
+  }
 }
 
 try {

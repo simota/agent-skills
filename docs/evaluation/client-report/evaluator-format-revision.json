@@ -1,0 +1,10 @@
+{
+  "reason": "git diff --cached --check detected an additional empty line at EOF; retain old bytes/results and rerun exact normalized evaluator on both frozen packages",
+  "before_sha256": "c308d07615d03dfd7446f0651043b038f873c97fb4a327c7b4ca45ff0a68fc9b",
+  "after_sha256": "ecd2ee049332f647b2d5e469b3b560dc083527c216fe54317bf34f2a91fa4d6b",
+  "python_ast_identical": true,
+  "candidate_changed": false,
+  "old_evaluator": "acceptance-v2-original.py.gz",
+  "old_results": "comparison-v2-before-format",
+  "final_results": "comparison-v2"
+}

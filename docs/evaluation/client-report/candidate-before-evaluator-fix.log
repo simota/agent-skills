@@ -1,0 +1,121 @@
+Scanned 90 skill(s); 6 finding(s):
+
+[P3] 6
+  attest               S2   attest/SKILL.md: SKILL.md body ~7355 tokens > 7000 (over Anthropic 5000 rec)
+  echo                 S2   echo/SKILL.md: SKILL.md body ~7038 tokens > 7000 (over Anthropic 5000 rec)
+  launch               S2   launch/SKILL.md: SKILL.md body ~7076 tokens > 7000 (over Anthropic 5000 rec)
+  nexus                S2   nexus/SKILL.md: SKILL.md body ~7009 tokens > 7000 (over Anthropic 5000 rec)
+  sherpa               S2   sherpa/SKILL.md: SKILL.md body ~7083 tokens > 7000 (over Anthropic 5000 rec)
+  vitrine              S2   vitrine/SKILL.md: SKILL.md body ~7014 tokens > 7000 (over Anthropic 5000 rec)
+OK  no findings across 3 skill(s)
+project-local validation OK: 3 skills mirrored and shared refs resolved
+[WARN]  gateway
+  - R-REC-04: 11 recipes exceeds recommended 7 and warn threshold 10 — consolidation review candidate
+
+Checked 93 skills | 0 errors | 1 warnings | 0 infos (VERBOSE)
+[WARNING] RO-3: DESIGN_AUDIT: same-agent verify — `Pixel` immediately precedes its own `Pixel[verify]` verify step in Recipe Hints: Pixel[gap], Pixel[verify], Pixel[audit] (reviewed exception — accepted self-measurement loop, see RO3_REVIEWED_EXCEPTIONS)
+
+Routing Oracle: 0 errors | 1 warnings
+lint-instructions: OK (90 skills, 2 instruction files)
+lint-contracts: OK (93 skills, 58 contracts, 9 spine)
+lint-lessons: OK (4 lessons, all mechanised)
+PASS  item 1 (bug subcommand routes directly)
+PASS  item 2 (memory leak carve-out -> bug)
+PASS  item 3 (CVE keyword -> security)
+PASS  item 4 (clean up keyword -> refactor)
+PASS  item 5 (optimize is measure-first)
+PASS  item 6 (polish (feature-scoped) -> kaizen)
+PASS  item 7 (improve the design REDIRECT -> anneal/restyle)
+PASS  item 8 (design weaknesses keyword -> anneal)
+PASS  item 9 (redesign the screen keyword -> restyle)
+PASS  item 10 (loop shape-resolves to goal/converge/local-orbit/apex)
+PASS  item 11 (goal keyword row -> goal)
+PASS  item 12 (feature subcommand/keyword exists)
+PASS  item 13 (end-to-end feature keyword -> apex)
+PASS  item 15 (spec out keyword -> spec)
+PASS  item 16 (self-driving team charter keyword -> charter)
+PASS  item 17 (gedanken worked example matches verbatim)
+PASS  item 18 (evolve this feature keyword -> delve)
+PASS  item 19 (map the system keyword -> cartograph)
+PASS  item 20 (how did we get here keyword -> chronicle)
+PASS  item 36 (named-figure keyword -> FIGURE_CHANNELING (Magi))
+PASS  item 37 (Magi conclave hands the verdict to Magi decide)
+PASS  item 38 (invention alone does not imply build intent)
+PASS  item 39 (explicit invention-and-build intent -> eureka ship=true)
+PASS  item 40 (crucible proves the operability floor)
+PASS  item 41 (silhouette requires a settled brand)
+PASS  item 42 (lattice requires a system of record)
+PASS  item 43 (chorus requires multiple platforms)
+PASS  item 44 (assay never infers permission to apply changes)
+PASS  item 21 (must-have keyword -> essential)
+PASS  item 22 (dead weight keyword -> trim)
+PASS  item 23 (copy this product keyword -> clone)
+PASS  item 24 (once-in-a-lifetime keyword -> wish)
+PASS  item 25 (best possible design keyword -> runway)
+PASS  item 26 (generate a full package keyword -> package)
+PASS  item 27 (bare /Nexus -> proactive mode)
+PASS  item 45 (review-to-zero keyword -> quell)
+PASS  item 46 (behavior-preserving review loop -> quell profile=refactor)
+PASS  item 47 (design review-to-zero keyword -> burnish)
+PASS  item 48 (burnish subcommand registered)
+PASS  item 49 (mutation-survivor keyword -> whet)
+PASS  item 50 (whet subcommand registered)
+PASS  item 51 (scanner sweep -> security mode=to-zero)
+PASS  item 52 (budget sweep -> optimize mode=to-zero)
+PASS  item 53 (docs-contradict-code keyword -> verity)
+PASS  item 54 (verity subcommand registered)
+PASS  item 55 (spec-code drift splits register-vs-fix (anneal guard))
+PASS  item 56 (docs-vs-code drift splits scope-vs-record (pdm guard))
+PASS  item 57 (ADR-drift keyword -> abide)
+PASS  item 58 (abide subcommand registered)
+PASS  item 59 (verity-vs-abide splits on the change anchor)
+PASS  item 60 (vague-prompt keyword -> PROMPT_SPEC (Chisel))
+PASS  item 61 (PROMPT_SPEC requires supplied prompt text (over-capture guard))
+PASS  item 62 (SPECIFY is gated, not unconditional)
+PASS  item 63 (SPECIFY sits between CHAIN_SELECT and EXECUTE)
+PASS  item 64 (SPECIFY runs only after Ask First resolves)
+PASS  item 65 (product/MVP build routes to deliver)
+PASS  item 28 (switch profile keyword -> pack)
+SKIPPED (judgment item)  item 29 (out-of-coverage LADDER walk (patent filing, Probe-Ladder E2E)) -- requires live compass Gap-mode + architect proposal spawn
+SKIPPED (judgment item)  item 30 (out-of-coverage LADDER walk (travel booking)) -- requires live compass Gap-mode + architect proposal spawn
+SKIPPED (judgment item)  item 31 (ambiguous stress test: bare "optimize") -- requires live GATE context_confidence scoring
+SKIPPED (judgment item)  item 32 (ambiguous stress test: bare "landing page") -- requires live REDIRECT disambiguation judgment
+SKIPPED (judgment item)  item 33 (out-of-coverage LADDER walk (formal verification)) -- requires live compass Gap-mode + architect proposal spawn
+SKIPPED (judgment item)  item 34 (out-of-coverage LADDER walk (commercial lease)) -- requires live compass Gap-mode + architect proposal spawn
+SKIPPED (judgment item)  item 35 (out-of-coverage LADDER walk (BACnet/Modbus OT)) -- requires live compass Gap-mode + architect proposal spawn
+PASS  stale-agent-check -- none of 39 retired agents referenced in task-battery.md
+
+Task Battery Check: 57/57 mechanical PASS | 0 FAIL | 7 SKIPPED (judgment) | 0 STALE
+hooks off — run 'make hooks' so these run without being remembered
+..............................................................................F....................................................................................................................................................................EE...........................................................................................................................................................................................................................................................................................................................................
+======================================================================
+ERROR: test_chart_library_version_is_pinned (test_exec_regressions.ReportCategoryChart.test_chart_library_version_is_pinned)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/7d98aa18b72f/agent-skills/_common/scripts/test_exec_regressions.py", line 122, in test_chart_library_version_is_pinned
+    src = re.search(r'<script src="([^"]*chart\.js[^"]*)"', html).group(1)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'NoneType' object has no attribute 'group'
+
+======================================================================
+ERROR: test_every_category_gets_a_distinct_doughnut_color (test_exec_regressions.ReportCategoryChart.test_every_category_gets_a_distinct_doughnut_color)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/7d98aa18b72f/agent-skills/_common/scripts/test_exec_regressions.py", line 106, in test_every_category_gets_a_distinct_doughnut_color
+    source = re.findall(r"<script>(.*?)</script>", html, re.DOTALL)[-1]
+             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^
+IndexError: list index out of range
+
+======================================================================
+FAIL: test_dependency_failure_remains_visible_until_both_charts_initialize (test_audit_runtime_regressions.ReportTemplateRegressions.test_dependency_failure_remains_visible_until_both_charts_initialize)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/7d98aa18b72f/agent-skills/_common/scripts/test_audit_runtime_regressions.py", line 72, in test_dependency_failure_remains_visible_until_both_charts_initialize
+    self.assertRegex(html, r'<p\b[^>]*id="chartStatus"[^>]*>[^<]+</p>')
+AssertionError: Regex didn't match: '<p\\b[^>]*id="chartStatus"[^>]*>[^<]+</p>' not found in '<!DOCTYPE html>\n<html lang="ja">\n<head>\n  <meta charset="UTF-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1.0">\n  <title>作業報告書</title>\n  <style>\n    /* ============================================\n       Base & Print Settings\n       ============================================ */\n    @page {\n      size: A4;\n      margin: 15mm 12mm;\n    }\n\n    * {\n      margin: 0;\n      padding: 0;\n      box-sizing: border-box;\n    }\n\n    body {\n      font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", "Noto Sans JP", sans-serif;\n      font-size: 10pt;\n      line-height: 1.6;\n      color: #1a1a2e;\n      background: #fff;\n      width: 210mm;\n      min-height: 297mm;\n      margin: 0 auto;\n      padding: 15mm 12mm;\n    }\n\n    /* ============================================\n       Typography\n       ============================================ */\n    h1 {\n      font-size: 22pt;\n      font-weight: 700;\n      color: #1a1a2e;\n      text-align: center;\n      margin-bottom: 8px;\n      letter-spacing: 0.1em;\n    }\n\n    h2 {\n      font-size: 12pt;\n      font-weight: 600;\n      color: #1a1a2e;\n      border-bottom: 2px solid #1a1a2e;\n      padding-bottom: 6px;\n      margin: 24px 0 16px;\n    }\n\n    h3 {\n      font-size: 10pt;\n      font-weight: 600;\n      color: #4a4a68;\n      margin: 16px 0 10px;\n    }\n\n    /* ============================================\n       Header\n       ============================================ */\n    .report-header {\n      text-align: center;\n      border-bottom: 1px solid #e0e0e0;\n      padding-bottom: 16px;\n      margin-bottom: 24px;\n    }\n\n    .report-meta {\n      display: flex;\n      justify-content: center;\n      gap: 32px;\n      margin-top: 12px;\n      font-size: 9pt;\n      color: #666;\n    }\n\n    .report-meta-item {\n      display: flex;\n      align-items: center;\n      gap: 6px;\n    }\n\n    .report-meta-label {\n      font-weight: 600;\n      color: #4a4a68;\n    }\n\n    /* ============================================\n       Summary Cards\n       ============================================ */\n    .summary-grid {\n      display: grid;\n      grid-template-columns: repeat(4, 1fr);\n      gap: 12px;\n      margin: 20px 0;\n    }\n\n    .summary-card {\n      background: linear-gradient(135deg, #f8f9fc 0%, #eef1f8 100%);\n      border: 1px solid #e0e4ed;\n      border-radius: 6px;\n      padding: 16px;\n      text-align: center;\n    }\n\n    .summary-value {\n      font-size: 16pt;\n      font-weight: 700;\n      color: #2c3e50;\n      line-height: 1.2;\n      overflow-wrap: anywhere;\n    }\n\n    .summary-label {\n      font-size: 8pt;\n      color: #7f8c9a;\n      text-transform: uppercase;\n      letter-spacing: 0.05em;\n      margin-top: 4px;\n    }\n\n    .summary-card.highlight {\n      background: linear-gradient(135deg, #2c3e50 0%, #3d5a73 100%);\n      border-color: #2c3e50;\n    }\n\n    .summary-card.highlight .summary-value,\n    .summary-card.highlight .summary-label {\n      color: #fff;\n    }\n\n    /* ============================================\n       Charts\n       ============================================ */\n    .chart-container {\n      display: grid;\n      grid-template-columns: 1fr;\n      gap: 20px;\n      margin: 20px 0;\n    }\n\n    .chart-box {\n      background: #fafbfc;\n      border: 1px solid #e8eaed;\n      border-radius: 6px;\n      padding: 16px;\n    }\n\n    .chart-title {\n      font-size: 9pt;\n      font-weight: 600;\n      color: #4a4a68;\n      margin-bottom: 12px;\n      text-align: center;\n    }\n\n    /* ============================================\n       Timeline (Gantt-like)\n       ============================================ */\n    .timeline-container {\n      margin: 20px 0;\n      overflow-x: auto;\n    }\n\n    .timeline-header {\n      display: grid;\n      grid-template-columns: 200px repeat(7, 1fr);\n      border-bottom: 2px solid #2c3e50;\n      padding-bottom: 8px;\n      margin-bottom: 4px;\n    }\n\n    .timeline-header-cell {\n      font-size: 8pt;\n      font-weight: 600;\n      color: #4a4a68;\n      text-align: center;\n    }\n\n    .timeline-row {\n      display: grid;\n      grid-template-columns: 200px repeat(7, 1fr);\n      align-items: center;\n      padding: 6px 0;\n      border-bottom: 1px solid #f0f0f0;\n    }\n\n    .timeline-task {\n      font-size: 9pt;\n      color: #1a1a2e;\n      padding-right: 12px;\n      white-space: nowrap;\n      overflow: hidden;\n      text-overflow: ellipsis;\n    }\n\n    .timeline-bar-container {\n      grid-column: span 7;\n      display: grid;\n      grid-template-columns: repeat(7, 1fr);\n      height: 20px;\n    }\n\n    .timeline-bar {\n      background: linear-gradient(90deg, #3498db 0%, #2980b9 100%);\n      height: 16px;\n      border-radius: 3px;\n      margin: 2px 2px;\n    }\n\n    .timeline-bar.feat { background: linear-gradient(90deg, #27ae60 0%, #219a52 100%); }\n    .timeline-bar.fix { background: linear-gradient(90deg, #e74c3c 0%, #c0392b 100%); }\n    .timeline-bar.refactor { background: linear-gradient(90deg, #9b59b6 0%, #8e44ad 100%); }\n    .timeline-bar.docs { background: linear-gradient(90deg, #f39c12 0%, #d68910 100%); }\n\n    /* ============================================\n       Tables\n       ============================================ */\n    table {\n      width: 100%;\n      border-collapse: collapse;\n      margin: 16px 0;\n      font-size: 9pt;\n    }\n\n    thead {\n      background: #2c3e50;\n      color: #fff;\n    }\n\n    th {\n      font-weight: 600;\n      padding: 10px 12px;\n      text-align: left;\n      font-size: 8pt;\n      text-transform: uppercase;\n      letter-spacing: 0.03em;\n    }\n\n    td {\n      padding: 10px 12px;\n      border-bottom: 1px solid #e8eaed;\n      vertical-align: top;\n    }\n\n    tbody tr:nth-child(even) {\n      background: #fafbfc;\n    }\n\n    tbody tr:hover {\n      background: #f0f4f8;\n    }\n\n    .text-right { text-align: right; }\n    .text-center { text-align: center; }\n\n    .status-complete {\n      display: inline-block;\n      background: #27ae60;\n      color: #fff;\n      font-size: 7pt;\n      padding: 2px 8px;\n      border-radius: 10px;\n      font-weight: 600;\n    }\n\n    .status-progress {\n      display: inline-block;\n      background: #3498db;\n      color: #fff;\n      font-size: 7pt;\n      padding: 2px 8px;\n      border-radius: 10px;\n      font-weight: 600;\n    }\n\n    .category-tag {\n      display: inline-block;\n      font-size: 7pt;\n      padding: 2px 8px;\n      border-radius: 3px;\n      font-weight: 600;\n    }\n\n    .category-feat { background: #e8f5e9; color: #2e7d32; }\n    .category-fix { background: #ffebee; color: #c62828; }\n    .category-refactor { background: #f3e5f5; color: #7b1fa2; }\n    .category-docs { background: #fff3e0; color: #b45100; }\n    .category-test { background: #e3f2fd; color: #1565c0; }\n    .category-chore { background: #eceff1; color: #34495e; }\n    .category-perf { background: #e0f2f1; color: #00796b; }\n    .category-style { background: #fbe9e7; color: #a04000; }\n    .category-other { background: #f5f5f5; color: #616161; }\n\n    /* ============================================\n       Progress Bar\n       ============================================ */\n    .progress-section {\n      margin: 20px 0;\n    }\n\n    .progress-item {\n      margin-bottom: 12px;\n    }\n\n    .progress-header {\n      display: flex;\n      justify-content: space-between;\n      margin-bottom: 4px;\n      font-size: 9pt;\n    }\n\n    .progress-label {\n      font-weight: 600;\n      color: #1a1a2e;\n    }\n\n    .progress-value {\n      color: #7f8c9a;\n    }\n\n    .progress-bar {\n      height: 8px;\n      background: #e8eaed;\n      border-radius: 4px;\n      overflow: hidden;\n    }\n\n    .progress-fill {\n      height: 100%;\n      background: linear-gradient(90deg, #2c3e50 0%, #3d5a73 100%);\n      border-radius: 4px;\n      transition: width 0.3s ease;\n    }\n\n    /* ============================================\n       Footer\n       ============================================ */\n    .report-footer {\n      margin-top: 32px;\n      padding-top: 16px;\n      border-top: 1px solid #e0e0e0;\n      text-align: center;\n      font-size: 8pt;\n      color: #999;\n    }\n\n    /* ============================================\n       Utilities\n       ============================================ */\n    .divider {\n      height: 1px;\n      background: #e8eaed;\n      margin: 24px 0;\n    }\n\n    .flex-between {\n      display: flex;\n      justify-content: space-between;\n      align-items: center;\n    }\n\n    .text-muted {\n      color: #7f8c9a;\n    }\n\n    .font-mono {\n      font-family: "SF Mono", "Monaco", "Menlo", monospace;\n    }\n\n    /* Let @page own print margins; screen dimensions would overflow its\n       content box and add the same margins a second time. */\n    @media print {\n      body {\n        width: auto;\n        min-height: 0;\n        margin: 0;\n        padding: 0;\n        -webkit-print-color-adjust: exact;\n        print-color-adjust: exact;\n      }\n      .page-break { page-break-before: always; }\n      .no-print { display: none; }\n    }\n  </style>\n</head>\n<body>\n\n  <!-- Header -->\n  <header class="report-header">\n    <h1>作業報告書</h1>\n    <div class="report-meta">\n      <div class="report-meta-item">\n        <span class="report-meta-label">プロジェクト:</span>\n        <span>{{PROJECT_NAME}}</span>\n      </div>\n      <div class="report-meta-item">\n        <span class="report-meta-label">報告期間:</span>\n        <span>{{START_DATE}} — {{END_DATE}}</span>\n      </div>\n      <div class="report-meta-item">\n        <span class="report-meta-label">担当者:</span>\n        <span>{{AUTHOR}}</span>\n      </div>\n    </div>\n  </header>\n\n  <!-- Executive Summary -->\n  <section>\n    <h2>Executive Summary</h2>\n    <div class="summary-grid">\n      <div class="summary-card highlight">\n        <div class="summary-value">{{TOTAL_TASKS}}</div>\n        <div class="summary-label">マージ済みPR</div>\n      </div>\n      <div class="summary-card">\n        <div class="summary-value">{{TOTAL_HOURS_RANGE}}</div>\n        <div class="summary-label">推定工数（時間）</div>\n      </div>\n      <div class="summary-card">\n        <div class="summary-value">{{TOTAL_ADDITIONS}}</div>\n        <div class="summary-label">追加行数</div>\n      </div>\n      <div class="summary-card">\n        <div class="summary-value">{{TOTAL_DELETIONS}}</div>\n        <div class="summary-label">削除行数</div>\n      </div>\n    </div>\n  </section>\n\n  <!-- Charts -->\n  <section>\n    <h2>Activity Analysis</h2>\n    <p class="text-muted">データ: {{DATA_SOURCE}}。入力 {{SOURCE_RECORDS}} 件のうち期間・著者条件に該当する {{SELECTED_RECORDS}} 件を掲載。報告基準時刻: {{REPORTING_CUTOFF}}（UTC）。</p>\n    <p class="text-muted">工数は変更行数・ファイル数に基づく参考推定です。幅は基準値の70%〜150%と仮定したもので、統計的な信頼区間、実作業時間、請求時間、生産性を示すものではありません。AI利用状況は入力データから確認できません。</p>\n    <p class="text-muted">マージ済みPRだけではプロジェクト全体の完了率は算出できません。グラフは参考推定の基準値、表は仮定の幅を示します。</p>\n    <div class="chart-container">\n      <div class="chart-box">\n        <div class="chart-title">日別の参考推定</div>\n        {{DAILY_CHART}}\n      </div>\n      <div class="chart-box">\n        <div class="chart-title">カテゴリ別の参考推定</div>\n        {{CATEGORY_CHART}}\n      </div>\n    </div>\n  </section>\n\n  <!-- Work Details -->\n  <section>\n    <h2>Work Details</h2>\n    <table>\n      <thead>\n        <tr>\n          <th style="width: 40px;">No.</th>\n          <th>タスク名</th>\n          <th style="width: 80px;" class="text-center">カテゴリ</th>\n          <th style="width: 120px;" class="text-right">参考推定の幅</th>\n          <th style="width: 80px;" class="text-center">マージ日</th>\n          <th style="width: 70px;" class="text-center">ステータス</th>\n        </tr>\n      </thead>\n      <tbody>\n{{TABLE_ROWS}}\n      </tbody>\n      <tfoot>\n        <tr style="background: #f8f9fc; font-weight: 600;">\n          <td colspan="3" class="text-right">合計</td>\n          <td class="text-right font-mono">{{TOTAL_HOURS_RANGE}}h<br><small>基準 {{TOTAL_HOURS}}h</small></td>\n          <td colspan="2"></td>\n        </tr>\n      </tfoot>\n    </table>\n  </section>\n\n  <!-- Footer -->\n  <footer class="report-footer">\n    <p>本報告書は自動生成されました | Generated automatically | {{GENERATED_DATE}}</p>\n  </footer>\n\n</body>\n</html>\n'
+
+----------------------------------------------------------------------
+Ran 576 tests in 395.119s
+
+FAILED (failures=1, errors=2)
+make: *** [Makefile:194: test] Error 1

@@ -1,0 +1,5 @@
+{
+  "exit": 0,
+  "stdout": "self-test: pass=96 fail=0 total=96 output=/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison/grader-fixtures.json\n",
+  "stderr": ""
+}

@@ -97,12 +97,46 @@ class TokenEconomyDefaults(TempDir):
 
 @unittest.skipUnless(NODE, "Node.js is required")
 class ReportCategoryChart(unittest.TestCase):
+    def assert_labeled_static_categories(self, categories, labels):
+        import datetime
+        import xml.etree.ElementTree as ET
+        stamp = datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
+        with tempfile.TemporaryDirectory() as temporary:
+            work = Path(temporary)
+            records = [dict(number=i + 1, title=f'{category}: example', author=None,
+                            createdAt=stamp, mergedAt=stamp, additions=100 * (i + 1), deletions=0,
+                            changedFiles=0, labels=[], url=f'https://github.com/example/project/pull/{i+1}')
+                       for i, category in enumerate(categories)]
+            fixture = work / 'prs.json'
+            fixture.write_text(json.dumps(records))
+            output = work / 'report.html'
+            env = dict(os.environ)
+            env.pop('NODE_OPTIONS', None)
+            run = subprocess.run([NODE, str(ROOT / 'launch/scripts/generate-report.js'),
+                                  '--repo', 'example/project', '--input', str(fixture),
+                                  '--output', str(output)], env=env, cwd=work,
+                                 text=True, capture_output=True, timeout=10)
+            self.assertEqual(run.returncode, 0, run.stderr)
+            charts = [ET.fromstring(s) for s in re.findall(r'<svg\b.*?</svg>', output.read_text(), re.DOTALL)]
+            names = re.findall(r"^\s*\w+:\s*'([^']+)'", labels, re.MULTILINE)
+            category_charts = [svg for svg in charts if all(name in ''.join(svg.itertext()) for name in names)]
+            self.assertEqual(len(category_charts), 1)
+            svg = category_charts[0]
+            bars = list(svg.iter('{http://www.w3.org/2000/svg}rect'))
+            self.assertEqual(len(bars), len(categories))
+            self.assertTrue(all(float(bar.attrib['width']) > 0 for bar in bars))
+            for name in names:
+                self.assertEqual(''.join(svg.itertext()).count(name), 1)
+
     def test_every_category_gets_a_distinct_doughnut_color(self):
         report = (ROOT / "launch/scripts/generate-report.js").read_text()
         labels = re.search(r"const categoryLabels = \{(.*?)\};", report, re.DOTALL).group(1)
         categories = re.findall(r"^\s*(\w+):", labels, re.MULTILINE)
         self.assertGreaterEqual(len(categories), 9)
         html = (ROOT / "launch/templates/client-report.html").read_text()
+        if '<canvas' not in html:
+            self.assert_labeled_static_categories(categories, labels)
+            return
         source = re.findall(r"<script>(.*?)</script>", html, re.DOTALL)[-1]
         source = re.sub(r"\{\{[A-Z_]+\}\}", "[]", source)
         harness = """
@@ -119,7 +153,13 @@ console.log(JSON.stringify(configs.map(c => c.data.datasets[0].backgroundColor))
 
     def test_chart_library_version_is_pinned(self):
         html = (ROOT / "launch/templates/client-report.html").read_text()
-        src = re.search(r'<script src="([^"]*chart\.js[^"]*)"', html).group(1)
+        dependency = re.search(r'<script src="([^"]*chart\.js[^"]*)"', html)
+        if dependency is None:
+            self.assertNotRegex(html, r'<script\b|<canvas\b|@import\b')
+            self.assertIn('{{DAILY_CHART}}', html)
+            self.assertIn('{{CATEGORY_CHART}}', html)
+            return
+        src = dependency.group(1)
         self.assertRegex(src, r"chart\.js@\d+\.\d+\.\d+")
 
 

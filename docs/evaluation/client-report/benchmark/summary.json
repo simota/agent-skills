@@ -1,0 +1,89 @@
+{
+  "groups": {
+    "compatible-1/A": {
+      "samples_seconds": [
+        0.139603185,
+        0.165374397,
+        0.134100787
+      ],
+      "median_seconds": 0.139603185,
+      "min_seconds": 0.134100787,
+      "max_seconds": 0.165374397,
+      "all_three_completed": true,
+      "all_simple_probes_passed": true
+    },
+    "compatible-1/B": {
+      "samples_seconds": [
+        0.135826563,
+        0.147421417,
+        0.179395881
+      ],
+      "median_seconds": 0.147421417,
+      "min_seconds": 0.135826563,
+      "max_seconds": 0.179395881,
+      "all_three_completed": true,
+      "all_simple_probes_passed": true
+    },
+    "compatible-500/A": {
+      "samples_seconds": [
+        0.140854699,
+        0.133494574,
+        0.148805914
+      ],
+      "median_seconds": 0.140854699,
+      "min_seconds": 0.133494574,
+      "max_seconds": 0.148805914,
+      "all_three_completed": true,
+      "all_simple_probes_passed": true
+    },
+    "compatible-500/B": {
+      "samples_seconds": [
+        0.158815556,
+        0.16433432,
+        0.154527965
+      ],
+      "median_seconds": 0.158815556,
+      "min_seconds": 0.154527965,
+      "max_seconds": 0.16433432,
+      "all_three_completed": true,
+      "all_simple_probes_passed": true
+    },
+    "offline-500/B": {
+      "samples_seconds": [
+        0.116124522,
+        0.112139945,
+        0.112545338
+      ],
+      "median_seconds": 0.112545338,
+      "min_seconds": 0.112139945,
+      "max_seconds": 0.116124522,
+      "all_three_completed": true,
+      "all_simple_probes_passed": true
+    }
+  },
+  "compatible_ratios": {
+    "compatible-1": {
+      "candidate_over_baseline_median": 1.0560032494960627,
+      "limit": 2.0,
+      "time_gate_passed": true
+    },
+    "compatible-500": {
+      "candidate_over_baseline_median": 1.1275133675164077,
+      "limit": 2.0,
+      "time_gate_passed": true
+    }
+  },
+  "offline_each_sample_limit_seconds": 2.0,
+  "offline_each_sample_within_limit": [
+    true,
+    true,
+    true
+  ],
+  "all_simple_quality_probes_passed": true,
+  "all_package_copies_unchanged": true,
+  "timing_gates_passed": true,
+  "measurement_gates_passed": true,
+  "interpretation": "Local CLI timing with a gh stub; simple probes are not the full acceptance suite.",
+  "finished_at_utc": "2026-12-05T16:25:33.515403+00:00",
+  "original_source_packages_unchanged": true
+}

@@ -1,0 +1,9 @@
+# Keep generated evidence available while focusing review on source changes.
+comparison/** linguist-generated=true
+comparison-v2/** linguist-generated=true
+comparison-v2-before-format/** linguist-generated=true
+benchmark/** linguist-generated=true
+inventory.json.gz linguist-generated=true
+results.json linguist-generated=true
+*.log linguist-generated=true
+source-history.bundle linguist-generated=true

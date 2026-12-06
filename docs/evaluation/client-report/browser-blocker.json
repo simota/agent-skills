@@ -1,0 +1,16 @@
+{
+  "command": [
+    "bash",
+    "/workspace/scratch/7d98aa18b72f/agent-skills/launch/scripts/html-to-pdf.sh",
+    "--method",
+    "chrome",
+    "--timeout",
+    "15",
+    "--verbose",
+    "/workspace/scratch/7d98aa18b72f/loading-audit/missing-chart.html",
+    "/workspace/scratch/7d98aa18b72f/loading-audit/missing-chart.pdf"
+  ],
+  "rc": 1,
+  "stdout": "Converting: /workspace/scratch/7d98aa18b72f/loading-audit/missing-chart.html\nOutput: /workspace/scratch/7d98aa18b72f/loading-audit/missing-chart.pdf\n",
+  "stderr": "Using Chrome: /usr/bin/chromium\n/usr/bin/chromium: 153: exec: /usr/lib/chromium/chromium: not found\nchrome unavailable or failed\nError: PDF conversion failed. Install Chrome, wkhtmltopdf, or Puppeteer; use --verbose for diagnostics.\n"
+}

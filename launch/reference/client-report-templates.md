@@ -17,7 +17,8 @@ Client reports may use:
 - the implemented baseline estimation from `scripts/generate-report.js`
 - optional refinement layers from `reference/effort-estimation.md`
 
-Always label the result as an estimate.
+Label the result as an estimate. The generator emits the baseline and its
+assumed 70%–150% range; the range is not a statistical confidence interval.
 
 ## Client Report Structure
 
@@ -30,8 +31,8 @@ Always label the result as an estimate.
 **Owner:** {author_name}
 
 ## Summary
-- Completed Tasks: {completed_count}
-- Estimated Hours: {total_hours}h
+- Merged PRs: {merged_count}
+- Estimated Hours: {min_hours}–{max_hours}h (baseline {total_hours}h)
 - Code Changes: +{additions} / -{deletions}
 
 ## Work Timeline
@@ -113,18 +114,42 @@ Prefer repo assets before external tools:
 | HTML -> PDF | `scripts/html-to-pdf.sh` |
 | Puppeteer fallback | `scripts/puppeteer-pdf.js` |
 
+The bundled HTML uses inline SVG and needs no JavaScript or network for its
+charts. Custom templates control their own dependencies. Resolve script paths
+from the installed skill directory; keep the working directory at the project
+when using `gh` repository autodetection.
+
 ## Command Examples
 
 ```bash
-# Weekly client report
-node scripts/generate-report.js --days 7 --output client-report-YYYY-MM-DD.html
+LAUNCH_SKILL_DIR=/path/to/installed/launch
 
-# Monthly client report for one author
-node scripts/generate-report.js --days 30 --author username --output client-report-YYYY-MM-DD.html
+# Weekly client report
+node "$LAUNCH_SKILL_DIR/scripts/generate-report.js" --days 7 --output report.html
+
+# Saved gh PR export: no gh installation, authentication or network needed
+node "$LAUNCH_SKILL_DIR/scripts/generate-report.js" --input prs.json \
+  --repo owner/repo --as-of 2026-12-05T23:59:59Z --days 30 --output report.html
 
 # Convert HTML to PDF
-./scripts/html-to-pdf.sh client-report-YYYY-MM-DD.html
+"$LAUNCH_SKILL_DIR/scripts/html-to-pdf.sh" report.html
 ```
+
+For `--input`, supply the array from `gh pr list --json
+number,title,author,createdAt,mergedAt,additions,deletions,changedFiles,labels,url`.
+`--repo` identifies its source; `--as-of` sets the UTC cutoff instant (default:
+now). The start is midnight N−1 days earlier. `--author` accepts an explicit
+login; `@me` needs live authentication. `--json` emits data without HTML.
+The report records supplied/selected counts; an export's completeness is
+unverified. Live collection rejects more than 500 matching PRs.
+
+Invalid or missing fields, duplicate numbers, unknown template placeholders
+and input/output aliases fail before publication. A failed write preserves the
+previous report. Fix the reported input or destination and rerun the same
+command; do not substitute zero for missing metrics. Output symlinks are
+rejected. Merged PRs alone do not supply a project-completion denominator.
+If cleanup fails after publication, the command reports success with a warning
+and names the temporary directory; the completed report is already available.
 
 ## Delivery Notes
 

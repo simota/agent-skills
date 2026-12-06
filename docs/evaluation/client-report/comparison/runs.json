@@ -1,0 +1,110 @@
+[
+  {
+    "exit": 1,
+    "stdout": "acceptance: pass=74 fail=3 total=77 output=/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison/00-p17-r2.json\n",
+    "stderr": "",
+    "slot": "p17",
+    "repetition": 2,
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/acceptance.py",
+      "--package",
+      "/workspace/scratch/7d98aa18b72f/test-tmp/report-comparison-3mb8xhfm/package",
+      "--output",
+      "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison/00-p17-r2.json"
+    ],
+    "elapsed_seconds": 8.166450686999724,
+    "package_unchanged": true,
+    "result_file": "00-p17-r2.json"
+  },
+  {
+    "exit": 1,
+    "stdout": "acceptance: pass=61 fail=16 total=77 output=/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison/01-p42-r1.json\n",
+    "stderr": "",
+    "slot": "p42",
+    "repetition": 1,
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/acceptance.py",
+      "--package",
+      "/workspace/scratch/7d98aa18b72f/test-tmp/report-comparison-m8ficcjj/package",
+      "--output",
+      "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison/01-p42-r1.json"
+    ],
+    "elapsed_seconds": 8.548293674999968,
+    "package_unchanged": true,
+    "result_file": "01-p42-r1.json"
+  },
+  {
+    "exit": 1,
+    "stdout": "acceptance: pass=74 fail=3 total=77 output=/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison/02-p17-r1.json\n",
+    "stderr": "",
+    "slot": "p17",
+    "repetition": 1,
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/acceptance.py",
+      "--package",
+      "/workspace/scratch/7d98aa18b72f/test-tmp/report-comparison-cu8o8owt/package",
+      "--output",
+      "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison/02-p17-r1.json"
+    ],
+    "elapsed_seconds": 8.746025805000045,
+    "package_unchanged": true,
+    "result_file": "02-p17-r1.json"
+  },
+  {
+    "exit": 1,
+    "stdout": "acceptance: pass=61 fail=16 total=77 output=/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison/03-p42-r3.json\n",
+    "stderr": "",
+    "slot": "p42",
+    "repetition": 3,
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/acceptance.py",
+      "--package",
+      "/workspace/scratch/7d98aa18b72f/test-tmp/report-comparison-90rzvjpu/package",
+      "--output",
+      "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison/03-p42-r3.json"
+    ],
+    "elapsed_seconds": 7.697336114999871,
+    "package_unchanged": true,
+    "result_file": "03-p42-r3.json"
+  },
+  {
+    "exit": 1,
+    "stdout": "acceptance: pass=74 fail=3 total=77 output=/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison/04-p17-r3.json\n",
+    "stderr": "",
+    "slot": "p17",
+    "repetition": 3,
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/acceptance.py",
+      "--package",
+      "/workspace/scratch/7d98aa18b72f/test-tmp/report-comparison-pauzav0m/package",
+      "--output",
+      "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison/04-p17-r3.json"
+    ],
+    "elapsed_seconds": 9.224621757000023,
+    "package_unchanged": true,
+    "result_file": "04-p17-r3.json"
+  },
+  {
+    "exit": 1,
+    "stdout": "acceptance: pass=61 fail=16 total=77 output=/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison/05-p42-r2.json\n",
+    "stderr": "",
+    "slot": "p42",
+    "repetition": 2,
+    "command": [
+      "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/acceptance.py",
+      "--package",
+      "/workspace/scratch/7d98aa18b72f/test-tmp/report-comparison-jnk3xdp4/package",
+      "--output",
+      "/workspace/scratch/7d98aa18b72f/agent-skills/docs/evaluation/client-report/comparison/05-p42-r2.json"
+    ],
+    "elapsed_seconds": 7.3642069570000785,
+    "package_unchanged": true,
+    "result_file": "05-p42-r2.json"
+  }
+]

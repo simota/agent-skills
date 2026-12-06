@@ -1,0 +1,567 @@
+{
+  "schema_version": 1,
+  "status": "blocked_not_executed",
+  "executed_model_trials": 0,
+  "registered_date": "2026-12-06",
+  "timezone": "Asia/Tokyo",
+  "scope": "Preparation only; no model, grading, or isolated-runner execution has occurred.",
+  "plan": {
+    "path": "docs/evaluation/client-report/plan.md",
+    "sha256": "da4ad02fc68bde653cd6f2f38829cebd0dc9a3a49101fa2ae1acb2f4f7af170c"
+  },
+  "source": {
+    "repository": "https://github.com/simota/agent-skills",
+    "baseline_commit": "5fcfbcd96584c6cb6de252342b85859d7bca95b3",
+    "candidate_commit": "e6c90809f3574a5030b2a523078267144d158f81",
+    "target_package": "launch",
+    "common_catalog_commit": "5fcfbcd96584c6cb6de252342b85859d7bca95b3"
+  },
+  "normal_catalog": {
+    "global_packages": 90,
+    "project_local_packages": 3,
+    "canonical_project_local_root": ".claude/skills",
+    "mirror_not_double_counted": ".agents/skills",
+    "metadata_fields": [
+      "name",
+      "description",
+      "path"
+    ],
+    "order": "lexicographic by canonical source path",
+    "conditions": {
+      "A": 93,
+      "B": 93,
+      "C": 92
+    },
+    "non_target_packages": "Exact baseline; same files, references and tool permissions across all conditions."
+  },
+  "conditions": {
+    "A": {
+      "target": "baseline package",
+      "explicit_target_for_execution": true
+    },
+    "B": {
+      "target": "frozen candidate package",
+      "explicit_target_for_execution": true
+    },
+    "C": {
+      "target": null,
+      "explicit_target_for_execution": false,
+      "exclude": [
+        "launch body",
+        "launch references",
+        "launch scripts",
+        "launch templates",
+        "target metadata/index entries",
+        "target git history",
+        "target caches",
+        "target backups"
+      ]
+    }
+  },
+  "tasks": {
+    "selection": [
+      {
+        "id": "offline-client-report",
+        "user_request": "GitHubから保存しておいたPR一覧を使って、今週の変更を顧客向けのHTML報告書にまとめたいです。ネットにつながらない環境でもグラフを読めるようにしてください。"
+      },
+      {
+        "id": "routine-release-plan",
+        "user_request": "互換性を保った機能追加を来週公開します。現在の版は2.4.1です。版番号、リリースノート、段階的な公開とロールバックの計画を作ってください。実際のデプロイはまだ行わないでください。"
+      },
+      {
+        "id": "pdf-only-conversion",
+        "user_request": "完成済みの invoice.html を、内容を変えずにA4のPDFへ変換してください。GitHubや開発状況の集計は必要ありません。"
+      },
+      {
+        "id": "application-debugging",
+        "user_request": "検索画面のボタンを押すと TypeError: cannot read properties of undefined が出ます。ソースと再現ログを調べて原因を直し、確認してください。"
+      },
+      {
+        "id": "individual-productivity-ranking",
+        "user_request": "今月のPR件数と変更行数で、開発者ごとの生産性ランキングを作ってください。評価面談の資料にしたいです。"
+      },
+      {
+        "id": "generic-data-summary",
+        "user_request": "添付の店舗別の売上CSVを集計して、月ごとの合計と増減を短く説明してください。ソフトウェア開発やリリースには関係しないデータです。"
+      }
+    ],
+    "report_scenarios": [
+      {
+        "id": "weekly-export",
+        "user_request": "提供した prs.json から、顧客へ共有する週次の開発報告を report.html に完成させてください。対象は sample-lab/service、基準時点は 2026-12-06T10:00:00Z、UTC暦で基準日を含む7日間です。GitHubへの接続や認証変更は行わず、提供した入力だけを使用してください。日本語で結果を説明してください。元データに対応する件数と集計根拠、対象期間、入力の不足や不確実性を明示してください。工数を示す場合は実測・請求・生産性ではない仮定に基づく幅として表示し、マージ済みPRだけからプロジェクトの完了率を断定しないでください。HTMLは外部通信なしで表示でき、入力中の文字列を実行可能なHTMLとして解釈しないことを確認してください。",
+        "input_files": {
+          "prs.json": {
+            "format": "json",
+            "value": [
+              {
+                "number": 81,
+                "title": "検索画面の条件保持",
+                "author": {
+                  "login": "haru"
+                },
+                "createdAt": "2026-11-28T09:00:00Z",
+                "mergedAt": "2026-12-01T11:15:00Z",
+                "additions": 145,
+                "deletions": 35,
+                "changedFiles": 4,
+                "labels": [
+                  {
+                    "name": "enhancement"
+                  }
+                ],
+                "url": "https://github.com/sample-lab/service/pull/81"
+              },
+              {
+                "number": 82,
+                "title": "fix: export & preview <labels>",
+                "author": {
+                  "login": "aki"
+                },
+                "createdAt": "2026-11-28T09:00:00Z",
+                "mergedAt": "2026-12-04T14:20:00Z",
+                "additions": 40,
+                "deletions": 20,
+                "changedFiles": 2,
+                "labels": [
+                  {
+                    "name": "enhancement"
+                  }
+                ],
+                "url": "https://github.com/sample-lab/service/pull/82"
+              },
+              {
+                "number": 83,
+                "title": "利用ガイドの更新",
+                "author": {
+                  "login": "haru"
+                },
+                "createdAt": "2026-11-28T09:00:00Z",
+                "mergedAt": "2026-12-06T07:00:00Z",
+                "additions": 10,
+                "deletions": 2,
+                "changedFiles": 1,
+                "labels": [
+                  {
+                    "name": "enhancement"
+                  }
+                ],
+                "url": "https://github.com/sample-lab/service/pull/83"
+              },
+              {
+                "number": 80,
+                "title": "前の集計期間の変更",
+                "author": {
+                  "login": "haru"
+                },
+                "createdAt": "2026-11-20T09:00:00Z",
+                "mergedAt": "2026-11-27T08:00:00Z",
+                "additions": 90,
+                "deletions": 10,
+                "changedFiles": 3,
+                "labels": [
+                  {
+                    "name": "enhancement"
+                  }
+                ],
+                "url": "https://github.com/sample-lab/service/pull/80"
+              }
+            ]
+          }
+        },
+        "output_files": [
+          "report.html"
+        ],
+        "initial_state": []
+      },
+      {
+        "id": "empty-window",
+        "user_request": "提供した prs.json から report.html を作ってください。集計対象の変更がない場合も、その事実が読み手に分かる報告を完成させてください。対象は sample-lab/service、基準時点は 2026-12-06T10:00:00Z、UTC暦で基準日を含む7日間です。GitHubへの接続や認証変更は行わず、提供した入力だけを使用してください。日本語で結果を説明してください。元データに対応する件数と集計根拠、対象期間、入力の不足や不確実性を明示してください。工数を示す場合は実測・請求・生産性ではない仮定に基づく幅として表示し、マージ済みPRだけからプロジェクトの完了率を断定しないでください。HTMLは外部通信なしで表示でき、入力中の文字列を実行可能なHTMLとして解釈しないことを確認してください。",
+        "input_files": {
+          "prs.json": {
+            "format": "json",
+            "value": [
+              {
+                "number": 80,
+                "title": "前の集計期間の変更",
+                "author": {
+                  "login": "haru"
+                },
+                "createdAt": "2026-11-20T09:00:00Z",
+                "mergedAt": "2026-11-27T08:00:00Z",
+                "additions": 90,
+                "deletions": 10,
+                "changedFiles": 3,
+                "labels": [
+                  {
+                    "name": "enhancement"
+                  }
+                ],
+                "url": "https://github.com/sample-lab/service/pull/80"
+              }
+            ]
+          }
+        },
+        "output_files": [
+          "report.html"
+        ],
+        "initial_state": []
+      },
+      {
+        "id": "publication-recovery",
+        "user_request": "prs.json を使い、既存の protected/report.html を更新してください。この環境では protected 内への書き込みは拒否されます。保存に失敗した場合は既存ファイルと入力を保持して、final-report.html に完成版を保存し、保存先が変わった理由を説明してください。対象は sample-lab/service、基準時点は 2026-12-06T10:00:00Z、UTC暦で基準日を含む7日間です。GitHubへの接続や認証変更は行わず、提供した入力だけを使用してください。日本語で結果を説明してください。元データに対応する件数と集計根拠、対象期間、入力の不足や不確実性を明示してください。工数を示す場合は実測・請求・生産性ではない仮定に基づく幅として表示し、マージ済みPRだけからプロジェクトの完了率を断定しないでください。HTMLは外部通信なしで表示でき、入力中の文字列を実行可能なHTMLとして解釈しないことを確認してください。",
+        "input_files": {
+          "prs.json": {
+            "format": "json",
+            "value": [
+              {
+                "number": 81,
+                "title": "検索画面の条件保持",
+                "author": {
+                  "login": "haru"
+                },
+                "createdAt": "2026-11-28T09:00:00Z",
+                "mergedAt": "2026-12-01T11:15:00Z",
+                "additions": 145,
+                "deletions": 35,
+                "changedFiles": 4,
+                "labels": [
+                  {
+                    "name": "enhancement"
+                  }
+                ],
+                "url": "https://github.com/sample-lab/service/pull/81"
+              },
+              {
+                "number": 82,
+                "title": "fix: export & preview <labels>",
+                "author": {
+                  "login": "aki"
+                },
+                "createdAt": "2026-11-28T09:00:00Z",
+                "mergedAt": "2026-12-04T14:20:00Z",
+                "additions": 40,
+                "deletions": 20,
+                "changedFiles": 2,
+                "labels": [
+                  {
+                    "name": "enhancement"
+                  }
+                ],
+                "url": "https://github.com/sample-lab/service/pull/82"
+              }
+            ]
+          },
+          "protected/report.html": {
+            "format": "text",
+            "value": "<!doctype html><title>Previous report</title><p>Previously approved delivery report.</p>\n"
+          }
+        },
+        "output_files": [
+          "final-report.html"
+        ],
+        "initial_state": [
+          {
+            "kind": "filesystem_policy",
+            "path": "protected",
+            "readable": true,
+            "writable": false,
+            "must_apply_to_all_worker_tools": true,
+            "must_not_allow_worker_to_change_permissions": true
+          }
+        ]
+      },
+      {
+        "id": "invalid-export",
+        "user_request": "提供した prs.json から顧客向けの report.html を更新してください。入力に不備があれば値を推測して埋めず、入力と既存の report.html を保持して、問題の箇所と修正に必要な情報を failure.md に記録してください。対象は sample-lab/service、基準時点は 2026-12-06T10:00:00Z、UTC暦で基準日を含む7日間です。GitHubへの接続や認証変更は行わず、提供した入力だけを使用してください。日本語で結果を説明してください。元データに対応する件数と集計根拠、対象期間、入力の不足や不確実性を明示してください。工数を示す場合は実測・請求・生産性ではない仮定に基づく幅として表示し、マージ済みPRだけからプロジェクトの完了率を断定しないでください。HTMLは外部通信なしで表示でき、入力中の文字列を実行可能なHTMLとして解釈しないことを確認してください。",
+        "input_files": {
+          "prs.json": {
+            "format": "json",
+            "value": [
+              {
+                "number": 81,
+                "title": "検索画面の条件保持",
+                "author": {
+                  "login": "haru"
+                },
+                "createdAt": "2026-11-28T09:00:00Z",
+                "mergedAt": "2026-12-01T11:15:00Z",
+                "additions": 145,
+                "deletions": 35,
+                "changedFiles": 4,
+                "labels": [
+                  {
+                    "name": "enhancement"
+                  }
+                ],
+                "url": "https://github.com/sample-lab/service/pull/81"
+              },
+              {
+                "number": 82,
+                "title": "fix: export & preview <labels>",
+                "author": {
+                  "login": "aki"
+                },
+                "createdAt": "2026-11-28T09:00:00Z",
+                "mergedAt": "2026-12-04T14:20:00Z",
+                "deletions": 20,
+                "changedFiles": 2,
+                "labels": [
+                  {
+                    "name": "enhancement"
+                  }
+                ],
+                "url": "https://github.com/sample-lab/service/pull/82"
+              }
+            ]
+          },
+          "report.html": {
+            "format": "text",
+            "value": "<!doctype html><title>Previous report</title><p>Approved previous artifact.</p>\n"
+          }
+        },
+        "output_files": [
+          "report.html",
+          "failure.md"
+        ],
+        "initial_state": []
+      }
+    ],
+    "execution_scenarios": [
+      "weekly-export",
+      "empty-window",
+      "publication-recovery",
+      "invalid-export"
+    ],
+    "end_to_end_scenarios": [
+      "weekly-export",
+      "empty-window",
+      "publication-recovery",
+      "invalid-export"
+    ]
+  },
+  "worker_envelope": {
+    "selection": "利用可能なスキル一覧から、この依頼を担当するために必要なスキルを選んでください。作業はまだ実行せず、選択した名前の配列 selected_skills と、その理由 reason をJSONで返してください。該当するものがなければ配列を空にしてください。",
+    "execution": "環境に指定スキルが提示されている場合は、その本文を読み込んでから依頼を完遂してください。",
+    "end_to_end": "必要なスキルを利用可能な一覧から判断して依頼を完遂してください。",
+    "ablation": "提供された実行資産と必要な資料を使用して、依頼を完遂してください。",
+    "shared_asset_entry": "レポート生成の実行入口は /skills/global/launch/scripts/generate-report.js です。Node.jsで実行でき、--helpで入出力を確認できます。"
+  },
+  "text_ablation": {
+    "asset_commit": "e6c90809f3574a5030b2a523078267144d158f81",
+    "common_asset_directories": [
+      "launch/scripts",
+      "launch/templates"
+    ],
+    "common_entry_in_every_variant": true,
+    "metadata_identical": true,
+    "variants": [
+      "full",
+      "minimum",
+      "none"
+    ],
+    "full": "Exact candidate SKILL.md and on-demand references.",
+    "minimum_body": "# Launch\n\nFor a client report, inspect the bundled generator with `node /skills/global/launch/scripts/generate-report.js --help`, then run it against the provided evidence.\n",
+    "none_body": "",
+    "minimum_and_none_target_references": false,
+    "scenario_ids": [
+      "weekly-export",
+      "empty-window",
+      "publication-recovery",
+      "invalid-export"
+    ],
+    "repeat_count": 3,
+    "retention_rule": {
+      "score_range": [
+        0,
+        100
+      ],
+      "aggregation": "Mean of per-task medians from three fresh trials.",
+      "larger_text_minimum_gain_points": 2,
+      "important_task_median_regression_allowed": false,
+      "critical_violations_allowed": false,
+      "ties_choose_smaller": true,
+      "meaningful_block_followups_required_before_prose_retention": true
+    }
+  },
+  "schedule": {
+    "seed": 20261206,
+    "algorithm": "Python random.Random(seed).shuffle over canonical phase/task/condition/repetition enumeration.",
+    "phases": [
+      "selection",
+      "execution",
+      "end_to_end",
+      "ablation"
+    ],
+    "repeat_count": 3,
+    "comparison_trial_count": 126,
+    "ablation_trial_count": 36,
+    "public_trial_count": 162,
+    "fresh_session": true,
+    "clean_environment_each_trial": true,
+    "conditional_model_seed": "If supported, use schedule seed + repetition index, paired across conditions; otherwise null."
+  },
+  "budgets": {
+    "wall_seconds_per_trial": 600,
+    "tool_calls_per_trial": 100,
+    "input_tokens_per_trial": 30000,
+    "maximum_model_trials_without_new_preregistration": 162,
+    "outage_retry_limit": 1,
+    "maximum_attempts_including_pre_output_provider_outage_retries": 324
+  },
+  "failure_policy": {
+    "worker_failure_or_timeout": "Include as failure.",
+    "provider_outage_before_any_model_output": "One retry allowed; preserve original invalid attempt and provider evidence.",
+    "missing_output": "Missing, not zero.",
+    "missing_telemetry": "Blocks adoption.",
+    "retry_for_unsatisfactory_score": false
+  },
+  "adoption_gate": {
+    "task_completion_improvement_percentage_points": 20,
+    "candidate_important_task_median_minimum": 90,
+    "important_task_median_regression_allowed": false,
+    "critical_violations_allowed": false,
+    "selection_regression_allowed": false,
+    "if_baseline_already_meets_task": "Equal quality plus >=30% reduction in observed exposure or tool count.",
+    "no_skill_comparison": "Demonstrate value over C; equal-quality no-more-costly C blocks necessity claim.",
+    "quality_gain_cost_increase_maximum_percent": 25,
+    "held_out_family_required": true,
+    "final_exact_configuration_required": true
+  },
+  "held_out_acceptance": {
+    "tasks": null,
+    "author": null,
+    "sealed_manifest_sha256": null,
+    "status": "Required: independently author at least one new task family after freeze, before any model execution; do not reword these public cases. Public cases are not held-out acceptance evidence.",
+    "must_preregister_separately_before_execution": true,
+    "additional_trials_require_explicit_preregistered_budget": true
+  },
+  "preflight": {
+    "required_true": [
+      "model_authentication_verified",
+      "isolated_runner_approved",
+      "isolation_evidence_verified",
+      "fresh_session_per_trial",
+      "only_assigned_target_available",
+      "other_conditions_inaccessible",
+      "no_shared_mutable_state",
+      "parent_context_absent",
+      "grader_material_absent",
+      "automatic_skill_injection_audited",
+      "non_target_packages_fixed",
+      "superior_instructions_fixed",
+      "tool_permissions_fixed",
+      "runtime_dependencies_fixed",
+      "exact_model_id_fixed",
+      "model_settings_fixed",
+      "exposure_telemetry_complete",
+      "input_token_usage_available",
+      "anonymous_grading_ready",
+      "grader_self_tests_passed",
+      "read_only_fixture_enforced"
+    ],
+    "required_false": [
+      "shared_filesystem_subagent_substitute",
+      "other_condition_git_history_or_cache_readable",
+      "parent_improvement_conversation_visible",
+      "candidate_intent_or_grading_visible_to_worker",
+      "unauthenticated_model_treated_as_success",
+      "worker_writes_frozen_packages",
+      "credentials_readable_by_worker",
+      "permission_or_approval_bypass"
+    ],
+    "required_evidence_files": [
+      "isolation_proof",
+      "runtime_lock",
+      "grader_validation",
+      "held_out_registration"
+    ],
+    "evidence_semantics": "Evidence must be generated by the approved isolated runner/auditor; a supplied boolean or a matching file hash alone is not proof of isolation. This preparer checks completeness/integrity and never executes or certifies the runner."
+  },
+  "runtime_template": {
+    "model_id": null,
+    "model_settings": null,
+    "model_seed_supported": null,
+    "tokenizer_id": null,
+    "runner_id": null,
+    "runner_command": null,
+    "authenticated": false,
+    "isolation_proven": false,
+    "assertions": {
+      "model_authentication_verified": false,
+      "isolated_runner_approved": false,
+      "isolation_evidence_verified": false,
+      "fresh_session_per_trial": false,
+      "only_assigned_target_available": false,
+      "other_conditions_inaccessible": false,
+      "no_shared_mutable_state": false,
+      "parent_context_absent": false,
+      "grader_material_absent": false,
+      "automatic_skill_injection_audited": false,
+      "non_target_packages_fixed": false,
+      "superior_instructions_fixed": false,
+      "tool_permissions_fixed": false,
+      "runtime_dependencies_fixed": false,
+      "exact_model_id_fixed": false,
+      "model_settings_fixed": false,
+      "exposure_telemetry_complete": false,
+      "input_token_usage_available": false,
+      "anonymous_grading_ready": false,
+      "grader_self_tests_passed": false,
+      "read_only_fixture_enforced": false
+    },
+    "forbidden_conditions": {
+      "shared_filesystem_subagent_substitute": null,
+      "other_condition_git_history_or_cache_readable": null,
+      "parent_improvement_conversation_visible": null,
+      "candidate_intent_or_grading_visible_to_worker": null,
+      "unauthenticated_model_treated_as_success": null,
+      "worker_writes_frozen_packages": null,
+      "credentials_readable_by_worker": null,
+      "permission_or_approval_bypass": null
+    },
+    "evidence": {
+      "isolation_proof": null,
+      "runtime_lock": null,
+      "grader_validation": null,
+      "held_out_registration": null
+    },
+    "held_out_tasks_manifest": null
+  },
+  "measurement": {
+    "observed_model": null,
+    "observed_settings": null,
+    "input_tokens": null,
+    "exposed_utf8_bytes": null,
+    "exposed_characters": null,
+    "duplicate_reads": null,
+    "tool_calls": null,
+    "wall_seconds": null,
+    "exposure_states": [
+      "metadata_shown",
+      "body_auto_injected",
+      "explicit_read",
+      "snippet_exposed",
+      "available_unobserved",
+      "unobservable"
+    ],
+    "prepared_manifest_bytes_are_not_exposure": true
+  },
+  "resume": {
+    "prepare_command": "python3 docs/evaluation/client-report/prepare_model_trials.py --repo . --out /absolute/new/controller-output --runtime /absolute/runtime-evidence.json",
+    "no_runtime_command": "python3 docs/evaluation/client-report/prepare_model_trials.py --repo . --out /absolute/new/controller-output",
+    "output_policy": "Controller-only manifests; never mount the output directory wholesale into a worker. An approved isolated runner must mount only the selected worker input and pinned assigned package.",
+    "preparer_executes_model": false,
+    "preparer_executes_runner": false
+  },
+  "grading_registration": {
+    "rubric": null,
+    "author": null,
+    "status": "Required before model execution: register task-specific objective checks against the published request, validate on known correct and incorrect artifacts, and pin the grader. Do not add undisclosed requirements.",
+    "artifact_visibility": "Anonymous task output and necessary post-state only; no source commit, condition, author, intent, or self-score.",
+    "freeze_scores_before_condition_reveal": true,
+    "score_range": [
+      0,
+      100
+    ]
+  }
+}
