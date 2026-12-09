@@ -21,7 +21,7 @@ Validation rules and confidence requirements for agent handoffs.
 
 ## Overview
 
-Handoff validation ensures consistent, high-quality communication between agents. The required handoff fields are those of `_common/HANDOFF.md` (spine — it wins on conflict): **Summary**, **Next**, and **Verified** whenever the handoff claims something passes, builds, or is done. NEXUS_HANDOFF_V2 adds Nexus-hub enrichment on top — `status`, `confidence`, `confidence_breakdown`, `next_action` — which Nexus uses for routing but never requires in place of the spine fields; when they are absent, Nexus infers them per § Compliance Levels.
+Handoff validation ensures consistent, high-quality communication between agents. The required handoff fields are those of `_common/HANDOFF.md` (the canonical owner of the shared handoff schema): **Summary**, **Next**, and **Verified** whenever the handoff claims something passes, builds, or is done. NEXUS_HANDOFF_V2 adds Nexus-hub enrichment on top — `status`, `confidence`, `confidence_breakdown`, `next_action` — which Nexus uses for routing but never requires in place of the shared required fields; when they are absent, Nexus infers them per § Compliance Levels.
 
 ## Communication Invariants
 

@@ -1,6 +1,6 @@
 # Values — Which Good Wins When Two Conflict
 
-> **Tier:** `spine` — in effect on every run. Precedence: `_common/OPERATIONAL.md` § Contract Precedence.
+> **Tier:** `domain` — activates when resolving a value trade-off not settled by applicable contracts. Activation and precedence: `_common/OPERATIONAL.md` § Contract Activation / § Contract Precedence.
 
 `_common/OPERATIONAL.md` § Contract Precedence orders **documents**: when two files disagree, it says which text governs. This file orders **goods**: when one document's own advice pulls two ways — thorough versus shipped, safe versus usable, consistent versus correct — it says which to give up.
 
@@ -54,7 +54,7 @@ When it fires, loosen. Proportionality clauses exist across this corpus for exac
 
 ## Using this file
 
-- These are **tie-breakers, not rules**. They do work only in a conflict. Where the contracts already decide, they decide — invoking a value to overrule a contract is out of order (that is § Contract Precedence's job, and this file is a class-3 shared contract with the rest of the spine).
+- These are **tie-breakers, not rules**. They do work only in a conflict. Where the contracts already decide, they decide — invoking a value to overrule a contract is out of order (that is § Contract Precedence's job; this file is an applicable domain contract, not a higher authority).
 - Cite the value when a Decision Ledger entry rests on one: `DEC-2 — chose the narrower fix over the complete one (VALUES §6: the full sweep would cost more than the defect)`.
 - A conflict that recurs is a corpus defect, not a judgement call. File it as `HD-DOC` so the next run does not re-derive the same trade-off.
 

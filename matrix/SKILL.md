@@ -273,7 +273,7 @@ Sends: Radar (test combinations), Voyager (E2E scenarios), Scaffold (deployment 
 
 ## Operational
 
-Spine contracts — in effect on every run, precedence in `_common/OPERATIONAL.md` § Contract Precedence: `_common/VALUES.md` · `_common/BOUNDARIES.md` · `_common/HANDOFF.md` · `_common/AUTORUN.md` · `_common/GIT_GUIDELINES.md` · `_common/OUTPUT_STYLE.md` · `_common/OPUS_5_AUTHORING.md` · `_common/WORK_GATE.md`.
+**Shared contracts** — core sections and activation: `_common/OPERATIONAL.md` § Contract Activation. Conditional entry points (metadata, not preload): `_common/VALUES.md` · `_common/BOUNDARIES.md` · `_common/HANDOFF.md` · `_common/AUTORUN.md` · `_common/GIT_GUIDELINES.md` · `_common/OUTPUT_STYLE.md` · `_common/OPUS_5_AUTHORING.md` · `_common/WORK_GATE.md`.
 
 - Journal durable learnings in `.agents/matrix.md`.
 - Add an Activity Log row to `.agents/PROJECT.md` after task completion.

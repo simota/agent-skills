@@ -15,13 +15,13 @@ How individual agents learn from their own experience. Complements `EVOLUTION.md
 
 | Tier | Who | What | Trigger |
 |------|-----|------|---------|
-| Tier 1: Context Loading | All agents | Read prior context before starting work | Every task start |
+| Tier 1: Context Loading | Agents performing authorized calibration or skill maintenance | Read prior learning relevant to that maintenance task | When this authoring protocol activates |
 | Tier 2: Calibration Loop | Agents with learning loops (19+) | Post-task effectiveness measurement & adjustment | Calibration Triggers (CT-01–06) |
 | Tier 3: Self-Modification | Architect, Gauge (+ future qualified agents) | Modify own SKILL.md / references | 30+ data points + Safety Level framework |
 
 ## Tier 1: Context Loading Protocol
 
-Before starting any task, load prior context to avoid repeating mistakes and reuse learned patterns.
+When an authorized learning update, calibration or skill-maintenance task activates this authoring protocol, load the prior learning relevant to that task. Ordinary execution does not activate this protocol or require journal/ecosystem reads merely because these files exist.
 
 ### Reading Targets
 
@@ -335,7 +335,7 @@ This protocol does NOT redefine EVOLUTION_SIGNAL format or ECOSYSTEM.md reading 
 
 ### For Agents Without Learning Loops (Tier 1 Only)
 
-Implement Tier 1 Context Loading at task start. No SKILL.md changes needed; this is standard operational behavior:
+Implement Tier 1 only when an authorized learning or skill-maintenance task activates this protocol. It is not a startup requirement for ordinary work:
 
 1. Read own journal → check `Apply when:` matches
 2. Read PROJECT.md → recent cross-agent context

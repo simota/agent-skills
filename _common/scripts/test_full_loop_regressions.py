@@ -31,6 +31,10 @@ class FullLoopRegressions(unittest.TestCase):
         (self.loop / "run-loop.sh").write_text(template("run-loop.sh"))
         (self.repo / ".gitignore").write_text(".loop/\n")
         (self.repo / "source.py").write_text("value = 1\n")
+        # These cases exercise branch/state/signal mechanics; their fixture oracle
+        # checks the source artifact instead of relying on the old SKIP -> DONE path.
+        (self.loop / "verify.sh").write_text(
+            "#!/bin/bash\ntest -s " + shlex.quote(str(self.repo / "source.py")) + "\n")
         (self.repo / "user.txt").write_text("baseline\n")
         (self.repo / "nested").mkdir()
         (self.repo / "nested/local.py").write_text("value = 1\n")
@@ -854,7 +858,7 @@ class FullLoopRegressions(unittest.TestCase):
         self.assertEqual(self.git("rev-parse", "main"), main_head)
         self.assertFalse((self.loop / ".squash-pending").exists())
 
-    def test_signal_during_the_squash_keeps_done_and_waits_for_a_human(self):
+    def test_signal_during_the_squash_keeps_blocked_and_waits_for_a_human(self):
         slow = Path(self.temp.name) / "slow-bin"
         slow.mkdir()
         started = slow / "started"
@@ -872,13 +876,25 @@ class FullLoopRegressions(unittest.TestCase):
         self.assertTrue(started.exists(), "the squash never reached its message engine")
         runner.send_signal(signal.SIGTERM)
         output = runner.communicate(timeout=20)[0]
-        self.assertEqual(self.state()["LAST_STATUS"], "DONE", output)
+        self.assertEqual(self.state()["LAST_STATUS"], "BLOCKED", output)
         self.assertTrue((self.loop / ".squash-pending").exists(), output)
         self.assertNotIn("INTERRUPTED", (self.loop / "progress.md").read_text())
         result = self.run_loop('touch "$LOOP_DIR/unexpected-execution"\n',
                                BRANCH_ISOLATION="true", SQUASH_ON_DONE="true", MAX_ITERATIONS="3")
         self.assertIn("[BRANCH:PENDING]", result.stdout)
         self.assertFalse((self.loop / "unexpected-execution").exists())
+
+    def test_signal_during_final_verification_never_leaves_done(self):
+        started = self.loop / "final-verify-started"
+        (self.loop / "verify.sh").write_text(
+            '#!/bin/bash\ncase "$(git branch --show-current)" in\n'
+            f'  loop/summary-*) touch "{started}"; sleep 30;;\n'
+            'esac\ntest -s source.py\n')
+        output = self.signal_once(started, self.loop_env(
+            'echo "value = 2" > source.py\ntouch "$LOOP_DIR/done.md"\n',
+            BRANCH_ISOLATION="true", SQUASH_ON_DONE="true", KILL_GRACE="0"))
+        self.assertEqual(self.state()["LAST_STATUS"], "BLOCKED", output)
+        self.assertNotIn("NEXUS_LOOP_STATUS: DONE", output)
 
     def test_signal_after_the_done_checkpoint_keeps_done(self):
         # notify.sh runs after DONE is saved; a signal while it runs must not turn the

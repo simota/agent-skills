@@ -68,6 +68,6 @@ Apply relevant checks and report their evidence. A tally such as “7/9” is no
 
 ## How to Reference This File
 
-Reference C identifiers from a Compatibility section only when the skill actually delegates or generates a Codex runner. Shared behavior remains in the spine; vendor facts remain in `_common/CLI_COMPATIBILITY.md`.
+Reference C identifiers from a Compatibility section only when the skill actually delegates or generates a Codex runner. Core behavior remains in `_common/OPERATIONAL.md` and task-applicable shared contracts; vendor facts remain in `_common/CLI_COMPATIBILITY.md`.
 
 **Lifecycle:** failure: Claude-specific tools or stale model/approval mandates leak into Codex execution; effect: evidence-based interface adaptation without relaxing boundaries; owner: compatibility maintainers; removal: when a tested shared runtime adapter supplies all C1–C9 guarantees and consumers migrate together.

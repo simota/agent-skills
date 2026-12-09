@@ -29,7 +29,7 @@ Contract version: `1.2.0`
   - decision: `CONTINUE` or `DONE`
 - `done.md` must include:
   - completion timestamp
-  - acceptance checklist with evidence (verify `PASS`/`SKIP` **and** placeholder-clean changed source — verify alone is not DONE evidence; AP-12)
+  - acceptance checklist with evidence (a current verify `PASS` **and** placeholder-clean changed source — `SKIP` is `UNVERIFIED` and never permits `DONE`; verify alone is not DONE evidence; AP-12)
   - rollback note
 
 ### Contract Validation Gates
@@ -83,15 +83,54 @@ Companion loop artifacts (not in `state.env`, but part of the resumable contract
 | `.pin-violation` | written by the runner (after the executor has exited) when a pin or `goal.md` check fails, on every exit the runner handles (verification gate, `TOOL_FAILURE`, timeout, circuit, and every catchable signal whose default action ends the runner; not `SIGKILL`, nor a process that escaped the executor's process group); while present, the runner refuses to start instead of re-taking missing pins from the tampered state (AP-13 / AP-16 / AP-20) | runner writes; cleared only by `recover.sh --repin-goal` |
 | `dirty-start-paths.nul` | pre-existing dirty paths excluded from auto-commit; taken at loop start, kept across resumes and extended on resume with paths a human dirtied while the loop was stopped, removed at `DONE` | runner only |
 | `loop-dirty-paths.nul` | paths the loop itself left uncommitted when it stopped (BLOCKED / interrupted, or an auto-commit a pre-commit hook rejected, which stops `BLOCKED`); on resume these stay auto-commit candidates while other newly dirty paths join the baseline; removed at `DONE` | runner only |
-| `.squash-pending` | summary + iteration branch of a failed squash (conflict, rejected summary commit, stash restore) or of one a signal interrupted — a signal after the loop never rewrites the DONE checkpoint; reruns stop `[BRANCH:PENDING]` until the human deletes the iteration branch (resolved) or the summary branch (retry) | runner writes; human resolves |
+| `.squash-pending` | summary + iteration branch of a failed squash (conflict, rejected summary commit, stash restore) or of one a signal interrupted; finalization first saves `BLOCKED`, and reruns stop `[BRANCH:PENDING]` until the human deletes the iteration branch (resolved) or the summary branch (retry), then re-check the completion claim | runner writes; human resolves |
 | `.cost-usd` | append-only per-iteration USD floats; runner sums them to enforce `USD_PER_RUN_CAP` / `USD_PER_ITER_CAP` | executor appends; runner reads |
 | `.action-sig.log` | per-iteration change signature; `CONVERGENCE_WINDOW` identical lines → `CONVERGENCE_STALL` | runner only |
 | `state.env.sha256` | atomic-write integrity guard for `state.env` | runner only |
+| `verification/<phase>-<iteration>.<unique>/` | complete `stdout.log`, `stderr.log` and `result.json` for each verification invocation, including `DONE` resume; missing verifier is recorded as `SKIP`, with no exit code | runner only |
 
 Recovery priority:
 1. `progress.md` timeline
 2. `runner.log` status stamps
 3. `state.env`
+
+### Verification Policy Upgrade
+
+Earlier generated runners tolerated `SKIP` with `DONE`. The current templates
+require an actual verifier `PASS` for both a new completion and a saved `DONE`
+checkpoint. Regenerate the scripts to apply this stricter policy; checkpoint
+fields, CLI inputs and footer status tokens are unchanged. A missing verifier
+remains `SKIP`/`UNVERIFIED`, so the loop continues; a rejected `DONE` checkpoint
+past `MAX_ITERATIONS` becomes `BLOCKED`. Existing checks are always rerun on
+resume: a previous success or `done.md` alone does not certify the current files.
+
+Supply acceptance checks before starting a new loop. For an existing loop,
+review the intended verification baseline before using `recover.sh --repin-goal`
+to accept an added or revised verifier. Do not generate an unconditional-success
+verifier to satisfy the gate. The runtime enforces the verifier result and
+artifact guards; the generator/auditor remains responsible for covering every
+acceptance criterion with meaningful checks.
+
+Each verification summary links to its complete output and machine-readable
+result. Success output stays in those files; a failed or skipped check returns
+at most the last 1024 bytes of one stream as a diagnostic preview. This display
+limit never truncates the stored evidence. Evidence directories are unique and
+retained across retries and resumes; a newly recorded result does not overwrite
+an earlier one. Failure to create or record the evidence cannot produce `PASS`.
+
+Verification runs **after** the scoped iteration commit, since a commit hook can
+change acceptance artifacts. The commit message says `verify=pending`, not `PASS`.
+Before squash finalization the runner saves `BLOCKED`; after the summary commit
+and stash restoration it runs a fresh `final` verification. Only that result can
+restore the checkpoint and footer to `DONE`. A failed or interrupted final check
+leaves `BLOCKED`, while pending-squash recovery still prevents repeating the task.
+
+`result.json` records the Git `head` and `worktree_dirty` observed immediately
+before that check (`null` outside a committed Git worktree), plus the goal hash
+and the hash of the pin-matched verifier copy that actually ran. A HEAD identifies
+the commit, not all uncommitted or ignored artifacts; the dirty flag is an
+observation, not a filesystem snapshot or proof that every artifact was checked.
+Acceptance coverage remains the verifier's responsibility.
 
 ## Cost Tracking
 

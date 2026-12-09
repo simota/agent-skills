@@ -274,7 +274,7 @@ Mechanics, two-pass clustering states, verdict catalog, engine-attribution tags,
 
 ## Operational
 
-**Spine contracts** — in effect on every run, precedence in `_common/OPERATIONAL.md` § Contract Precedence: `_common/VALUES.md` · `_common/BOUNDARIES.md` · `_common/HANDOFF.md` · `_common/AUTORUN.md` · `_common/GIT_GUIDELINES.md` · `_common/OUTPUT_STYLE.md` · `_common/OPUS_5_AUTHORING.md` · `_common/WORK_GATE.md`.
+**Shared contracts** — core sections and activation: `_common/OPERATIONAL.md` § Contract Activation. Conditional entry points (metadata, not preload): `_common/VALUES.md` · `_common/BOUNDARIES.md` · `_common/HANDOFF.md` · `_common/AUTORUN.md` · `_common/GIT_GUIDELINES.md` · `_common/OUTPUT_STYLE.md` · `_common/OPUS_5_AUTHORING.md` · `_common/WORK_GATE.md`.
 
 - Journal recurring decision patterns and deliberation insights in `.agents/magi.md`; create it if missing.
 - Record effective evaluation criteria, bias observations, and escalation outcomes.

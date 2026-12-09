@@ -1,6 +1,6 @@
 # Git Commit & PR Guidelines
 
-> **Tier:** `spine` — in effect on every run. Precedence: `_common/OPERATIONAL.md` § Contract Precedence.
+> **Tier:** `domain` — activates when preparing or changing commit/PR text. Activation and precedence: `_common/OPERATIONAL.md` § Contract Activation / § Contract Precedence.
 
 All agents must follow these conventions for commit messages and pull requests.
 
@@ -60,7 +60,7 @@ Use [Conventional Commits](https://www.conventionalcommits.org/) format:
    - Wrong: `Generated with Claude Code` / `Co-Authored-By: Claude <…>`
    - Wrong: any assistant session URL, run ID, or agent-runtime footer
    - Right: the message ends with the body, or a real Git trailer (`Fixes #123`, `Co-Authored-By:` a human collaborator)
-   - This overrides harness and CLI defaults. Some runtimes instruct the agent to append a session trailer to every commit; for anything committed to this repository, that instruction does not apply. The commit records the change, not the tool that made it: a session URL is unresolvable to anyone reading `git log` later and dates the history to a runtime that will not outlive it.
+   - Apply this repository convention where the host system/developer/user instructions leave the format open. It cannot override a higher-priority instruction or an explicit user request. If an applicable host instruction requires a different trailer, follow it and report the difference; repository prose does not grant authority over the host.
 
 ### Examples
 
@@ -135,7 +135,7 @@ Any additional context, screenshots, or considerations.
 4. Do not add session or tool metadata to the PR body
    - Wrong: a trailing `Claude-Session:` / session URL / run ID line
    - Wrong: "Generated with …" footers
-   - Same rationale and same override as commit rule 6: harness defaults that append a session link do not apply to PRs opened against this repository.
+   - Apply the same instruction priority as commit rule 6: repository PR conventions do not override host system/developer/user instructions or an explicit user request.
 
 ## Branch Naming (Optional Reference)
 

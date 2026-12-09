@@ -1,6 +1,6 @@
 # Handoff Protocol (Common Definition)
 
-> **Tier:** `spine` — in effect on every run. Precedence: `_common/OPERATIONAL.md` § Contract Precedence.
+> **Tier:** `orchestration` — activates when sending, receiving or resuming a handoff. Activation and precedence: `_common/OPERATIONAL.md` § Contract Activation / § Contract Precedence.
 
 Standard format for `## NEXUS_HANDOFF` output. Designed for flexibility: include what's relevant, skip what's not.
 

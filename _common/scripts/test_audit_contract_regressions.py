@@ -25,6 +25,8 @@ class ExecutorContractTests(unittest.TestCase):
         self.loop = self.cwd / ".loop"
         self.loop.mkdir()
         (self.loop / "goal.md").write_text("# Goal\n", encoding="utf-8")
+        (self.loop / "verify.sh").write_text(
+            '#!/bin/bash\ntest -s "$(dirname "$0")/goal.md"\n', encoding="utf-8")
         self.runner = self.loop / "run-loop.sh"
         self.runner.write_text(template("run-loop.sh"), encoding="utf-8")
 

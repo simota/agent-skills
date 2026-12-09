@@ -43,6 +43,9 @@ class LoopTemplateTests(unittest.TestCase):
         self.loop.mkdir()
         (self.loop / "goal.md").write_text("# Goal\n", encoding="utf-8")
         (self.loop / "progress.md").write_text("# Progress\n", encoding="utf-8")
+        # Other regressions must reach their own gates under mandatory verification.
+        (self.loop / "verify.sh").write_text(
+            '#!/bin/bash\ntest -s "$(dirname "$0")/goal.md"\n', encoding="utf-8")
 
     def run_script(self, name: str, *args: str, env: dict[str, str] | None = None,
                    replacements: dict[str, str] | None = None) -> subprocess.CompletedProcess[str]:

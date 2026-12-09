@@ -1,6 +1,6 @@
 # Output Density Protocol — OUTPUT_STYLE.md
 
-> **Tier:** `spine` — in effect on every run. Precedence: `_common/OPERATIONAL.md` § Contract Precedence.
+> **Tier:** `domain` — activates when preparing a formatted response or prose deliverable under the shared output contract. Activation and precedence: `_common/OPERATIONAL.md` § Contract Activation / § Contract Precedence.
 
 > Single source of truth for runtime output style across all skills.
 > Owner: Architect. Referenced from every SKILL.md `Output Contract` section.

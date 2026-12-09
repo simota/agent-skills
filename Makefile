@@ -167,6 +167,7 @@ export SCRIPTS
 hook_stamp = sed -n '/^hooks:/,/^$$/p' "$$REPO/Makefile" | cksum | cut -d' ' -f1
 
 validate:
+	@python3 "$$SCRIPTS/context.py" check
 	@python3 "$$SCRIPTS/lint-frontmatter.py" --severity error
 	@python3 "$$SCRIPTS/lint-frontmatter.py" --severity error --paths "$(REPO)/.claude/skills"
 	@python3 "$$SCRIPTS/lint-project-local.py" --severity error

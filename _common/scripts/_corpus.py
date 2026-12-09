@@ -1,26 +1,9 @@
-"""Corpus boundary — which skill directories this repository owns and audits.
+"""Owned corpus boundaries shared by repository checkers.
 
-Every checker in this directory enumerates skills, and each one grew its own
-predicate. They disagreed: the same tree counted as 115, 116, and 118 skills
-depending on which script asked, because none of them distinguished a skill
-this repository authors from one merely *linked into* the skills root.
-
-A skill directory that is a symlink points at a separate repository with its
-own owner, its own git history, and its own shared protocols. Auditing it here
-produces findings nobody can act on: it is not in this repo's `.gitignore`d
-tree by accident, and a routing surface for it would describe a router it does
-not use. Externally-owned skills are enumerated only when a caller explicitly
-asks for them.
-
-Complexity Budget (`_common/HARNESS_DEBT.md` 3b):
-  failure  — checkers reporting findings against skills this repo cannot change,
-             and disagreeing on the corpus size while doing it
-  effect   — one predicate, five call sites; corpus totals become explainable
-             as owned + project-local. Does NOT detect an external skill copied
-             in as a real directory; only linked ones are recognized
-  owner    — gauge (it owns the checker suite)
-  removal  — delete when no external skill set is linked into the skills root,
-             i.e. when `external_skill_dirs()` returns empty on a fresh checkout
+Symlinked skill roots belong to another repository; real copied directories
+cannot be identified as external by this predicate.
+Lifecycle: failure=inconsistent ownership/counts; effect=one boundary predicate;
+owner=gauge; removal=no external skill set linked into the checkout.
 """
 
 from __future__ import annotations

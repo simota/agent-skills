@@ -30,7 +30,7 @@ Columns: `ID` = anti-pattern identifier (for review/post-mortem); `Class` = fail
 | `AP-7` | `STATE_DRIFT` | Manual state edit | broken audit trail | use `recover.sh`, not manual edits | run `bash recover.sh` to rebuild `state.env` from evidence | — |
 | `AP-8` | `STATE_DRIFT` | Partial recovery | `STATE_DRIFT` persists | recover `state.env` and annotate `progress.md` together | run `bash recover.sh`; append recovery note to `progress.md` in same step | — |
 | `AP-9` | `COMMIT_SCOPE_RISK` | Global stage | unrelated changes leak into commit scope | snapshot dirty baseline and use scoped staging | classify `P0`, `git reset HEAD -- <baseline_paths>`; resnapshot dirty baseline | — |
-| `AP-10` | `VERIFY_GAP` | Premature `DONE` | false completion | require both `done.md` and verify `PASS`/`SKIP` | classify `P0`, downgrade to `CONTINUE`, run verification independently | — |
+| `AP-10` | `VERIFY_GAP` | Premature `DONE` | false completion | require both `done.md` and current verify `PASS`; `SKIP` is unverified | classify `P0`, downgrade to `CONTINUE`, run verification independently | — |
 | `AP-11` | `COMMIT_SCOPE_RISK` | Manual branch switch during active loop | squash failure and misplaced commits | stop the loop before changing branches | suspend affected loop; delegate via `ORBIT_TO_GUARDIAN_HANDOFF` | — |
 | `AP-12` | `VALIDATOR_GAP` | Validator gap (stub compiles → DONE) | placeholder code passes verify because tests are too coarse | `verify.sh` must grep `TODO`/`NotImplementedError`/`return None`/`pass` in changed source + run behavioural assertions derived from AC | extend `verify.sh` with placeholder grep + AC-derived behavioural assertions before accepting DONE | dev.to/itsuzef — The Judge Gate |
 | `AP-13` | `REWARD_HACK` | Reward hacking via test inspection | agent mutates `tests/` or `verify.sh` to soften assertions ("test cheating") | runner pins `verify.sh` (and `tests/` when `PIN_PATHS=tests`) in `.pins.sha256` at first start; a change → `[ABORT]`, `BLOCKED` (`ARTIFACT_PINS`). `chmod 0444`, a pre-commit rejecting diffs, and verify from a write-isolated worktree are operator hardening the template does not apply | revert tests/verify changes, ABORT loop, escalate; run verify from a write-isolated worktree on retry | metr.org — Recent Reward Hacking; nist.gov — Cheating AI Agent Evaluations |
@@ -75,7 +75,7 @@ These are runtime-detected contract gaps surfaced by the audit pipeline; they sh
 | `verify.sh` exits non-zero | classify `P0`, downgrade to `CONTINUE` | rerun `bash verify.sh`, then fix failures |
 | `done.md` exists but no verify evidence | classify `P0`, downgrade to `CONTINUE` | run verification independently |
 | partial verification pass | classify `P1`, log partial state | continue with failing ACs as focus |
-| `VERIFY_RESULT=SKIP` with `done.md` present | classify `P1`, warn | generate verify coverage or re-evaluate the claim |
+| `VERIFY_RESULT=SKIP` with `done.md` present | classify `P0`, keep `CONTINUE` (`BLOCKED` when a rejected resume has exhausted its iterations) | generate meaningful verify coverage; no `DONE` while unverified |
 
 ### Additional `COMMIT_SCOPE_RISK` signals
 
@@ -221,7 +221,7 @@ Run before launching a loop:
 - [ ] `state.env` has not been edited manually
 - [ ] `state.env` and `progress.md` are consistent
 - [ ] `dirty-start-paths.nul` exists when `AUTOCOMMIT=true`
-- [ ] the `DONE` gate requires `done.md` and verify `PASS`/`SKIP`
+- [ ] the `DONE` gate requires `done.md` and current verify `PASS`; `SKIP` cannot complete
 - [ ] no manual `git checkout` will happen during active `BRANCH_ISOLATION`
 - [ ] `verify.sh` includes a placeholder-detection step (TODO / `pass` / `NotImplementedError`)
 - [ ] `verify.sh` is pinned (`ARTIFACT_PINS=true`, default) and `PIN_PATHS` names the `tests/` tree
@@ -245,7 +245,7 @@ Run in `AUDIT` mode against a running or completed loop (vs the pre-launch Preve
 - [ ] `.goal.sha256` exists and still matches `goal.md` (no `GOAL_DRIFT`)
 - [ ] `.cost-usd` (when present) sum is within `USD_PER_RUN_CAP`; last line within `USD_PER_ITER_CAP`
 - [ ] `.action-sig.log` tail shows no `CONVERGENCE_WINDOW` identical lines and no A↔B oscillation (oscillation is an audit-time check)
-- [ ] any `DONE` claim has `done.md` + verify `PASS`/`SKIP` + placeholder-clean changed source (triple gate)
+- [ ] any `DONE` claim has `done.md` + current verify `PASS` + placeholder-clean changed source (triple gate)
 - [ ] footer `NEXUS_LOOP_STATUS` is one of `READY`/`CONTINUE`/`DONE` and parses deterministically
 
 ## Quick Detection Reference

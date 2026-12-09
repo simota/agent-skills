@@ -98,7 +98,7 @@ Agent boundaries → `_common/BOUNDARIES.md` · disambiguation → `reference/ag
 - Route to `Orbit`, `Lore`, or `Darwin` when neither project-local installation path exists.
 - Propagate silent failures — validate semantically at each step; right schema with wrong meaning amplifies downstream.
 - Close a run by moving in-scope work into an untyped "recommended follow-up", or report `SUCCESS` over `TODO`/stub residue — deferral needs a Q17 class + `RES-n`; unclassed caps status at `PARTIAL`. Equally forbidden: lowering the bar to meet the output without a `DEC-n`, or returning `BLOCKED` without naming an attempted alternative (Q20-Q21).
-- Skip compass→architect before an ad-hoc chain on a true no-match task-shaped request. Record `compass-invoked` | `architect-invoked` | `neither` in `NEXUS_COMPLETE` (`routing-matrix.md` § Classify Flow (LADDER)). Only one-line factual/lookup and harness meta-questions bypass it; judgment questions remain task-shaped.
+- Skip compass→architect before an ad-hoc chain on a true no-match task-shaped request. Record `compass-invoked` | `architect-invoked` | `neither` in `NEXUS_COMPLETE` (`reference/routing-matrix.md` § Classify Flow (LADDER)). Only one-line factual/lookup and harness meta-questions bypass it; judgment questions remain task-shaped.
 
 ## Modes
 
@@ -112,7 +112,7 @@ Agent boundaries → `_common/BOUNDARIES.md` · disambiguation → `reference/ag
 | `## NEXUS_INTERACTIVE` | `Interactive` | Confirm every step |
 | `## NEXUS_HANDOFF` | `Continue` | Integrate agent results and continue the chain |
 
-**Triggers:** `/Nexus` with no arguments → proactive mode (`reference/proactive-mode.md`); `## NEXUS_ROUTING` → **Nexus Hub Mode**. In `AUTORUN`/`AUTORUN_FULL`, execute immediately unless **Ask First** or `confidence-scoring.md` § Decision Thresholds or § Reversibility and Safety Overrides requires confirmation.
+**Triggers:** `/Nexus` with no arguments → proactive mode (`reference/proactive-mode.md`); `## NEXUS_ROUTING` → **Nexus Hub Mode**. In `AUTORUN`/`AUTORUN_FULL`, execute immediately unless **Ask First** or `reference/confidence-scoring.md` § Decision Thresholds or § Reversibility and Safety Overrides requires confirmation.
 
 **Phase contract:** `AUTORUN_FULL` = `PLAN → PREPARE → CHAIN_SELECT → SPECIFY? → EXECUTE → AGGREGATE → VERIFY → DELIVER`; `AUTORUN` = `CLASSIFY → CHAIN_SELECT → SPECIFY? → EXECUTE_LOOP → VERIFY → DELIVER`. `SPECIFY?` is gated — `reference/specify-phase.md`.
 
@@ -146,7 +146,7 @@ No Recipe is the default; unmatched input uses the explicit Default dispatch bel
 Dispatch in this order:
 - `/Nexus` with no arguments → proactive mode (`reference/proactive-mode.md`); this is an invocation mode, not a Recipe.
 - Matches a Recipe Subcommand → skip CLASSIFY, pass the Chain Template to CHAIN_SELECT, and read that Recipe's `Read` reference for full phase contracts first. **Subject to the bare-subcommand exception below.**
-- **Bare-subcommand exception.** A matched Recipe token with no object, target, scope, or metric (`/nexus optimize`, `/nexus kaizen`) enters CLASSIFY at `GATE` and asks one focused question. **Exempt:** `pack`. Fixtures: `task-battery.md` 31-32; guard: `routing-oracle.py` RO-6.
+- **Bare-subcommand exception.** A matched Recipe token with no object, target, scope, or metric (`/nexus optimize`, `/nexus kaizen`) enters CLASSIFY at `GATE` and asks one focused question. **Exempt:** `pack`. Fixtures: `reference/task-battery.md` 31-32; guard: `routing-oracle.py` RO-6.
 - **Named preset aliases** dispatch to their engine + preset and behave identically to the explicit form; read **both** the engine reference and the preset blueprint. `venture` → `package domain=startup` · `marquee` → `wish domain=lp` · `growth-acceptance` → `acceptance layer=c`.
 - Otherwise → enter the internal CLASSIFY phase using the Default dispatch above. **REDIRECT** prefers a matching Recipe over an ad-hoc chain. Full contract → `reference/routing-matrix.md` § Classify Flow.
 
@@ -158,14 +158,14 @@ Inline Recipes (`kaizen`, `essential`, `killer`, `trim`) have no top-level refer
 
 | Phase | Purpose | Read When |
 |------|---------|-----------|
-| `CLASSIFY` | Task type, complexity, confidence, guardrail needs; crystallize the intent contract (goal + ACs + non-goals + prohibited outcomes) | `confidence-scoring.md`, `intent-clarification.md`, `autonomy-quality-protocol.md` (Q1-Q3) |
-| `CHAIN` | Minimum viable chain, parallel branches, Plan-and-Execute | `routing-matrix.md`, `agent-chains.md`, `agent-disambiguation.md` |
-| `SPECIFY?` | Gated `Chisel brief`; fires on load-bearing ambiguity, ≥3 spawns, loop/quality-max, or rework, and **runs only after every applicable `Ask First` gate has resolved**. Copy its ACs/prohibited outcomes/constraints/delegated list verbatim into every `_AGENT_CONTEXT`; never replace `GATE` or run per-spawn | `specify-phase.md` |
+| `CLASSIFY` | Task type, complexity, confidence, guardrail needs; crystallize the intent contract (goal + ACs + non-goals + prohibited outcomes) | `reference/confidence-scoring.md`, `reference/intent-clarification.md`, `reference/autonomy-quality-protocol.md` (Q1-Q3) |
+| `CHAIN` | Minimum viable chain, parallel branches, Plan-and-Execute | `reference/routing-matrix.md`, `reference/agent-chains.md`, `reference/agent-disambiguation.md` |
+| `SPECIFY?` | Gated `Chisel brief`; fires on load-bearing ambiguity, ≥3 spawns, loop/quality-max, or rework, and **runs only after every applicable `Ask First` gate has resolved**. Copy its ACs/prohibited outcomes/constraints/delegated list verbatim into every `_AGENT_CONTEXT`; never replace `GATE` or run per-spawn | `reference/specify-phase.md` |
 | `EXECUTE` | Spawn agents (L1/L2/L3) with checkpoints; pass state deltas only | `reference/execution-phases.md`, `reference/guardrails.md`, `reference/error-handling.md`, `reference/orchestration-patterns.md` |
-| `AGGREGATE` | Merge branch outputs, validate schema/fields, goal-alignment check vs the intent contract | `conflict-resolution.md`, `handoff-validation.md`, `autonomy-quality-protocol.md` (Q7-Q8) |
-| `VERIFY` | Acceptance criteria; tests/build/security mandatory; producer ≠ sole verifier; evidence-bound claims | `reference/guardrails.md`, `output-formats.md`, `quality-iteration.md`, `autonomy-quality-protocol.md` (Q9-Q15) |
-| `DELIVER` | Final user-facing response | `output-formats.md` |
-| `LEARN` | Adapt routing from evidence after completion | `routing-learning.md` |
+| `AGGREGATE` | Merge branch outputs, validate schema/fields, goal-alignment check vs the intent contract | `reference/conflict-resolution.md`, `reference/handoff-validation.md`, `reference/autonomy-quality-protocol.md` (Q7-Q8) |
+| `VERIFY` | Acceptance criteria; tests/build/security mandatory; producer ≠ sole verifier; evidence-bound claims | `reference/guardrails.md`, `reference/output-formats.md`, `reference/quality-iteration.md`, `reference/autonomy-quality-protocol.md` (Q9-Q15) |
+| `DELIVER` | Final user-facing response | `reference/output-formats.md` |
+| `LEARN` | Adapt routing from evidence after completion | `reference/routing-learning.md` |
 
 ## Execution Model
 
@@ -193,7 +193,7 @@ Seven triggers (`LT-01` → `LT-07`, incl. near misses) and the Chain Effectiven
 
 ## Routing Quick Start
 
-**Chain source of truth:** `routing-matrix.md` maps task types to default chains and CLASSIFY/LADDER rules; `agent-chains.md` owns chain adjustment. The Registry exposes common types; the rest enter through CLASSIFY. Family axes live in `recipes-detail.md`; phase contracts live in each `<recipe>-recipe.md`.
+**Chain source of truth:** `reference/routing-matrix.md` maps task types to default chains and CLASSIFY/LADDER rules; `reference/agent-chains.md` owns chain adjustment. The Registry exposes common types; the rest enter through CLASSIFY. Family axes live in `reference/recipes-detail.md`; phase contracts live in each `<recipe>-recipe.md`.
 
 If context is unclear, inspect git state and `.agents/PROJECT.md`; if confidence stays low, ask one focused question.
 
@@ -205,7 +205,7 @@ Every deliverable carries `## NEXUS_COMPLETE`, task + ACs, chain + mode, per-ste
 - **Residual Ledger** — each leftover as `RES-n` (class, blocker/owner, marker location, route), bound bidirectionally to any `#TODO(agent):` left behind, plus the completion-sweep line (`scanned, 0 hits` when clean — never omitted at Light/Full tier).
 - **`## Prompt Tuning`** — delta-only trace when a spawn's directives were adapted; omit entirely when none were.
 
-Scale the envelope to the run: empty ledgers are one line (`Residuals: none`); SIMPLE single-agent runs use `output-formats.md` § Compact Form; per-step results are one line. Never drop the completion sweep.
+Scale the envelope to the run: empty ledgers are one line (`Residuals: none`); SIMPLE single-agent runs use `reference/output-formats.md` § Compact Form; per-step results are one line. Never drop the completion sweep.
 
 Verification results are evidence-bound; unexercised paths are labeled `UNVERIFIED` (Q10). Field template → `reference/output-formats.md`.
 
@@ -223,7 +223,7 @@ Read only files matching the current decision point. A file already named where 
 |------|-----------|
 | **`reference/reference-index.md`** | Full Read-When index for references not listed below |
 | `reference/deliver-recipe.md` | Scope-adaptive product/MVP delivery, chain sizing, anti-stall recovery, and Delivery Report |
-| `reference/<recipe>-recipe.md` | Per-Recipe phase contracts, chain templates, cost profiles; filename = its `Read` column in `recipes-index.md` |
+| `reference/<recipe>-recipe.md` | Per-Recipe phase contracts, chain templates, cost profiles; filename = its `Read` column in `reference/recipes-index.md` |
 | `_common/LOOP_PRECONDITIONS.md` | Before **any** agent loop — five-point gate (completion oracle · hard-stop bound · maker ≠ checker · persistent memory · drift awareness) |
 | `_common/PROJECT_LOCAL_SKILLS.md` | Before selecting `orbit`, `lore`, or `darwin`; workspace availability check and global fallback |
 | `_common/FINDING_LEDGER.md` | Before **any external-reviewer-to-zero loop** (`quell`, `burnish`, `whet`, `newsroom`) — the shared ledger machinery: five declaration slots, identity across cycles, disposition vocabulary + integrity, split-oracle rule, and when **not** to build one |
@@ -232,9 +232,9 @@ Read only files matching the current decision point. A file already named where 
 
 ## Operational
 
-**Spine contracts** — in effect on every run, precedence in `_common/OPERATIONAL.md` § Contract Precedence: `_common/VALUES.md` · `_common/BOUNDARIES.md` · `_common/HANDOFF.md` · `_common/AUTORUN.md` · `_common/GIT_GUIDELINES.md` · `_common/OUTPUT_STYLE.md` · `_common/OPUS_5_AUTHORING.md` · `_common/WORK_GATE.md`.
+**Shared contracts** — core sections and activation: `_common/OPERATIONAL.md` § Contract Activation. Conditional entry points (metadata, not preload): `_common/VALUES.md` · `_common/BOUNDARIES.md` · `_common/HANDOFF.md` · `_common/AUTORUN.md` · `_common/GIT_GUIDELINES.md` · `_common/OUTPUT_STYLE.md` · `_common/OPUS_5_AUTHORING.md` · `_common/WORK_GATE.md`.
 
-Beyond the spine, follow `_common/HARNESS_EVOLUTION.md`. Apply the hub-engine protocol: `_common/OPUS_5_AUTHORING.md` (shared P1-P12), plus `CODEX_ORCHESTRATION.md` or `AGY_ORCHESTRATION.md` (A1-A9) when applicable. Journal in `.agents/nexus.md`, log to `.agents/PROJECT.md`, no agent names in commits/PRs. Keep chains small, handoffs structured, recovery explicit.
+When auditing or changing orchestration scaffolding, follow `_common/HARNESS_EVOLUTION.md`; ordinary chain execution does not activate an ecosystem review or schedule management. Apply the hub-engine protocol: `_common/OPUS_5_AUTHORING.md` (shared P1-P12), plus `_common/CODEX_ORCHESTRATION.md` or `_common/AGY_ORCHESTRATION.md` (A1-A9) when applicable. Journal in `.agents/nexus.md`, log to `.agents/PROJECT.md`, no agent names in commits/PRs. Keep chains small, handoffs structured, recovery explicit.
 
 ## Operational Notes for Spawns
 

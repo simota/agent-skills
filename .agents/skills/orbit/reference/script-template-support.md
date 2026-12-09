@@ -72,7 +72,7 @@ EOF
 echo "[OK] Created ${LOOP_DIR}/state.env"
 fi
 
-#--- verify.sh (conditional: only when VERIFY_CMD is specified) ---
+#--- verify.sh (without VERIFY_CMD, verification is SKIP and DONE is forbidden) ---
 VERIFY_CMD=$(cat <<'VERIFY_COMMAND'
 {{VERIFY_CMD}}
 VERIFY_COMMAND
@@ -88,7 +88,8 @@ FAIL=0
 run_check() {
   local name="$1"
   shift
-  if "$@" > /dev/null 2>&1; then
+  printf '[CHECK] %s\n' "${name}"
+  if "$@"; then
     echo "[PASS] ${name}"
     PASS=$((PASS + 1))
   else
@@ -296,7 +297,10 @@ echo "=== Recovery Complete ==="
 
 ## Verification Template (`verify.sh`)
 
-Runs acceptance-criteria checks. Customize it to match `goal.md`.
+Runs acceptance-criteria checks. Customize it to match `goal.md`. Preserve command
+stdout/stderr: the runner saves both streams and the exit status under a fresh
+`verification/` directory for each invocation, then returns a short summary and
+a bounded failure preview. Running this script directly prints the full streams.
 
 ```bash
 #!/bin/bash
@@ -309,7 +313,8 @@ FAIL=0
 run_check() {
   local name="$1"
   shift
-  if "$@" > /dev/null 2>&1; then
+  printf '[CHECK] %s\n' "${name}"
+  if "$@"; then
     echo "[PASS] ${name}"
     PASS=$((PASS + 1))
   else

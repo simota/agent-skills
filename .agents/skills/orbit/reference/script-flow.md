@@ -17,8 +17,8 @@ Purpose: load this when debugging loop behavior or explaining how the generated 
 | Bootstrap | create loop directory, `goal.md`, `progress.md`, `state.env`, optional `verify.sh`, always `run-loop.sh` and `notify.sh` | do not overwrite existing `goal.md`, `progress.md`, or `state.env` |
 | Pre-flight | `cd` to `PROJECT_ROOT`; refuse when `LOOP_TIMEOUT`/`USD_PER_RUN_CAP`/`USD_PER_ITER_CAP` are all `0`; disk `>= 100MB`, lock liveness, git health, log rotation, goal + artifact pins, checksum validation (a `DONE` checkpoint re-runs the DONE gate) | abort on `[PREFLIGHT:FAIL]` unless an explicit bypass exists |
 | Branch setup | record `ORIGIN_BRANCH` (detached HEAD aborts), prepare `ITER_BRANCH`, stash and restore dirt when needed | only when `BRANCH_ISOLATION=true` and `AUTOCOMMIT=true` |
-| Main loop | external-terminator gates (wall-clock / budget / goal-drift / convergence), health check, executor run, verification, scoped auto-commit, `DONE` gate, signature record, state write, notify | bounded retry, **triple** `DONE` gate (done.md + verify + placeholder-clean), atomic `state.env` writes, external termination by `LOOP_TIMEOUT` / `USD_*_CAP` |
-| Post-loop squash | move from iteration branch to summary branch (next free `-N` suffix if the name exists) and squash; tool/session metadata from any engine is stripped from generated messages (human co-author trailers kept) | only when `STATUS=DONE`, `BRANCH_ISOLATION=true`, `SQUASH_ON_DONE=true`; a failure still prints the footer (`status=BLOCKED`) and exits non-zero, and records `.squash-pending`: every rerun stops `[BRANCH:PENDING]` (no new suffix) until the human deletes the iteration branch (squash resolved) or the summary branch (retry) |
+| Main loop | external-terminator gates (wall-clock / budget / goal-drift / convergence), health check, executor run, scoped auto-commit, current-artifact verification, `DONE` gate, signature record, state write, notify | bounded retry, **triple** `DONE` gate (done.md + verify + placeholder-clean), atomic `state.env` writes, external termination by `LOOP_TIMEOUT` / `USD_*_CAP`; commit messages use `verify=pending` |
+| Post-loop squash | save `BLOCKED`, move from iteration branch to summary branch (next free `-N` suffix if the name exists), squash and restore prior work, then verify the final artifact before saving `DONE`; tool/session metadata is stripped from generated messages (human co-author trailers kept) | only when iteration `STATUS=DONE`, `BRANCH_ISOLATION=true`, `SQUASH_ON_DONE=true`; a Git failure prints footer `CONTINUE`, exits non-zero and records `.squash-pending`; reruns wait for human resolution, then re-check the completion claim. Failed/interrupted final verification keeps saved state `BLOCKED` |
 | Footer | emit `NEXUS_LOOP_STATUS` and `NEXUS_LOOP_SUMMARY` | non-`DONE` states collapse to footer `CONTINUE` |
 
 ## Recovery Flow (`recover.sh`)
@@ -48,7 +48,12 @@ Class → flag mapping: `CIRCUIT_OPEN` → `--reset-circuit`; `CONVERGENCE_STALL
 Effect on `DONE`:
 - `PASS` allows `done.md` to promote the loop to `DONE`
 - `FAIL` forces `CONTINUE`
-- no `verify.sh` means `SKIP`, which is tolerated but weaker evidence
+- no `verify.sh` means `SKIP`/`UNVERIFIED`, which cannot complete the loop
+- every invocation retains full stdout/stderr and its result under a unique
+  `verification/` directory; the response carries paths, a result summary and
+  at most a 1024-byte failure preview
+- verification receipts include the observed Git HEAD/dirty flag and goal/verifier
+  hashes; HEAD alone does not certify uncommitted artifacts
 
 ## Inter-Script Relationships
 
@@ -56,14 +61,14 @@ Effect on `DONE`:
 |----------|----------|----------|
 | `bootstrap.sh` | `goal.md`, `progress.md`, `state.env`, optional `verify.sh`, `run-loop.sh`, `notify.sh` | bootstrap initializes the loop contract |
 | `run-loop.sh` | reads `state.env`, `goal.md`, optional `verify.sh`, optional `notify.sh`, optional `done.md` | main execution loop |
-| `run-loop.sh` | writes `progress.md`, `runner.log`, `state.env`, `state.env.sha256`, `.run-loop.lock`, `.goal.sha256`, `.pins.sha256`, optional `.pin-violation`, `.circuit-state`, `dirty-start-paths.nul`, `loop-dirty-paths.nul`, `.action-sig.log`, optional `.squash-pending`, optional `.iter-timings.log`; reads optional `.cost-usd` | resumable execution state + stall/budget/immutability evidence |
+| `run-loop.sh` | writes `progress.md`, `runner.log`, `state.env`, `state.env.sha256`, `.run-loop.lock`, `.goal.sha256`, `.pins.sha256`, optional `.pin-violation`, `.circuit-state`, `dirty-start-paths.nul`, `loop-dirty-paths.nul`, `.action-sig.log`, `verification/`, optional `.squash-pending`, optional `.iter-timings.log`; reads optional `.cost-usd` | resumable execution state + stall/budget/immutability evidence |
 | `run-loop.sh` | creates `loop/iter-{name}` and `loop/summary-{name}` | branch isolation and final squash |
 | `recover.sh` | reads `progress.md` and rewrites `state.env` | evidence-based recovery |
 | `notify.sh` | reads commit metadata and writes notification logs/audio | non-fatal notification hook |
 
 ## Key Design Points
 
-- `DONE` is a triple gate: `done.md` plus verify `PASS`/`SKIP` plus placeholder-clean changed src (`PLACEHOLDER_GREP`, AP-12)
+- `DONE` is a triple gate: `done.md` plus current verify `PASS` plus placeholder-clean changed src (`PLACEHOLDER_GREP`, AP-12); a saved `DONE` is checked by the same rule after rerunning verification
 - termination is enforced **externally**: `MAX_ITERATIONS` (count), `LOOP_TIMEOUT` (wall clock), `USD_PER_RUN_CAP` / `USD_PER_ITER_CAP` (budget, via executor-emitted `.cost-usd`)
 - semantic-stall guard: identical change-signature over `CONVERGENCE_WINDOW` iterations → `CONVERGENCE_STALL` and stop
 - `goal.md` is sha256-pinned at loop start; mid-run change ABORTs (`GOAL_IMMUTABLE`, AP-16)

@@ -14,6 +14,7 @@ import unittest
 REPO_ROOT = Path(__file__).resolve().parents[2]
 MAKE = shutil.which("make")
 CHECKERS = (
+    "context",
     "lint-frontmatter", "lint-project-local", "validate-recipes", "routing-oracle",
     "lint-instructions", "lint-contracts", "lint-lessons", "task-battery-check",
     "generate-index-subcommands", "generate-recipes-directory",

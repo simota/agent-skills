@@ -1,6 +1,6 @@
 # Agent Boundaries (Master Reference)
 
-> **Tier:** `spine` — in effect on every run. Precedence: `_common/OPERATIONAL.md` § Contract Precedence.
+> **Tier:** `orchestration` — activates when selecting a skill, resolving ownership or changing role boundaries; read the relevant role/pair. Activation and precedence: `_common/OPERATIONAL.md` § Contract Activation / § Contract Precedence.
 
 Centralized responsibility boundaries for the entire agent ecosystem. Individual SKILL.md files reference this document instead of maintaining their own Agent Boundaries tables.
 

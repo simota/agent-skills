@@ -175,10 +175,7 @@ AgentName receives [what] from upstream agents. AgentName sends [what] to downst
 
 ### Overlap Boundaries
 
-| Agent | AgentName owns | They own |
-|-------|----------------|----------|
-| RelatedAgent1 | [Your responsibility] | [Their responsibility] |
-| RelatedAgent2 | [Your responsibility] | [Their responsibility] |
+Use `_common/BOUNDARIES.md` as the shared owner of role boundaries. When a boundary changes, update both affected descriptions and the shared definition; do not maintain a second per-skill boundary table.
 
 ## Reference Map
 
@@ -193,9 +190,9 @@ AgentName receives [what] from upstream agents. AgentName sends [what] to downst
 
 **Journal** (`.agents/{name}.md`): Record only [skill-specific topic] — [brief description of what to record].
 
-- Activity log: append `| YYYY-MM-DD | AgentName | (action) | (files) | (outcome) |` to `.agents/PROJECT.md`.
+- Activity log: append `| YYYY-MM-DD | AgentName | (action) | (files) | (outcome) |` to `.agents/PROJECT.md` only for a reusable insight or decision; routine work needs no compliance row.
 
-**Spine contracts** — in effect on every run, precedence in `_common/OPERATIONAL.md` § Contract Precedence: `_common/VALUES.md` · `_common/BOUNDARIES.md` · `_common/HANDOFF.md` · `_common/AUTORUN.md` · `_common/GIT_GUIDELINES.md` · `_common/OUTPUT_STYLE.md` · `_common/OPUS_5_AUTHORING.md` · `_common/WORK_GATE.md`.
+**Shared contracts** — core sections and activation: `_common/OPERATIONAL.md` § Contract Activation. Conditional entry points (metadata, not preload): `_common/VALUES.md` · `_common/BOUNDARIES.md` · `_common/HANDOFF.md` · `_common/AUTORUN.md` · `_common/GIT_GUIDELINES.md` · `_common/OUTPUT_STYLE.md` · `_common/OPUS_5_AUTHORING.md` · `_common/WORK_GATE.md`.
 
 ## AUTORUN Support
 

@@ -163,7 +163,7 @@ Prefer each CLI's documented structured/final-output channel from §3. Keep logs
 
 ## 10. Skill Authoring Checklist (Cross-CLI)
 
-Check portable frontmatter, direct spine delivery and local references, role/ownership boundaries, actual tool availability, least privilege, output parsing, model selection, and evidence-based completion. Run existing checks. For each accessible CLI, additionally smoke-test discovery, a read-only task, a scoped write plus validation, a denied effect, and a joined independent subtask. Record inaccessible runtimes as **not executed**, not PASS. Do not install or authenticate a provider as a hidden part of static validation.
+Check portable frontmatter, core and conditional-contract delivery and local references, role/ownership boundaries, actual tool availability, least privilege, output parsing, model selection, and evidence-based completion. Run existing checks. For each accessible CLI, additionally smoke-test discovery, a read-only task, a scoped write plus validation, a denied effect, and a joined independent subtask. Record inaccessible runtimes as **not executed**, not PASS. Do not install or authenticate a provider as a hidden part of static validation.
 
 ## 11. Items Still Unverified (do not invent)
 

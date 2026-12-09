@@ -27,7 +27,7 @@ Reverse flow:    Builder ←──untestable code──← Radar
 | Upstream pattern is inconsistent | Judge finds naming violations in SKILL.md | medium |
 | Upstream approach could be improved | Zen suggests better patterns for Builder | low |
 
-**Refusing a handoff is not one of these types.** Every row above is advisory: the receiver proceeds and the sender improves next time. Returning work *unworked* is a different act with a different tier, and it lives entirely in `_common/HANDOFF.md` § Handoff Admission Gate (`spine`, so it binds during user work) — including its message shape. This file stays advisory-only.
+**Refusing a handoff is not one of these types.** Every row above is advisory: the receiver proceeds and the sender improves next time. Returning work *unworked* is a different act with a different tier, and it lives entirely in `_common/HANDOFF.md` § Handoff Admission Gate (`orchestration`, active when receiving a handoff) — including its message shape. This file stays advisory-only.
 
 ---
 

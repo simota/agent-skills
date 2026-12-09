@@ -1,6 +1,6 @@
 # Model-Agnostic Skill Authoring Protocol
 
-> **Tier:** `spine` — in effect on every run. Precedence: `_common/OPERATIONAL.md` § Contract Precedence.
+> **Tier:** `authoring` — activates when creating or changing skills, recipes or delegation prompts. Activation and precedence: `_common/OPERATIONAL.md` § Contract Activation / § Contract Precedence.
 
 The filename `OPUS_5_AUTHORING.md` and P1–P12 identifiers are retained for contract compatibility; the authoring rules are model-agnostic. Model IDs, release facts, supported effort values, and CLI differences belong only in `_common/CLI_COMPATIBILITY.md`. A stronger model does not expand a skill's authority or remove its evidence requirements.
 
@@ -58,7 +58,7 @@ Use the requested language, audience, established brand, and local design system
 
 ### P12. Context Minimalism — Judgment Over Rules
 
-Keep discovery metadata short and discriminative. Keep activation, boundaries, decisive rules, and completion conditions in SKILL.md; load domain references only when their trigger applies. Read each applicable shared contract once per relevant version/context, not once per phase; shared contracts do not load automatically. Preserve direct spine links and skill-local symlinks. A large context window is capacity, not a reason to preload an entire corpus. Preserve critical constraints across compaction with a small evidence-bound handoff.
+Keep discovery metadata short and discriminative. Keep activation, boundaries, decisive rules, and completion conditions in SKILL.md; load domain references only when their trigger applies. Read each applicable shared contract once per relevant version/context, not once per phase; shared contracts do not load automatically. Preserve direct shared-contract entry points and skill-local symlinks. A large context window is capacity, not a reason to preload an entire corpus. Preserve critical constraints across compaction with a small evidence-bound handoff.
 
 ## Platform Facts (Opus 5)
 
@@ -76,17 +76,24 @@ Legacy heading retained as a link target. Current model and runtime facts live i
 
 These are review lenses, not extra phases or a requirement to fill every matrix cell.
 
+## Repository Authoring Constraints
+
+- Describe the primary use case and 3–5 discriminative trigger keywords in at most two sentences. Keep the SKILL.md body under 500 lines; `_common/scripts/lint-frontmatter.py` owns size diagnostics.
+- Skills intended for multiple CLIs include `## Compatibility` and reference `_common/CLI_COMPATIBILITY.md` instead of embedding an assumed spawn API.
+- Keep role boundaries in `_common/BOUNDARIES.md`. A skill whose `Writes Code` value is not `Never` references `_common/CODE_QUALITY.md`; keep domain mechanics in its own references rather than restating the shared quality bar.
+- New skills, recipes, shared protocols and gates declare `failure`, `effect`, `owner` and an observable `removal` condition under `_common/HARNESS_DEBT.md` §3b. Existing assets acquire them when next substantively edited; a new control needs a testable failure, not a permanent reminder.
+
 ## Validation Hooks
 
 Assess the relevant P1–P12 rules against actual changes, not a numeric prompt-compliance score. Run the repository's existing structural, routing, contract, and regression checks. Compare task behavior on a fixed battery when model access is available, recording model ID, runtime, permissions, prompt revision, artifacts, and outcomes. Static validity and reduced text size are not measured task-accuracy or billing improvements.
 
 ## How to Reference This File
 
-Keep the existing direct spine link in SKILL.md. Cite a P identifier only for a role-specific exception or clarification; do not duplicate these principles in every skill.
+Keep the direct entry-point link in SKILL.md; activate it for authoring, not for every task. Cite a P identifier only for a role-specific exception or clarification; do not duplicate these principles in every skill.
 
 Sources reviewed 2026-09-17 (JST):
 - OpenAI, [Rethinking skills and prompts for GPT-6 Astra](https://developers.openai.com/blog/rethinking-skills-and-prompts-for-gpt-6-astra), published 2026-09-11.
 - Anthropic, [Claude Code best practices](https://code.claude.com/docs/en/best-practices) and [skills](https://code.claude.com/docs/en/skills).
 - Runtime-specific evidence and availability checks: `_common/CLI_COMPATIBILITY.md` §12.
 
-**Lifecycle:** failure: model-specific scaffolding leaks into every skill; effect: smaller activation context with preserved gates and executable regressions, not a promise of accuracy; owner: skill maintainers; removal: merge into OPERATIONAL only after all direct-spine consumers and contract checks migrate together.
+**Lifecycle:** failure: model-specific scaffolding leaks into every skill; effect: smaller activation context with preserved gates and executable regressions, not a promise of accuracy; owner: skill maintainers; removal: merge into OPERATIONAL only after all applicable consumers and contract checks migrate together.

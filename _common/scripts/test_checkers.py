@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import datetime
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -193,6 +194,9 @@ class TestBaseline(CheckerCase):
     def test_project_local_is_clean(self):
         self.expect_clean("lint-project-local.py", "--severity", "error")
 
+    def test_context_activation_is_clean(self):
+        self.expect_clean("context.py", "check")
+
 
 class TestInstructionDrift(CheckerCase):
     """`lint-instructions.py`. I1 is here in three phrasings because its
@@ -200,35 +204,52 @@ class TestInstructionDrift(CheckerCase):
     reports OK over every claim, which is the failure mode the whole file is
     about."""
 
+    def skill_count(self, *, local: bool = False) -> int:
+        root = self.repo / ".claude/skills" if local else self.repo
+        return sum(p.is_dir() and not p.is_symlink() and not p.name.startswith(".")
+                   and (p / "SKILL.md").is_file() for p in root.iterdir())
+
     def test_a_global_skill_count_that_drifts_fails(self):
-        self.edit("CLAUDE.md", "90のグローバルスキル", "88のグローバルスキル")
-        self.expect_caught("lint-instructions.py", "claims 88 skills", "--severity", "error")
+        wrong = self.skill_count() + 1
+        self.append("CLAUDE.md", f"\n{wrong}のグローバルスキルを提供する。\n")
+        self.expect_caught("lint-instructions.py", f"claims {wrong} skills", "--severity", "error")
 
     def test_a_project_local_count_that_drifts_fails(self):
-        self.edit("CLAUDE.md", "このリポジトリ専用の3スキル", "このリポジトリ専用の5スキル")
+        wrong = self.skill_count(local=True) + 2
+        self.append("CLAUDE.md", f"\nこのリポジトリ専用の{wrong}スキルを提供する。\n")
         self.expect_caught(
-            "lint-instructions.py", "claims 5 project-local skills", "--severity", "error"
+            "lint-instructions.py", f"claims {wrong} project-local skills", "--severity", "error"
         )
 
     def test_an_english_count_that_drifts_fails(self):
         """Multi-word qualifier: the first fix handled `global` but not
         `global specialist`, and passed this exact sentence."""
-        self.edit("AGENTS.md", "90 global specialist skill", "91 global specialist skill")
-        self.expect_caught("lint-instructions.py", "claims 91 skills", "--severity", "error")
+        wrong = self.skill_count() + 1
+        self.append("AGENTS.md", f"\nThe repository has {wrong} global specialist skill agents.\n")
+        self.expect_caught("lint-instructions.py", f"claims {wrong} skills", "--severity", "error")
 
     def test_a_global_count_written_as_the_local_one_still_fails(self):
         """Scope matters: a checker that accepted either count would pass a
         sentence claiming three global skills."""
-        self.edit("CLAUDE.md", "90のグローバルスキル", "3のグローバルスキル")
-        self.expect_caught("lint-instructions.py", "claims 3 skills", "--severity", "error")
+        local_count = self.skill_count(local=True)
+        self.assertNotEqual(local_count, self.skill_count())
+        self.append("CLAUDE.md", f"\n{local_count}のグローバルスキルを提供する。\n")
+        self.expect_caught("lint-instructions.py", f"claims {local_count} skills", "--severity", "error")
 
     def test_a_repository_local_extension_count_that_drifts_fails(self):
         """I1. AGENTS.md counts the project-local skills as "operating
         extensions", which is not a skill noun, so the claim was never read."""
-        self.edit("AGENTS.md", "plus 3 repository-local operating", "plus 7 repository-local operating")
+        wrong = self.skill_count(local=True) + 4
+        self.append("AGENTS.md", f"\nIt has {wrong} repository-local operating extensions.\n")
         self.expect_caught(
-            "lint-instructions.py", "claims 7 project-local skills", "--severity", "error"
+            "lint-instructions.py", f"claims {wrong} project-local skills", "--severity", "error"
         )
+
+    def test_correct_self_contained_count_claims_pass(self):
+        global_count, local_count = self.skill_count(), self.skill_count(local=True)
+        self.append("AGENTS.md", f"\n{global_count} global specialist skill agents plus {local_count} repository-local operating extensions.\n")
+        self.append("CLAUDE.md", f"\n{global_count}のグローバルスキルと、このリポジトリ専用の{local_count}スキル。\n")
+        self.expect_clean("lint-instructions.py", "--severity", "error")
 
     def test_an_unscoped_extension_count_is_not_a_skill_count(self):
         """I1. "extensions" counts skills only under a local qualifier."""
@@ -236,9 +257,7 @@ class TestInstructionDrift(CheckerCase):
         self.expect_clean("lint-instructions.py", "--severity", "error")
 
     def test_a_dead_path_in_an_instruction_file_fails(self):
-        self.edit(
-            "CLAUDE.md", "`_common/PROJECT_LOCAL_SKILLS.md`", "`_common/NO_SUCH_CONTRACT.md`"
-        )
+        self.append("CLAUDE.md", "\nRead `_common/NO_SUCH_CONTRACT.md`.\n")
         self.expect_caught("lint-instructions.py", "NO_SUCH_CONTRACT.md", "--severity", "error")
 
     def test_a_dead_path_with_a_section_pointer_inside_the_backticks_fails(self):
@@ -250,30 +269,30 @@ class TestInstructionDrift(CheckerCase):
     def test_a_path_into_the_archive_fails(self):
         """I2. A retired skill is on disk but not installed; resolving against it
         turned a dead reference into a passing one."""
-        self.edit(
-            "CLAUDE.md", "`_common/PROJECT_LOCAL_SKILLS.md`", "`.archive/anvil/SKILL.md`"
-        )
-        self.expect_caught("lint-instructions.py", ".archive/anvil/SKILL.md", "--severity", "error")
+        self.write_new(".archive/instruction-fixture/SKILL.md", "# Retired fixture\n")
+        self.append("CLAUDE.md", "\nRead `.archive/instruction-fixture/SKILL.md`.\n")
+        self.expect_caught("lint-instructions.py", ".archive/instruction-fixture/SKILL.md", "--severity", "error")
 
     def test_a_path_into_the_tracked_codex_mirror_passes(self):
         """I2. `.agents/skills/` is the tracked Codex mirror, not an exclusion:
         rejecting it with `.archive/` failed valid links to the mirror."""
-        self.edit(
-            "CLAUDE.md", "`_common/PROJECT_LOCAL_SKILLS.md`", "`.agents/skills/darwin/SKILL.md`"
-        )
+        self.assertTrue((self.repo / ".agents/skills/darwin/SKILL.md").is_file())
+        self.append("CLAUDE.md", "\nRead `.agents/skills/darwin/SKILL.md`.\n")
         self.expect_clean("lint-instructions.py", "--severity", "error")
 
     def test_a_count_wrapped_across_a_soft_line_break_still_fails(self):
         """I1. Barring newlines outright let a drifted count escape the check
         through an ordinary line wrap inside one paragraph."""
-        self.edit("AGENTS.md", "90 global specialist skill", "91 global specialist\nskill")
-        self.expect_caught("lint-instructions.py", "claims 91 skills", "--severity", "error")
+        wrong = self.skill_count() + 1
+        self.append("AGENTS.md", f"\nThere are {wrong} global specialist\nskill agents.\n")
+        self.expect_caught("lint-instructions.py", f"claims {wrong} skills", "--severity", "error")
 
     def test_a_hyphenated_count_that_drifts_fails(self):
         """I1. Only whitespace and 個/件/本 could sit between the number and the
         noun, so "a 91-skill corpus" was never read as a claim."""
-        self.edit("AGENTS.md", "90 global specialist skill agents", "a 91-skill corpus of agents")
-        self.expect_caught("lint-instructions.py", "claims 91 skills", "--severity", "error")
+        wrong = self.skill_count() + 1
+        self.append("AGENTS.md", f"\nThis is a {wrong}-skill corpus of agents.\n")
+        self.expect_caught("lint-instructions.py", f"claims {wrong} skills", "--severity", "error")
 
     def test_routing_prose_with_the_tsu_counter_is_not_a_count(self):
         """I1. Counting つ read "1つのスキルで完結する" as a claim of one skill and
@@ -289,16 +308,17 @@ class TestInstructionDrift(CheckerCase):
     def test_a_count_written_noun_first_that_drifts_fails(self):
         """I1. Only number-then-noun was read, so "スキル数は 77" and
         "Skill count: 77" stated a corpus quantity no check re-derived."""
-        for claim in ("\nスキル数は 77。\n", "\nSkill count: 77.\n", "\nThe number of skills is 77.\n"):
+        wrong = self.skill_count() + 17
+        for claim in (f"\nスキル数は {wrong}。\n", f"\nSkill count: {wrong}.\n", f"\nThe number of skills is {wrong}.\n"):
             with self.subTest(claim=claim):
                 self.tearDown()  # restore first: a failed case must not carry over
                 self.append("CLAUDE.md", claim)
-                self.expect_caught("lint-instructions.py", "claims 77 skills", "--severity", "error")
+                self.expect_caught("lint-instructions.py", f"claims {wrong} skills", "--severity", "error")
 
     def test_a_noun_first_project_local_count_is_scoped(self):
         """I1. The local qualifier before a noun-first claim scopes it as it does
         a number-first one."""
-        self.append("CLAUDE.md", "\nproject-local skill count: 3\n")
+        self.append("CLAUDE.md", f"\nproject-local skill count: {self.skill_count(local=True)}\n")
         self.expect_clean("lint-instructions.py", "--severity", "error")
 
     def test_a_noun_first_bound_is_a_threshold_not_a_count(self):
@@ -320,7 +340,7 @@ class TestInstructionDrift(CheckerCase):
     def test_a_dead_at_import_in_an_instruction_file_fails(self):
         """I2. CLAUDE.md loads `@path` imports into every session; the backtick-only
         matcher never read them, so a renamed import target passed."""
-        self.edit("CLAUDE.md", "@_common/GIT_GUIDELINES.md", "@_common/NO_SUCH_GUIDELINES.md")
+        self.append("CLAUDE.md", "\n@_common/NO_SUCH_GUIDELINES.md\n")
         self.expect_caught("lint-instructions.py", "NO_SUCH_GUIDELINES.md", "--severity", "error")
 
     def test_an_at_word_inside_an_inline_code_span_is_not_an_import(self):
@@ -346,7 +366,7 @@ class TestInstructionDrift(CheckerCase):
 
     def test_a_dead_script_path_in_an_instruction_file_fails(self):
         """I2. Only `.md` paths were checked; a moved checker script passed."""
-        self.edit("CLAUDE.md", "`_common/scripts/_corpus.py`", "`_common/scripts/_no_such_corpus.py`")
+        self.append("CLAUDE.md", "\nRun `_common/scripts/_no_such_corpus.py`.\n")
         self.expect_caught("lint-instructions.py", "_no_such_corpus.py", "--severity", "error")
 
 
@@ -355,14 +375,18 @@ class TestContractDelivery(CheckerCase):
 
     def test_a_spine_file_missing_from_the_precedence_order_fails(self):
         """CD-1, roster side."""
-        self.edit("_common/OPERATIONAL.md", "`VALUES.md` · `BOUNDARIES.md`", "`BOUNDARIES.md`")
+        path = self.repo / "_common/OPERATIONAL.md"
+        roster = re.search(r"^\d+\.\s+\*\*The spine\*\*.*$", path.read_text(), re.M)
+        self.assertIsNotNone(roster, "the live OPERATIONAL contract must enumerate its spine")
+        self.assertIn("`OPERATIONAL.md`", roster.group())
+        self.edit("_common/OPERATIONAL.md", roster.group(), roster.group().replace("`OPERATIONAL.md`", ""))
         self.expect_caught("lint-contracts.py", "CD-1", "--severity", "error")
 
     def test_a_spine_tier_declaration_removed_fails(self):
         """CD-1, declaration side. Drift in either direction is a defect, and
         neither statement corrects the other."""
         self.edit(
-            "_common/WORK_GATE.md",
+            "_common/OPERATIONAL.md",
             "> **Tier:** `spine`",
             "> **Tier:** `domain`",
         )
@@ -371,12 +395,15 @@ class TestContractDelivery(CheckerCase):
     def test_a_spine_contract_reachable_only_indirectly_fails(self):
         """CD-2. Depth 2 means the contract arrives only if the agent opens an
         intermediate document, which is itself conditional."""
-        self.edit(
-            "zen/SKILL.md",
-            "`_common/VALUES.md` · `_common/BOUNDARIES.md`",
-            "`_common/BOUNDARIES.md`",
-        )
-        self.expect_caught("lint-contracts.py", "CD-2", "--severity", "error")
+        self.write_new("_common/INDIRECT_FIXTURE.md", "# Indirect fixture\n\n> **Tier:** `domain`\n\nRead `OPERATIONAL.md`.\n")
+        path = self._remember("zen/SKILL.md")
+        text = path.read_text(encoding="utf-8")
+        self.assertIn("_common/OPERATIONAL.md", text)
+        path.write_text(text.replace("_common/OPERATIONAL.md", "_common/INDIRECT_FIXTURE.md"), encoding="utf-8")
+        code, out = self.run_checker("lint-contracts.py", "--severity", "error")
+        self.assertEqual(code, 1, out)
+        for expected in ("CD-2", "OPERATIONAL.md", "indirectly", "zen"):
+            self.assertIn(expected, out)
 
     def test_a_contract_no_skill_reaches_fails(self):
         """CD-3."""
@@ -389,17 +416,15 @@ class TestContractDelivery(CheckerCase):
     def test_a_contract_with_no_declared_tier_fails(self):
         """CD-6. An undeclared tier makes CD-1 unable to see the file at all.
         A spine fixture passed only because CD-1 fired; CD-6 itself was advisory."""
-        self.edit(
-            "_common/RECIPES.md",
-            "> **Tier:** `authoring`",
-            "> This file has no tier line.",
-        )
+        self.write_new("_common/NO_TIER_FIXTURE.md", "# Missing declaration fixture\n")
+        self.append("zen/SKILL.md", "\nRead `_common/NO_TIER_FIXTURE.md`.\n")
         self.expect_caught("lint-contracts.py", "CD-6", "--severity", "error")
 
     def test_an_unknown_tier_is_not_a_declaration(self):
         """CD-6. Any lowercase word counted as declared, so a misspelt
         `spine` dropped the file out of CD-1 exactly as a missing line did."""
-        self.edit("_common/SECURITY.md", "> **Tier:** `domain`", "> **Tier:** `domian`")
+        self.write_new("_common/UNKNOWN_TIER_FIXTURE.md", "# Unknown declaration fixture\n\n> **Tier:** `domian`\n")
+        self.append("zen/SKILL.md", "\nRead `_common/UNKNOWN_TIER_FIXTURE.md`.\n")
         self.expect_caught("lint-contracts.py", "CD-6", "--severity", "error")
 
     def test_a_gitignored_journal_does_not_deliver_a_contract(self):
@@ -431,6 +456,22 @@ class TestContractDelivery(CheckerCase):
         under `reference/` stayed cited with nothing to run."""
         self.append("gauge/SKILL.md", "\nRun `reference/no-such-runner.sh` first.\n")
         self.expect_caught("lint-contracts.py", "no-such-runner.sh", "--severity", "error")
+
+
+class TestContextActivation(CheckerCase):
+    """The activation checker must reject missing files and missing sections."""
+
+    def test_a_missing_activation_file_fails(self):
+        path = self.repo / "_common/GIT_GUIDELINES.md"
+        backup = path.with_suffix(".fixture-backup")
+        self.assertFalse(backup.exists())
+        path.rename(backup)
+        self.addCleanup(backup.rename, path)
+        self.expect_caught("context.py", "GIT_GUIDELINES.md", "check")
+
+    def test_a_missing_activation_section_fails(self):
+        self.edit("_common/OPERATIONAL.md", "\n## Completion Contract", "\n## Missing completion fixture")
+        self.expect_caught("context.py", "Completion Contract", "check")
 
 
 class TestSkillStructure(CheckerCase):

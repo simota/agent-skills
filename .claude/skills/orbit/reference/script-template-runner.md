@@ -550,9 +550,8 @@ cleanup() {
     check_pins | tee -a "${LOOP_DIR}/runner.log" || true
   fi
 
-  # Once the loop has exited, its checkpoint is final: overwriting a DONE with CONTINUE
-  # would rerun the executor on a finished goal. An interrupted squash waits for a
-  # human exactly as a conflicted one does.
+  # Do not rerun saved task iterations. Finalization saves BLOCKED before changing
+  # the tree; an interrupted squash preserves that checkpoint and waits for a human.
   if [[ "${LOOP_FINISHED:-false}" == "true" ]]; then
     if [[ "${SQUASH_IN_PROGRESS:-false}" == "true" ]]; then
       write_atomic "${SQUASH_PENDING_FILE}" "${SUMMARY_BRANCH}"$'\n'"${ITER_BRANCH}"
@@ -767,9 +766,100 @@ run_pinned_verify() {
     echo "[ABORT] verify.sh does not match its pin (AP-13)"
     rm -f "${copy}"; return 1
   fi
+  VERIFY_SCRIPT_SHA=$(shasum -a 256 < "${copy}" | awk '{print $1}')
   run_with_budget 0 bash "${copy}" || status=$?
   rm -f "${copy}"
   return "${status}"
+}
+
+# Keep the full verifier streams outside the model's response. Every check gets
+# its own directory, including resume checks, so a new result cannot overwrite
+# the evidence for an earlier PASS or FAIL. Only the preview below is bounded.
+run_verification() {
+  local phase="$1" evidence exit_code=null stdout_bytes stderr_bytes preview
+  local head=null dirty=null goal_sha="" observed_head
+  VERIFY_RESULT="FAIL"
+  VERIFY_SCRIPT_SHA=""
+  if [[ -n "${REPO_ROOT}" ]] && observed_head=$(git -C "${REPO_ROOT}" rev-parse --verify HEAD 2>/dev/null); then
+    head="\"${observed_head}\""
+    dirty=false
+    [[ -z "$(git -C "${REPO_ROOT}" status --porcelain --untracked-files=normal)" ]] || dirty=true
+  fi
+  if [[ -f "${LOOP_DIR}/goal.md" ]]; then
+    goal_sha=$(shasum -a 256 < "${LOOP_DIR}/goal.md" | awk '{print $1}')
+  fi
+  if ! mkdir -p "${LOOP_DIR}/verification" \
+     || ! evidence=$(mktemp -d "${LOOP_DIR}/verification/${phase}-${ITER}.XXXXXX"); then
+    echo "[VERIFY:FAIL] Cannot create verification evidence directory"
+    return 0
+  fi
+  VERIFY_EVIDENCE="${evidence}"
+  if ! : > "${evidence}/stdout.log" || ! : > "${evidence}/stderr.log"; then
+    echo "[VERIFY:FAIL] Cannot preserve verifier output at ${evidence}"
+    return 0
+  fi
+  if [[ ! -f "${LOOP_DIR}/verify.sh" ]]; then
+    VERIFY_RESULT="SKIP"
+    printf '%s\n' 'verify.sh is missing; acceptance criteria are UNVERIFIED.' > "${evidence}/stderr.log"
+  else
+    exit_code=0
+    run_pinned_verify > "${evidence}/stdout.log" 2> "${evidence}/stderr.log" || exit_code=$?
+    [[ "${exit_code}" -ne 0 ]] || VERIFY_RESULT="PASS"
+  fi
+  stdout_bytes=$(wc -c < "${evidence}/stdout.log" | tr -d ' ')
+  stderr_bytes=$(wc -c < "${evidence}/stderr.log" | tr -d ' ')
+  if ! printf '{"phase":"%s","iteration":%s,"result":"%s","exit_code":%s,"stdout_bytes":%s,"stderr_bytes":%s,"head":%s,"worktree_dirty":%s,"goal_sha256":"%s","verifier_sha256":"%s","recorded_at":"%s"}\n' \
+      "${phase}" "${ITER}" "${VERIFY_RESULT}" "${exit_code}" "${stdout_bytes}" "${stderr_bytes}" \
+      "${head}" "${dirty}" "${goal_sha}" "${VERIFY_SCRIPT_SHA}" \
+      "$(date -u +"%Y-%m-%dT%H:%M:%SZ")" > "${evidence}/result.json"; then
+    VERIFY_RESULT="FAIL"
+    echo "[VERIFY:FAIL] Cannot preserve verifier result at ${evidence}"
+    return 0
+  fi
+  emit_log "INFO" "verification_complete" "phase" "${phase}" "result" "${VERIFY_RESULT}" \
+    "exit_code" "${exit_code}" "evidence" "${evidence}"
+  echo "[VERIFY:${VERIFY_RESULT}] exit=${exit_code}; stdout=${evidence}/stdout.log (${stdout_bytes} bytes); stderr=${evidence}/stderr.log (${stderr_bytes} bytes)"
+  if [[ "${VERIFY_RESULT}" != "PASS" ]]; then
+    preview="${evidence}/stderr.log"
+    [[ -s "${preview}" ]] || preview="${evidence}/stdout.log"
+    if [[ -s "${preview}" ]]; then
+      echo "[VERIFY:DETAIL] Last 1024 bytes of ${preview}; complete output is retained above"
+      tail -c 1024 "${preview}"
+      echo ""
+    fi
+  fi
+  return 0
+}
+
+# The same rule applies to a new completion and to a saved DONE checkpoint.
+# SKIP is an unverified claim and can never promote either path to DONE.
+done_gate_passes() {
+  [[ -f "${LOOP_DIR}/done.md" && "${VERIFY_RESULT:-SKIP}" == "PASS" ]] \
+    && check_goal_immutable && check_pins && placeholder_clean
+}
+
+# Executor, commit hooks and the verifier can all change the tree or spend the
+# remaining budget. Apply the same guards before and after those boundaries.
+runtime_guards_pass() {
+  local pin_msg budget_msg
+  if ! check_goal_immutable; then
+    echo "[ABORT] goal.md changed mid-run (GOAL_DRIFT / AP-16)" | tee -a "${LOOP_DIR}/runner.log"
+    return 1
+  fi
+  if ! pin_msg=$(check_pins); then
+    echo "${pin_msg}" | tee -a "${LOOP_DIR}/runner.log"
+    emit_log "ERROR" "pin_drift" "detail" "${pin_msg}"
+    return 1
+  fi
+  if budget_msg=$(budget_exceeded); then
+    echo "[ABORT] ${budget_msg}" | tee -a "${LOOP_DIR}/runner.log"
+    return 1
+  fi
+  if loop_timeout_reached; then
+    echo "[TIMEOUT] LOOP_TIMEOUT=${LOOP_TIMEOUT}s exceeded" | tee -a "${LOOP_DIR}/runner.log"
+    return 1
+  fi
+  return 0
 }
 
 #--- Loop-level external terminator (wall clock) ---
@@ -877,25 +967,27 @@ if [[ -f "${SQUASH_PENDING_FILE}" ]]; then
     exit 1
   fi
   rm -f "${SQUASH_PENDING_FILE}"
+  # A human resolved or aborted the pending squash. Treat the prior task as a
+  # completion claim and re-run its DONE gate before considering another task turn.
+  [[ -z "${PENDING_SUMMARY}" || -z "${PENDING_ITER}" ]] || STATUS="DONE"
 fi
 
 #--- Resume gate: a DONE checkpoint is not evidence; re-run the DONE gate ---
 if [[ "${STATUS}" == "DONE" ]]; then
-  RESUME_VERIFY="SKIP"
+  VERIFY_RESULT="FAIL"
   RESUME_PINS=true
   check_pins || RESUME_PINS=false
-  if [[ "${RESUME_PINS}" == "true" ]] && [[ -f "${LOOP_DIR}/verify.sh" ]]; then
-    if run_pinned_verify; then RESUME_VERIFY="PASS"; else RESUME_VERIFY="FAIL"; fi
+  if [[ "${RESUME_PINS}" == "true" ]]; then
+    run_verification resume
   fi
-  if [[ ! -f "${LOOP_DIR}/done.md" || "${RESUME_VERIFY}" == "FAIL" || "${RESUME_PINS}" != "true" ]] \
-     || ! check_goal_immutable || ! placeholder_clean; then
-    emit_log "WARN" "resume_done_rejected" "verify" "${RESUME_VERIFY}"
+  if ! done_gate_passes; then
+    emit_log "WARN" "resume_done_rejected" "verify" "${VERIFY_RESULT}"
     # Checkpoint the verdict before any branch work, so a rerun never re-trusts DONE.
     if [[ "${ITER}" -gt "${MAX_ITERATIONS}" ]]; then
-      echo "[RESUME] DONE checkpoint fails the DONE gate (done.md + verify=${RESUME_VERIFY} + pins + placeholders) and no iteration is left (MAX_ITERATIONS=${MAX_ITERATIONS}) — BLOCKED; raise MAX_ITERATIONS to resume"
+      echo "[RESUME] DONE checkpoint fails the DONE gate (done.md + verify=${VERIFY_RESULT} + pins + placeholders) and no iteration is left (MAX_ITERATIONS=${MAX_ITERATIONS}) — BLOCKED; raise MAX_ITERATIONS to resume"
       STATUS="BLOCKED"
     else
-      echo "[RESUME] DONE checkpoint fails the DONE gate (done.md + verify=${RESUME_VERIFY} + pins + placeholders) — continuing"
+      echo "[RESUME] DONE checkpoint fails the DONE gate (done.md + verify=${VERIFY_RESULT} + pins + placeholders) — continuing"
       STATUS="CONTINUE"
     fi
     write_state "${ITER}" "${STATUS}"
@@ -998,7 +1090,7 @@ write_terminal_state() {
 }
 
 #--- Main loop ---
-VERIFY_RESULT="N/A"
+VERIFY_RESULT="${VERIFY_RESULT:-N/A}"
 COMMIT_HASH="no-commit"
 if [[ "${STATUS}" != "DONE" ]] && [[ "${ITER}" -gt "${MAX_ITERATIONS}" ]]; then
   echo "[CAP] Iteration ${ITER} exceeds MAX_ITERATIONS=${MAX_ITERATIONS} — nothing to run; raise MAX_ITERATIONS to resume"
@@ -1144,38 +1236,9 @@ while [[ "${STATUS}" != "DONE" ]] && [[ "${ITER}" -le "${MAX_ITERATIONS}" ]]; do
     break
   fi
 
-  #--- Verification gate (pins first: the executor must not swap the verifier) ---
-  if ! PIN_MSG=$(check_pins); then
-    echo "${PIN_MSG}" | tee -a "${LOOP_DIR}/runner.log"
-    emit_log "ERROR" "pin_drift" "detail" "${PIN_MSG}"
-    STATUS="BLOCKED"; write_terminal_state BLOCKED; break
-  fi
-  VERIFY_RESULT="SKIP"
-  if [[ -f "${LOOP_DIR}/verify.sh" ]]; then
-    if run_pinned_verify; then
-      VERIFY_RESULT="PASS"
-    else
-      VERIFY_RESULT="FAIL"
-    fi
-  fi
-
-  # Recheck after executor/verification, including the final iteration: neither
-  # goal mutation nor newly emitted cost may bypass a gate by creating done.md.
-  if ! check_goal_immutable; then
-    echo "[ABORT] goal.md changed mid-run (GOAL_DRIFT / AP-16)" | tee -a "${LOOP_DIR}/runner.log"
-    STATUS="BLOCKED"; write_terminal_state BLOCKED; break
-  fi
-  if ! PIN_MSG=$(check_pins); then
-    echo "${PIN_MSG}" | tee -a "${LOOP_DIR}/runner.log"
-    emit_log "ERROR" "pin_drift" "detail" "${PIN_MSG}"
-    STATUS="BLOCKED"; write_terminal_state BLOCKED; break
-  fi
-  if BUDGET_MSG=$(budget_exceeded); then
-    echo "[ABORT] ${BUDGET_MSG}" | tee -a "${LOOP_DIR}/runner.log"
-    STATUS="BLOCKED"; write_terminal_state BLOCKED; break
-  fi
-  if loop_timeout_reached; then
-    echo "[TIMEOUT] LOOP_TIMEOUT=${LOOP_TIMEOUT}s exceeded" | tee -a "${LOOP_DIR}/runner.log"
+  # Reject executor drift before any commit. Verification follows the commit:
+  # its hooks may alter an acceptance artifact after the executor has finished.
+  if ! runtime_guards_pass; then
     STATUS="BLOCKED"; write_terminal_state BLOCKED; break
   fi
 
@@ -1203,7 +1266,7 @@ while [[ "${STATUS}" != "DONE" ]] && [[ "${ITER}" -le "${MAX_ITERATIONS}" ]]; do
         COMMIT_FAILED=true
       elif ! git -C "${REPO_ROOT}" --literal-pathspecs diff --cached --quiet -- "${CANDIDATES[@]}"; then
         # --only leaves pre-existing staged work in the index, outside this commit.
-        if git -C "${REPO_ROOT}" --literal-pathspecs commit --only -m "${COMMIT_MSG_PREFIX}(iter-${ITER}): auto-commit [verify=${VERIFY_RESULT}]" -- "${CANDIDATES[@]}"; then
+        if git -C "${REPO_ROOT}" --literal-pathspecs commit --only -m "${COMMIT_MSG_PREFIX}(iter-${ITER}): auto-commit [verify=pending]" -- "${CANDIDATES[@]}"; then
           COMMIT_HASH=$(git rev-parse --short HEAD 2>/dev/null || echo "unknown")
         else
           COMMIT_FAILED=true
@@ -1219,22 +1282,24 @@ while [[ "${STATUS}" != "DONE" ]] && [[ "${ITER}" -le "${MAX_ITERATIONS}" ]]; do
     fi
   fi
 
-  #--- DONE detection (triple gate: done.md + verify + placeholder-clean) ---
-  if [[ -f "${LOOP_DIR}/done.md" ]]; then
-    if [[ "${VERIFY_RESULT}" == "PASS" || "${VERIFY_RESULT}" == "SKIP" ]]; then
-      if placeholder_clean; then
-        STATUS="DONE"
-      else
-        STATUS="CONTINUE"
-        echo "[INFO] done.md + verify=${VERIFY_RESULT} but placeholders found in changed src — continuing (AP-12)"
-        emit_log "WARN" "placeholder_block" "verify" "${VERIFY_RESULT}"
-      fi
-    else
-      STATUS="CONTINUE"
-      echo "[INFO] done.md exists but verification failed — continuing"
-    fi
+  # Verify the post-commit worktree, never a PASS obtained before commit hooks.
+  if ! runtime_guards_pass; then
+    STATUS="BLOCKED"; write_terminal_state BLOCKED; break
+  fi
+  run_verification iteration
+  if ! runtime_guards_pass; then
+    STATUS="BLOCKED"; write_terminal_state BLOCKED; break
+  fi
+
+  #--- DONE detection: current verify PASS is mandatory, including on resume ---
+  if done_gate_passes; then
+    STATUS="DONE"
   else
     STATUS="CONTINUE"
+    if [[ -f "${LOOP_DIR}/done.md" ]]; then
+      echo "[INFO] done.md cannot complete the loop without current verify PASS and clean goal/pins/placeholders — continuing (verify=${VERIFY_RESULT})"
+      emit_log "WARN" "done_gate_rejected" "verify" "${VERIFY_RESULT}"
+    fi
   fi
 
   #--- Record action signature for convergence detection ---
@@ -1318,7 +1383,7 @@ squash_iteration_branch() {
   fi
 
   ITER_COMMIT_COUNT=$(git rev-list --count "${ORIGIN_BRANCH}..${ITER_BRANCH}") || return 1
-  echo "[BRANCH] Loop DONE — squashing ${ITER_COMMIT_COUNT} iteration commits"
+  echo "[BRANCH] Iteration checks passed — squashing ${ITER_COMMIT_COUNT} iteration commits"
   git checkout "${ORIGIN_BRANCH}" || return 1
   git checkout -b "${SUMMARY_BRANCH}" || return 1
 
@@ -1344,7 +1409,7 @@ ${DONE_CONTENT}
 ## Diff Summary (${ITER_COMMIT_COUNT} commits squashed)
 ${DIFF_STAT}
 
-## Iterations: $((ITER - 1)), Verify: ${VERIFY_RESULT}
+## Iterations: $((ITER - 1)), Pre-squash verification: ${VERIFY_RESULT}; final verification pending
 
 コミットメッセージのみを出力してください（他の説明不要）:"
 
@@ -1381,7 +1446,7 @@ ${DIFF_STAT}
       SQUASH_MSG="feat(${LOOP_NAME}): ${GOAL_OBJECTIVE:-loop completion}
 
 Squashed from ${ITER_COMMIT_COUNT} iteration commits.
-Iterations: $((ITER - 1)), Verify: ${VERIFY_RESULT}"
+Iterations: $((ITER - 1)), Pre-squash verification: ${VERIFY_RESULT}; final verification pending"
       echo "[BRANCH] LLM unavailable — using heuristic commit message"
     fi
 
@@ -1423,21 +1488,44 @@ Iterations: $((ITER - 1)), Verify: ${VERIFY_RESULT}"
 }
 
 SQUASH_FAILED=false
+SQUASH_COMPLETED=false
 if [[ "${BRANCH_ISOLATION}" == "true" ]] && [[ "${AUTOCOMMIT}" == "true" ]] \
    && [[ -n "${ORIGIN_BRANCH:-}" ]] && [[ "${STATUS}" == "DONE" ]] \
    && [[ "${SQUASH_ON_DONE}" == "true" ]] \
    && git show-ref --verify --quiet "refs/heads/${ITER_BRANCH}"; then
-  # state.env keeps DONE: the work passed its gate; only the squash needs a human.
+  # The final tree has not been checked yet. A signal or failed squash must not
+  # leave a DONE checkpoint describing the pre-squash tree as the final artifact.
+  write_state "${ITER}" BLOCKED
   SQUASH_IN_PROGRESS=true
   if ! squash_iteration_branch; then
     SQUASH_FAILED=true
     STATUS="BLOCKED"
     emit_log "ERROR" "squash_failed" "summary_branch" "${SUMMARY_BRANCH}"
+  else
+    SQUASH_COMPLETED=true
   fi
   SQUASH_IN_PROGRESS=false
 elif [[ "${BRANCH_ISOLATION}" == "true" ]] && [[ "${STATUS}" != "DONE" ]] && [[ -n "${ITER_BRANCH:-}" ]] \
      && [[ "$(git rev-parse --abbrev-ref HEAD 2>/dev/null)" == "${ITER_BRANCH}" ]]; then
   echo "[BRANCH] STATUS=${STATUS} — staying on ${ITER_BRANCH} for resume"
+fi
+
+# Summary hooks and stash restoration are later mutation boundaries. Only a
+# fresh check on that resulting tree can restore the saved and emitted DONE.
+if [[ "${SQUASH_COMPLETED}" == "true" ]]; then
+  VERIFY_RESULT="FAIL"
+  if runtime_guards_pass; then
+    run_verification final
+  fi
+  if runtime_guards_pass && done_gate_passes; then
+    STATUS="DONE"
+  else
+    STATUS="BLOCKED"
+    echo "[FINAL:UNVERIFIED] Final artifact failed verification — saved state is BLOCKED"
+    emit_log "ERROR" "final_verification_failed" "verify" "${VERIFY_RESULT}"
+  fi
+  write_state "${ITER}" "${STATUS}"
+  record_loop_dirty
 fi
 
 #--- Release lock; a finished loop's dirty baseline must not leak into the next loop ---

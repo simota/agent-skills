@@ -1,6 +1,6 @@
 # AUTORUN Protocol
 
-> **Tier:** `spine` — in effect on every run. Precedence: `_common/OPERATIONAL.md` § Contract Precedence.
+> **Tier:** `orchestration` — activates when participating in a Nexus execution mode or receiving `_AGENT_CONTEXT`. Activation and precedence: `_common/OPERATIONAL.md` § Contract Activation / § Contract Precedence.
 
 This document defines the platform-agnostic automatic execution protocol for Nexus orchestration.
 

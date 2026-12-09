@@ -1,6 +1,6 @@
 # Work Gate — Per-Deliverable Verdict (Common Definition)
 
-> **Tier:** `spine` — in effect on every run. Precedence: `_common/OPERATIONAL.md` § Contract Precedence.
+> **Tier:** `domain` — activates when emitting a Light/Full completion verdict or applying handoff admission. Activation and precedence: `_common/OPERATIONAL.md` § Contract Activation / § Contract Precedence.
 
 `WORK_GATE` is an **emit format, not a new rule set.** Most of its axes make already-binding
 discipline visible in a fixed position; only `RSK` adds a rule, and it adds it where one was
@@ -186,5 +186,5 @@ Per `_common/HARNESS_DEBT.md` §3b:
 |-------|-------------|
 | `failure` | A deliverable ships with a silently narrowed scope, an unverified load-bearing claim, or an irreversible action, and nothing in the output says so — and separately, a poor result caused by a poor brief is indistinguishable from a poor result caused by poor work. Today most skills have no fixed place to record either. |
 | `effect` | Puts the Completion-Contract failure modes in a fixed, scannable position; separates input quality from output quality so a bad brief is visible as a bad brief; gives non-code skills an exposure floor they lacked. It does **not** catch a confident, well-evidenced, wrong deliverable, and the star bands are self-assigned — `IN`, `FIT`, and `CLR` have no external check, so they are testimony, not measurement. Only `OUT` is anchored to an artifact a reader can inspect. |
-| `owner` | `nexus` — it owns the completion protocol this gate surfaces (`nexus/reference/autonomy-quality-protocol.md`) and the chain matrix. **Not `gauge`:** gauge audits SKILL.md files statically, and `WORK_GATE` is a runtime emit — SKILL.md files only name it in their spine list, and the verdict itself exists only in run output, so there is nothing for gauge to scan. `darwin` runs the removal test below as part of its evaluation cycle. |
+| `owner` | `nexus` — it owns the completion protocol this gate surfaces (`nexus/reference/autonomy-quality-protocol.md`) and the chain matrix. **Not `gauge`:** gauge audits SKILL.md files statically, and `WORK_GATE` is a runtime emit — SKILL.md files only name it among conditional entry points, and the verdict itself exists only in run output, so there is nothing for gauge to scan. `darwin` runs the removal test below as part of its evaluation cycle. |
 | `removal` | Delete when either holds: (1) `attributionSkill` and `isSidechain` become reliable (`TOKEN_ECONOMY.md` §5), so `OUT` can be computed rather than asserted and a mechanical signal replaces the self-report; or (2) two consecutive `darwin` evaluation cycles find star ratings uncorrelated with the defects those cycles actually surfaced — a self-assigned rating that does not predict real defects is decoration, and decoration is removed. Partial removal counts: an axis that never leaves ★★★★★ across a cycle is dropped on its own, without waiting for the whole gate. |

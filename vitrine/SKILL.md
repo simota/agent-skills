@@ -267,7 +267,7 @@ Tokens spelled with `SHOWCASE` (`*_TO_SHOWCASE*`, `SHOWCASE_TO_*`) are legacy na
 
 ## Operational
 
-**Spine contracts** — in effect on every run, precedence in `_common/OPERATIONAL.md` § Contract Precedence: `_common/VALUES.md` · `_common/BOUNDARIES.md` · `_common/HANDOFF.md` · `_common/AUTORUN.md` · `_common/GIT_GUIDELINES.md` · `_common/OUTPUT_STYLE.md` · `_common/OPUS_5_AUTHORING.md` · `_common/WORK_GATE.md`.
+**Shared contracts** — core sections and activation: `_common/OPERATIONAL.md` § Contract Activation. Conditional entry points (metadata, not preload): `_common/VALUES.md` · `_common/BOUNDARIES.md` · `_common/HANDOFF.md` · `_common/AUTORUN.md` · `_common/GIT_GUIDELINES.md` · `_common/OUTPUT_STYLE.md` · `_common/OPUS_5_AUTHORING.md` · `_common/WORK_GATE.md`.
 
 - Journal story patterns, coverage findings, and tool-specific quirks in `.agents/vitrine.md`; create it if missing.
 - After significant Vitrine work, append to `.agents/PROJECT.md`: `| YYYY-MM-DD | Vitrine | (action) | (files) | (outcome) |`
