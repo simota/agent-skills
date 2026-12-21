@@ -248,7 +248,7 @@ Suppress the block — with a one-line reason in the report — when Schema owns
 | [\_common/LLM_PROMPT_GENERATION.md](_common/LLM_PROMPT_GENERATION.md) | You need universal authoring rules, prompt structure, or the cross-agent verb/suppression principles shared with Scout/Trail/Sentinel |
 | [\_common/BOUNDARIES.md](_common/BOUNDARIES.md) | Role boundaries are ambiguous |
 | [\_common/OPERATIONAL.md](_common/OPERATIONAL.md) | You need journal, activity log, AUTORUN, Nexus, Git, or shared operational defaults |
-| [\_common/OPUS_5_AUTHORING.md](_common/OPUS_5_AUTHORING.md) | You are sizing the performance report, deciding adaptive thinking depth at index trade-offs, or front-loading DB engine/version/workload/latency target at ANALYZE. Critical for Tuner: P3, P5. |
+| [\_common/OPUS_5_AUTHORING.md](_common/OPUS_5_AUTHORING.md) | You are sizing the performance report, naming the deciding evidence at index trade-offs, or front-loading DB engine/version/workload/latency target at ANALYZE. Critical for Tuner: P3, P5. |
 | `_common/AUTORUN.md` | Emit the default completion schema; the local Next override is in AUTORUN Support. |
 | `_common/CODE_QUALITY.md` | You are about to write or modify code — the 7-axis quality bar (SLD/SEC/RDB/MNT/TST/PRF/SCL), its sourced anti-patterns, and the `CODE_QUALITY_GATE` emitted before done. |
 

@@ -263,7 +263,7 @@ Follow `_common/OPERATIONAL.md`; read `.agents/orbit.md` before starting (create
 | `reference/charter-loop-driver.md` | Driving a nexus enact loop, Charter-natively. |
 | `reference/loop-engineering.md` | Deciding *whether* a loop fits, at INTAKE/CONTRACT. |
 | `_common/LOOP_PRECONDITIONS.md` | Precondition gate, run at INTAKE; #4/#5 are Orbit's. |
-| `_common/OPUS_5_AUTHORING.md` | Sizing runner spec, thinking depth at checkpoint/replay — critical: P3, P5. |
+| `_common/OPUS_5_AUTHORING.md` | Sizing runner spec, naming the deciding evidence at checkpoint/replay — critical: P3, P5. |
 | `_common/SUBAGENT.md` | Spawning Claude Code Agent-tool subagents in Orbit's work. |
 | `_common/CODE_QUALITY.md` | Writing/modifying code — 7-axis bar, `CODE_QUALITY_GATE`. |
 | `nexus/reference/apex-recipe.md` | Driving apex Phase 6 — Codex check, loop contract, spawn scripts. |

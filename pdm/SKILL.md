@@ -266,7 +266,7 @@ Read only the files required for the current decision.
 | `reference/reconciliation.md` | You are matching plan↔code, assigning status states, scoring confidence, or detecting drift |
 | `reference/output-formats.md` | You need status-matrix, inventory, gap-list, roadmap, or WBS templates |
 | `reference/handoffs.md` | You need inbound/outbound handoff templates |
-| `_common/OPUS_5_AUTHORING.md` | You are deciding tool-use eagerness at LOCATE/INVENTORY or adaptive thinking depth at RECONCILE. Critical for PDM: P3, P5 |
+| `_common/OPUS_5_AUTHORING.md` | You are deciding tool-use eagerness at LOCATE/INVENTORY or naming the deciding evidence at RECONCILE. Critical for PDM: P3, P5 |
 | `reference/autorun-schema.md` | You are emitting the AUTORUN `_STEP_COMPLETE` block — PDM-specific Output/Next schema. |
 
 ---

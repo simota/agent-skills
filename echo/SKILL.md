@@ -258,7 +258,7 @@ Full algorithm, JSON schema, CLUSTER identity rules, GROUND checks, prompt skele
 | `_common/SUBAGENT.md` | Base MULTI_ENGINE protocol — engine dispatch, loose prompts, fan-out mechanics, fallbacks. Read before authoring `multi` subagent prompts. |
 | `_common/MULTI_ENGINE_RECIPE.md` | Cross-skill protocol — Pattern D/C/H selection, SCOPE/PREFLIGHT/FAN-OUT/NORMALIZE/CLUSTER, attribution tags. Echo applies Pattern H. |
 | `_common/UX_TRENDS_2026.md` | 2025-2026 evidence — NN/g IA studies, WCAG 2.2 motion a11y, agentic UX failure modes, dark-mode/hamburger anti-patterns. Read §2, §1. |
-| `_common/OPUS_5_AUTHORING.md` | Sizing the walkthrough report, deciding adaptive thinking depth at persona/method selection, or front-loading persona/UI/method at PRE-SCAN. Critical for Echo: P3, P5. |
+| `_common/OPUS_5_AUTHORING.md` | Sizing the walkthrough report, naming the deciding evidence at persona/method selection, or front-loading persona/UI/method at PRE-SCAN. Critical for Echo: P3, P5. |
 | `_common/IMAGE_INPUT.md` | A UI screenshot is the input — run the image pipeline (describe-first, task-frame, region enumeration, observed-vs-inferred) before walking. |
 | `_common/PROOF_CARRYING.md` v3.1 | You define the `ux_task_proof` persona set for `nexus acceptance` Phase 3B (standard/returning/impatient/mobile/screen-reader/slow-net/payment-fail/locale-edge/adversarial). Each persona needs a non-trivial walkthrough log — empty findings without one are rejected. v4: `council` Persona Contract + Org-Tier cap. |
 | `_common/GROWTH_BRAND_PROOF.md` | You feed `council` output to `nexus growth-acceptance` Phase 0 for Persona Proof; Friction Ledger entries (writer role, G11) capture UI moments at second-grain. |

@@ -33,4 +33,4 @@ name it, or when scanning what this skill can consult at all.
 | `reference/tri-engine-deliberate.md` | `multi` — fan-out, matrix construction, two-pass scoring, matrix-pattern verdict catalog, JSON schema, prompt skeleton. |
 | `reference/autorun-schema.md` | Emitting the AUTORUN `_STEP_COMPLETE` block — Magi-specific Output/Next schema. |
 | `reference/strategy-simulation/` | Running business scenario simulation and strategic framework lenses (absorbed from `helm`) |
-| `_common/OPUS_5_AUTHORING.md` | Sizing the deliberation report, thinking depth at independent evaluation, front-loading at FRAME. Critical: P3, P5. |
+| `_common/OPUS_5_AUTHORING.md` | Sizing the deliberation report, naming the deciding evidence at independent evaluation, front-loading at FRAME. Critical: P3, P5. |

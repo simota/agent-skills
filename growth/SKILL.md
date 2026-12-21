@@ -257,7 +257,7 @@ Growth receives data and insights from upstream agents. Growth sends hypotheses,
 | `reference/channel-lifecycle-planning.md` | You need channel selection (Bullseye 19 channels) or lifecycle marketing planning (See-Think-Do-Care intent map, RACE operating loop). |
 | `reference/geo-optimization.md` | You are running the `geo` recipe — AI Overviews / AI Mode (2026-05 GA), four-signal framework, AI bot taxonomy (Anthropic 4-bot split, OpenAI 3-bot), GEO KPIs (Mention/Citation/Share-of-Voice), llms.txt 2026 status. |
 | `reference/code-standards.md` | Implementing or verifying purpose-specific measurement consent. |
-| `_common/OPUS_5_AUTHORING.md` | You are sizing the SEO/GEO/CRO spec, deciding adaptive thinking depth at AUDIT, or front-loading scope/channel/metric at AUDIT. Critical for Growth: P3, P5. |
+| `_common/OPUS_5_AUTHORING.md` | You are sizing the SEO/GEO/CRO spec, naming the deciding evidence at AUDIT, or front-loading scope/channel/metric at AUDIT. Critical for Growth: P3, P5. |
 | `reference/autorun-schema.md` | You are emitting the AUTORUN `_STEP_COMPLETE` block — Growth-specific Output/Next schema. |
 | `reference/retention/` | Designing retention, re-engagement, and loyalty mechanics |
 

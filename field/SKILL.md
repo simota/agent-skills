@@ -264,7 +264,7 @@ Activated by the `multi` Recipe or explicit requests for parallel research desig
 | `reference/tri-engine-research.md` | `multi` — fan-out mechanics, coverage matrix, CLUSTER identity rules, GROUND checklist, Combined-Plan vs Portfolio merge, JSON schema, prompt skeleton. |
 | `_common/SUBAGENT.md` | Base MULTI_ENGINE protocol — engine dispatch, loose prompts, fan-out mechanics, fallbacks. Read before authoring `multi` subagent prompts. |
 | `_common/MULTI_ENGINE_RECIPE.md` | Cross-skill `multi` protocol — Pattern D scoring, PREFLIGHT probe, degraded modes, attribution tags, Implementation Checklist. |
-| `_common/OPUS_5_AUTHORING.md` | Sizing the report, thinking depth at method selection, front-loading question/scope/participants at DEFINE. Critical: P3, P5. |
+| `_common/OPUS_5_AUTHORING.md` | Sizing the report, naming the deciding evidence at method selection, front-loading question/scope/participants at DEFINE. Critical: P3, P5. |
 | `_common/GROWTH_BRAND_PROOF.md` | Core Research-axis agent in `nexus growth-acceptance` Phase 0 — 9 Research Proof fields (source/sample/bias/contradiction/triangulation/recency/decision/confidence/reproducibility). Insights go to the Insight Ledger **queue** (G11: AI never writes directly; Research Lead merges). 3 mandatory categories/quarter — customer/lost-customer/non-customer — to defeat survivor bias. |
 | `reference/autorun-schema.md` | Emitting the AUTORUN `_STEP_COMPLETE` block — Field-specific Output/Next schema. |
 

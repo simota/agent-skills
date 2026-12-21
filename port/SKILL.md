@@ -235,7 +235,7 @@ Port supports **Pattern D: Specialist Team** (2-3 workers: `web-surveyor`, `ios-
 | `reference/handoffs.md` | In `HANDOFF` — generating structured handoff blocks for downstream agents |
 | [`_common/BOUNDARIES.md`](_common/BOUNDARIES.md) | Role boundaries are ambiguous (esp. vs Native, Shift, Atlas, Lens) |
 | [`_common/OPERATIONAL.md`](_common/OPERATIONAL.md) | Journal, activity log, AUTORUN, Nexus, Git, shared operational defaults |
-| [`_common/OPUS_5_AUTHORING.md`](_common/OPUS_5_AUTHORING.md) | Sizing the blueprint, adaptive thinking depth at architecture mapping / parity verdicts, front-loading stacks at SURVEY. Critical: P3, P5. |
+| [`_common/OPUS_5_AUTHORING.md`](_common/OPUS_5_AUTHORING.md) | Sizing the blueprint, naming the deciding evidence at architecture mapping / parity verdicts, front-loading stacks at SURVEY. Critical: P3, P5. |
 | `reference/autorun-schema.md` | Emitting the AUTORUN `_STEP_COMPLETE` block — Port-specific Output/Next schema. |
 
 ## Operational

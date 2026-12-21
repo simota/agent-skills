@@ -279,7 +279,7 @@ Activated by `multi`. Pattern D (Divergence-primary) per `_common/MULTI_ENGINE_R
 | `reference/tri-engine-reframe.md` | `multi` — rationale, engine policy, fan-out, Pattern D scoring, GROUND, Portfolio merge, assumption_root clustering, schema, prompts, and degraded modes. |
 | `_common/SUBAGENT.md` | Base MULTI_ENGINE protocol — dispatch, loose-prompt rules, fan-out, fallbacks. |
 | `_common/MULTI_ENGINE_RECIPE.md` | Cross-skill `multi` protocol — Pattern D/C/H selection, flow, attribution, degraded-mode matrix. |
-| `_common/OPUS_5_AUTHORING.md` | Sizing output, thinking depth at contradiction/ASN gating, front-loading at CLASSIFY. Critical: P3, P5. |
+| `_common/OPUS_5_AUTHORING.md` | Sizing output, naming the deciding evidence at contradiction/ASN gating, front-loading at CLASSIFY. Critical: P3, P5. |
 | `reference/autorun-schema.md` | Emitting AUTORUN `_STEP_COMPLETE` — Flux-specific Output/Next schema. |
 | `reference/ideation/` | Running multi-turn ideation across Expand / Propose / Evaluate / Subtract |
 

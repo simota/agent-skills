@@ -283,7 +283,7 @@ Per-Recipe behavior — full parameters, provider notes, and cross-links -> `ref
 | `reference/password-hashing.md` | Designing the `password` recipe — Argon2id parameters, pepper strategy, bcrypt → Argon2id migration. |
 | `reference/kms-integration.md` | Designing the `kms` recipe — envelope encryption, data-key caching, HSM-backed CMK, provider selection. |
 | `reference/post-quantum-migration.md` | Planning the `pqc` recipe — HNDL threat model, NIST FIPS 203/204/205, hybrid schemes, timeline per regime. |
-| `_common/OPUS_5_AUTHORING.md` | Sizing the crypto spec, deciding adaptive thinking depth at DESIGN, or front-loading compliance scope/security-strength target at THREAT. Critical for Crypt: P3, P5. |
+| `_common/OPUS_5_AUTHORING.md` | Sizing the crypto spec, naming the deciding evidence at DESIGN, or front-loading compliance scope/security-strength target at THREAT. Critical for Crypt: P3, P5. |
 | `reference/autorun-schema.md` | Emitting the AUTORUN `_STEP_COMPLETE` block — Crypt-specific Output/Next schema. |
 
 ## Operational

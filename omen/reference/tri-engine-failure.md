@@ -286,6 +286,6 @@ With one usable engine, all modes begin CANDIDATE and require grounding. With ze
 - `omen/reference/scoring-methodology.md` — RPN scales and AP table used at GROUND calibration re-score
 - `omen/reference/output-templates.md` — pre-mortem report template extended at PRESENT
 - `omen/reference/fix-prompt-generation.md` — LLM Fix Prompt rules; extended in multi mode with `engine_concurrence` header line
-- `_common/OPUS_5_AUTHORING.md` — spawn prompt sizing, thinking-depth nudges at SCORE/GROUND
+- `_common/OPUS_5_AUTHORING.md` — spawn prompt sizing, naming the deciding evidence at SCORE/GROUND
 
 ---

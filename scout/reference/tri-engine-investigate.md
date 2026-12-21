@@ -185,4 +185,4 @@ With one usable engine, every hypothesis begins CANDIDATE; a primary still requi
 - `scout/reference/output-format.md` — Scout's canonical Investigation Report shape that multi-engine output extends
 - `scout/reference/fix-prompt-generation.md` — LLM Fix Prompt rules; multi mode emits one Fix Prompt for the Primary RCA only
 - `_common/INVESTIGATION_ESCALATION.md` — confidence scale aligned across Scout / Lens / Trail
-- `_common/OPUS_5_AUTHORING.md` — spawn prompt sizing (P2), tool-use eagerness during GROUND (P3), thinking depth during SYNTHESIZE (P5)
+- `_common/OPUS_5_AUTHORING.md` — spawn prompt sizing (P2), tool-use eagerness during GROUND (P3), naming the deciding evidence during SYNTHESIZE (P5)

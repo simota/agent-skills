@@ -263,7 +263,7 @@ When input contains `## NEXUS_ROUTING`, return via `## NEXUS_HANDOFF` (canonical
 | `muse/reference/design-system-context.md` | You need the contract format for handing extracted design context to downstream agents — Component Contract and Token Context fields, not just raw structural data. |
 | `_common/ASSET_PROVENANCE.md` | You extract image assets from Figma bound for publication — rights, license, and generation-log discipline before handoff. |
 | `_common/UX_TRENDS_2026.md` | Cross-vendor token context — DTCG 2025.10, OKLCH/P3 pipelines, Schema 2025 / Code Connect lineage. Read §1 Design. |
-| `_common/OPUS_5_AUTHORING.md` | Sizing the handoff packet, adaptive thinking depth and front-loading consumer/file scope at SURVEY. Critical: P3, P5. |
+| `_common/OPUS_5_AUTHORING.md` | Sizing the handoff packet, naming the deciding evidence, front-loading consumer/file scope at SURVEY. Critical: P3, P5. |
 | `_common/IMAGE_INPUT.md` | Reading a screenshot or raw image as input — apply RECOGNIZE→PARSE (describe-first, region enumeration, observed-vs-inferred) before relaying downstream. |
 | `_common/PROOF_CARRYING.md` | You own Design-Code Contract enforcement in `nexus acceptance` Phase 2B / 4B — G9 Swiss-Cheese 4-layer detection (AST + Storybook + Runtime DOM + Code Connect), all 4 required before `component_proof` is Gate-blocking; contract changes are themselves Proof-Carrying; v1/v2 coexistence ≤6 months. |
 | `reference/autorun-schema.md` | Emitting the AUTORUN `_STEP_COMPLETE` block — Frame-specific Output/Next schema. |

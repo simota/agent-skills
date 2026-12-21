@@ -294,7 +294,7 @@ When input contains `## NEXUS_ROUTING`, return via `## NEXUS_HANDOFF` (canonical
 | `reference/self-evolution.md` | Evaluating or performing self-modification |
 | `reference/ecosystem-architecture-anti-patterns.md` | Proposal may be overbuilt, poorly coordinated, or topologically mismatched |
 | `reference/official-design-patterns.md` | Spec, prompt structure, tool design, or role definition looks weak |
-| `_common/OPUS_5_AUTHORING.md` | Sizing the package, adaptive thinking depth at topology selection, front-loading intent at UNDERSTAND. Critical: P3, P5. |
+| `_common/OPUS_5_AUTHORING.md` | Sizing the package, naming the deciding evidence at topology selection, front-loading intent at UNDERSTAND. Critical: P3, P5. |
 | `reference/autorun-schema.md` | Emitting the AUTORUN `_STEP_COMPLETE` block — Architect-specific Output/Next schema. |
 
 ## Operational

@@ -24,4 +24,4 @@ name it, or when scanning what this skill can consult at all.
 | `reference/article-interview-format.md` | You are reshaping a transcript, podcast, talk, or AMA into a Q&A article. |
 | `reference/article-handoffs.md` | You need publication handoffs to Growth, Prose, Stage, Canvas, Saga, or Scribe. |
 | `reference/autorun-schema.md` | You are emitting the AUTORUN `_STEP_COMPLETE` block — Tome-specific Output/Next schema. |
-| `_common/OPUS_5_AUTHORING.md` | You are sizing the learning document, deciding adaptive thinking depth at audience/evidence separation, or front-loading audience/doc-type/scope at EXTRACT. Critical for Tome: P3, P5. |
+| `_common/OPUS_5_AUTHORING.md` | You are sizing the learning document, naming the deciding evidence at audience/evidence separation, or front-loading audience/doc-type/scope at EXTRACT. Critical for Tome: P3, P5. |

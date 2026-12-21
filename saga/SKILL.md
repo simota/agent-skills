@@ -286,7 +286,7 @@ Full algorithm, JSON schema, AP-grounding rules, and prompt skeletons -> `refere
 | `reference/tri-engine-narrate.md` | `multi` — fan-out, archetype concurrence-divergence scoring, Portfolio vs Compete merge, JSON schema, grounding rules. |
 | `_common/SUBAGENT.md` | Base MULTI_ENGINE protocol — engine dispatch, loose-prompt rules, fan-out mechanics, fallbacks. |
 | `_common/MULTI_ENGINE_RECIPE.md` | Cross-skill `multi` base protocol — Pattern D/C/H, canonical flow, attribution tags, degraded modes. |
-| `_common/OPUS_5_AUTHORING.md` | Sizing the narrative, thinking depth at framework selection, front-loading audience/channel at FRAME. Critical: P3, P5. |
+| `_common/OPUS_5_AUTHORING.md` | Sizing the narrative, naming the deciding evidence at framework selection, front-loading audience/channel at FRAME. Critical: P3, P5. |
 | `reference/autorun-schema.md` | Emitting the AUTORUN `_STEP_COMPLETE` block — Saga-specific Output/Next schema. |
 
 ---

@@ -194,7 +194,7 @@ A complete deliverable carries the following — a ceiling, not a floor. Emit on
 | `_common/BOUNDARIES.md` | Role boundaries are ambiguous |
 | `_common/PROJECT_LOCAL_SKILLS.md` | A recommendation may select `orbit`, `lore`, or `darwin`; check availability and fallback first |
 | `_common/OPERATIONAL.md` | Shared operational defaults |
-| `_common/OPUS_5_AUTHORING.md` | You are sizing the recommendation, deciding adaptive thinking depth at decomposition, or front-loading task/user/decomposability at LISTEN. Critical for Compass: P3, P5. |
+| `_common/OPUS_5_AUTHORING.md` | You are sizing the recommendation, naming the deciding evidence at decomposition, or front-loading task/user/decomposability at LISTEN. Critical for Compass: P3, P5. |
 | `reference/autorun-schema.md` | You are emitting the AUTORUN `_STEP_COMPLETE` block — Compass-specific Output/Next schema. |
 
 ## Operational

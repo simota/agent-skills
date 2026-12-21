@@ -31,4 +31,4 @@ name it, or when scanning what this skill can consult at all.
 | `reference/effort-estimation.md` | Effort-range baseline and adjustment guidance. |
 | `reference/retrospective-voice.md` | Data-grounded retrospective voice and narrative frameworks. |
 | `reference/reporting-handoffs.md` | Structured report payloads for Pulse, Canvas, Zen, Sherpa, and Radar. |
-| `_common/OPUS_5_AUTHORING.md` | Sizing the release plan, deciding adaptive thinking depth at rollout staging, or front-loading release type/scope/risk at PLAN. Critical for Launch: P3, P5. |
+| `_common/OPUS_5_AUTHORING.md` | Sizing the release plan, naming the deciding evidence at rollout staging, or front-loading release type/scope/risk at PLAN. Critical for Launch: P3, P5. |
