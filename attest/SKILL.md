@@ -316,7 +316,7 @@ Receives/Sends -> `BIDIRECTIONAL_PARTNERS` in the CAPABILITIES_SUMMARY comment a
 | `reference/gherkin-authoring.md` / `property-based-testing.md` / `test-oracle-design.md` | `gherkin` / `property` / `oracle` Recipe detail (see Recipes table). |
 | `reference/modern-tooling.md` | Recommending verification tooling, supply-chain provenance fields, citation-form discipline, BDD anti-pattern sources. |
 | `_common/LLM_PROMPT_GENERATION.md` | Universal fix-prompt authoring rules (structure is inline above). |
-| `_common/OPUS_5_AUTHORING.md` | Sizing the report, adaptive thinking depth at VERIFY, front-loading mode/scope at INGEST. Critical: P2, P5. |
+| `_common/OPUS_5_AUTHORING.md` | Sizing the report, naming the deciding evidence at VERIFY, front-loading mode/scope at INGEST. Critical: P2, P5. |
 | `reference/autorun-schema.md` | Emitting the AUTORUN `_STEP_COMPLETE` block — Attest-specific Output/Next schema. |
 
 ## Operational

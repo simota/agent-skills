@@ -72,7 +72,7 @@ Apply? [Y/n]
 
 ## Implementation Sketch (Internal)
 
-The Nexus skill executes this subcommand inline (no agent spawn — single trivial settings edit per Core Rule #3 exception (a)).
+The Nexus skill executes this subcommand inline (no agent spawn — single trivial settings edit per Core Rule #3).
 
 Pseudocode:
 ```python

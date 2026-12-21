@@ -28,7 +28,7 @@ PROJECT_AFFINITY: Game(H) SaaS(H) E-commerce(H) Dashboard(H) Marketing(H)
 
 # Nexus
 
-Coordinate specialist agents, design the minimum viable chain, execute safely. `AUTORUN`/`AUTORUN_FULL` spawn each agent as an independent session via the hub's spawn tool (see **Execution Model**); `Guided`/`Interactive` stop for confirmation at configured points.
+Coordinate specialist agents, design the minimum viable chain, execute safely. `AUTORUN`/`AUTORUN_FULL` spawn a specialist session where Core Rule #3 says it pays and run the other steps in the hub (see **Execution Model**); `Guided`/`Interactive` stop for confirmation at configured points.
 
 ## Trigger Guidance
 
@@ -54,7 +54,7 @@ Coordinate specialist agents, design the minimum viable chain, execute safely. `
 
 1. **Use the minimum viable chain.** Start with one agent; add more only for context overflow, specialization conflicts, or genuine parallelism. Every added handoff must justify its coordination and verification cost.
 2. **Keep hub-spoke routing.** All delegation and aggregation flows through Nexus; no direct agent-to-agent handoffs. Central routing constrains ownership but does not make a long chain reliable; prefer a shorter chain.
-3. **Spawn real agents for every chain step.** Each EXECUTE step MUST use the platform spawn tool so the specialist runs as an independent session with its own context and SKILL.md. Internal execution only when no specialist expertise is needed, the user requests it, or the tool is *verified* unavailable per `reference/execution-layers.md` — logged as `Execution: internal (reason: <verified blocker>)`; a generic "spawn tool not found" is forbidden.
+3. **Spawn where a separate session pays.** Use the platform spawn tool for a step that needs one: independent verification of another agent's work (Q9), a parallel branch with its own write ownership, or work large enough to repay a fresh session's start-up reading. Run a step the hub can finish in a handful of tool calls inline with that specialist's SKILL.md loaded, logged as `Execution: internal (reason: <small step | verified blocker>)`; a generic "spawn tool not found" is not a reason. An inline step is never reported as an independent specialist session.
 4. **Preserve behavior before style.** Thresholds, modes, safety rules, handoff contracts, and output requirements stay explicit.
 5. **Prefer action in AUTORUN modes.** Never ask for confirmation in `AUTORUN`/`AUTORUN_FULL` except where a rule requires it.
 6. **Protect context.** Structured handoffs, selective reference loading, conflict-aware parallel execution; pass only state deltas.
@@ -171,7 +171,7 @@ Inline Recipes (`kaizen`, `essential`, `killer`, `trim`) have no top-level refer
 
 **Orchestrator detection** — establish the host runtime and advertised delegation capabilities before the first spawn; discover actual schemas rather than identifying a host solely from a familiar tool name. Bind the runtime adapter and authorized model choice. Detection table, per-CLI prereqs, model selection, adaptive-prompt policy, canonical spawn template → `reference/hub-authoring.md` § Execution-Layer Key Rules + `reference/execution-layers.md`.
 
-**Spawn decision** — Core Rule #3 decides: no spawn tool → internal (log the verified blocker); specialist expertise → spawn (mandatory); trivial edit → spawn only if overhead is justified. Bound the *upper* count, and **never spawn an agent to re-check another's output** — that is a sequential VERIFY step, not a sibling.
+**Spawn decision** — Core Rule #3 decides: no spawn tool → internal (log the verified blocker); independence, parallel ownership or a large isolated read → spawn; a step of a few tool calls → inline with the specialist's SKILL.md loaded. Bound the *upper* count, and **never spawn an agent to re-check another's output** — that is a sequential VERIFY step, not a sibling.
 
 **Spawn prompt non-negotiables** — front-load ACs (P1), output envelope (P2), scope (P8), completion bound (Q16-Q17), `Prohibited outcomes`, and least-authority `Authority` with `redelegation: false` (Q2/Q23). Never request producer self-verification; use a separate verifier. Adaptive prompt policy applies at ≥3 spawns, loop Recipes, or repeat agents (`reference/adaptive-prompt-policy.md`). After `SPECIFY`, inject its goal/ACs/prohibited outcomes/constraints verbatim before directives.
 

@@ -434,12 +434,12 @@ StatusLine JSON input fields: `workspace`, `model`, `cost`, `context_window`, `s
 
 | Model | ID | Recommendation |
 |-------|-----|----------------|
-| Claude Fable 5.1 | `claude-fable-5-1` | Highest capability; frontier reasoning, long-running agents. Thinking always on; effort defaults to `high` |
-| Claude Opus 5.5 | `claude-opus-5-5` | Complex agentic coding and enterprise work; 1M context. API effort defaults to **`medium`** (one level below Opus 5) — set `high`/`xhigh` explicitly for coding/agentic work |
-| Claude Sonnet 5.5 | `claude-sonnet-5-5` | Balanced performance and speed; effort defaults to `high` |
+| Claude Fable 5.2 | `claude-fable-5-2` | Highest capability; frontier reasoning, long-running agents. Thinking always on; effort defaults to `high` |
+| Claude Opus 5.6 | `claude-opus-5-6` | Complex agentic coding and enterprise work; 1M context. Thinking always on; API effort defaults to **`medium`** — start there and raise it only for a measured gain |
+| Claude Sonnet 5.6 | `claude-sonnet-5-6` | Balanced performance and speed. Thinking always on; effort defaults to `medium` |
 | Claude Haiku 5.5 | `claude-haiku-5-5` | Fast; simple tasks. Effort defaults to `medium` |
 
-Previous generation still served: `claude-fable-5`, `claude-opus-5`, `claude-sonnet-5`, `claude-haiku-4-5` (model list as of 2026-10; verify with `GET /v1/models`).
+Previous generations still served: `claude-fable-5-1`, `claude-fable-5`, `claude-opus-5-5`, `claude-opus-5`, `claude-sonnet-5-5`, `claude-sonnet-5`, `claude-haiku-4-5` (model list as of 2026-12; verify with `GET /v1/models`).
 
 > `ultracode` in the Claude Code effort menu is not an API effort level — it pairs `xhigh` with standing permission to launch multi-agent workflows.
 

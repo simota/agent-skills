@@ -294,7 +294,7 @@ Follow `_common/GIT_GUIDELINES.md`. Use Conventional Commits such as `feat(secur
 | `reference/fix-prompt-generation.md` | Authoring the `## LLM Fix Prompt` block — verb templates, worked examples, suppression cases. |
 | `reference/llm-agent-security-2026.md` | Target embeds an LLM endpoint, RAG retriever, agentic workflow, or MCP server — OWASP LLM01-LLM10 + Agentic ASI01, MCP checks, Garak/PyRIT/Promptfoo tooling, stochasticity proof. |
 | `_common/LLM_PROMPT_GENERATION.md` | Universal authoring rules, prompt structure, cross-agent verb/suppression principles. |
-| `_common/OPUS_5_AUTHORING.md` | Sizing the DAST report, deciding adaptive thinking depth at VALIDATE, or front-loading scope/authorization at PLAN. Critical for Probe: P2, P5. |
+| `_common/OPUS_5_AUTHORING.md` | Sizing the DAST report, naming the deciding evidence at VALIDATE, or front-loading scope/authorization at PLAN. Critical for Probe: P2, P5. |
 
 ## Operational
 

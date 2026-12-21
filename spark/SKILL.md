@@ -268,7 +268,7 @@ Full algorithm (SCOPE → PREFLIGHT → FAN-OUT → NORMALIZE → CLUSTER → SC
 | `reference/tri-engine-proposal.md` | `multi` recipe: fan-out, Concurrence-Divergence scoring, Compete vs Portfolio merge, JSON schema |
 | `_common/MULTI_ENGINE_RECIPE.md` | Cross-skill `multi` protocol: Pattern D/C/H, canonical flow, checklist, attribution tags. |
 | `_common/SUBAGENT.md` | Base MULTI_ENGINE protocol: engine dispatch, loose-prompt rules, fan-out, fallbacks. |
-| `_common/OPUS_5_AUTHORING.md` | Sizing the RFC, thinking depth at OST/hypothesis framing. Critical: P3, P5. |
+| `_common/OPUS_5_AUTHORING.md` | Sizing the RFC, naming the deciding evidence at OST/hypothesis framing. Critical: P3, P5. |
 | `reference/autorun-schema.md` | Emitting the AUTORUN `_STEP_COMPLETE` block: Spark-specific Output/Next schema. |
 
 ## Operational

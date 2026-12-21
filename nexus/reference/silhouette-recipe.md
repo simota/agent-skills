@@ -40,7 +40,7 @@ Silhouette's identity is four things no sibling carries together:
 
 *Range derivation* (convention: `reference/recipe-contract.md` §1 element 7): floor = one surface, ACCEPT on cycle 1 → P0 1 + P1 3 + P1.5 3 + P2 3 + P3 3 + P4 3 + P5 1 = **17**; ceiling = a surface set, 3 cycles, wide competitor pool → P0 1 + P1 3 + P1.5 6 + P2 4 + P3 6×3 = 18 + P4 3 + P5 1 = **36**. **Confirm-before-launch always** (intentional parity with `runway`/`wish`).
 
-**Model selection (Plan-and-Execute):** the Phase 1 default-move panel, the Phase 4 derivation check, and threshold adjudication are judgment-heavy → plan-tier (opus / Fable 5). The recognition panels, sweep, and implementation → Sonnet 5 default. The recognition panel is **engine-diverse where the hub allows** (`_common/CLI_COMPATIBILITY.md §4`) — a single model family attributing surfaces carries one set of visual priors, which is exactly the bias the test is meant to exclude.
+**Model selection (Plan-and-Execute):** the Phase 1 default-move panel, the Phase 4 derivation check, and threshold adjudication are judgment-heavy → plan-tier (the most capable authorized model, `_common/CLI_COMPATIBILITY.md` §4). The recognition panels, sweep, and implementation → execution-tier (the cheapest authorized model that meets the ACs). The recognition panel is **engine-diverse where the hub allows** (`_common/CLI_COMPATIBILITY.md §4`) — a single model family attributing surfaces carries one set of visual priors, which is exactly the bias the test is meant to exclude.
 
 ---
 
@@ -65,7 +65,7 @@ On any non-`ACCEPT` exit the recipe reports the measured attribution rate, the c
 - **Phase 1 Distinction Contract: contract-level checkpoint; AUTORUN cannot skip.** The category definition, K, and the threshold are the oracle. A category drawn too wide ("software") makes any surface distinctive; drawn too narrow it makes distinction impossible. The user ratifies the boundary.
 - **Phase 1.5 competitor set: contract-level.** The user confirms the pool before it becomes both the sameness denominator and the distractor set — a pool missing the obvious competitor invalidates every downstream measurement, and that is cheap to catch here.
 - **Phase 3 implementation: standard Ask First tiers** (brand-level token changes, 10+ files) apply unchanged. A distinctive move that changes brand tokens escalates to `hallmark`, never decided inside the loop.
-- On a Fable 5 hub the Phase 0 gate subsumes the F8 cost gate — one confirmation, not two.
+- A Phase 0 confirmation that states the model, scale and cost also satisfies the F8 cost gate — one confirmation, not two. A later escalation beyond it needs its own approval.
 
 ## 4. Resume
 

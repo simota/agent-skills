@@ -217,7 +217,7 @@ Synthesis produces one Consensus + Dissenting Options ADR (extended MADR 4.0, `t
 | `reference/tri-engine-architect.md` | Full `multi` Recipe algorithm — fan-out, JSON schema, prompt skeleton, degraded-mode behavior. See ## Multi-Engine Mode. |
 | `_common/SUBAGENT.md` | Base MULTI_ENGINE protocol — engine dispatch, loose prompt rules, fan-out mechanics. Read before authoring `multi` subagent prompts. |
 | `_common/MULTI_ENGINE_RECIPE.md` | Cross-skill multi-engine protocol — Pattern H, PREFLIGHT probe, CLUSTER/SCORE/GROUND/SYNTHESIZE flow, degraded modes. |
-| `_common/OPUS_5_AUTHORING.md` | Scoping SURVEY breadth, deciding adaptive thinking depth at PLAN, or sizing ADR/RFC outputs. Critical for Atlas: P3, P5. |
+| `_common/OPUS_5_AUTHORING.md` | Scoping SURVEY breadth, naming the deciding evidence at PLAN, or sizing ADR/RFC outputs. Critical for Atlas: P3, P5. |
 | `reference/autorun-schema.md` | Emitting the AUTORUN `_STEP_COMPLETE` block — Atlas-specific Output/Next schema. |
 
 ## Operational

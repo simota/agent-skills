@@ -210,4 +210,4 @@ With one usable engine, keep candidate reframes and the Blind Spot Report with a
 - `spark/reference/tri-engine-proposal.md` — canonical Pattern D implementation (proposals); CLUSTER/SCORE/SYNTHESIZE differences noted above
 - `echo/reference/tri-engine-demand.md` — Pattern D with calibration tags (Flux does not calibrate against ground-truth; we calibrate against ASN test)
 - `flux/reference/output-formats.md` — Portfolio document template (Assumption Map, Insight Matrix, Blind Spot Report)
-- `_common/OPUS_5_AUTHORING.md` — subagent prompt sizing, thinking-depth nudges at SCORE/GROUND
+- `_common/OPUS_5_AUTHORING.md` — subagent prompt sizing, naming the deciding evidence at SCORE/GROUND

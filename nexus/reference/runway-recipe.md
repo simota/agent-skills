@@ -38,7 +38,7 @@ On any non-`ACCEPT` exit the recipe reports best-so-far + the residual gap per r
 - **Phase 0 Framing: Confirm before launch — always** (unconditional; intentional parity with `summit`/`wish` gates, not drift). The prompt surfaces: the chosen surface, the tournament plan (3 directions), the estimated cost envelope (4-10× `feature`), and — when the ask is really a single-direction polish — an explicit recommendation of the cheaper path (`restyle`).
 - **✓rubric-gate** (end of Phase 1): the Design Ceiling Rubric (dims + score-3 anchors) is presented before the tournament spends. Contract-level checkpoint; AUTORUN cannot skip — the rubric *is* the termination oracle and judging standard for everything downstream.
 - Standard **Ask First** tiers apply unchanged: brand-level token changes, 10+ files.
-- On a Fable 5 hub the Phase 0 gate subsumes the F8 cost gate — one confirmation, not two.
+- A Phase 0 confirmation that states the model, scale and cost also satisfies the F8 cost gate — one confirmation, not two. A later escalation beyond it needs its own approval.
 
 ## Resume
 

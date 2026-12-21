@@ -249,7 +249,7 @@ Receives data models, implementation needs, and security requirements upstream; 
 | `reference/api-auth-patterns.md` | `auth` — OAuth 2.1/OIDC/JWT/mTLS/API key contract, scopes, key rotation, IdP. |
 | `reference/rate-limit-patterns.md` | `rate-limit` — algorithms, scoping, distributed enforcement, RateLimit headers, 429 + Retry-After. |
 | `reference/deprecation-policy.md` | `deprecation` — Sunset/Deprecation headers, window, SDK migration timeline, cutover. |
-| `_common/OPUS_5_AUTHORING.md` | Sizing the spec, adaptive thinking depth at DESIGN, front-loading consumer profile at SURVEY. Critical: P3, P5. |
+| `_common/OPUS_5_AUTHORING.md` | Sizing the spec, naming the deciding evidence at DESIGN, front-loading consumer profile at SURVEY. Critical: P3, P5. |
 | `reference/autorun-schema.md` | Emitting the AUTORUN `_STEP_COMPLETE` block — Gateway-specific Output/Next schema. |
 | `reference/messaging/` | Designing chat adapters, bots, webhooks, and realtime transports |
 

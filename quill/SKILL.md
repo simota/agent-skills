@@ -238,7 +238,7 @@ When documenting 3+ independent modules simultaneously, spawn parallel subagents
 | `reference/adr-authoring.md` | You are running the `adr` Recipe — ADR index, supersession links, and template conformance of existing records (new ADRs: Atlas / Scribe). |
 | `reference/migrate-guide-authoring.md` | You are running the `migrate` Recipe — version-jump guides with breaking-change notation, codemod steps, rollback, and verification. |
 | `reference/tutorial-guide-authoring.md` | You are running the `tutorial` Recipe — Diátaxis-aligned tutorials and how-to guides with prerequisites, executable snippets, and validation checkpoints. |
-| `_common/OPUS_5_AUTHORING.md` | You are sizing the doc update, deciding adaptive thinking depth at tag/TypeDoc selection, or front-loading module/doc-type/audience at READ. Critical for Quill: P3, P5. |
+| `_common/OPUS_5_AUTHORING.md` | You are sizing the doc update, naming the deciding evidence at tag/TypeDoc selection, or front-loading module/doc-type/audience at READ. Critical for Quill: P3, P5. |
 | `reference/autorun-schema.md` | You are emitting the AUTORUN `_STEP_COMPLETE` block — Quill-specific Output/Next schema. |
 
 ---

@@ -176,7 +176,7 @@ SPECIFY   →  hand to Builder: routing logic, cache keys, batch cadence, budget
 - **5-minute TTL (default)**: cache stable system prompts, few-shot examples, long context. Cache read = `10%` of input cost. Typical agentic multi-turn sessions land `45-80%` cost reduction and `13-31%` TTFT reduction.
 - **1-hour TTL (extended)**: high-stability prefixes (product docs, tool definitions). Costs more to write but persists longer; break even at ~2 hits per hour.
 - **Ordering rule**: `system prompt → tool defs → long context → examples → user variable input`. Put `cache_control` on the last token of each stable block.
-- **Minimum cacheable prompt is 512 tokens on Opus 5** (down from 1,024), so short system prompts now cache.
+- **Minimum cacheable prompt is model-dependent** — 512 tokens on current models; values in `_common/CLI_COMPATIBILITY.md` § Anthropic Model-Specific Prompt-Cache Facts.
 - **Three silent invalidators** — each renders into the prompt, so changing it mid-conversation costs a full cache write instead of a 0.1× read: (1) `effort`; (2) the `tools` array (Opus 5 lifts this with the `mid-conversation-tool-changes-2026-07-01` beta); (3) `task_budget` if you mutate it per turn. Pick each once per conversation. `defer_loading: true` tools are exempt — they never enter the cached prefix.
 
 ## Agentic Loop Cost Control
@@ -194,7 +194,7 @@ Four levers, in the order to reach for them. Verified 2026-07-25.
 - **Size a budget from measurement, not a default**: run representative tasks with no budget, then start at the **p99** of per-task spend. Minimum `total` is 20,000 tokens.
 - **A too-small budget looks like a refusal.** The model may decline outright, de-scope hard, or stop early rather than begin work it cannot finish. On unexpected refusals after adding a budget, raise the budget before touching other parameters.
 - Do not mirror the countdown client-side — decrementing `remaining` while resending full history under-reports the budget and makes the model quit early. Pass `remaining` only across a compaction/context rewrite.
-- Not on Claude Code / Cowork, and not on Sonnet 5: `task_budget` is Messages API + Opus 5 / Fable 5 / Mythos 5 / Opus 4.8 / Opus 4.7 only.
+- Not on Claude Code / Cowork, and not on Sonnet 5: `task_budget` is Messages API only, on Opus 5 / 5.5 / 5.6, Fable 5 / 5.1 / 5.2, Mythos 5 / 5.1 / 5.2, Sonnet 5.5 / 5.6, Haiku 5.5, Opus 4.8 and Opus 4.7.
 - **Attribute spend before tuning:** `usage.output_tokens_details.thinking_tokens` separates reasoning from deliverable output. Over-thinking → lower `effort`; over-writing → prompt an explicit length envelope (effort does *not* shorten visible output). Billed thinking is the full internal reasoning, not the summarized text you see — the `display` setting never changes the bill.
 - On `stop_reason: "max_tokens"`, the fix depends on the cause: raise `max_tokens` if the reasoning was needed, lower `effort` if it was over-thought.
 

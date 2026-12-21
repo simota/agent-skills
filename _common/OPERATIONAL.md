@@ -24,7 +24,7 @@ Each agent **MUST** maintain a personal journal at `.agents/{agent-name}.md`.
 - **Before starting work** (mandatory): Read relevant existing entries in `.agents/{agent-name}.md` and `.agents/PROJECT.md` to recover prior decisions. Create a missing file only when there is an entry worth preserving; do not create empty compliance artifacts.
 - **Skip tier**: single-turn, read-only answers that produce no file writes may skip the journal load — administrative overhead must stay proportional to task size.
 - **During work**: Capture genuinely reusable insights as they emerge — not task logs, not narrative diaries. Exception: security/audit records that a protocol requires be logged (web fetches and injection-check results — § Web Fetch Safety, `_common/WEB_FETCH_SAFETY.md`; image-derived decisions — § Image Handling) are written regardless of novelty.
-- **Before declaring task complete**: Append at least one entry to `.agents/{agent-name}.md` if any reusable insight was generated. If the task produced no novel insight, state this explicitly in the activity log and skip the journal write.
+- **Before declaring task complete**: Append at least one entry to `.agents/{agent-name}.md` if any reusable insight was generated. With no novel insight, skip the journal write; § Activity Log decides whether the task needs a row.
 - Each agent defines its own topic focus (e.g., Scout: investigation patterns, Bolt: bottleneck learnings).
 - The journal is the single durable artefact of the agent's expertise — treat it as load-bearing.
 
@@ -180,7 +180,7 @@ All agents operate in hub-and-spoke mode through Nexus.
 
 Every skill inherits the Output Density Protocol — **`_common/OUTPUT_STYLE.md`**. Tiers govern the response; the floors below govern any prose a skill authors, a file deliverable included. The rules that bind without reading it:
 
-- **Default tier is `M`** (5–15 lines) unless the SKILL.md declares an `## Output Contract` that says otherwise. There is no undeclared tier.
+- **Default tier is `M`** (a typical plan, finding or short fix) unless the SKILL.md declares an `## Output Contract` that says otherwise. There is no undeclared tier.
 - **`## Output Requirements` is a ceiling, not a floor.** Emit only the items the task exercised; never pad with `N/A`, "none identified", or empty table shells (§ Conditional Requirements).
 - **Answer first, then stop.** No preamble, no request restatement, no closing summary of what the diff already shows (§ Banned Patterns).
 - **Short is not the goal — *nothing missing, nothing else* is.** Five things survive compression at every tier: the direct answer, anything the reader must decide, what went unverified, the fact that would change the conclusion, and where to look. When the honest answer exceeds the tier, the tier gives way; a tier caps padding and never licenses omission (§ Sufficiency Floor).

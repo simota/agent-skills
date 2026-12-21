@@ -274,7 +274,7 @@ Read `_common/SUBAGENT.md` section `MULTI_ENGINE` when this mode is requested.
 | `_common/BOUNDARIES.md` | Agent-role disambiguation. |
 | `_common/OPERATIONAL.md` | Journal, activity log, AUTORUN, or Nexus protocol details. |
 | `_common/SUBAGENT.md` | Multi-Engine dispatch or merge rules. |
-| `_common/OPUS_5_AUTHORING.md` | Sizing the refactor plan, deciding adaptive thinking depth at complexity/AI-scrutiny, or front-loading file/intent/scope at SURVEY. Critical for Zen: P3, P5. |
+| `_common/OPUS_5_AUTHORING.md` | Sizing the refactor plan, naming the deciding evidence at complexity/AI-scrutiny, or front-loading file/intent/scope at SURVEY. Critical for Zen: P3, P5. |
 | `reference/autorun-schema.md` | Emitting the AUTORUN `_STEP_COMPLETE` block — Zen-specific Output/Next schema. |
 | `_common/CODE_QUALITY.md` | About to write or modify code — the 7-axis quality bar (SLD/SEC/RDB/MNT/TST/PRF/SCL), its sourced anti-patterns, and the `CODE_QUALITY_GATE` emitted before done. |
 

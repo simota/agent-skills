@@ -174,7 +174,7 @@ Parse the first token: a Recipe Subcommand match activates it, loading only its 
 
 Pre-flight/health gates, 3-Tier Timeout, convergence thresholds, Core Defaults, Loop Tiers -> `reference/core-defaults.md`.
 
-**Token bound.** `task_budget` is unavailable on Claude Code/Cowork — bound loops with an iteration ceiling, `max_tokens` per request, and the circuit breaker below. Only direct-Messages-API runners (Opus/Fable/Mythos 5, Opus 4.7/4.8, not Sonnet 5) may add `task_budget`, sized from **p99** per-task spend, floor 20,000 tokens, set **once**; raise first on early stops -> `reference/resilience-patterns.md §Token budget bound`.
+**Token bound.** `task_budget` is unavailable on Claude Code/Cowork — bound loops with an iteration ceiling, `max_tokens` per request, and the circuit breaker below. Only direct-Messages-API runners on a supported model (list: `nexus/reference/loop-engineering-primitives.md`) may add `task_budget`, sized from **p99** per-task spend, floor 20,000 tokens, set **once**; raise first on early stops -> `reference/resilience-patterns.md §Token budget bound`.
 
 ### Circuit Breaker
 
@@ -263,7 +263,7 @@ Follow `_common/OPERATIONAL.md`; read `.agents/orbit.md` before starting (create
 | `reference/charter-loop-driver.md` | Driving a nexus enact loop, Charter-natively. |
 | `reference/loop-engineering.md` | Deciding *whether* a loop fits, at INTAKE/CONTRACT. |
 | `_common/LOOP_PRECONDITIONS.md` | Precondition gate, run at INTAKE; #4/#5 are Orbit's. |
-| `_common/OPUS_5_AUTHORING.md` | Sizing runner spec, thinking depth at checkpoint/replay — critical: P3, P5. |
+| `_common/OPUS_5_AUTHORING.md` | Sizing runner spec, naming the deciding evidence at checkpoint/replay — critical: P3, P5. |
 | `_common/SUBAGENT.md` | Spawning Claude Code Agent-tool subagents in Orbit's work. |
 | `_common/CODE_QUALITY.md` | Writing/modifying code — 7-axis bar, `CODE_QUALITY_GATE`. |
 | `nexus/reference/apex-recipe.md` | Driving apex Phase 6 — Codex check, loop contract, spawn scripts. |

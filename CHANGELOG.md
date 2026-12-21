@@ -6,6 +6,15 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Changed — instructions refreshed for current models (2026-12-22)
+
+- **Behaviour change (`nexus`): a chain step no longer always spawns an agent.** Nexus spawns for independent verification, parallel write ownership, or work large enough to repay a new session, and runs small steps inline with the specialist's SKILL.md loaded. Independent verification (Q9) is unchanged.
+- **Behaviour change (`_common/OUTPUT_STYLE.md`): response tiers no longer carry line counts or "one tier below your first instinct".** The Sufficiency Floor decides length.
+- A Phase 0 or Scarcity Gate confirmation that states the model, scale and cost satisfies the F8 cost gate on every hub, not only on Fable 5.
+- `canvas`, `cast`, `cue`, `ink`, `lens` and `stage` ask about size only when the work would exceed what the user requested.
+- Model tables, API support lists and computer-use guidance cover the 5.5 and 5.6 generations, Fable 5.2 and Haiku 5.5. Recipes name capability tiers instead of model generations.
+- Pointers to `_common/OPUS_5_AUTHORING.md` P5 describe what P5 says (name the deciding evidence) instead of thinking depth.
+
 ### Fixed — Markdown source boundaries and mask cost (2026-12-04)
 
 - Shared Markdown masks classify comments, code spans, and fences in source order. Literal comment markers in multiline or indented examples cannot hide live definitions or expose fenced examples; CRLF blank paragraphs, non-LF Unicode separators, and empty ATX section boundaries are handled consistently.

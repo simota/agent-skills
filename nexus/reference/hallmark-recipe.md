@@ -33,7 +33,7 @@ Read this file before executing the `hallmark` Recipe.
 
 **Scale: 10-24 agents, 3-8× cost.** Mostly no code (token definitions only). Per-phase: P1 ≈ 3-4 · P2 ≈ 2 (dialogue-heavy, agent-light) · P3 ≈ 6-9 (3 directions × identity crafts) · P4 ≈ 5-8 (persona panel + refutation panel + Canon) · P5 ≈ 2-3.
 
-**Model selection (Plan-and-Execute):** Phase 2 Brand Core dialogue and the Phase 4 refutation verdicts are judgment-heavy → plan-tier (opus / Fable 5). Phase 3 identity generators and Phase 4 persona panelists → Sonnet 5 default, per SKILL.md § Core Contract.
+**Model selection (Plan-and-Execute):** Phase 2 Brand Core dialogue and the Phase 4 refutation verdicts are judgment-heavy → plan-tier (the most capable authorized model, `_common/CLI_COMPATIBILITY.md` §4). Phase 3 identity generators and Phase 4 persona panelists → execution-tier (the cheapest authorized model that meets the ACs), per SKILL.md § Core Contract.
 
 ---
 

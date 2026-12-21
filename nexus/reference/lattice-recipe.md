@@ -39,7 +39,7 @@ Lattice's identity is four things no sibling carries together:
 
 **Scale: 10-22 agents, 3-7× `feature` cost** (parity with `rebrand`, which shares the machinery). Per-phase: P0-P1 ≈ 2-3 (inventory) · P2 ≈ 2-4 (scan, parallel by surface batch) · P3 ≈ 3-8 per cycle (reconcile batches + regression) · P4 ≈ 2 (independent re-scan, looped to dry) · P5 ≈ 1 (decommission) · P6 ≈ 1. **Confirm tier: Ask First** on big-bang strategy / 10+ files (intentional parity with `rebrand`/`migrate` — a conformance sweep inherently touches 10+ files, so Ask First fires **once at launch**, and again before the destructive Phase 5 cut).
 
-**Model selection (Plan-and-Execute):** Phase 2 deviation classification and the Phase 3 gap-vs-residue adjudication are judgment-heavy → plan-tier (opus / Fable 5); the scan, the mechanical replacement, and the re-scan → Sonnet 5 default, with `haiku` acceptable for pure grep-shaped scan passes.
+**Model selection (Plan-and-Execute):** Phase 2 deviation classification and the Phase 3 gap-vs-residue adjudication are judgment-heavy → plan-tier (the most capable authorized model, `_common/CLI_COMPATIBILITY.md` §4); the scan, the mechanical replacement, and the re-scan → execution-tier (the cheapest authorized model that meets the ACs); pure grep-shaped scan passes may use the lightest tier.
 
 ---
 

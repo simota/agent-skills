@@ -41,7 +41,7 @@ Chorus's identity is four things no sibling carries together:
 
 *Range derivation (keep reconciled when a phase figure changes):* floor = 2 platforms, one flow, ACCEPT on cycle 1 → 1+2+4+4+3+1 = **15**; ceiling = 3 platforms, multiple flows, 3 cycles → 1+3+6+6+(7×3 = 21, P4's ceiling every cycle)+1 = **38**. The stated range is the sum of the per-phase figures, not an independent estimate. **Confirm-before-launch always** (intentional parity with `runway`/`silhouette`).
 
-**Model selection (Plan-and-Execute):** the Phase 1 Invariant/Variant Contract and the Phase 4 conflict adjudication are judgment-heavy → plan-tier (opus / Fable 5). Platform audits, gate measurement, and implementation → Sonnet 5 default. The kinship panel is engine-diverse where the hub allows.
+**Model selection (Plan-and-Execute):** the Phase 1 Invariant/Variant Contract and the Phase 4 conflict adjudication are judgment-heavy → plan-tier (the most capable authorized model, `_common/CLI_COMPATIBILITY.md` §4). Platform audits, gate measurement, and implementation → execution-tier (the cheapest authorized model that meets the ACs). The kinship panel is engine-diverse where the hub allows.
 
 ---
 
@@ -65,7 +65,7 @@ On any non-`ACCEPT` exit, both gate results are reported per platform, never agg
 - **Phase 1 Invariant/Variant Contract: contract-level checkpoint; AUTORUN cannot skip.** This classification *is* the oracle; a contract the user does not recognize as theirs produces a coherence proof about the wrong product. Every item lands on exactly one list — an unclassified property is a gap, not a default.
 - **Contract amendment (§6): contract-level, at most once.** Re-classifying an item mid-run requires user ratification and a re-measurement of both gates so the trajectory stays comparable.
 - **Phase 4 implementation: standard Ask First tiers** (10+ files, brand-level token changes) apply unchanged, per platform.
-- On a Fable 5 hub the Phase 0 gate subsumes the F8 cost gate — one confirmation, not two.
+- A Phase 0 confirmation that states the model, scale and cost also satisfies the F8 cost gate — one confirmation, not two. A later escalation beyond it needs its own approval.
 
 ## 4. Resume
 

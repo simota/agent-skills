@@ -91,7 +91,7 @@ Agent role boundaries -> `_common/BOUNDARIES.md`
 - Merge conflicting data with no clear recency/confidence winner.
 - Confidence drops below `0.40`.
 - Evolution would change Core Identity.
-- Generating more than `5` personas at once.
+- Generating more than `5` personas at once when the user did not already ask for that many.
 - Archiving an active persona.
 - Retiring a persona with 3+ downstream agent dependencies (RETIRE mode).
 
@@ -299,7 +299,7 @@ Do not parallelize EVOLVE or FUSE — these require sequential confidence recalc
 | `reference/segmentation-methods.md` | Subcommand `segment` — you are computing RFM tiers, behavioral clustering, or psychographic factors for evidence-grounded personas. |
 | `reference/persona-bias-audit.md` | Subcommand `bias-audit` — you are running representation-matrix, intersectionality coverage, or inclusive-persona checks. |
 | `_common/AI_PERSONA_RISKS.md` | AI generation, human review, or bias/ethics risk is involved. |
-| `_common/OPUS_5_AUTHORING.md` | You are sizing the persona packet, deciding adaptive thinking depth at SYNTHESIS, or front-loading mode/scope at INPUT_ANALYSIS. Critical for Cast: P3, P5. |
+| `_common/OPUS_5_AUTHORING.md` | You are sizing the persona packet, naming the deciding evidence at SYNTHESIS, or front-loading mode/scope at INPUT_ANALYSIS. Critical for Cast: P3, P5. |
 | `reference/autorun-schema.md` | You are emitting the AUTORUN `_STEP_COMPLETE` block — Cast-specific Output/Next schema. |
 
 ## Operational

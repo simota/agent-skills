@@ -39,7 +39,7 @@ Read this file before executing the `crucible` Recipe.
 
 *Range derivation (keep reconciled when a phase figure changes):* floor = 3 tasks × a reduced 8-cell matrix, ACCEPT on cycle 1 → 2+1+2+(6+2)+3+1 = **17**; ceiling = 5 tasks × a reduced 20-cell matrix, 3 cycles → 2+2+3+(12+2 on cycle 1, +5 and +4 on the shrinking re-runs of cycles 2-3 ≈ 23)+4+1 = **35**. The stated range is the sum of the per-phase figures, not an independent estimate. **Confirm-before-launch always** (intentional parity with `runway`/`summit`).
 
-**Model selection (Plan-and-Execute):** Phase 1 task/condition declaration and the Phase 4 gate adjudication are judgment-heavy → plan-tier (opus / Fable 5). Cell execution, remediation, and re-runs → Sonnet 5 default.
+**Model selection (Plan-and-Execute):** Phase 1 task/condition declaration and the Phase 4 gate adjudication are judgment-heavy → plan-tier (the most capable authorized model, `_common/CLI_COMPATIBILITY.md` §4). Cell execution, remediation, and re-runs → execution-tier (the cheapest authorized model that meets the ACs).
 
 ---
 
@@ -64,7 +64,7 @@ On any non-`ACCEPT` exit the recipe reports the pass rate **and the identity of 
 - **Phase 1 declaration: contract-level checkpoint; AUTORUN cannot skip.** The Critical Task Set *is* the denominator of the proof. A task set the user does not recognize as theirs produces a proof about the wrong product.
 - **Phase 1.5 matrix reduction: contract-level.** The dropped cells are shown before they are dropped — a silently truncated matrix reads as full coverage in the report, which is the one failure this recipe must never commit.
 - **Phase 3 remediation: standard Ask First tiers** (10+ files, brand-level token changes) apply unchanged.
-- On a Fable 5 hub the Phase 0 gate subsumes the F8 cost gate — one confirmation, not two.
+- A Phase 0 confirmation that states the model, scale and cost also satisfies the F8 cost gate — one confirmation, not two. A later escalation beyond it needs its own approval.
 
 ## 4. Resume
 

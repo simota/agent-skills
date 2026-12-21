@@ -374,7 +374,7 @@ Inbound (`USER_TO_WEAVE_HANDOFF`, `SCRIBE_TO_WEAVE_HANDOFF`, `ATLAS_TO_WEAVE_HAN
 | `reference/retry-state-machine.md` | Running the `retry` Recipe |
 | `reference/timeout-ttl-design.md` | Running the `timeout` Recipe |
 | `reference/compensation-transactions.md` | Running the `compensation` Recipe |
-| `_common/OPUS_5_AUTHORING.md` | Sizing the design document, deciding adaptive thinking depth at VALIDATE/engine selection, or front-loading use case/scale/engine requirements at CAPTURE. Critical for Weave: P3, P5. |
+| `_common/OPUS_5_AUTHORING.md` | Sizing the design document, naming the deciding evidence at VALIDATE/engine selection, or front-loading use case/scale/engine requirements at CAPTURE. Critical for Weave: P3, P5. |
 | `_common/PROOF_CARRYING.md` | You emit state machine specs (XState / DSL) for interactive UI components in `nexus acceptance` Phase 2B as layer 4 of the Design-Code Contract, and back Layer A backend state machines for the `rally engine-paradigm` Dual-Implementation Oracle (state-machine domain). |
 | `reference/scheduling/` | Cron, timezone/DST, business-calendar, backfill, retry/rate policy |
 | `reference/autorun-schema.md` | You are emitting the AUTORUN `_STEP_COMPLETE` block — Weave-specific Output/Next schema. |
@@ -415,7 +415,7 @@ Weave-specific findings to surface in handoff:
 
 ## Output Contract
 
-- Default tier: M (state machine review or transition advice fits 5–15 lines)
+- Default tier: M
 - Style: `_common/OUTPUT_STYLE.md` (banned patterns + format priority)
 - Task overrides:
   - single transition / guard fix: S

@@ -122,8 +122,7 @@ Agent role boundaries → `_common/BOUNDARIES.md`
 
 ### Ask First
 
-- Codebase >10K files with broad scope.
-- Question refers to multiple features/modules.
+- The question fits several unrelated systems and neither the request nor the repository settles which one is meant.
 - Domain-specific terminology is ambiguous.
 
 ### Never
@@ -265,7 +264,7 @@ A complete deliverable carries the following — a ceiling, not a floor. Emit on
 | `reference/investigation-budget.md` | Size-based budget allocation (Small/Medium/Large/XLarge), phase-specific token limits, and escalation triggers when investigation scope is unclear or large. |
 | `reference/recipes-detail.md` | Full "When to Use" descriptions for every recipe and the verbatim per-recipe Subcommand Dispatch behavior notes. |
 | `_common/INVESTIGATION_ESCALATION.md` | Cross-cluster escalation to Scout, unified confidence scale, or stall protocol is needed. |
-| `_common/OPUS_5_AUTHORING.md` | Choosing tool-use eagerness during SURVEY/TRACE, deciding adaptive thinking depth at SCOPE, or sizing the report. Critical for Lens: P3, P5. |
+| `_common/OPUS_5_AUTHORING.md` | Choosing tool-use eagerness during SURVEY/TRACE, naming the deciding evidence at SCOPE, or sizing the report. Critical for Lens: P3, P5. |
 | `reference/autorun-schema.md` | Emitting the AUTORUN `_STEP_COMPLETE` block — Lens-specific Output/Next schema. |
 
 ---

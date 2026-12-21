@@ -22,7 +22,7 @@ Four mechanisms cut context and round trips as a tool catalog grows. They compos
 | Memory | `memory_20250818` | Client | GA |
 | Bash | `bash_20250124` | Client | GA |
 | Text editor | `text_editor_20250728` (Claude 4+) · `_20250124` (earlier) | Client | GA |
-| Computer use | `computer_20251124` · `computer_20250124` | Client | Beta |
+| Computer use | `computer_toolset_20260801` (GA) · `computer_20251124` · `computer_20250124` (beta, older models) | Client | GA / Beta |
 
 **Versioning is not a linear upgrade path.** Four distinct relationships exist, and picking the highest number is not always right:
 
@@ -40,7 +40,7 @@ Support varies **per tool and per tool version** — never infer it from a model
 | Gotcha | Detail |
 |--------|--------|
 | `web_fetch` / `web_search` versions | The dynamic-filtering versions (`web_fetch_20260209` / `web_search_20260209`) require Opus 4.6+ / Sonnet 4.6+ (Opus 5 included); older models use the basic `web_fetch_20250910` / `web_search_20250305` |
-| Tool search on Sonnet 5 | Sonnet 5 is **absent** from the published tool-search compatibility table (Fable 5, Mythos 5, Opus 5, Opus 4.8/4.7/4.6/4.5, Sonnet 4.6, Sonnet 4.5, Haiku 4.5 are listed). #TODO(agent): re-verify — if accurate, a Sonnet 5 executor cannot defer tool loading |
+| Tool search | Claude 4.5 and later, including Sonnet 5, the 5.5 and 5.6 models and Haiku 5.5 ([tool search docs](https://platform.claude.com/docs/en/agents-and-tools/tool-use/tool-search-tool), read 2026-12-22) |
 | Opus 4.1 and earlier | No tool search support |
 | Bedrock | Server-side tool search only via `InvokeModel`, not the Converse API. Web search unavailable; web fetch unavailable |
 | Google Cloud | Basic web search only (no dynamic filtering); no web fetch |
@@ -110,7 +110,7 @@ With `code_execution_20260120` or later, Claude writes code that calls your tool
 A faster **executor** model consults a higher-intelligence **advisor** model mid-generation. The advisor reads the full transcript, returns a plan or course correction, and the executor continues — **all inside one `/v1/messages` request**, no extra client round trips. This is the API-native form of the Plan-and-Execute split: near advisor-solo quality with the bulk of tokens generated at executor rates.
 
 ```json
-{ "type": "advisor_20260301", "name": "advisor", "model": "claude-fable-5", "max_uses": 3 }
+{ "type": "advisor_20260301", "name": "advisor", "model": "claude-opus-5-6", "max_uses": 3 }
 ```
 
 Beta header: `advisor-tool-2026-03-01`.
@@ -123,15 +123,17 @@ Beta header: `advisor-tool-2026-03-01`.
 
 | Executor | Valid advisors |
 |----------|----------------|
-| Haiku 4.5 · Sonnet 4.6 | Fable 5, Mythos 5, Opus 5, Opus 4.8/4.7/4.6, Sonnet 4.6 |
-| Sonnet 5 | Fable 5, Mythos 5, Opus 5, Opus 4.8/4.7, Sonnet 5 |
-| Opus 5 | Fable 5, Mythos 5, Opus 5 |
-| Fable 5 | Fable 5, Opus 5 |
+| Haiku 4.5 · Sonnet 4.6 | Any Claude 5 model, Opus 4.8/4.7/4.6, Sonnet 4.6 |
+| Sonnet 5 · Haiku 5.5 | Any Claude 5 model, Opus 4.8/4.7 |
+| Sonnet 5.5 | Fable 5.x, Mythos 5.x, Opus 5 / 5.5 / 5.6, Sonnet 5.5 / 5.6 |
+| Opus 5 / 5.5 / 5.6 · Sonnet 5.6 · Fable 5 | Fable 5.x, Mythos 5.x, Opus 5 / 5.5 / 5.6 (a Sonnet 5.6 executor also accepts Sonnet 5.6) |
+| Fable 5.1 | Fable 5.1 / 5.2, Mythos 5.1 / 5.2 |
+| Fable 5.2 | Fable 5.2, Mythos 5.2 |
 
 **Gotchas.**
-- With Opus 5 / Fable 5 / Mythos 5 as advisor, the result is an **encrypted `advisor_redacted_result`** — the executor reads it server-side, your client cannot. Only a `claude-opus-4-8` advisor returns plaintext `advisor_result`. Debug the advice with an Opus 4.8 advisor, then switch.
+- With a Claude 5 advisor (Sonnet 5 excepted), the result is an **encrypted `advisor_redacted_result`** — the executor reads it server-side, your client cannot. An Opus 4.8 advisor returns plaintext `advisor_result`. Debug the advice with an Opus 4.8 advisor, then switch.
 - Advisor billing is at the **advisor model's** rates and draws from that model's rate-limit bucket. An advisor rate limit surfaces as `too_many_requests` *inside the tool result*; an executor rate limit fails the whole request with HTTP 429.
-- Conversation-level budgets must be enforced client-side. When you cut the advisor off, remove the tool from `tools` **and strip every `advisor_tool_result` block from history**, or the next request `400`s.
+- Conversation-level budgets must be enforced client-side. To cut the advisor off, remove the tool from `tools`, keep sending its beta header, and leave earlier `advisor_tool_result` blocks in place: they cause no error, and deleting history invalidates later thinking blocks.
 - Beta on the Claude API and Claude Platform on AWS only — not Bedrock, Google Cloud, or Microsoft Foundry.
 
 ---

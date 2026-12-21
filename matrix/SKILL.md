@@ -267,7 +267,7 @@ Sends: Radar (test combinations), Voyager (E2E scenarios), Scaffold (deployment 
 | `reference/pairwise-ipog.md` | IPOG/IPOG-F walk-through, OATS selection rubric, pairwise vs n-wise trade-offs. |
 | `reference/equiv-class-bva.md` | Axes are input ranges: equivalence partitioning, BVA, one-defect-per-negative-case discipline. |
 | `reference/risk-weighted-coverage.md` | Prioritizing by RPN / Action Priority or integrating FMEA output from omen. |
-| `_common/OPUS_5_AUTHORING.md` | Sizing the plan, thinking depth at t-way strength, front-loading domain/axes at PARSE. Critical: P3, P5. |
+| `_common/OPUS_5_AUTHORING.md` | Sizing the plan, naming the deciding evidence at t-way strength, front-loading domain/axes at PARSE. Critical: P3, P5. |
 | `_common/PROOF_CARRYING.md` | Generating pairwise / orthogonal-array story sets for `vrt_proof` in `acceptance` Phase 2B. Default 2-way; full N-way only for Tier-S paths; story count `<=5,000` per build; bulk-approve over 10 diffs forbidden. |
 
 

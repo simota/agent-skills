@@ -246,7 +246,7 @@ During **ANALYZE** phase, when actual behavior deviates from expected persona pa
 | `reference/rageclick-detection.md` | Rage/dead/shake/thrash thresholds, false-positive filters, rage-vs-dead distinction, or session-replay tool comparison. |
 | `reference/funnel-dropoff.md` | Funnel step schema, cohort slicing guidance, friction scoring, or baseline-vs-experiment comparison. |
 | `reference/heatmap-synthesis.md` | Heatmap type selection, density computation, hotspot clustering, scroll-depth curves, or heatmap tool comparison. |
-| `_common/OPUS_5_AUTHORING.md` | Sizing the replay report, deciding adaptive thinking depth at signal detection/segmentation, or front-loading persona/window/milestone at COLLECT. Critical for Trace: P3, P5. |
+| `_common/OPUS_5_AUTHORING.md` | Sizing the replay report, naming the deciding evidence at signal detection/segmentation, or front-loading persona/window/milestone at COLLECT. Critical for Trace: P3, P5. |
 | `_common/GROWTH_BRAND_PROOF.md` | You contribute `source_proof` evidence (session-replay-based behavioral observations) to the Insight Ledger queue in `nexus growth-acceptance` Phase 0. G11 mandatory: replay-derived insights are submitted to Research Lead merge queue; AI cannot directly mutate Ledger. Used in Phase 3 post-launch for `ux_task_proof` regression detection (carry-over from Tier B). |
 | `reference/autorun-schema.md` | Emitting the AUTORUN `_STEP_COMPLETE` block — Trace-specific Output/Next schema. |
 

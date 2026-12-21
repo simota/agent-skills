@@ -38,4 +38,4 @@ name it, or when scanning what this skill can consult at all.
 | `reference/document-types.md` | Choosing among the twelve document types — use-when condition and output path for each. |
 | `reference/autorun-schema.md` | Emitting the AUTORUN `_STEP_COMPLETE` block — Scribe-specific Output/Next schema. |
 | `reference/format-conversion/` | Converting between Markdown, Word, Excel, PDF, HTML (absorbed from `morph`) |
-| `_common/OPUS_5_AUTHORING.md` | Sizing the spec, thinking depth at PLAN, front-loading doc type/audience at SCAN. Critical: P3, P5. |
+| `_common/OPUS_5_AUTHORING.md` | Sizing the spec, naming the deciding evidence at PLAN, front-loading doc type/audience at SCAN. Critical: P3, P5. |

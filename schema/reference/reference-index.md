@@ -28,4 +28,4 @@ name it, or when scanning what this skill can consult at all.
 | `reference/audit-log-schema.md` | Designing append-only audit-log tables — actor/action/before-after image, retention, WORM, HMAC chain (`audit-log` recipe). |
 | `reference/event-sourcing-schema.md` | Designing event store, projections, snapshots, outbox pattern, or aggregate boundaries (`event-sourcing` recipe). |
 | `reference/soft-delete-patterns.md` | Designing logical deletion (deleted_at / status / tombstone), partial unique indexes, FK cascade, or GDPR right-to-erasure pathway (`soft-delete` recipe). |
-| `_common/OPUS_5_AUTHORING.md` | Sizing the schema/migration spec, deciding adaptive thinking depth at PLAN, or front-loading DB version/multi-tenant flag at AUDIT. Critical for Schema: P3, P5. |
+| `_common/OPUS_5_AUTHORING.md` | Sizing the schema/migration spec, naming the deciding evidence at PLAN, or front-loading DB version/multi-tenant flag at AUDIT. Critical for Schema: P3, P5. |

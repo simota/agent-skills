@@ -259,7 +259,7 @@ Cross-cluster escalation (LENS↔SCOUT, unified confidence scale): `_common/INVE
 | `reference/handoff-formats.md` | Canonical YAML for any `SCOUT_TO_*` handoff or the AUTORUN `_STEP_COMPLETE` envelope. |
 | `_common/LLM_PROMPT_GENERATION.md` | Universal prompt-authoring rules and cross-agent verb/suppression principles. |
 | `_common/INVESTIGATION_ESCALATION.md` | Cross-cluster escalation, LENS_TO_SCOUT_HANDOFF / SCOUT_TO_LENS_HANDOFF, unified confidence scale. |
-| `_common/OPUS_5_AUTHORING.md` | Calibrating tool-use eagerness, thinking depth, report size. Critical: P3, P5. |
+| `_common/OPUS_5_AUTHORING.md` | Calibrating tool-use eagerness, naming the deciding evidence, report size. Critical: P3, P5. |
 | `_common/IMAGE_INPUT.md` | Report includes a screenshot — image pipeline + mandatory 5-section analysis before RCA. |
 | `_common/SUBAGENT.md` | Base MULTI_ENGINE protocol — engine dispatch, loose-prompt rule, fan-out mechanics. |
 | `_common/MULTI_ENGINE_RECIPE.md` | Cross-skill `multi` protocol — canonical flow, Pattern D/C/H, degraded-mode table. |

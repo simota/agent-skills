@@ -51,7 +51,7 @@ print(response.content)
 
 ## Model selection & capabilities
 
-- Model IDs are `ClaudeModel` values. Use a compiled-in constant (one per shipped model, e.g. a `claude-opus-5` constant) — new models ship as new constants per package release. #TODO(agent): confirm the compiled-in constant names for Opus 5 and Sonnet 5 (e.g. `.opus5` vs `.opus5_0`) — removed the stale `.sonnet4_6` example rather than guess.
+- Model IDs are `ClaudeModel` values. Use a compiled-in constant, whose name mirrors the API ID: `.opus5_6` is `claude-opus-5-6`, `.sonnet5_6` is `claude-sonnet-5-6`. New models ship as new constants per package release; the list is in `ClaudeModel.swift` in the package repository (read 2026-12-22).
 - Each `ClaudeModel` **declares its capabilities** (sampling params, effort levels, adaptive thinking, structured output, image input). The package uses this to decide which request fields to send — **sending a field a model rejects is a hard error**, so capabilities are not optional metadata.
 - For an ID not compiled in yet, construct one with explicit capabilities (no shorthand that guesses):
 

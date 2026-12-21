@@ -48,4 +48,4 @@ Notify the user before a material new effect or cost; obtain approval where the 
 
 ## Fallback to Internal Execution
 
-Follow SKILL.md Core Rule #3: record the verified capability blocker and permitted alternatives already checked. Internal execution is not an independent specialist session and cannot expand Nexus's control-plane ownership or a read-only skill's boundary. Preserve frozen ACs, identify any unavailable independent verification and cap status accordingly. Do not repeatedly retry the same failed capability or install/enable a runtime without authorization.
+Follow SKILL.md Core Rule #3. For a small inline step, load the specialist's SKILL.md and log the reason; for a missing capability, record the verified blocker and permitted alternatives already checked. Internal execution is not an independent specialist session and cannot expand Nexus's control-plane ownership or a read-only skill's boundary. Preserve frozen ACs, identify any unavailable independent verification and cap status accordingly. Do not repeatedly retry the same failed capability or install/enable a runtime without authorization.

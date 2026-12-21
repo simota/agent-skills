@@ -4,7 +4,7 @@ Purpose: Use this file when you are designing prompts, choosing Claude-specific 
 - Instruction boundary — what belongs in a prompt
 - Triage before rewriting a prompt
 - Core design patterns
-- Claude 4.x techniques
+- Claude 5 techniques
 - Prompt versioning
 - Prompt testing
 - Optimization checklist
@@ -143,34 +143,34 @@ Process` in `_common/architect/reference/official-design-patterns.md` § Process
 as a default slot caps the answer at the requester's first idea, so state outcome conditions and
 leave the route free unless the sequence is itself the requirement.
 
-## Claude 4.x Techniques (Opus 5 / Sonnet 5 baseline, 2026-05)
+## Claude 5 Techniques (Opus 5.6 / Sonnet 5.6 baseline, 2026-12)
 
 ### Adaptive Thinking
 
-On Opus 5 and Sonnet 5 adaptive thinking is **on by default**; the model decides depth per step, calibrated by `effort` and query complexity. Budget control lives in `effort` — `budget_tokens` is removed on Opus 5 / Sonnet 5 (a `400`). `thinking:{type:"disabled"}` is accepted only at effort `high` or below on Opus 5; pairing it with `xhigh`/`max` returns a 400 error.
+On Opus 5.6, Opus 5.5 and Sonnet 5.6 thinking is **always on**: `thinking:{type:"disabled"}` and `budget_tokens` both return a `400` at every effort level. The model decides depth per step; `effort` is the control. Opus 5 accepts `disabled` only at effort `high` or below.
 
 | Effort | Use case |
 |--------|----------|
-| `low` | latency-sensitive classification or extraction, and subagents; notably stronger on Opus 5 than on earlier Opus models |
-| `medium` | cost-saving step-down; viable for real agentic work where evals hold |
-| `high` | **default** on the Claude API and Claude Code; complex reasoning, difficult coding, agentic tasks |
-| `xhigh` | recommended starting point for coding/agentic and long-horizon (30 min+) work |
+| `low` | latency-sensitive classification or extraction, and simple subagent work |
+| `medium` | **default on Opus 5.6 / 5.5, Sonnet 5.6 and Haiku 5.5**; the starting point there, including for agentic work |
+| `high` | default on Fable 5.x, Opus 5 and Sonnet 5.5; elsewhere use it where evals show a gain over `medium` |
+| `xhigh` | coding/agentic and long-horizon work where evals show a gain over `high` |
 | `max` | deep research or hardest analysis; can overthink (diminishing returns) |
 
 Rules:
-- prefer `"think thoroughly"` over brittle hand-written reasoning scripts;
+- set depth with `effort`, not with prose such as "think thoroughly" or "think step by step", and drop hand-written reasoning scripts;
 - **do not add self-check instructions** — Opus 5 verifies its own work, and explicit "double-check / re-verify" prompts cause over-verification. Put verification in a *separate* agent instead;
-- if overthinking appears, tell it to choose and commit unless new evidence appears;
+- if overthinking appears, lower `effort`;
 - control cost with lower effort rather than by disabling thinking; effort affects response text, tool calls, and thinking together;
-- hold effort constant inside a cached conversation — changing it invalidates the cached prefix.
+- hold top-level effort constant inside a cached conversation — changing it invalidates the cached prefix; per-message effort (beta `mid-conversation-output-config-2026-07-01`) does not.
 
 ### Opus 5 Defaults That Change Prompt Shape
 
 Opus 5 has sharp defaults that shape how prompts must be written. Six concrete consequences for prompt design:
 
-1. **State an output-length envelope explicitly** ("Output is `5-10` lines / ≤ `300` tokens"). Opus 5's default output runs long in two channels — chat responses *and* files written to disk — and lowering effort does not reliably shorten visible output. Prefer positive concision examples over "do not" rules, and repeat a short reminder near the end of a long prompt.
+1. **Say what a complete reply contains, not a line count.** Opus 5 tends to run long in chat and in files written to disk, while Opus 5.6 is already concise and in rare cases too terse. Name the audience and what must not be left out; add a conciseness line only where an eval shows padding. Use a numeric limit only when the destination enforces one. Effort is not a reliable length control.
 2. **State the tool-use directive explicitly** ("Read every file in scope before answering" vs "Do not read files until the design is locked"). Effort governs call volume: lower effort combines operations into fewer calls, higher effort makes more and explains first. For vision work, tools beat a bigger reasoning budget.
-3. **Do not instruct verification or self-checks.** Opus 5 verifies its own work unprompted; carried-over "include a final verification step" / "use a subagent to verify" instructions waste tokens with no quality gain. Keep thinking nudges for genuinely high-stakes decisions ("Think step-by-step before classifying") — that is a quality lever, not a self-check.
+3. **Do not instruct verification or self-checks.** Opus 5 verifies its own work unprompted; carried-over "include a final verification step" / "use a subagent to verify" instructions waste tokens with no quality gain. Do not swap them for thinking nudges ("think step-by-step"): raise `effort` where a decision needs more depth.
 4. **Bound scope explicitly.** Opus 5 can *expand* a task, adding unrequested steps; state what is in and out of scope. Separately, state broad scope where it applies ("apply to every section, not just the first").
 5. **For review/detection prompts, separate finding from filtering.** Opus 5 obeys "only high-severity / don't nitpick" faithfully, which can drop low-severity findings; instruct coverage at the finding stage and rank downstream. Accuracy holds at low effort, so a cheap wide pass plus a thorough adjudication pass is a valid design.
 6. **Cap subagent delegation.** Opus 5 delegates readily; state criteria and a ceiling rather than encouraging fan-out, and forbid using subagents to check its own work.
@@ -179,7 +179,7 @@ These match `_common/OPUS_5_AUTHORING.md` principles P2 / P3 / P9 / P8 / P10 / P
 
 ### Structured Outputs
 
-- prefer tool-based schemas or `output_format` JSON mode over plain-text JSON prompting;
+- use Structured Outputs (`output_config.format`) or a `strict: true` tool over plain-text JSON prompting; the older `output_format` parameter is deprecated;
 - validate every output with a schema before downstream use;
 - use enums and defaults to reduce output drift;
 - **do not lock a schema during exploration** — required fields pull the model into filling slots and drop findings the schema never anticipated. Explore free-form, let a human or evaluator choose the fields, then freeze the schema and validate. Applies to planning, research, hypothesis generation, and long-form drafting;
@@ -196,7 +196,7 @@ These match `_common/OPUS_5_AUTHORING.md` principles P2 / P3 / P9 / P8 / P10 / P
 
 | Old pattern | Replacement |
 |-------------|-------------|
-| force JSON via assistant prefill | Structured Outputs (`output_config.format`); when a tool schema is the target, `strict: true` under `tool_choice: auto` — forced `tool_choice` (`any` / `tool`) returns 400 on Claude Fable 5.1 / Mythos 5.1 |
+| force JSON via assistant prefill | Structured Outputs (`output_config.format`); when a tool schema is the target, `strict: true` under `tool_choice: auto` — forced `tool_choice` (`any` / `tool`) returns 400 on Fable 5.1 / 5.2, Mythos 5.1 / 5.2, Opus 5.5 / 5.6 and Sonnet 5.5 / 5.6 |
 | skip preamble | direct system instruction |
 | continue partial answer | explicit continuation instruction |
 
@@ -242,9 +242,9 @@ Rules:
 - try a smaller model before escalating to a larger one
 - set `max_tokens` to realistic output needs
 - choose effort intentionally; re-sweep rather than carrying settings across model generations
-- enable prompt caching for stable system prompts (Opus 5 caches from 512 tokens)
+- enable prompt caching for stable system prompts (512-token minimum on current models)
 - re-run regression tests after every prompt change
-- **on Opus 5 / Sonnet 5 only:** remove prior-generation over-prompting patterns and strip self-verification instructions (§ Claude 4.x Techniques, rule 3). Do not carry this to model families whose own provider guidance does not support it — a provider's local behavior note is not a universal prompting law
+- **on Claude 5 models only:** remove prior-generation over-prompting patterns and strip self-verification instructions (§ Claude 5 Techniques, rule 3). Do not carry this to model families whose own provider guidance does not support it — a provider's local behavior note is not a universal prompting law
 
 ## Agentic Prompt Patterns
 

@@ -44,7 +44,7 @@ Assay's identity is four things no sibling carries together:
 
 *Range derivation* (convention: `reference/recipe-contract.md` §1 element 7): floor = narrow scope, `apply=false`, no re-experiment → 1+2+4+1+12+3+0+1 = **24**; ceiling = whole-codebase scope, `apply=true`, one re-experiment round (+5) → 1+4+7+1+27+5+4+1+5 = **55**. **Confirm-before-launch always** (intentional parity with `wish`/`summit`/`eureka`) **with a declared budget envelope**; `apply=true` confirms a **second** time at Phase 5.
 
-**Model selection (Plan-and-Execute):** Phase 1 claim harvesting, Phase 2 instrument assignment, and the Phase 4 adjudication are judgment-heavy → plan-tier (opus / Fable 5). Experiment execution (rehearsal implementations, removals, rewrites, fitness-function authoring) → Sonnet 5 default. The REWRITE panel is **engine-diverse where the hub allows** (`_common/CLI_COMPATIBILITY.md §4`) — three attempts from one model family are three framings of one set of priors, and "nobody could simplify it" is only evidence if the somebodies were independent.
+**Model selection (Plan-and-Execute):** Phase 1 claim harvesting, Phase 2 instrument assignment, and the Phase 4 adjudication are judgment-heavy → plan-tier (the most capable authorized model, `_common/CLI_COMPATIBILITY.md` §4). Experiment execution (rehearsal implementations, removals, rewrites, fitness-function authoring) → execution-tier (the cheapest authorized model that meets the ACs). The REWRITE panel is **engine-diverse where the hub allows** (`_common/CLI_COMPATIBILITY.md §4`) — three attempts from one model family are three framings of one set of priors, and "nobody could simplify it" is only evidence if the somebodies were independent.
 
 ### 1a. Invocation Modes
 
@@ -89,7 +89,7 @@ On any non-`ACCEPT` exit the recipe reports resolved vs unresolved **by claim na
   | ④ | A separate apply budget is declared and confirmed | The proof envelope is already spent |
 
 - Standard Ask First tiers (L4 security / destructive / 10+ files) apply unchanged.
-- On a Fable 5 hub the Phase 0 gate subsumes the F8 cost gate — one confirmation, not two.
+- A Phase 0 confirmation that states the model, scale and cost also satisfies the F8 cost gate — one confirmation, not two. A later escalation beyond it needs its own approval.
 
 ## 4. Resume
 

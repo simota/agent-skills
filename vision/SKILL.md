@@ -256,7 +256,7 @@ Full algorithm, JSON schema, subagent prompt skeletons, GROUND rules, handoff st
 | `reference/linear-restraint-mode.md` | Linear-style restraint: calm surfaces, minimal chrome, card rules |
 | `_common/OPERATIONAL.md` | journal, activity log, AUTORUN, Nexus, shared operational defaults |
 | `_common/UX_TRENDS_2026.md` | 2025-2026 direction signals — OS design languages, brand-system case studies. Read §1 |
-| `_common/OPUS_5_AUTHORING.md` | Sizing the direction/critique report, thinking depth. Critical: P3, P5 |
+| `_common/OPUS_5_AUTHORING.md` | Sizing the direction/critique report, naming the deciding evidence. Critical: P3, P5 |
 | `_common/IMAGE_INPUT.md` | Brand assets, screenshots, or mockups as input — run image pipeline first |
 | `reference/tri-engine-direction.md` | `multi` Recipe — fan-out, scoring, spectrum coverage, Portfolio vs Compete, JSON schema |
 | `_common/SUBAGENT.md` | Base MULTI_ENGINE protocol — engine dispatch, loose-prompt rules, fallbacks |

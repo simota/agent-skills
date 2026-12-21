@@ -214,7 +214,7 @@ A complete deliverable carries the following — a ceiling, not a floor. Emit on
 | `reference/llm-monorepo-topology.md` | You are aligning package boundaries and per-workspace instructions for agent traversal. |
 | `reference/llm-naming-guide.md` | You are improving file/folder discoverability for grep, glob, and semantic routing. |
 | `reference/llm-sharding-strategy.md` | You are splitting large CLAUDE.md/reference files with cycle-free imports and stable cache prefixes. |
-| `_common/OPUS_5_AUTHORING.md` | You are sizing the structure audit, deciding adaptive thinking depth at DESIGN, or front-loading mono/polyrepo/language stack at AUDIT. Critical for Grove: P3, P5. |
+| `_common/OPUS_5_AUTHORING.md` | You are sizing the structure audit, naming the deciding evidence at DESIGN, or front-loading mono/polyrepo/language stack at AUDIT. Critical for Grove: P3, P5. |
 | `reference/autorun-schema.md` | You are emitting the AUTORUN `_STEP_COMPLETE` block — Grove-specific Output/Next schema. |
 
 ## Operational

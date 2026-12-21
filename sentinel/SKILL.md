@@ -242,7 +242,7 @@ Receives security-flagged artifacts upstream, performs static analysis, routes f
 | `reference/authz-audit.md` | `authz` — RBAC/ABAC, IDOR, BOLA/BFLA, horizontal/vertical privilege escalation. |
 | `reference/fix-prompt-generation.md` | Authoring the `## LLM Fix Prompt` block — verb selection, ship-inline vs hand-off decision. |
 | `_common/LLM_PROMPT_GENERATION.md` | Universal authoring rules, prompt structure, cross-agent verb/suppression principles. |
-| `_common/OPUS_5_AUTHORING.md` | Sizing the report, adaptive thinking depth at PRIORITIZE/FILTER, front-loading scope at SCAN. Critical: P2, P5. |
+| `_common/OPUS_5_AUTHORING.md` | Sizing the report, naming the deciding evidence at PRIORITIZE/FILTER, front-loading scope at SCAN. Critical: P2, P5. |
 | `reference/mobile-security.md` | `mobile` — MASVS v2.1.0 + MAS Checklist categories, MASWE-0005 priority, MobSF integration, binary secret-scan targets. |
 | `reference/tri-engine-scan.md` | `multi` — triggers, loose prompts, JSON schema, CLUSTER/SCORE, strict GROUND, arbitration, filtering, prompts, and degraded modes. |
 | `reference/autorun-schema.md` | Emitting the AUTORUN `_STEP_COMPLETE` block — Output/Validations/Next schema with `tri_engine` sub-block. |
