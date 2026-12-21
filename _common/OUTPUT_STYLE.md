@@ -22,20 +22,19 @@ What binds where. Tiers and § Tier-Specific Rules govern the response. § Suffi
 
 ## Output Tiers
 
-Every skill has a default tier, declared in its `## Output Contract`, or inherited as `M` when it has none (§ Inherited default). A skill MUST pick the smallest tier that fully answers the task. The line ranges are targets for each tier's typical output, not a partition of every possible length: choose the tier by the Use For column, then aim for its range — a 4-line answer is an `S` that ran long, not a tierless one.
+Every skill has a default tier, declared in its `## Output Contract`, or inherited as `M` when it has none (§ Inherited default). A skill MUST pick the smallest tier that fully answers the task. Choose the tier by the Use For column; length follows from what the reader needs, not from a line count.
 
-| Tier | Lines | Use For | Example |
-|------|-------|---------|---------|
-| `S` | 1–3 | Lookup, status, yes/no, single-fact answer | "ファイルは `src/auth.ts:42` にあります。" |
-| `M` | 5–15 | Typical task: plan, finding, short fix, single review | Bug RCA summary, quick refactor proposal |
-| `L` | 30–80 | Deliverable, structured doc, multi-section finding | Design proposal, audit report |
-| `XL` | 80+ | Full document: spec, design, end-to-end review | PRD, RFC, architecture doc |
+| Tier | Use For | Example |
+|------|---------|---------|
+| `S` | Lookup, status, yes/no, single-fact answer | "ファイルは `src/auth.ts:42` にあります。" |
+| `M` | Typical task: plan, finding, short fix, single review | Bug RCA summary, quick refactor proposal |
+| `L` | Deliverable, structured doc, multi-section finding | Design proposal, audit report |
+| `XL` | Full document: spec, design, end-to-end review | PRD, RFC, architecture doc |
 
-### When in doubt, choose smaller
+### Between two tiers
 
-- Default to one tier below your first instinct.
-- If the user can ask "more detail please" with one keystroke, the cost of starting smaller is near zero.
-- Tier ceilings are advisory caps; the floor matters more. Never pad to fill a tier.
+- Pick the one that holds everything § Sufficiency Floor lists and nothing else.
+- Never pad to fill a tier, and never drop a finding, caveat or decision to stay inside one.
 
 ### Inherited default
 
@@ -177,7 +176,7 @@ reader learns one location once and stops scanning for it in every reply afterwa
 position of `decide:` (where a next action that needs the reader belongs) between responses spends
 that saving on nothing.
 
-`S` tier omits the block; a 1–3 line answer *is* the tail. Envelope formats (`_STEP_COMPLETE`,
+`S` tier omits the block; the answer *is* the tail. Envelope formats (`_STEP_COMPLETE`,
 `NEXUS_HANDOFF`, `NEXUS_COMPLETE`) carry their own field order and are exempt.
 
 ### Name the one check worth running
@@ -204,38 +203,38 @@ table  >  bulleted list  >  numbered list  >  prose
 | Comparison across ≥3 attributes | Table |
 | Sequence of steps | Numbered list |
 | Independent items | Bulleted list |
-| Single-thread reasoning | Prose (≤3 sentences) |
+| Single-thread reasoning | Prose |
 | Code, paths, commands | Code block / inline backticks |
 
 ### Density rules
 
 - 1 bullet = 1 claim. No ", and also" inside a bullet.
-- Paragraphs ≤ 3 sentences. More → list.
+- Keep connected reasoning in prose; break out a list only when the items are independent.
 - Tables stay whole. Split one only when rows stop being comparable, never to hit a row count: a reader scanning a visible table pays less than one who must open a second file. Past roughly 15 rows, add a sort order or group the rows rather than moving them.
 - No nested bullets past depth 2. Flatten or section.
 - Inline code over fenced for single tokens (`auth.ts` not a code block).
 
 ## Tier-Specific Rules
 
-### S tier (1–3 lines)
+### S tier
 
 - No headers, no lists, no closers.
 - Lead with the answer; cite path:line if applicable.
 - If a question has no answer, say so in one line.
 
-### M tier (5–15 lines)
+### M tier
 
 - At most one short header (often none).
 - Use a 3–5 row table or bullet list when ≥3 distinct items.
 - A non-obvious next action goes in the `decide:` tail slot, not in a separate closing line.
 
-### L tier (30–80 lines)
+### L tier
 
 - 2–4 headers max.
 - Mix dense (table) and sparse (1-line principle) blocks (Ma rhythm; see `architect/reference/context-compression.md` §Ma).
 - Open with a 1-paragraph TL;DR before sections.
 
-### XL tier (80+ lines)
+### XL tier
 
 - Apply Ma layout (Zone 1/2/3/4).
 - Every section must justify its existence; if a section fits in 2 lines, fold it elsewhere.
@@ -248,7 +247,7 @@ are what cutting breaks, so they are asked after, on the cut version:
 
 1. Filler? Is there a sentence that, if deleted, the user loses no information?
 2. Structure? Is any 3+ line prose block actually a table or list in disguise?
-3. Tier? Could one tier smaller still answer the question?
+3. Tier? Does the reply match the Use For row of its tier?
 4. Complete? Are all five items of § Sufficiency Floor still present — the direct answer, every
    decision the reader must make, what went unverified, the fact that would change the conclusion,
    and where to look?
@@ -258,7 +257,7 @@ are what cutting breaks, so they are asked after, on the cut version:
    act on one — an unbound `it`, an unquantified `appropriately`, an ownerless obligation (§ Ambiguity
    Floor A1–A6)? Cutting is what creates these, which is why this is asked last.
 
-Yes to 1–3 → cut. No to 4 or 5, or yes to 6 → restore, reorder, or constrain, even if it costs the
+Yes to 1 or 2, or no to 3 → cut. No to 4 or 5, or yes to 6 → restore, reorder, or constrain, even if it costs the
 tier. A word that removes a reading is never cut to make a tier.
 
 ## Domain Overrides
@@ -309,7 +308,7 @@ In a SKILL.md `Output Contract` section:
 
 ```markdown
 ## Output Contract
-- Default tier: M (5-15 lines per turn)
+- Default tier: M
 - Style: `_common/OUTPUT_STYLE.md`
 - Task overrides:
   - `validate` → S

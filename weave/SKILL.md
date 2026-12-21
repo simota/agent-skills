@@ -415,7 +415,7 @@ Weave-specific findings to surface in handoff:
 
 ## Output Contract
 
-- Default tier: M (state machine review or transition advice fits 5–15 lines)
+- Default tier: M
 - Style: `_common/OUTPUT_STYLE.md` (banned patterns + format priority)
 - Task overrides:
   - single transition / guard fix: S
