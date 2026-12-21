@@ -174,7 +174,7 @@ Parse the first token of user input.
 - Otherwise → default Recipe (`audit` = SKILL Audit). Apply normal SCAN → CLASSIFY → REPORT → RECOMMEND workflow.
 
 Behavior notes per Recipe:
-- `audit`: Check all 19 structural items + CQ1 (obviousness density) + CQ2 (description trigger-word). PASS/PARTIAL/FAIL/NOT_RUN + P0-P3 priority, reported per severity (no composite grade). Generate fix snippets. On a Fable 5 hub (or for skills intended to run there), also apply RR-1 (reasoning-reproduction) per `reference/detection-patterns.md` § RR-1 — informational on an Opus 5 hub.
+- `audit`: Check all 19 structural items + CQ1 (obviousness density) + CQ2 (description trigger-word). PASS/PARTIAL/FAIL/NOT_RUN + P0-P3 priority, reported per severity (no composite grade). Generate fix snippets. Also apply RR-1 (reasoning-reproduction) on the models listed in `reference/detection-patterns.md` § RR-1.
 - `fix`: Generate concrete fix snippets for FAIL/PARTIAL items. Architect section reference required. Do not edit SKILL.md directly.
 - `research`: Web search with T1-T4 source tier classification. Self-update at Safety Level A/B. Strictly respect the change budget (3 per session).
 - `checklist`: Evaluate only the specified item (F1, F2, L1, H1-H3, S1-S11, A1-A2, CQ1, CQ2) with narrowed scope.
@@ -186,7 +186,7 @@ Behavior notes per Recipe:
 |--------|----------|----------------|-----------|
 | `audit`, `check`, `compliance`, `normalize` | Full 21-item scan (19 structural + 2 content) | Compliance report | `reference/normalization-checklist.md`, `reference/content-quality-audit.md` |
 | `obviousness`, `trigger-word`, `description quality`, `content audit` | CQ1/CQ2 focused audit | Content quality report | `reference/content-quality-audit.md` |
-| `reasoning reproduction`, `reasoning_extraction`, `fable 5 refusal`, `show your reasoning` | RR-1 scan (Fable 5 reasoning-reproduction risk) | RR-1 finding list (with contextual-validity guards) | `reference/detection-patterns.md` § RR-1 |
+| `reasoning reproduction`, `reasoning_extraction`, `reasoning refusal`, `show your reasoning` | RR-1 scan (reasoning-reproduction refusal risk) | RR-1 finding list (with contextual-validity guards) | `reference/detection-patterns.md` § RR-1 |
 | `dashboard`, `coverage`, `ecosystem health` | Ecosystem-wide matrix | Compliance dashboard | `reference/report-templates.md` |
 | `fix`, `recommend`, `snippet` | Fix plan generation | Fix plan with snippets | `reference/fix-templates.md` |
 | `evolve`, `update`, `best practices`, `calibrate` | Self-evolution cycle | Evolution log | `reference/web-sources.md`, `reference/self-evolution.md` |
@@ -236,7 +236,7 @@ A complete deliverable carries the following — a ceiling, not a floor. Emit on
 | Reference | Read this when |
 |-----------|----------------|
 | `reference/normalization-checklist.md` | You need the 19-item checklist with PASS/PARTIAL/FAIL criteria and P0-P3 priority definitions. |
-| `reference/detection-patterns.md` | You need structural detection rules for each checklist item, or the RR-1 reasoning-reproduction rule (Fable 5 refusal risk). |
+| `reference/detection-patterns.md` | You need structural detection rules for each checklist item, or the RR-1 reasoning-reproduction rule (refusal risk). |
 | `reference/fix-templates.md` | You need skeleton templates and Architect-based exemplar patterns for fix generation. |
 | `reference/report-templates.md` | You need dashboard, per-skill, or ecosystem coverage formats. |
 | `reference/web-sources.md` | You need web information source tiers, search query templates, or freshness rules. |

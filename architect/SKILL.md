@@ -16,7 +16,7 @@ CAPABILITIES_SUMMARY:
 - naming: Agent naming with syllable scoring and conflict checks
 - ecosystem_architecture: Anti-pattern detection for multi-agent systems (Bag-of-Agents, role overlap, topology gaps)
 - context_engineering: Context-aware agent design prioritizing information architecture over prompt tuning, with intelligence harnessing principles (general tools, scaffold audit, boundary-aware design)
-- opus_5_authoring: Generated-skill authoring tuned for Opus 5 defaults (front-loaded context, explicit length control, tool-use rationale, subagent delegation caps, thinking-on assumptions, effort-level awareness against a `high` default, delegation-engineer framing, scope bounds, no self-verification scaffolding)
+- opus_5_authoring: Generated-skill authoring under the model-agnostic P1–P12 rules of `_common/OPUS_5_AUTHORING.md` (front-loaded task, explicit length, tool-use conditions, delegation limits, scope bounds, no self-verification scaffolding)
 
 COLLABORATION_PATTERNS:
 - User -> Architect: New agent requests, skill improvement requests

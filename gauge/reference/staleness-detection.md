@@ -122,7 +122,7 @@ Verification: most matches will be valid historical references (XZ Utils CVE-202
 
 ```bash
 # Pre-current-generation model IDs (update the "current" side whenever canon changes:
-# current is claude-fable-5-1 / claude-opus-5-5 / claude-sonnet-5-5 / claude-haiku-5-5 /
+# current is claude-fable-5-2 / claude-opus-5-6 / claude-sonnet-5-6 / claude-haiku-5-5 /
 # gpt-5.6-sol|terra|luna / current Gemini 3 families).
 grep -rln -E 'claude-3-5-sonnet|claude-3-opus|claude-instant|gpt-4-turbo|text-davinci-00[0-9]|claude-opus-4-[0-8]\b|claude-sonnet-4-[0-7]\b|claude-haiku-3(-[0-9]+)?\b|claude-haiku-4-[0-4]\b|gemini-1\.[0-9]|gemini-2\.[0-9]' SKILL_GLOBS
 ```

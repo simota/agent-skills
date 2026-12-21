@@ -117,7 +117,7 @@ Each agent starts with a fresh context window. All inter-agent communication hap
 |--------|--------|
 | **Handoff method** | File-based (`.agents/handoffs/` directory) |
 | **Context window** | Fresh per agent |
-| **Best for** | Long chains (5+ steps), Sonnet/Haiku agents, cost-sensitive runs |
+| **Best for** | Long chains (5+ steps), independent evaluators, cost-sensitive runs |
 | **Tradeoff** | Information loss at boundaries; requires disciplined handoff structure |
 
 **Implementation:**
@@ -133,7 +133,7 @@ Agent results flow through the orchestrator's context window. Subsequent agents 
 |--------|--------|
 | **Handoff method** | In-context (prompt includes prior results) |
 | **Context window** | Accumulates across chain |
-| **Best for** | Short chains (2-3 steps), Opus agents, deep reasoning tasks |
+| **Best for** | Short chains (2-3 steps), deep reasoning tasks |
 | **Tradeoff** | Context window pressure; higher cost; risk of context anxiety |
 
 **Implementation:**
@@ -165,19 +165,14 @@ Nexus maintains continuous context; spawned agents use file-based reset.
 |-----------|----------|-----------|
 | Standard AUTORUN_FULL | `hybrid` | Default; balanced context management |
 | Chain length >= 5 steps | `reset` | Prevent context overflow |
-| Opus agent doing deep analysis | `continuous` | Preserve reasoning chain |
-| Sonnet/Haiku agents | `reset` | Better performance with focused context |
+| Deep analysis that builds on prior reasoning | `continuous` | Preserve reasoning chain |
 | Evaluator Loop active (evaluators) | `reset` | Evaluators need only contract + output |
 | Evaluator Loop active (generator revision) | `continuous` | Generator benefits from feedback accumulation |
 | Cost-sensitive execution | `reset` | Minimize token usage |
 
-### Model-Strategy Matrix
+### Model Choice
 
-| Agent Model | Recommended Strategy | Notes |
-|-------------|---------------------|-------|
-| opus | `continuous` or `hybrid` | Can handle large context effectively |
-| sonnet | `hybrid` or `reset` | Balanced; reset for long chains |
-| haiku | `reset` | Always reset; limited context capacity |
+Choose the strategy from the task and chain length above, not from the model tier: current Opus, Sonnet and Haiku models all have a 1M-token context window (`_common/CLI_COMPATIBILITY.md` §4 for the active model). An older model with a smaller window uses `reset`.
 
 ---
 

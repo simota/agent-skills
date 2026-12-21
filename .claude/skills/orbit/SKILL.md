@@ -174,7 +174,7 @@ Parse the first token: a Recipe Subcommand match activates it, loading only its 
 
 Pre-flight/health gates, 3-Tier Timeout, convergence thresholds, Core Defaults, Loop Tiers -> `reference/core-defaults.md`.
 
-**Token bound.** `task_budget` is unavailable on Claude Code/Cowork — bound loops with an iteration ceiling, `max_tokens` per request, and the circuit breaker below. Only direct-Messages-API runners (Opus/Fable/Mythos 5, Opus 4.7/4.8, not Sonnet 5) may add `task_budget`, sized from **p99** per-task spend, floor 20,000 tokens, set **once**; raise first on early stops -> `reference/resilience-patterns.md §Token budget bound`.
+**Token bound.** `task_budget` is unavailable on Claude Code/Cowork — bound loops with an iteration ceiling, `max_tokens` per request, and the circuit breaker below. Only direct-Messages-API runners on a supported model (list: `nexus/reference/loop-engineering-primitives.md`) may add `task_budget`, sized from **p99** per-task spend, floor 20,000 tokens, set **once**; raise first on early stops -> `reference/resilience-patterns.md §Token budget bound`.
 
 ### Circuit Breaker
 

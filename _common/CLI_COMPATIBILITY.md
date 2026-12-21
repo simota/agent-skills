@@ -90,7 +90,7 @@ Claude Code facts verified 2026-10-15 against code.claude.com/docs/en/sub-agents
 
 | Provider / runtime | Current documented stable coding/general reasoning option | Availability caveat |
 |--------------------|-----------------------------------------------------------|---------------------|
-| Anthropic / Claude Code | Claude Fable 5.1, API ID `claude-fable-5-1`; Opus 5 and Sonnet 5 remain available options | Fable 5.1 requires Claude Code 2.1.257 or newer; provider gateways and account access can lag. The `fable` alias is not a universal exact-version pin |
+| Anthropic / Claude Code | Claude Opus 5.6 (`claude-opus-5-6`); Claude Fable 5.2 (`claude-fable-5-2`) for the hardest long-horizon work; Claude Sonnet 5.6 (`claude-sonnet-5-6`) and Claude Haiku 5.5 (`claude-haiku-5-5`) as cheaper tiers. Model rows checked 2026-12-22 | Provider gateways, installed CLI version and account access can lag; Opus 5.6 and Fable 5.2 require 30-day data retention. The `opus` / `fable` aliases are not exact-version pins |
 | OpenAI / Codex CLI | GPT-6 Astra, `gpt-6-astra`, recommended in the current Codex model guide | Verify account/provider picker; an API listing is not proof of entitlement in every CLI surface |
 | Google Gemini API | Gemini 3.8 Flash, `gemini-3.8-flash`, listed stable | Gemini 3.1 Pro is preview; restricted models and preview releases are not the stable default |
 | Antigravity CLI | Gemini 3.8 Flash; documented runtime slug includes `gemini-3.8-flash-high` | Resolve actual slugs with `agy models`; do not pass a display label such as a bracketed “High” name as an API ID |
@@ -104,7 +104,7 @@ Model identifiers belong here, not in SKILL.md role rules. Do not equate generat
 
 Release facts that `_common/PROMPT_CACHE_HIERARCHY.md` § anti-patterns #9 and #11 point to. Verify against current Anthropic documentation for the active model:
 
-- Opus 5 lowered the **minimum cacheable prompt to 512 tokens** (from 1,024).
+- The **minimum cacheable prompt** is 512 tokens on Opus 5 / 5.5 / 5.6, Fable 5 / 5.1 / 5.2, Sonnet 5.5 / 5.6 and Haiku 5.5; 1,024 on Sonnet 5 and Opus 4.8; 4,096 on Haiku 4.5.
 - On Opus 5, the `mid-conversation-tool-changes-2026-07-01` beta lifts cache invalidation on `tools` array changes.
 
 Effort is a runtime setting, not an instruction to expose private reasoning. Use only values documented for the installed model/runtime; no universal low/medium/high mapping or mandatory maximum applies. For agy the current headless interface documents `--model <slug>` and `--effort low|medium|high`. For Codex and Claude, inspect the current configuration documentation and effective settings rather than copying an old enum. Benchmark on fixed tasks before asserting a cost/quality improvement.

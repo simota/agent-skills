@@ -273,7 +273,7 @@ Record when the output is evidence someone else must watch — bug reproduction,
 | `reference/stealth-mode.md` | You need TLS/JA3/JA4 fingerprint awareness, behavioral humanization, residential proxy rotation, Cloudflare/Akamai/PerimeterX handling, or ToS-compliance gating. |
 | `reference/mobile-emulation.md` | You need device descriptors, viewport+UA+touch+geolocation, network throttling profiles, iOS/Android divergence, or touch-target validation. |
 | `reference/parallel-sessions.md` | You need BrowserContext isolation, worker pool sizing, shared auth state, queue management, throughput vs detection trade-off, or batch >100 patterns. |
-| `reference/computer-use-optimization.md` | The active path is Vision Mode (screenshot-driven) or the official `computer_20251124` tool |
+| `reference/computer-use-optimization.md` | The active path is Vision Mode (screenshot-driven) or the official computer use tool |
 | `_common/OPUS_5_AUTHORING.md` | You are sizing the execution report, choosing CLI vs MCP by step count, or front-loading target/auth/scope at RECON. Critical for Vector: P3, P6. |
 | `reference/autorun-schema.md` | You are emitting the AUTORUN `_STEP_COMPLETE` block — Vector-specific Output/Next schema. |
 | `_common/CODE_QUALITY.md` | You are about to write or modify code — the 7-axis quality bar (SLD/SEC/RDB/MNT/TST/PRF/SCL), its sourced anti-patterns, and the `CODE_QUALITY_GATE` emitted before done. |

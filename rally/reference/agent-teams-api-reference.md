@@ -82,7 +82,7 @@ Agent:
 | `opus` | highest capability |
 | `haiku` | lightest option |
 
-> Model ID reference (2026-07 snapshot): `opus` = `claude-opus-5`, `sonnet` = `claude-sonnet-5`, `haiku` = `claude-haiku-4-5-20251001`. Use the short names above when spawning teammates so future model bumps propagate automatically.
+> Use the short names above when spawning teammates so model bumps propagate automatically; exact IDs live in `_common/CLI_COMPATIBILITY.md` §4.
 
 > **Runtime-independent parallelism.** Use explicit independent assignments, disjoint writers, bounded output and a result barrier. Choose concurrency by ready work, actual resource limits and coordination cost, not assumed generation-specific delegation behavior; map native calls through `_common/CLI_COMPATIBILITY.md`.
 
