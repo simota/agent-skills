@@ -18,7 +18,7 @@ For Nexus internal parallel branches → `_common/PARALLEL.md`. For full team or
 ### USE subagents when:
 - 2-3 independent subtasks exist (no data dependencies)
 - Multiple perspectives/engines improve quality (Multi-Engine Mode)
-- Parallel verification reduces wall-clock time (test + lint + type-check)
+- A check produces output too large to keep in the parent's context (a long scan or load test)
 - Different code areas need simultaneous investigation
 
 ### DO NOT use subagents when:
@@ -130,12 +130,13 @@ Merge: Concat (§ Result Aggregation).
 
 ### VERIFICATION_PARALLEL
 
-Run multiple verification tasks simultaneously.
+Run independent checks at the same time.
 
 When: Test suite, linter, type checker, and/or security scan can all run independently.
 
 Setup:
-- Each subagent runs one verification tool
+- Start the test suite, linter, type checker and scans as concurrent commands from the owning session
+- Use a subagent only for a check whose output needs long reading; it returns the verdict and the failing lines
 - Results are independent pass/fail
 
 Merge: All-pass (§ Result Aggregation).
