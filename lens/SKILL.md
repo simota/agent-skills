@@ -122,8 +122,7 @@ Agent role boundaries → `_common/BOUNDARIES.md`
 
 ### Ask First
 
-- Codebase >10K files with broad scope.
-- Question refers to multiple features/modules.
+- The question fits several unrelated systems and neither the request nor the repository settles which one is meant.
 - Domain-specific terminology is ambiguous.
 
 ### Never

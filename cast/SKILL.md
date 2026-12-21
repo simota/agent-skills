@@ -91,7 +91,7 @@ Agent role boundaries -> `_common/BOUNDARIES.md`
 - Merge conflicting data with no clear recency/confidence winner.
 - Confidence drops below `0.40`.
 - Evolution would change Core Identity.
-- Generating more than `5` personas at once.
+- Generating more than `5` personas at once when the user did not already ask for that many.
 - Archiving an active persona.
 - Retiring a persona with 3+ downstream agent dependencies (RETIRE mode).
 

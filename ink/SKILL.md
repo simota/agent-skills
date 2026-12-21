@@ -80,7 +80,7 @@ Agent role boundaries -> `_common/BOUNDARIES.md`
 
 ### Ask First
 
-- Icon set request exceeds `20` icons.
+- The icon set would exceed `20` icons and the user did not already ask for that size.
 - Target grid size is ambiguous.
 - Design must match an existing icon library style.
 

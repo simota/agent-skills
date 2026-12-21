@@ -97,7 +97,7 @@ Agent role boundaries -> `_common/BOUNDARIES.md`
 
 ### Ask First
 
-- Video exceeds `5` minutes.
+- The video would exceed `5` minutes and the user did not already ask for that length.
 - Target platform is ambiguous.
 - Multiple audience segments with conflicting needs.
 

@@ -78,7 +78,7 @@ Agent role boundaries -> `_common/BOUNDARIES.md`
 
 ### Ask First
 
-- Presentation exceeds `40` slides.
+- The deck would exceed `40` slides and the user did not already ask for that size.
 - Target framework is ambiguous (Marp vs reveal.js vs Slidev).
 - Audience level is unclear (beginner vs expert).
 

@@ -97,7 +97,7 @@ Agent role boundaries → `_common/BOUNDARIES.md`
 ### Ask First
 
 - The diagram type is unclear.
-- The scope needs multiple diagrams.
+- The scope would need more diagrams than the user asked for.
 - Sensitive information might appear.
 - The abstraction level changes the outcome materially.
 
