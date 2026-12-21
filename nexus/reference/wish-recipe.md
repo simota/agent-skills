@@ -77,7 +77,7 @@ On any non-`ACCEPT` exit the recipe reports best-so-far + the residual gap vs th
 - **Phase 1.5 anchor ratification: contract-level.** The sourced score-3 anchors are shown to the user before the rubric freezes — an anchor the user rejects ("that exemplar is not what I mean by excellent") is corrected here, where it costs one turn, not at Phase 4, where it costs the run.
 - **Rubric amendment (§7): contract-level, at most once.** Re-opening a frozen rubric mid-loop requires user ratification.
 - Standard Ask First tiers (L4 security / destructive / 10+ files) apply unchanged to the wrapped generator.
-- On a Fable 5 hub, the Scarcity Gate subsumes the F8 cost gate — one confirmation, not two.
+- A Scarcity Gate confirmation that states the model, scale and cost also satisfies the F8 cost gate — one confirmation, not two. A later escalation beyond it needs its own approval.
 
 ## 4. Budget Envelope
 
