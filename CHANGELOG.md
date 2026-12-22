@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 - **Behaviour change (`scribe`): the templates emit `REQ-`/`CFR-` IDs instead of the legacy `FR-`/`NFR-`.** PRD requirements use `001-099` and SRS requirements start at `101`, so the two stay distinct. Legacy IDs are still accepted on read.
 - `cue` demo pages point at existing files and sections instead of the removed `personaFill()`, `personaWait()` and cursor helpers.
+- `tome` asks for the audience level when detection confidence is `LOW`, the scale the detection reports, instead of below 0.6.
 
 ### Changed — model-known and outdated reference content removed (2026-12-22)
 
