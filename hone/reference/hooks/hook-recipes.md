@@ -20,16 +20,18 @@ For canonical matcher syntax, exit-code semantics, output schemas, and event con
 | `S1` | `PreToolUse` | `Write|Edit` | `prompt` | Block writes to sensitive paths |
 | `S2` | `PreToolUse` | `Bash` | `prompt` | Guard dangerous shell commands |
 | `S3` | `PreToolUse` | `Write|Edit` | `command` | Detect secrets before file writes |
-| `S4` | `PreToolUse` | `mcp__.*__delete.*` | `prompt` | Confirm risky MCP deletions |
-| `Q1` | `Stop` | `*` | `prompt` | Require tests before stopping |
+| `S4` | `PreToolUse` | `mcp__.*__delete.*` | `command` | Confirm risky MCP deletions |
+| `Q1` | `Stop` | — | `prompt` | Require tests before stopping |
 | `Q2` | `PostToolUse` | `Write|Edit` | `command` | Run linter after edits |
-| `Q3` | `Stop` | `*` | `command` | Enforce a type-check gate |
-| `Q4` | `Stop` | `*` | `prompt` | Require a successful build |
+| `Q3` | `Stop` | — | `command` | Enforce a type-check gate |
+| `Q4` | `Stop` | — | `prompt` | Require a successful build |
 | `C1` | `SessionStart` | `*` | `command` | Detect project type and load context |
 | `C2` | `PreCompact` | `*` | `command` | Preserve critical context before compaction |
 | `W1` | `Notification` | `*` | `command` | Log notifications |
 | `W2` | `PreToolUse` | `Bash` | `command` | Enable temporary strict mode via flag file |
 | `W3` | `SessionStart` / `SessionEnd` | `*` | `command` | Keep a session audit trail |
+
+Prompt hooks receive the event JSON through `$ARGUMENTS` and answer `{"ok": true}` or `{"ok": false, "reason": "..."}`. They cannot return `ask`; use a command hook for that. On `PreToolUse`, `ok: false` also ends the turn unless `continueOnBlock` is `true`.
 
 ## Security Recipes
 
@@ -45,7 +47,8 @@ Use when writes must avoid system directories, `.env`, credentials, or traversal
       "hooks": [
         {
           "type": "prompt",
-          "prompt": "File path: $TOOL_INPUT.file_path. Verify: 1) Not in /etc or system directories 2) Not .env, credentials, or key files 3) Path does not contain .. traversal 4) Not overwriting critical config without reason. Return approve or deny with reason.",
+          "prompt": "Tool call: $ARGUMENTS. Check tool_input.file_path: 1) Not in /etc or system directories 2) Not .env, credentials, or key files 3) Path does not contain .. traversal 4) Not overwriting critical config without reason. Return ok false with the reason if any check fails, otherwise ok true.",
+          "continueOnBlock": true,
           "timeout": 15
         }
       ]
@@ -66,7 +69,8 @@ This is the most common safety recipe and must remain easy to discover.
       "hooks": [
         {
           "type": "prompt",
-          "prompt": "Command: $TOOL_INPUT.command. Check for: 1) rm -rf with broad paths 2) Destructive database commands 3) chmod 777 4) Network operations to unknown hosts 5) Package installs from untrusted sources. Return approve, deny, or ask.",
+          "prompt": "Tool call: $ARGUMENTS. Check tool_input.command for: 1) rm -rf with broad paths 2) Destructive database commands 3) chmod 777 4) Network operations to unknown hosts 5) Package installs from untrusted sources. Return ok false with the reason if any is present, otherwise ok true.",
+          "continueOnBlock": true,
           "timeout": 15
         }
       ]
@@ -77,7 +81,7 @@ This is the most common safety recipe and must remain easy to discover.
 
 ### `S3`: Secret Leak Prevention
 
-Keep this example because it is the canonical `stderr + exit 2 + permissionDecision: deny` pattern.
+Keep this example because it is the canonical `exit 2` pattern: the plain-text reason goes to stderr.
 
 ```json
 {
@@ -100,10 +104,10 @@ Keep this example because it is the canonical `stderr + exit 2 + permissionDecis
 #!/bin/bash
 set -uo pipefail
 input=$(cat)
-content=$(echo "$input" | jq -r '.tool_input.content // empty')
+content=$(echo "$input" | jq -r '.tool_input.content // .tool_input.new_string // empty')
 
 if [ -n "$content" ] && echo "$content" | grep -qiE '(api[_-]?key|password|secret|token|private[_-]?key)\s*[:=]\s*["\x27]?[A-Za-z0-9+/]{20,}'; then
-  echo '{"hookSpecificOutput":{"permissionDecision":"deny"},"systemMessage":"Potential secret detected in content. Remove secrets before writing."}' >&2
+  echo "Potential secret detected in content. Remove secrets before writing." >&2
   exit 2
 fi
 
@@ -119,9 +123,9 @@ exit 0
       "matcher": "mcp__.*__delete.*",
       "hooks": [
         {
-          "type": "prompt",
-          "prompt": "MCP deletion detected. Verify intent, reversibility, and backups. Return ask unless the deletion is clearly safe.",
-          "timeout": 15
+          "type": "command",
+          "command": "bash ~/.claude/hooks/ask-mcp-delete.sh",
+          "timeout": 10
         }
       ]
     }
@@ -129,7 +133,17 @@ exit 0
 }
 ```
 
+```bash
+#!/bin/bash
+jq '{hookSpecificOutput:{hookEventName:"PreToolUse",permissionDecision:"ask",
+  permissionDecisionReason:"MCP deletion (\(.tool_name)): confirm intent, reversibility, and backups."}}'
+```
+
 ## Quality Recipes
+
+`Stop` ignores matchers, so these recipes omit `matcher`. A `Stop` gate that blocks makes Claude continue. Command gates exit 0 when `stop_hook_active` is `true`; Claude Code ends the turn after 8 consecutive continuations with no tool call between them.
+
+A prompt hook sees only the event JSON (`last_assistant_message` included), not the transcript. Use a command hook (`Q3`) when the check must be proven by running it.
 
 ### `Q1`: Test Execution Enforcement
 
@@ -139,11 +153,10 @@ Keep this as the default `Stop` quality gate.
 {
   "Stop": [
     {
-      "matcher": "*",
       "hooks": [
         {
           "type": "prompt",
-          "prompt": "If code was modified, verify that tests were executed. If no tests ran after code changes, block with reason. Otherwise approve.",
+          "prompt": "Event: $ARGUMENTS. If last_assistant_message says that code was modified but reports no test run after the change, return ok false with the reason. Otherwise return ok true.",
           "timeout": 30
         }
       ]
@@ -179,7 +192,6 @@ Use a file-extension switch inside the script so the hook exits quickly for unsu
 {
   "Stop": [
     {
-      "matcher": "*",
       "hooks": [
         {
           "type": "command",
@@ -200,11 +212,10 @@ Use when the project has a deterministic type-check command.
 {
   "Stop": [
     {
-      "matcher": "*",
       "hooks": [
         {
           "type": "prompt",
-          "prompt": "If code was modified, verify that the project build succeeded. If no build ran after code changes, block and request a build step.",
+          "prompt": "Event: $ARGUMENTS. If last_assistant_message says that code was modified but reports no successful build after the change, return ok false and request a build. Otherwise return ok true.",
           "timeout": 30
         }
       ]
@@ -240,7 +251,7 @@ Use `$CLAUDE_ENV_FILE` to persist variables such as `PROJECT_TYPE` and package-m
 
 ### `C2`: PreCompact Critical Info Preservation
 
-Keep this example because it directly affects context-preserving behavior.
+Keep this example because it directly affects context-preserving behavior. Plain stdout from `PreCompact` becomes summary instructions; `systemMessage` reaches only the user.
 
 ```json
 {
@@ -265,7 +276,7 @@ project_file="$CLAUDE_PROJECT_DIR/.agents/PROJECT.md"
 
 if [ -f "$project_file" ]; then
   content=$(head -50 "$project_file")
-  echo "{\"systemMessage\":\"Critical project context (preserve through compaction): $content\"}"
+  printf 'Preserve this project context through compaction:\n%s\n' "$content"
 fi
 
 exit 0
@@ -323,7 +334,7 @@ input=$(cat)
 command=$(echo "$input" | jq -r '.tool_input.command // empty')
 
 if echo "$command" | grep -qE '\brm\b'; then
-  echo '{"hookSpecificOutput":{"permissionDecision":"deny"},"systemMessage":"Strict mode: rm commands blocked. Remove .enable-strict-validation to disable."}' >&2
+  echo "Strict mode: rm commands blocked. Remove .enable-strict-validation to disable." >&2
   exit 2
 fi
 
@@ -332,10 +343,11 @@ exit 0
 
 Usage:
 
+The script reads the flag on every call, so a change applies at once.
+
 ```bash
 touch .enable-strict-validation
 rm .enable-strict-validation
-# Restart Claude Code after changing the flag state
 ```
 
 ### `W3`: Session Audit Trail
@@ -371,7 +383,7 @@ Per-Recipe behavior depth is documented in the inline sections below. Recipes wi
 
 ### `configure` — Default hook configuration flow
 
-Full SCAN → PROPOSE → IMPLEMENT run. `settings.json` backup required. Instruct session restart after JSON syntax validation.
+Full SCAN → PROPOSE → IMPLEMENT run. `settings.json` backup required. Validate the JSON syntax, then confirm the hook in `/hooks`; edits normally load live, so restart only when it does not appear.
 
 ### `debug` — Diagnose existing hook issues
 
@@ -379,19 +391,19 @@ Check `/hooks` → run `claude --debug` → manual stdin test. Validate timeout,
 
 ### `pretool` — PreToolUse specialization
 
-Choose `permissionDecision` (`allow` / `deny` / `ask` / `defer`). Block with `exit 2`. `updatedInput` must always pair with `permissionDecision: allow`.
+Choose `permissionDecision` (`allow` / `deny` / `ask` / `defer`). Block with `exit 2`. Emit nothing when the hook has no opinion; `allow` skips the permission prompt. `updatedInput` replaces the whole input and pairs with `allow` or `ask`. `defer` works in `-p` mode only.
 
 ### `posttool` — PostToolUse specialization
 
-`exit 0` only (no blocking). Optional context injection via JSON stdout. Can background with `async: true`.
+The tool has already run, so nothing can be prevented. `decision: "block"` with `reason` gives Claude feedback; `additionalContext` adds context. Can background with `async: true`.
 
 ### `notification` — Notification event hook
 
-Read `reference/hooks/notification-hook.md` first. Branch on message regex via the matcher to route to terminal-notifier / Slack / Discord / desktop sinks. Apply dedup windows, prefer `async: true`, gate time-based rules with session start time.
+Read `reference/hooks/notification-hook.md` first. Branch on `notification_type` via the matcher to route to terminal-notifier / Slack / Discord / desktop sinks. Apply dedup windows, prefer `async: true`, gate time-based rules with session start time.
 
 ### `sessionstart` — SessionStart event hook
 
-Read `reference/hooks/sessionstart-hook.md` first. Fires on session start and after `/clear` / `/compact`. Stdout injects into next turn's context (keep <~10K tokens). Offload heavy work to cron + `~/.cache/`; the hook itself should be a lazy `cat`. Use `exit 2` only for env validation gates.
+Read `reference/hooks/sessionstart-hook.md` first. Fires on session start and after `/clear` / `/compact`. Stdout injects into next turn's context (keep <~10K tokens). Offload heavy work to cron + `~/.cache/`; the hook itself should be a lazy `cat`. It cannot block startup: `exit 2` only shows stderr to the user.
 
 ### `security` — PreToolUse security guard
 
@@ -403,7 +415,7 @@ Read `reference/hooks/skill-quarantine-hook.md` first. Guards the **distribution
 
 ### `claudemd-update` — Stop hook CLAUDE.md proposer
 
-Read `reference/hooks/claude-md-update-proposer.md` first. Stop hook extracting "should have known" candidates to `.claude/proposals/`. Always `exit 0` + `async: true` (advisory only, never trap shutdown). Filters out linter-duplicates, single-anecdote observations, rules better expressed as hooks. Pair with Hone when 3+ proposals accumulate.
+Read `reference/hooks/claude-md-update-proposer.md` first. Stop hook extracting "should have known" candidates to `.claude/proposals/`. Always `exit 0`, never block (advisory only). Filters out linter-duplicates, single-anecdote observations, rules better expressed as hooks. Pair with Hone when 3+ proposals accumulate.
 
 ### `skill-telemetry` — PreToolUse skill-usage logger
 

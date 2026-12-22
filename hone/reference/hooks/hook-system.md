@@ -47,62 +47,67 @@ Structure rules:
 
 - `hooks` lives at the top level.
 - Each event key maps to an array of matcher groups.
-- Each matcher group has `matcher` plus `hooks`.
-- Each hook has `type`, `command` or `prompt`, and optional `timeout`.
+- Each matcher group has `hooks` and an optional `matcher`.
+- Each hook has `type`, the field that its type requires, and an optional `timeout` in seconds.
 
 ## Event Catalog
 
-Full 26-event lifecycle table (timing, block-capable, hook-type support, primary use) → `reference/hooks/event-catalog.md`. Always consult it before choosing an event.
+Full lifecycle table (timing, matcher, block-capable, hook-type support, primary use) → `reference/hooks/event-catalog.md`. Always consult it before choosing an event.
 
 ### Event-Specific Contracts
 
-| Event | Required input fields | Special output behavior |
+| Event | Input beyond the common fields | Special output behavior |
 |-------|-----------------------|-------------------------|
-| `PreToolUse` | `tool_name`, `tool_input` | May return `permissionDecision` and `updatedInput` |
-| `PostToolUse` | `tool_name`, `tool_input`, `tool_result` | Informational only; cannot block |
-| `UserPromptSubmit` | `user_prompt` | May block the prompt |
-| `Stop`, `SubagentStop` | `reason` | Uses `decision: approve|block` |
-| `SessionStart` | Common fields only | Command-only; may write to `$CLAUDE_ENV_FILE` |
-| `SessionEnd`, `PreCompact`, `PostCompact`, `Notification` | Common fields only | Command-only |
-| `PermissionRequest` | `tool_name`, `tool_input`, `permission_suggestions` | May return `permissionDecision`; does not fire for subagent requests in Agent Teams |
-| `SubagentStart` | `subagent_id`, common fields | Command-only; resource limits |
-| `InstructionsLoaded` | Common fields only | Command-only |
+| `PreToolUse` | `tool_name`, `tool_input`, `tool_use_id` | `hookSpecificOutput.permissionDecision`, `updatedInput`, `additionalContext` |
+| `PostToolUse` | `tool_name`, `tool_input`, `tool_response`, `tool_use_id` | `decision: "block"` adds the reason next to the result; the tool already ran |
+| `UserPromptSubmit` | `prompt` | `decision: "block"` rejects the prompt; plain stdout becomes context |
+| `Stop`, `SubagentStop` | `stop_hook_active`, `last_assistant_message` | `decision: "block"` makes the agent continue |
+| `SessionStart` | `source` | Cannot block; plain stdout becomes context; may write to `$CLAUDE_ENV_FILE` |
+| `PreCompact` | `trigger`, `custom_instructions` | Can block; plain stdout becomes summary instructions |
+| `Notification` | `message`, `title`, `notification_type` | None |
+| `PermissionRequest` | `tool_name`, `tool_input`, `permission_suggestions` | `hookSpecificOutput.decision.behavior`; exit 2 is not a decision |
+| `SubagentStart` | `agent_id`, `agent_type` | `additionalContext` |
 
-### `PreToolUse` Blocking Example
+### `PreToolUse` Decision
 
 ```json
 {
   "hookSpecificOutput": {
-    "permissionDecision": "allow|deny|ask",
-    "updatedInput": {"field": "modified_value"}
-  },
-  "systemMessage": "Explanation for Claude"
+    "hookEventName": "PreToolUse",
+    "permissionDecision": "deny",
+    "permissionDecisionReason": "Explanation for Claude"
+  }
 }
 ```
 
-### `Stop` / `SubagentStop` Blocking Example
+Values: `allow`, `deny`, `ask`, `defer`. `allow` skips the user's permission prompt. For "no opinion", exit 0 with no output. `updatedInput` replaces the whole input object.
+
+### `Stop` / `SubagentStop` Decision
 
 ```json
 {
-  "decision": "approve|block",
-  "reason": "Explanation",
-  "systemMessage": "Additional context"
+  "decision": "block",
+  "reason": "What is still missing"
 }
 ```
 
+`"block"` is the only value; omit `decision` to let the agent stop. Check `stop_hook_active` to avoid a loop. Claude Code ends the turn after 8 consecutive continuations with no tool call between them.
+
 ## Hook Types
+
+Default timeouts and selection rules → [Hook Contract](#hook-contract-full). Event support → `event-catalog.md`.
 
 ### `prompt`
 
 ```json
 {
   "type": "prompt",
-  "prompt": "Evaluate whether this tool use is appropriate: $TOOL_INPUT",
+  "prompt": "Evaluate whether this tool use is appropriate: $ARGUMENTS",
   "timeout": 30
 }
 ```
 
-Use `prompt` for context-aware decisions, policy checks, and nuanced validation. It is supported only on `PreToolUse`, `PostToolUse`, `UserPromptSubmit`, `Stop`, and `SubagentStop`.
+The model answers `{"ok": true}` or `{"ok": false, "reason": "..."}`. On `PreToolUse` and `PostToolUse`, `ok: false` ends the turn unless `continueOnBlock` is `true`.
 
 ### `command`
 
@@ -113,8 +118,6 @@ Use `prompt` for context-aware decisions, policy checks, and nuanced validation.
   "timeout": 60
 }
 ```
-
-Use `command` for fast deterministic checks, file operations, external tools, and all command-only events.
 
 ## Matcher Patterns
 
@@ -133,11 +136,11 @@ Common examples:
 | `"Write|Edit"` | `Write` or `Edit` |
 | `"Bash"` | `Bash` only |
 | `"mcp__.*"` | All MCP tools |
-| `"mcp__plugin_asana_.*"` | One plugin namespace |
+| `"mcp__memory__.*"` | One MCP server; a bare `mcp__memory` matches nothing |
 | `"mcp__.*__delete.*"` | MCP delete operations |
 | `"*"` | All tools or all events |
 
-Matchers are case-sensitive.
+Matchers are case-sensitive. A value made only of letters, digits, `_`, `-`, spaces, commas, and `|` is an exact name or list. Any other character makes it an unanchored JavaScript regex: use `^...$` for a whole-name match.
 
 ## Input Format
 
@@ -146,9 +149,9 @@ All hooks receive JSON on stdin with common fields:
 ```json
 {
   "session_id": "abc123",
-  "transcript_path": "/path/to/transcript.txt",
+  "transcript_path": "/path/to/transcript.jsonl",
   "cwd": "/current/working/dir",
-  "permission_mode": "ask|allow",
+  "permission_mode": "default",
   "hook_event_name": "PreToolUse"
 }
 ```
@@ -160,33 +163,28 @@ All hooks receive JSON on stdin with common fields:
 ```json
 {
   "continue": true,
-  "suppressOutput": false,
-  "systemMessage": "Message for Claude"
+  "systemMessage": "Warning for the user"
 }
 ```
 
 Output fields:
 
-- `continue`: halt processing if `false`
-- `suppressOutput`: hide output from transcript if `true`
-- `systemMessage`: message injected into Claude's context
+- `continue`: `false` ends the turn; `stopReason` is shown to the user
+- `systemMessage`: warning shown to the user
+- `hookSpecificOutput.additionalContext` (with `hookEventName`): context for Claude; ignored at the top level
 
 ### Exit Codes
 
-| Code | Meaning | Behavior |
-|------|---------|----------|
-| `0` | Success | Stdout appears in the transcript |
-| `2` | Blocking error | Stderr is fed back to Claude |
-| Other | Non-blocking error | Logged but does not block |
+See [Hook Contract](#hook-contract-full).
 
 ## Environment Variables
 
 | Variable | Description | Availability |
 |----------|-------------|--------------|
 | `$CLAUDE_PROJECT_DIR` | Project root path | All command hooks |
-| `$CLAUDE_PLUGIN_ROOT` | Plugin directory for portable paths | Plugin hooks |
-| `$CLAUDE_ENV_FILE` | File used to persist environment variables | `SessionStart` only |
-| `$CLAUDE_CODE_REMOTE` | Set when running remotely | All command hooks |
+| `$CLAUDE_PLUGIN_ROOT`, `$CLAUDE_PLUGIN_DATA` | Plugin install and persistent data directories | Plugin hooks |
+| `$CLAUDE_ENV_FILE` | File used to persist environment variables | `SessionStart`, `Setup`, `CwdChanged`, `FileChanged` |
+| `$CLAUDE_CODE_REMOTE` | `"true"` in remote web sessions | All command hooks |
 
 `SessionStart` can persist environment variables with:
 
@@ -196,15 +194,15 @@ echo "export PROJECT_TYPE=nodejs" >> "$CLAUDE_ENV_FILE"
 
 ## Lifecycle Constraints
 
-### Load and Restart
+### Load and Reload
 
-- Hooks load only at session start.
-- Editing hook configuration does not affect the current session.
-- After changes: edit -> restart Claude Code -> verify with `/hooks`.
+- Edits to hooks in settings files are normally picked up live.
+- After changes: edit -> verify with `/hooks` -> restart Claude Code only if the edit is missing.
+- Interactive sessions run no settings hooks until the workspace is trusted. `-p` and SDK sessions treat the folder as trusted.
 
 ### Parallelism
 
-- Matching hooks inside the same matcher group run in parallel.
+- All matching hooks for an event run in parallel.
 - Hooks do not see each other's output.
 - Ordering is non-deterministic.
 - Design hooks to be independent.
@@ -212,16 +210,9 @@ echo "export PROJECT_TYPE=nodejs" >> "$CLAUDE_ENV_FILE"
 ### Startup Validation
 
 - Invalid JSON prevents loading.
-- Missing scripts cause warnings.
+- A missing script is a hook failure: the action proceeds unless `onFailure` is `"block"`.
 - Syntax errors surface in `claude --debug`.
 - Use `/hooks` to confirm the active configuration.
-
-### Timeout Defaults
-
-- `prompt`: `30s`
-- `command`: `60s`
-- Production hooks should still set explicit `timeout` values.
-
 
 ---
 
@@ -234,21 +225,24 @@ Canonical detail for the Hook Contract summarized in `SKILL.md`.
 | Type | Best for | Default timeout | Supported events |
 |------|----------|-----------------|-----------------|
 | `command` | Fast deterministic checks, scripts, and external tools | `600s` | All events |
-| `prompt` | Context-aware or policy-heavy decisions | `30s` | Events with "All types? Yes" in Event Selection table |
-| `http` | External service integration, audit logging to remote endpoints | `30s` | All events |
-| `agent` | Multi-turn verification requiring tool access and deep reasoning | `60s` | Events with "All types? Yes" in Event Selection table |
+| `mcp_tool` | Call a tool on a configured MCP server | `600s` | All events except `Setup` |
+| `prompt` | Context-aware or policy-heavy decisions | `30s` | Types **5** in `event-catalog.md`, plus `PermissionRequest` |
+| `http` | External service integration, audit logging to remote endpoints | `600s` | All events except `SessionStart` and `Setup` |
+| `agent` | Multi-turn verification requiring tool access and deep reasoning | `60s` | Types **5** in `event-catalog.md` (experimental) |
+
+`UserPromptSubmit`, `Interrupt`, and the model-switch events default to `30s`; `SessionEnd` hooks share `1.5s` unless a longer `timeout` is set.
 
 Selection guidance: Start with `command` hooks for formatting and linting, graduate to `prompt` hooks for security and policy decisions, use `agent` hooks only for deep verification requiring tool access. Prefer `command` for latency-sensitive paths (target ≤ 200ms per hook). Use `http` for external audit trails and webhook integrations. Command hooks do not consume token quota; prompt/agent hooks trigger model invocations that consume quota — reserve them for high-value decisions.
 
-When multiple hooks on the same event return different decisions, the strictest wins: `deny > defer > ask > allow` for PreToolUse; `deny > allow` for PermissionRequest. Identical command hooks (same command string) or HTTP hooks (same URL) matched by multiple matchers are deduplicated and run only once.
+When multiple hooks on the same event return different decisions, the strictest wins: `deny > defer > ask > allow` for PreToolUse; `deny > allow` for PermissionRequest. A handler defined in more than one settings file runs once; plugin and skill copies run separately.
 
 ### Exit Codes
 
 | Code | Meaning | Behavior |
 |------|---------|----------|
-| `0` | Success | Stdout parsed for JSON output fields |
-| `2` | Blocking error | Stderr is fed back to Claude |
-| Other | Non-blocking error | First line of stderr shown |
+| `0` | Success | JSON on stdout applies; with no output, no decision is made |
+| `2` | Blocking error on events that can block | Stderr is the reason |
+| Other | Non-blocking error | The action proceeds unless `onFailure` is `"block"` |
 
 Hook output injected into context is capped at 10,000 characters; excess is saved to a file with a preview and path.
 
@@ -277,27 +271,28 @@ Structure rules:
 
 - Edit only the top-level `hooks` section.
 - Each event key maps to an array of matcher groups.
-- Each matcher group contains one `matcher` string plus a `hooks` array.
-- Hooks inside the same matcher group run in parallel.
+- Each matcher group contains a `hooks` array and, on events that support it, a `matcher` string.
 - Validate with `jq . ~/.claude/settings.json` before finishing.
 
-Hook sources (merged at runtime): `~/.claude/settings.json` (user), `.claude/settings.json` (project shared), `.claude/settings.local.json` (project local), managed policy settings (org-wide), plugin `hooks/hooks.json` (when enabled), skill/agent frontmatter (component lifetime). Hooks defined in skill/agent frontmatter are scoped to the component's lifetime and auto-cleaned up. Enterprise policy `allowManagedHooksOnly: true` blocks all non-managed hooks. `disableAllHooks: true` disables all hooks at the same or lower settings level.
+Hook sources (merged at runtime): `~/.claude/settings.json` (user), `.claude/settings.json` (project shared), `.claude/settings.local.json` (project local), managed policy settings (org-wide), plugin `hooks/hooks.json` (when enabled), skill/agent frontmatter (component lifetime). Hooks defined in skill/agent frontmatter are scoped to the component's lifetime and auto-cleaned up. Enterprise policy `allowManagedHooksOnly: true` blocks all non-managed hooks. `disableAllHooks: true` disables all hooks except managed ones; only managed settings can disable those.
 
 ### Common Hook Fields
 
 | Field | Scope | Purpose |
 |-------|-------|---------|
-| `if` | Tool events | Conditional filter within matcher (e.g., `"if": "Bash(rm *)"` fires only for rm commands) |
-| `async` | command/http | `true` runs the hook in background without blocking Claude's execution |
+| `if` | Tool events | One permission rule as a filter (e.g., `"if": "Bash(rm *)"`). Best effort: enforce with permission rules, not with `if` |
+| `async` | command | `true` runs the hook in background; its decisions have no effect |
+| `asyncRewake` | command | Background hook whose `exit 2` wakes Claude |
+| `onFailure` | command, http, mcp_tool | `"block"` blocks the action when the hook fails or times out (v2.1.295+; mcp_tool v2.1.328+) |
 | `statusMessage` | All | Custom spinner text shown while hook runs |
-| `once` | Skills/agents only | `true` runs hook once per session, not on every match |
+| `once` | Skill frontmatter only | `true` removes the hook after its first successful run |
 | `timeout` | All | Override default timeout in seconds |
 
 ### Command Hook Rules
 
 - Read stdin exactly once.
-- On `exit 2`, write blocking JSON to stderr, not stdout.
-- On `exit 0`, optional JSON to stdout is safe.
+- On `exit 2`, write the reason to stderr as plain text; JSON there is not parsed.
+- On `exit 0`, stdout holds either one JSON object or nothing but plain text.
 - Use `set -uo pipefail`; avoid `set -e`.
 - Use PID-scoped temp files such as `/tmp/hook-state-$$`.
 - Set explicit timeouts even when defaults would apply.

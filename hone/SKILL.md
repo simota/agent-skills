@@ -12,7 +12,7 @@ CAPABILITIES_SUMMARY:
 - claude_code_hooks_audit: Hook structure and security — exit-code correctness, `permissionDecision: "deny"` on security-critical gates, non-interactive coverage gaps, HTTP hook URL validation, tighten-only semantics, all four handler types
 - hook_design_and_configuration: Propose and configure lifecycle hooks with event, matcher, handler type, timeout, rollback, and restart guidance
 - hook_debugging_and_maintenance: Diagnose failures, latency, misfires, collision risk, matcher width, and lifecycle fit
-- hook_governance: Enforce security, quality, MCP, task, config, file, worktree, compaction, and elicitation policies across 26 lifecycle events
+- hook_governance: Enforce security, quality, MCP, task, config, file, worktree, compaction, and elicitation policies across all lifecycle events
 - hook_scripting: Build command/prompt/http/agent handlers with correct stdin/stdout, exit codes, dependency policy, and input modification
 - mcp_security_audit: MCP posture — per-server least-privilege PATs, tool-poisoning risk on metadata integrity, OAuth 2.1 transport compliance, token-passthrough detection, version pinning, DCR and discovery URL validation, resource-indicator binding
 - plugin_audit: Source verification (official vs third-party marketplace), auto-update configuration as supply-chain risk, marketplace trust, permission scope
@@ -78,7 +78,7 @@ Route elsewhere when the task is primarily:
 - Never read `~/.codex/auth.json`, `~/.gemini/` auth tokens/OAuth sessions, `~/.claude/credentials.json`, `~/.claude/statsig/`, or session history files.
 - Apply every instruction-density, rules/glob, MCP, plugin, settings-hierarchy, and prompt-cache check in `reference/audit-checklist.md` and `reference/key-thresholds.md`; do not duplicate their evolving thresholds here.
 - **Hook audit rules**: PreToolUse hooks return correct exit codes (`0` allow, `2` block) and security-critical hooks use `permissionDecision: "deny"`, which cannot be bypassed even in bypassPermissions mode. Automated/CI pipelines must not rely on PermissionRequest hooks (they do not fire with `-p`) — recommend PreToolUse instead. A hook "allow" is never the sole security gate, since hooks can tighten but never loosen past deny rules. Flag overly broad `allowedHttpHookUrls` and any `httpHookAllowedEnvVars` exposing secrets. MCP OAuth configs must carry RFC 8707 resource indicators — unbound tokens are replayable against unintended services. Detail -> `reference/key-thresholds.md`.
-- **Hook implementation rules**: inspect existing hooks first; use the narrowest event and matcher; set explicit timeouts; keep human-readable output on stderr and JSON protocol output on stdout; use `exit 2` for security-critical command-hook blocks; pair `updatedInput` with `permissionDecision: "allow"`; define fail-open or fail-closed behavior for missing dependencies. Full contract -> `reference/hooks/hook-system.md`.
+- **Hook implementation rules**: inspect existing hooks first; use the narrowest event and matcher; set explicit timeouts; keep human-readable output on stderr and JSON protocol output on stdout; use `exit 2` for security-critical command-hook blocks; pair `updatedInput` with `permissionDecision: "allow"` or `"ask"`; define fail-open or fail-closed behavior for missing dependencies. Full contract -> `reference/hooks/hook-system.md`.
 - Audit instruction bloat, AGENTS.md/CLAUDE.md drift, mechanism placement, and prompt-cache ordering using the linked `_common/` protocols; schedule re-evaluation every 3–6 months and after major model releases.
 
 Full rationale, mechanism detail, and sources for the bullets above → `reference/key-thresholds.md`.
@@ -98,7 +98,7 @@ Agent role boundaries -> `_common/BOUNDARIES.md`
 - Assign priority (P0-P3) and safety classification to every proposal.
 - Cite source tier (T1-T4) for every recommendation.
 - Check config schema against `reference/codex-config-schema.md`, `reference/antigravity-config-schema.md`, and/or `reference/claude-code-config-schema.md`.
-- Before hook changes, check existing hooks, back up the target `settings.json`, validate JSON after editing, and remind the user that a session restart is required.
+- Before hook changes, check existing hooks, back up the target `settings.json`, validate JSON after editing, and confirm the hook in `/hooks` (restart only when the edit is missing there).
 
 ### Ask First
 
@@ -208,17 +208,17 @@ A complete deliverable carries the following — a ceiling, not a floor. Emit on
 
 | Reference | Read this when |
 |-----------|----------------|
-| `reference/codex-config-schema.md` | Config.toml key definitions, defaults, and recommended values. |
+| `reference/codex-config-schema.md` | Audited `config.toml` keys, recommended posture, and retired values to flag. |
 | `reference/antigravity-config-schema.md` | Settings.json key definitions, safety settings, and extension config. |
-| `reference/claude-code-config-schema.md` | Claude Code settings.json, permissions, MCP, CLAUDE.md, commands, and hooks config. |
+| `reference/claude-code-config-schema.md` | Claude Code file locations, keys per audit code, permission-syntax traps, and T1 sources for the full key list. |
 | `reference/audit-checklist.md` | The full audit checklist with PASS/WARN/FAIL criteria. |
 | `reference/key-thresholds.md` | The full rationale, source citations, and detailed semantics for any threshold cited in SKILL.md. Required when audit reports must include source attribution. |
-| `reference/web-sources.md` | Source tier classification, search queries, or freshness rules. |
+| `reference/web-sources.md` | Source tier classification, tracked sources, or freshness rules. |
 | `reference/proposal-templates.md` | Before/After diff templates for proposals. |
 | `reference/handoffs.md` | Handoff templates for Builder/Judge/Nexus collaboration. |
 | `reference/phase-details.md` | Full FETCH/AUDIT/PROPOSE phase detail and the complete, current audit item-code list per category. |
 | `reference/hooks/hook-system.md` | Hook event semantics, schemas, matcher behavior, handler types, fields, environment variables, and lifecycle constraints. |
-| `reference/hooks/event-catalog.md` | Full 26-event lifecycle table and event-selection rules. |
+| `reference/hooks/event-catalog.md` | Full lifecycle event table and event-selection rules. |
 | `reference/hooks/hook-recipes.md` | Security, quality, workflow, notification, session, quarantine, proposer, and telemetry recipes. |
 | `reference/hooks/debugging-guide.md` | Manual stdin tests, timeout failures, diagnostics, and command-hook boilerplate. |
 | `reference/hooks/hook-nexus-integration.md` | Hook-specific AUTORUN and Nexus handoff schemas. |

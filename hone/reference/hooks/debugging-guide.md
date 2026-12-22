@@ -15,9 +15,9 @@ Purpose: Read this when validating a hook change, debugging a hook failure, or i
 Use this sequence in order:
 
 1. Validate `~/.claude/settings.json` with `jq . ~/.claude/settings.json`.
-2. Restart Claude Code because hooks load only at session start.
-3. Run `/hooks` to confirm the hook is registered on the expected event and matcher.
-4. Run `claude --debug` to inspect registration, execution logs, timing, and parse failures.
+2. Run `/hooks` to confirm the hook is registered on the expected event and matcher.
+3. Restart Claude Code only when the edit does not appear there; settings edits are normally picked up live.
+4. Run `claude --debug` (log: `~/.claude/debug/<session-id>.txt`) or `/debug` in the session to inspect registration, execution, timing, and parse failures.
 5. Test the script manually with realistic stdin JSON.
 6. Check the exit code and validate any JSON output with `jq .`.
 
@@ -39,7 +39,7 @@ tool_input=$(echo "$input" | jq -r '.tool_input // empty')
 # Validation logic here
 
 if [ "${should_block:-false}" = "true" ]; then
-  echo '{"hookSpecificOutput":{"permissionDecision":"deny"},"systemMessage":"Reason for blocking"}' >&2
+  echo "Reason for blocking" >&2
   exit 2
 fi
 
@@ -49,8 +49,10 @@ exit 0
 ### Rules
 
 - Read stdin exactly once.
-- Use stderr for blocking JSON and debug prints.
-- Use stdout only for non-blocking JSON.
+- To block, either print the reason as plain text on stderr and `exit 2`, or print the decision JSON on stdout and `exit 0`. JSON on stderr is not parsed.
+- With JSON output, stdout holds one JSON object and nothing else. Send debug prints to stderr.
+- Put `permissionDecision` and `additionalContext` inside `hookSpecificOutput` with `hookEventName`; at the top level they are ignored.
+- Emit nothing for "no opinion". `allow` skips the user's permission prompt.
 - Use PID-scoped temp files such as `/tmp/hook-state-$$`.
 - Avoid shared mutable state because hooks in one matcher group run in parallel.
 
@@ -67,7 +69,7 @@ echo "Exit code: $?"
 ### `PostToolUse` Command Hook
 
 ```bash
-echo '{"tool_name":"Write","tool_input":{"file_path":"src/main.ts"},"tool_result":"File written successfully","hook_event_name":"PostToolUse"}' \
+echo '{"tool_name":"Write","tool_input":{"file_path":"src/main.ts"},"tool_response":{"filePath":"src/main.ts"},"hook_event_name":"PostToolUse"}' \
   | bash ~/.claude/hooks/your-hook.sh
 ```
 
@@ -90,10 +92,11 @@ echo "$output" | jq .
 
 | Failure | Symptom | Fix |
 |---------|---------|-----|
-| Hook not executing | No observable effect | Restart the session, validate JSON, confirm matcher case, confirm hook nesting under `hooks` |
+| Hook not executing | No observable effect | Check `/hooks`, validate JSON, confirm matcher case, confirm that the event supports matchers and this hook type, confirm hook nesting under `hooks` |
 | JSON parse error | `claude --debug` shows malformed output | Send only JSON to stdout, move debug output to stderr, escape quotes and newlines |
-| Timeout | Hook is killed before completion | Add explicit `timeout`, reduce I/O, add command timeouts such as `curl --max-time 5` |
-| Exit code mismatch | Hook blocks or passes unexpectedly | `0` means success, `2` means block, other codes are non-blocking errors |
+| Timeout | Hook is killed before completion | Set `timeout` in seconds, reduce I/O, add command timeouts such as `curl --max-time 5` |
+| Exit code mismatch | Hook blocks or passes unexpectedly | `0` means success, `2` means block, other codes are non-blocking errors unless `onFailure` is `"block"` |
+| Shell profile prints text | JSON output is ignored; debug log says the output does not start with `{` | Print from the profile only in interactive shells |
 | Parallel execution issue | Flaky or inconsistent behavior | Remove shared state, avoid order assumptions, use PID-scoped temp files |
 
 ### `set -e` Trap
@@ -103,12 +106,12 @@ echo "$output" | jq .
 ## Troubleshooting Checklist
 
 1. `jq . ~/.claude/settings.json`
-2. Restart Claude Code
-3. `/hooks`
+2. `/hooks`
+3. Restart Claude Code if the edit is missing there
 4. `claude --debug`
 5. Manual stdin test
 6. `echo $?`
 7. `jq .` on the hook output
 8. `chmod +x script.sh`
 9. Verify the shebang is `#!/bin/bash`
-10. Confirm blocking JSON goes to stderr
+10. Confirm the channel: reason on stderr with `exit 2`, or JSON on stdout with `exit 0`

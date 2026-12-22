@@ -32,20 +32,22 @@ Authoritative trust-boundary policy: `_common/SECURITY.md`. Audit agent: `chain`
 
 | Event | Use for | Notes |
 |-------|---------|-------|
-| `SessionStart` | Initial repo-wide audit, build the skill manifest cache, fail-fast on hash drift | runs once per session; cheap if cached |
+| `SessionStart` | Initial repo-wide audit, build the skill manifest cache, report hash drift | cannot block: it warns, `PreToolUse` enforces |
 | `PreToolUse` (matcher: `Bash` with `npm install` / `pip install` / plugin marketplace patterns) | Block install-time supply-chain hooks | gates the install command itself |
-| `PreToolUse` (matcher: `Skill`) | Block load of unaudited skills at invocation | per-skill-load latency |
+| `PreToolUse` (matcher: `Skill`) | Block load of unaudited or drifted skills at invocation | the enforcement point; a skill the user types as a command also needs `UserPromptExpansion` |
 | `PostToolUse` (matcher: `Write|Edit`, paths under `**/SKILL.md` or `.claude/skills/**`) | Trigger re-audit after a skill is modified | post-write asynchronous re-check |
 | `UserPromptSubmit` | Detect `/install`-style commands before they reach a tool call | early intercept |
+
+`SessionStart` never blocks startup: `exit 2` only shows stderr to the user, and plain stdout with `exit 0` becomes context for Claude.
 
 Recommended baseline: combine **SessionStart** (cache-warming + drift detection) and **PreToolUse** with the `Skill` matcher (per-invocation enforcement).
 
 ## Recipe A: SessionStart drift detection
 
 ```bash
-# ~/.claude/hooks/skill-drift-check.sh
 #!/usr/bin/env bash
-set -euo pipefail
+# ~/.claude/hooks/skill-drift-check.sh
+set -uo pipefail
 
 skills_root="${HOME}/.claude/skills"
 project_skills="${CLAUDE_PROJECT_DIR:-$PWD}/.claude/skills"
@@ -70,15 +72,15 @@ for root in "$skills_root" "$project_skills"; do
     manifest="${skill_dir}/.chain-manifest.json"
     if [[ ! -f "$manifest" ]]; then
       echo "[skill-drift] UNAUDITED: $name" >&2
-      ((unaudited_count++))
+      unaudited_count=$((unaudited_count + 1))
       continue
     fi
     # compute current sha of SKILL.md and compare with manifest
     cur=$(sha256_hash "${skill_dir}/SKILL.md" | cut -d' ' -f1)
     pinned=$(jq -r '.files["SKILL.md"]' "$manifest" | sed 's|^sha256:||')
     if [[ "$cur" != "$pinned" ]]; then
-      echo "[skill-drift] HASH_MISMATCH: $name (expected $pinned, got $cur)" >&2
-      ((drift_count++))
+      echo "[skill-drift] HASH_MISMATCH: $name (expected $pinned, got $cur)"
+      drift_count=$((drift_count + 1))
     fi
   done < <(find "$root" -maxdepth 2 -name SKILL.md -type f | while IFS= read -r f; do dirname "$f"; done | sort -u)
 done
@@ -91,12 +93,10 @@ Action required:
   2. Run \`/chain audit <skill>\` to re-audit before continuing.
   3. Do NOT proceed with operations that invoke drifted skills.
 EOF
-  exit 2  # SessionStart exit 2 blocks startup
 fi
 
 if [[ $unaudited_count -gt 0 ]]; then
-  echo "[skill-drift] WARN: $unaudited_count unaudited skill(s). Run \`/chain intake\`." >&2
-  # exit 0 (warn only) — do not block, but surface
+  echo "[skill-drift] WARN: $unaudited_count unaudited skill(s). Run \`/chain intake\`."
 fi
 
 exit 0
@@ -109,7 +109,9 @@ exit 0
   "hooks": {
     "SessionStart": [
       {
-        "command": "~/.claude/hooks/skill-drift-check.sh"
+        "hooks": [
+          { "type": "command", "command": "~/.claude/hooks/skill-drift-check.sh", "timeout": 10 }
+        ]
       }
     ]
   }
@@ -121,9 +123,9 @@ exit 0
 Block plugin marketplace installs unless an explicit acknowledgment env var is set.
 
 ```bash
-# ~/.claude/hooks/plugin-install-gate.sh
 #!/usr/bin/env bash
-set -euo pipefail
+# ~/.claude/hooks/plugin-install-gate.sh
+set -uo pipefail
 input=$(cat)
 cmd=$(echo "$input" | jq -r '.tool_input.command // ""')
 
@@ -131,26 +133,26 @@ cmd=$(echo "$input" | jq -r '.tool_input.command // ""')
 if echo "$cmd" | grep -qE 'claudemarketplaces\.com|@anthropic-ai/claude-code-plugin|claude plugin (install|add)'; then
   if [[ "${CLAUDE_PLUGIN_INSTALL_ACK:-}" != "1" ]]; then
     cat <<EOF
-{"permissionDecision":"deny","permissionDecisionReason":"Plugin install requires audit. Run \`/chain intake <source>\` first, then re-run with CLAUDE_PLUGIN_INSTALL_ACK=1 in your environment for this session."}
+{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"Plugin install requires audit. Run \`/chain intake <source>\` first, then restart Claude Code with CLAUDE_PLUGIN_INSTALL_ACK=1 in its environment."}}
 EOF
     exit 0
   fi
 fi
 
-# Otherwise allow
-echo '{}'
+# No opinion: the normal permission flow continues
+exit 0
 ```
 
 `settings.json` matcher: `Bash` (per-command via PreToolUse with stdin JSON contract).
 
 ## Recipe C: MCP tool description re-verification
 
-Run at SessionStart immediately after Recipe A.
+Run at SessionStart.
 
 ```bash
-# ~/.claude/hooks/mcp-pinning-check.sh
 #!/usr/bin/env bash
-set -euo pipefail
+# ~/.claude/hooks/mcp-pinning-check.sh
+set -uo pipefail
 
 mcp_dir="${HOME}/.claude/mcp"
 pin_file="${HOME}/.cache/claude/mcp-tool-pins.tsv"
@@ -168,22 +170,20 @@ for tool_json in "$mcp_dir"/*/tools.json; do
   [[ -f "$tool_json" ]] || continue
   server=$(basename "$(dirname "$tool_json")")
   cur=$(sha256_hash "$tool_json" | cut -d' ' -f1)
-  # Portable tab-prefixed grep: perl instead of grep -P (unavailable on macOS BSD grep)
-  pinned=$(perl -ne "print (split /\t/, \$_)[1] if /^\Q${server}\E\t/" "$pin_file" 2>/dev/null || true)
+  pinned=$(awk -F'\t' -v s="$server" '$1 == s { print $2 }' "$pin_file" 2>/dev/null)
   if [[ -z "$pinned" ]]; then
     echo "[mcp-pinning] PINNING $server: $cur" >&2
     printf '%s\t%s\n' "$server" "$cur" >> "$pin_file"
   elif [[ "$cur" != "$pinned" ]]; then
-    echo "[mcp-pinning] MISMATCH: $server (expected $pinned, got $cur) — RUG_PULL_SUSPECTED" >&2
+    echo "[mcp-pinning] MISMATCH: $server (expected $pinned, got $cur) — RUG_PULL_SUSPECTED. Do not use this server until the user re-pins it."
     mismatch=$((mismatch + 1))
   fi
 done
 
-[[ $mismatch -eq 0 ]] || exit 2
 exit 0
 ```
 
-`settings.json`: combine with Recipe A under `SessionStart`.
+`settings.json`: register it beside Recipe A under `SessionStart`. Hooks run in parallel, so neither recipe may depend on the other. To block a mismatched server, add a `PreToolUse` hook with the matcher `mcp__<server>__.*` that returns `deny`.
 
 ## Allowlist Format
 
@@ -211,7 +211,7 @@ The hook reads this file and exempts the listed skills from the matching checks.
 | All skills flagged as `UNAUDITED` after `git pull` | manifests not yet generated | run `chain intake` per skill, commit manifests |
 | `HASH_MISMATCH` on every session start | line-ending drift between OS (CRLF vs LF) | normalise via `.gitattributes` `text eol=lf`; recompute manifest |
 | `RUG_PULL_SUSPECTED` after MCP server upgrade | MCP server legitimately updated tool description | confirm with maintainer, re-pin via deleting the offending row in `mcp-tool-pins.tsv` |
-| SessionStart blocked when offline | hook tries to verify against remote registry | implement local-only verification path |
+| SessionStart slow or failing when offline | hook tries to verify against remote registry | implement local-only verification path |
 
 ## Hand-off to Chain
 
@@ -225,7 +225,8 @@ echo "Next: /chain intake <skill>   (or /chain audit <skill> for drift)" >&2
 
 - Drift check: ≤ 5s typical for ≤ 100 skills; cache the manifest read.
 - MCP pinning: ≤ 2s typical.
-- Use `async: false` for the SessionStart hooks so that startup is blocked on a `P0` finding.
+- Keep the SessionStart hooks synchronous so that a `P0` finding is in context before the first prompt.
+- Set `onFailure: "block"` (v2.1.295+) on the `PreToolUse` gates, so that a crash or timeout does not let the call through.
 - Use `async: true` for PostToolUse re-audit triggers (informational, non-blocking).
 
 ## See Also
