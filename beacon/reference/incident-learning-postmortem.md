@@ -14,18 +14,7 @@
 
 ---
 
-## 2. Cognitive Bias Countermeasures
-
-| Bias | Description | Countermeasure |
-|------|-------------|----------------|
-| **Fundamental attribution error** | Attributing actions to character rather than circumstances | Focus analysis on situational factors |
-| **Confirmation bias** | Attending only to information that supports existing beliefs | Appoint Devil's Advocate, include external team members |
-| **Hindsight bias** | Perceiving events as "predictable" after the fact | Forward-built timeline (BL-03) |
-| **Negativity bias** | Disproportionate focus on negative events | Explicitly document what went well |
-
----
-
-## 3. Postmortem Template
+## 2. Postmortem Template
 
 ```
 Required sections:
@@ -65,7 +54,7 @@ Required sections:
 
 ---
 
-## 4. Postmortem Anti-Patterns
+## 3. Postmortem Anti-Patterns
 
 | # | Anti-Pattern | Problem | Countermeasure |
 |---|-------------|---------|----------------|
@@ -79,7 +68,7 @@ Required sections:
 
 ---
 
-## 5. Incident Learning Metrics
+## 4. Incident Learning Metrics
 
 ```
 Postmortem quality indicators:
@@ -103,17 +92,11 @@ Culture indicators:
   - On-call team attrition rate
   - Psychological safety survey score
 
-Knowledge sharing practices:
-  - Weekly/monthly outage report distribution
-  - Postmortem reading sessions (cross-team)
-  - "Wheel of Misfortune" (past incident training exercises)
-  - "Greatest Hits" annual compilation
-  - Presentations by incident responders
 ```
 
 ---
 
-## 6. Beacon Integration
+## 5. Beacon Integration
 
 ```
 Usage in Beacon:
@@ -133,9 +116,9 @@ Quality gates:
 
 ---
 
-## 7. AI-Assisted Postmortems (2026)
+## 6. AI-Assisted Postmortems
 
-By 2026 the autonomous-investigation tooling that triages incidents in real time (Datadog **Bits AI SRE**, Azure **SRE Agent** + GitHub Copilot, Wiz **Green Agent** for security incidents, Resolve KG / Howie / dynamic incident knowledge graphs) also drafts the *initial* postmortem from the investigation transcript. Treat the AI-drafted artefact as a **first pass**, never as the final document.
+Autonomous-investigation tooling that triages incidents in real time (Datadog **Bits AI SRE**, Azure **SRE Agent** + GitHub Copilot, Wiz **Green Agent** for security incidents, Resolve KG / Howie / dynamic incident knowledge graphs) also drafts the *initial* postmortem from the investigation transcript. Treat the AI-drafted artefact as a **first pass**, never as the final document.
 
 ### Operating Rules
 
@@ -144,7 +127,7 @@ By 2026 the autonomous-investigation tooling that triages incidents in real time
 3. **Action items still need a single human owner.** PA-03 (multiple owners) extends to AI agents — an action item owned by "Bits AI" does not get done. Either name a human or convert the item to a runbook automation request (see `mend/reference/canary-remediation.md`).
 4. **Cite the investigation source.** Postmortem appendix must include the investigation ID from the agent transcript so the chain from telemetry → diagnosis → postmortem → action items is traceable end-to-end. This is the same `investigation_source` field required in Mend's audit trail.
 
-### Quality Gates (extending §6)
+### Quality Gates (extending Beacon Integration)
 
 - Reviewer confirms every paragraph the AI drafted; no copy-paste-without-edit.
 - The draft's confidence on candidate root cause is preserved verbatim in the document — "high confidence" / "medium confidence" / "low confidence" — so future readers can calibrate the lessons against the original certainty.

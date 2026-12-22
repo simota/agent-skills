@@ -1,5 +1,5 @@
 # Performance Optimization Anti-Patterns
-> Pitfalls of performance optimization, premature optimization, incorrect optimization ordering, and optimizing without measurement
+Purpose: `PO-xx` identifiers and the measurement model Bolt cites in findings.
 ## 1. 10 Major Optimization Anti-Patterns
 | # | Anti-Pattern | Symptom | Impact | Countermeasure |
 |---|-------------|------|------|------|
@@ -14,12 +14,9 @@
 | **PO-09** | **Blind trust in libraries** | Adopting libraries claiming to be "lightweight" without verification | Bundle size actually increases, performance worsens | Pre-verify with bundlephobia + measure directly |
 | **PO-10** | **Over-focus on a single metric** | Focusing only on LCP, or only on bundle size | Other metrics worsen (e.g. INP regresses, CLS increases) | Evaluate holistically across all 3 Core Web Vitals + business metrics |
 ---
-## 3. The Three-Layer Measurement Model
+## 2. The Three-Layer Measurement Model
 | Layer | Tools | Metrics | Timing |
 |---|--------|---------|---------|
 | **Development** | React DevTools · Chrome Performance · Lighthouse | Render time · Bundle size · LCP/INP/CLS | Per PR |
 | **CI/CD** | Lighthouse CI · webpack-bundle-analyzer · autocannon | Budget overruns · regression detection · throughput | Per merge |
 | **Production** | RUM (web-vitals) · Synthetic Monitoring · APM | p50/p75/p95 · error rate · business impact | Continuous |
----
-## 5. Integration with Bolt
-**Source:** [Stackify: Why Premature Optimization is Evil](https://stackify.com/premature-optimization-evil/) · [Revelo: How to Avoid Premature Optimization](https://www.revelo.com/blog/premature-optimization) · [Landskill: JavaScript Performance Optimization 2026](https://www.landskill.com/blog/javascript-performance-optimization/) · [TechLasi: Software Performance Optimization Tips 2026](https://techlasi.com/savvy/software-performance-optimization-tips/)

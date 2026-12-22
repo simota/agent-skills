@@ -26,34 +26,6 @@ Default to Universal/App Links for anything shared publicly. Custom schemes are 
 
 ## Site-Association Files
 
-```json
-// iOS: /.well-known/apple-app-site-association  (no .json extension, Content-Type: application/json)
-{
-  "applinks": {
-    "details": [{
-      "appIDs": ["TEAMID.com.example.app"],
-      "components": [
-        { "/": "/order/*",   "comment": "Order detail" },
-        { "/": "/promo/*",   "?": { "ref": "?*" }, "comment": "Promo with ref param" },
-        { "/": "/account/*", "exclude": true }
-      ]
-    }]
-  }
-}
-```
-
-```json
-// Android: /.well-known/assetlinks.json
-[{
-  "relation": ["delegate_permission/common.handle_all_urls"],
-  "target": {
-    "namespace": "android_app",
-    "package_name": "com.example.app",
-    "sha256_cert_fingerprints": ["AA:BB:CC:..."]
-  }
-}]
-```
-
 Gotchas:
 
 - Both files must be served over HTTPS with no redirects, correct `Content-Type`, and be reachable without authentication.
@@ -63,26 +35,6 @@ Gotchas:
 ## Routing Architecture
 
 Treat the deep-link handler as a pure function: `(url, session) -> Route | RequireAuth | NotFound`. Keep side effects (navigation, analytics) at the boundary.
-
-```swift
-// iOS: NavigationStack + continueUserActivity
-.onContinueUserActivity(NSUserActivityTypeBrowsingWeb) { activity in
-    guard let url = activity.webpageURL,
-          let route = DeepLinkRouter.resolve(url, session: session) else { return }
-    path.append(route)
-}
-```
-
-```kotlin
-// Android: Single-task activity + intent
-override fun onNewIntent(intent: Intent) {
-    super.onNewIntent(intent)
-    intent.data?.let { uri ->
-        val route = DeepLinkRouter.resolve(uri, session)
-        navController.navigate(route)
-    }
-}
-```
 
 ### Auth-Gated Links
 

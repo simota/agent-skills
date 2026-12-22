@@ -3,22 +3,11 @@
 **Purpose:** Decision framework for search engine and vector DB selection.
 **Read when:** Choosing between search engines or vector databases for a project.
 
+General engine traits are model-known. Confirm version, license and price on the vendor's page before writing them into a recommendation.
+
 ---
 
 ## Full-Text Search Engines
-
-| Feature | Elasticsearch | OpenSearch | Meilisearch | Typesense |
-|---------|--------------|-----------|-------------|-----------|
-| **License** | Elastic License 2.0 | Apache 2.0 | MIT | GPL-3.0 |
-| **Vector Search** | Yes (8.x+) | Yes (2.x+) | Yes (1.3+) | Yes (0.25+) |
-| **Japanese** | kuromoji plugin | kuromoji plugin | Limited | Limited |
-| **Aggregations** | Advanced | Advanced | Basic | Basic |
-| **Learning Curve** | High | High | Low | Low |
-| **Managed Services** | Elastic Cloud | AWS OpenSearch | Meilisearch Cloud | Typesense Cloud |
-| **Best For** | Enterprise, complex search | AWS-native, fork of ES | Dev-friendly, small-medium | Simple, typo-tolerant |
-| **Max Scale** | PB-scale | PB-scale | ~10M docs | ~100M docs |
-
-### Selection Guide
 
 ```
 Is your data > 100M documents?
@@ -26,49 +15,17 @@ Is your data > 100M documents?
   │   ├─ AWS-native? → OpenSearch
   │   └─ Multi-cloud / on-prem? → Elasticsearch
   └─ No
-      ├─ Need Japanese support? → Elasticsearch/OpenSearch
-      ├─ Developer experience priority? → Meilisearch
-      ├─ Typo tolerance critical? → Typesense
+      ├─ Need Japanese support? → Elasticsearch/OpenSearch (kuromoji)
+      ├─ Developer experience priority? → Meilisearch (≲10M docs)
+      ├─ Typo tolerance critical? → Typesense (≲100M docs)
       └─ Already have ES expertise? → Elasticsearch
 ```
 
+Licensing: Elasticsearch source is available under AGPLv3, SSPL 1.0 or Elastic License 2.0, and the default distribution ships under ELv2 ([Elastic](https://www.elastic.co/pricing/faq/licensing)). OpenSearch is Apache 2.0, Typesense GPL-3.0. Offering search as a managed service to third parties needs a license review before choosing Elasticsearch.
+
 ---
 
-## Vector Index Strategy (Quick Reference)
-
-| Engine | Index Type | Best For | Trade-off |
-|--------|-----------|----------|-----------|
-| pgvector 0.8+ | HNSW (iterative scan) | <5M vectors, hybrid with RDBMS | Iterative scan auto-expands; improved cost estimation |
-| pgvector + pgvectorscale | StreamingDiskANN | <50M vectors, cost-sensitive | Single-DB advantage, lower cost than dedicated vector DBs |
-| pgvector 0.8+ | IVFFlat (iterative scan) | <500K vectors, batch workloads | Faster build, iterative scan mitigates low-probe recall loss |
-| Pinecone serverless | Proprietary | Zero-ops managed, BYOC available | Pay-per-use; dedicated read nodes (early access) |
-| Weaviate 1.28+ | HNSW | Multi-modal, enterprise RBAC | BlockMax WAND speeds BM25/hybrid; RBAC tech preview |
-| Qdrant 1.16+ | HNSW + ACORN | Heavy filtering + vector | ACORN improves filtered search quality; tiered multitenancy |
-| Milvus 2.6 | HNSW, DiskANN, RaBitQ | Billion-scale, cost-sensitive | 1-bit RaBitQ quantization (~28% memory, 4× QPS); hot-cold tiered storage |
-
 ## Vector Databases
-
-| Feature | pgvector | Pinecone | Weaviate | Qdrant | Milvus | ChromaDB |
-|---------|---------|---------|---------|-------|-------|---------|
-| **Type** | Extension | Managed SaaS | Self-hosted/Cloud | Self-hosted/Cloud | Self-hosted/Cloud | Embedded/Server |
-| **License** | PostgreSQL | Proprietary | BSD-3 | Apache 2.0 | Apache 2.0 | Apache 2.0 |
-| **Index Types** | HNSW, IVFFlat | Proprietary | HNSW | HNSW, ACORN | HNSW, IVF, DiskANN | HNSW |
-| **Filtering** | SQL WHERE | Metadata | GraphQL + filters | Payload filters (ACORN) | Metadata | Metadata |
-| **Hybrid Search** | tsvector + vector | Sparse + dense | BM25 + vector | Sparse + dense | BM25 + vector (v2.5+) | Limited |
-| **Max Scale** | ~50M vectors (pgvectorscale) | Billions | 100M+ | 100M+ | Billions | ~1M |
-| **Ops Complexity** | Low (part of PG) | Zero (managed) | Medium | Medium | Medium-High | Low |
-| **Best For** | Existing PG, hybrid | Managed serverless | Multi-modal, RBAC | Filtering + vector | Large-scale open source | Prototyping, small |
-| **Cost** | Free (PG cost) | Pay-per-use (serverless) | Free self-host | Free self-host | Free self-host | Free |
-
-**Notable recent changes (2024-2026):**
-- **pgvector 0.8.x**: Iterative index scans for HNSW/IVFFlat (auto-expand when needed), sparse vector (`sparsevec`) support, improved cost estimation — [github.com/pgvector/pgvector/releases](https://github.com/pgvector/pgvector/releases)
-- **Pinecone serverless**: Dedicated read nodes (early access), BYOC (AWS/GCP), index backup/restore GA, namespace-level metadata schema — [docs.pinecone.io/release-notes/2025](https://docs.pinecone.io/release-notes/2025)
-- **Weaviate 1.28**: BlockMax WAND for faster BM25/hybrid search (experimental), RBAC (technical preview), native Japanese `kagome_ja` tokenizer — [weaviate.io/blog/weaviate-1-28-release](https://weaviate.io/blog/weaviate-1-28-release)
-- **Qdrant 1.16**: Tiered Multitenancy (dedicated shards for large tenants + shared shard for small), ACORN filtered vector search algorithm, Inline Storage for disk-efficient HNSW — [qdrant.tech/blog/qdrant-1.16.x](https://qdrant.tech/blog/qdrant-1.16.x/)
-- **Milvus 2.5**: Full-text search (BM25 on sparse vectors, no client-side preprocessing) — [milvus.io/blog/introduce-milvus-2-5](https://milvus.io/blog/introduce-milvus-2-5-full-text-search-powerful-metadata-filtering-and-more.md)
-- **Milvus 2.6**: RaBitQ 1-bit quantization (~28% memory, 4× QPS), hot-cold tiered storage (80% cost reduction), Woodpecker cloud-native WAL — [milvus.io/blog/introduce-milvus-2-6](https://milvus.io/blog/introduce-milvus-2-6-built-for-scale-designed-to-reduce-costs.md)
-
-### Selection Guide
 
 ```
 Already using PostgreSQL?
@@ -78,65 +35,36 @@ Already using PostgreSQL?
       ├─ Want zero ops? → Pinecone serverless
       ├─ Heavy filtering + vector? → Qdrant (ACORN algorithm)
       ├─ Multi-modal / enterprise RBAC? → Weaviate
-      ├─ Billion-scale open source? → Milvus 2.6
-      ├─ Rapid prototyping? → ChromaDB
+      ├─ Billion-scale open source? → Milvus
+      ├─ Rapid prototyping? → ChromaDB (~1M vectors)
       └─ Large scale + cost-sensitive? → Milvus self-hosted or Qdrant self-hosted
 ```
 
+- pgvector IVFFlat only for < 500K vectors or batch workloads; pgvector 0.8+ iterative scans mitigate filtered-recall loss, earlier versions do not have them.
+- Milvus RaBitQ 1-bit quantization (2.6+) trades recall for memory; measure recall@k on the golden set before enabling it.
+
 ---
 
-## Hybrid Search Capability Comparison
+## Hybrid Search Capability
 
-| Capability | ES/OS 8.x | pgvector + pg | Weaviate 1.28+ | Qdrant 1.16+ | Milvus 2.5+ |
+| Capability | ES / OpenSearch | pgvector + pg | Weaviate | Qdrant | Milvus 2.5+ |
 |-----------|-----------|---------------|---------|--------|--------|
-| Native RRF | Yes | Manual (SQL) | Yes | Manual | Yes |
-| BM25 + kNN | Yes (ELSER sparse) | tsvector + vector | Yes (BlockMax WAND) | sparse + dense | Yes (native BM25) |
-| Neural Sparse | ELSER v2 (Elastic) / Neural Sparse (OpenSearch) | — | — | — | sparsevec field |
-| Cross-encoder rerank | Plugin/app layer | App layer | Module | App layer | App layer |
-| Filtered vector search | Pre/post filter | SQL WHERE | GraphQL filter | Payload filter (ACORN) | Metadata filter |
-| Multi-field boosting | Yes | Manual scoring | Yes | Manual | Manual |
-
-**Key sparse/hybrid notes:**
-- Elasticsearch ELSER v2 (2025): available via Elastic Inference Service (EIS), first model in technical preview — [elastic.co/search-labs/blog/sparse-vector-embedding](https://www.elastic.co/search-labs/blog/sparse-vector-embedding)
-- OpenSearch neural sparse v2 (2024): distill model cuts parameters 50%, improves ingestion 1.74× on CPU — [opensearch.org/blog/neural-sparse-v2-models](https://opensearch.org/blog/neural-sparse-v2-models/)
+| Fusion | Native RRF | Manual (SQL) | Native | Native (Query API) | Native |
+| Lexical side | BM25 | tsvector (not BM25) | BM25 | Sparse vectors | BM25 on sparse vectors |
+| Learned sparse | ELSER / Neural Sparse | — | — | Bring your own | Sparse field |
+| Cross-encoder rerank | Inference API / app layer | App layer | Module | App layer | App layer |
+| Filtered vector search | Pre/post filter | SQL WHERE | Filter | Payload filter (ACORN) | Metadata filter |
 
 ---
 
-## Cost Comparison (Approximate Monthly)
+## Cost
 
-| Tier | Elasticsearch Cloud | AWS OpenSearch | Pinecone | Qdrant Cloud |
-|------|-------------------|---------------|---------|-------------|
-| Dev/Test | $95 (2GB RAM) | $30 (t3.small) | $0 (starter) | $0 (free tier) |
-| Small Prod | $250 (4GB, HA) | $150 (m5.large) | $70 (s1.x1) | $25 (1GB) |
-| Medium Prod | $800 (16GB, HA) | $500 (r5.xlarge) | $250 (s1.x4) | $100 (4GB) |
-| Large Prod | $2500+ (64GB+) | $1500+ (custom) | Custom | $350+ (16GB) |
-
-*Prices are approximate and vary by region and configuration.*
+Compare engines on the project's own numbers: storage × replicas, RAM for HNSW, query and ingest units, egress, and operator time. Take unit prices from the vendor's current calculator and record the date in the spec.
 
 ---
 
 ## Migration Paths
 
-### Elasticsearch → OpenSearch
-
-- API-compatible (mostly drop-in)
-- Main differences: licensing, some plugins, version numbering
-- Use snapshot/restore for data migration
-
-### Single DB → Dedicated Search
-
-```
-Phase 1: Add search engine alongside DB (dual-write or CDC)
-Phase 2: Migrate read queries to search engine
-Phase 3: Remove search-related indexes from primary DB
-Phase 4: Optimize search engine configuration
-```
-
-### pgvector → Dedicated Vector DB
-
-```
-Phase 1: Export embeddings to vector DB
-Phase 2: Dual-read (query both, compare results)
-Phase 3: Switch primary retrieval to vector DB
-Phase 4: Keep pgvector as fallback / for joined queries
-```
+- **Elasticsearch → OpenSearch**: APIs diverged after the 7.10 fork. Inventory the features in use (ELSER, retrievers, ES|QL, kNN mappings) first. A 7.10.2 snapshot restores into OpenSearch 1.x and then moves up one major at a time; otherwise reindex, or use OpenSearch's Migration Assistant after checking its supported source versions.
+- **Single DB → dedicated search**: add the engine alongside (dual-write or CDC) → migrate reads → remove search indexes from the primary DB → tune.
+- **pgvector → dedicated vector DB**: export embeddings → dual-read and compare → switch primary retrieval → keep pgvector as fallback / for joined queries.

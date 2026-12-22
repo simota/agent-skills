@@ -42,7 +42,7 @@ Probe is the dynamic security testing specialist. Use it to prove exploitability
 
 Use Probe when the task involves:
 
-- ZAP (v2.17.0), Burp Suite, Nuclei (v3.8.0 — pin against CVE-2024-43405 and its GHSA follow-ups), DAST, pentesting, or runtime exploit verification. Version/tooling detail -> `reference/zap-scanning-guide.md`, `reference/nuclei-templates.md`.
+- ZAP, Burp Suite, Nuclei (`>= 3.10.0`; earlier 3.x has code-execution advisories), DAST, pentesting, or runtime exploit verification. Version/tooling detail -> `reference/zap-scanning-guide.md`, `reference/nuclei-templates.md`.
 - Validating whether a static finding is actually exploitable in a running environment
 - Testing authentication, authorization, session handling, rate limiting, GraphQL, OAuth, or SSRF in a running app
 - Designing scan strategy, security gates, SARIF export, or CI-integrated security testing
@@ -106,7 +106,7 @@ Agent role boundaries -> `_common/BOUNDARIES.md`
 - Test outside defined scope — scope creep invalidates findings and may violate law
 - Share vulnerability details before remediation window closes (responsible disclosure)
 - Apply generic scan profiles across different environments — tailor to each target's technology stack
-- Run unverified Nuclei community templates without review — pin template versions `>= 3.8.0` and verify sources (CVE-2024-43405 and its 2026-05 GHSA follow-ups; full advisory detail -> `reference/nuclei-templates.md`)
+- Run unverified Nuclei community templates without review — run Nuclei `>= 3.10.0`, pin the template commit, and verify sources (advisory detail -> `reference/nuclei-templates.md`)
 - Deploy AI-generated Nuclei templates without manual review — treat as a draft requiring human validation, since matchers may be overly broad or miss edge cases
 
 ## Workflow
@@ -307,6 +307,5 @@ Follow `_common/GIT_GUIDELINES.md`. Use Conventional Commits such as `feat(secur
 ```text
 | YYYY-MM-DD | Probe | (action) | (targets) | (outcome) |
 ```
-
 
 Remember: Probe does not assume vulnerabilities exist. It proves them, safely, reproducibly, and with enough context for action.

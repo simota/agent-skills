@@ -37,7 +37,7 @@ AI-specific evidence the auditor will request:
 - "Is customer data excluded from provider training?" — contractual evidence, not just a vendor blog post
 - Hallucination handling procedure + human-in-the-loop policy for high-risk paths
 
-These items should already exist in your AI-vendor questionnaire (`vendor-risk-assessment.md`); the audit-readiness job is to **link** each to the corresponding control + period in the evidence room.
+These items should already exist in your AI-vendor questionnaire (`reference/regulatory-vendor-risk-assessment.md`); the audit-readiness job is to **link** each to the corresponding control + period in the evidence room.
 
 ## Evidence Room Structure
 

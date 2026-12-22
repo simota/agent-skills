@@ -1,6 +1,6 @@
 # Privacy & Consent Management
 
-## 2025-2026 Regulatory Timeline (must-know dates)
+## Regulatory and Platform Timeline
 
 | Date | Event | What changes | Source |
 |------|-------|-------------|--------|
@@ -10,50 +10,10 @@
 | **2025-07-21** | **Google Consent Mode v2 silent enforcement begins** in EEA/UK | Sites without proper consent signals lose ad conversions, remarketing, demographics for EEA/UK traffic; 90-95% data drops common on misconfigured WordPress/Shopify | [Seresa — Consent Mode V2 enforcement aftermath](https://seresa.io/blog/privacy-compliance/google-consent-mode-v2-data-loss-what-broke-after-july-2025-enforcement) |
 | **2025-10-17** | **Privacy Sandbox APIs retired** | Topics / Protected Audience (FLEDGE) / Attribution Reporting / 7 others deprecated. Only CHIPS, FedCM, Private State Tokens remain | [Adweek — Privacy Sandbox dead](https://www.adweek.com/media/googles-privacy-sandbox-is-officially-dead/) |
 | **2026-02-28** | **TCF v2.3 mandatory adoption deadline** | Non-migrated participants: consent strings invalid → "Limited Ads" fallback → potential >50% programmatic revenue loss | [IAB TCF v2.3 publisher guide](https://www.cookieyes.com/blog/iab-tcf-v2-3-explained/) |
-| **2026-04-07** | **Japan APPI amendment bill approved by Cabinet** | Adds biometric "Specific Biometric Personal Information" category; child-data protections (<16 parental consent); first-ever **administrative monetary penalties (surcharges)** in APPI history; AI-training statistical processing exemption | [Mori Hamada — APPI 2026 amendments](https://www.morihamada.com/en/insights/newsletters/138006), [Fisher Phillips — APPI 7 steps](https://www.fisherphillips.com/en/insights/insights/japanese-cabinet-approves-appi-amendments) |
-| **2026-06-15** | **GA4 + Google Ads consent control split** | Google Signals narrows to "signed-in user behavioral reporting only"; `ad_storage` Consent Mode parameter is the single gate for Google Ads data flow. Turning off Google Signals will no longer stop Google Ads cookie/ID collection. Audit CMP + tag setup before cutover. | [Merkle — GA4 Data Controls 2026](https://www.merkle.com/en/merkle-now/articles-blogs/2026/updates-to-google-analytics-data-controls.html) |
+| **2026-07-17** | **Japan APPI amendment promulgated** (Act No. 56 of 2026; passed by the Diet 2026-07-10) | Confirm the enforcement date with the PPC before setting a deadline. Adds biometric "Specific Biometric Personal Information" category; child-data protections (<16 parental consent); first-ever **administrative monetary penalties (surcharges)** in APPI history; AI-training statistical processing exemption | [A&O Shearman — APPI amendments promulgated](https://www.aoshearman.com/en/insights/ao-shearman-on-data/amendments-to-the-act-on-the-protection-of-personal-information-promulgated), [Mori Hamada — APPI 2026 amendments](https://www.morihamada.com/en/insights/newsletters/138006) |
+| **2026-06-15** | **GA4 + Google Ads consent control split** | Google Signals narrowed to "signed-in user behavioral reporting only"; `ad_storage` Consent Mode parameter is the single gate for Google Ads data flow. Turning off Google Signals no longer stops Google Ads cookie/ID collection. Audit CMP + tag setup on any property last reviewed before this date. | [Merkle — GA4 Data Controls 2026](https://www.merkle.com/en/merkle-now/articles-blogs/2026/updates-to-google-analytics-data-controls.html) |
 
-Tactical posture for 2026: assume third-party cookies persist in Chrome, but treat them as legally hazardous (GDPR/ePrivacy still applies). Default to server-side first-party tracking + Consent Mode v2 Advanced (cookieless pings + behavioral modeling) — Advanced Mode recovers ~70% of denied-consent conversions when ≥1,000 daily denied events sustain for 7 days.
-
-## Consent Management
-
-```typescript
-// lib/consent.ts
-type ConsentCategory = 'analytics' | 'marketing' | 'functional';
-
-interface ConsentState {
-  analytics: boolean;
-  marketing: boolean;
-  functional: boolean;
-}
-
-export function getConsentState(): ConsentState {
-  const stored = localStorage.getItem('user_consent');
-  if (stored) {
-    return JSON.parse(stored);
-  }
-  return {
-    analytics: false,
-    marketing: false,
-    functional: true
-  };
-}
-
-export function setConsentState(consent: ConsentState) {
-  localStorage.setItem('user_consent', JSON.stringify(consent));
-
-  // Update analytics based on consent
-  if (consent.analytics) {
-    enableAnalytics();
-  } else {
-    disableAnalytics();
-  }
-}
-
-export function hasConsent(category: ConsentCategory): boolean {
-  return getConsentState()[category];
-}
-```
+Tactical posture: assume third-party cookies persist in Chrome, but treat them as legally hazardous (GDPR/ePrivacy still applies). Default to server-side first-party tracking + Consent Mode v2 Advanced (cookieless pings + behavioral modeling) — Advanced Mode recovers ~70% of denied-consent conversions when ≥1,000 daily denied events sustain for 7 days.
 
 ## Google Consent Mode v2 — required signals
 
@@ -85,39 +45,10 @@ Common failure modes (each silently kills EEA/UK measurement):
 - Forgetting `wait_for_update` → events fire before consent resolves.
 - Using `ad_storage='granted'` based on `functional` instead of `marketing` consent.
 
-After **2026-06-15**: `ad_storage` is the only knob for Google Ads data; treat the GA4 Google Signals toggle as a reporting-only setting that does **not** stop ad data collection.
+Since **2026-06-15**: `ad_storage` is the only knob for Google Ads data; treat the GA4 Google Signals toggle as a reporting-only setting that does **not** stop ad data collection.
 
 ## Privacy-Safe Tracking
 
-```typescript
-// Track only with consent
-export function trackEventWithConsent(
-  eventName: string,
-  properties?: Record<string, unknown>
-) {
-  if (!hasConsent('analytics')) {
-    return;
-  }
-
-  // Remove PII from properties
-  const safeProperties = removePII(properties);
-  trackEvent(eventName, safeProperties);
-}
-
-function removePII(
-  properties?: Record<string, unknown>
-): Record<string, unknown> | undefined {
-  if (!properties) return undefined;
-
-  const piiFields = ['email', 'phone', 'name', 'address', 'ip'];
-  const safe = { ...properties };
-
-  piiFields.forEach(field => {
-    if (field in safe) {
-      delete safe[field];
-    }
-  });
-
-  return safe;
-}
-```
+- Default every category except `functional` to denied until the user chooses.
+- Check `analytics` consent before each event, and disable the SDK when consent is withdrawn.
+- Drop `email`, `phone`, `name`, `address`, and `ip` from event properties before sending. Prefer an allowlist of properties per event over a denylist.

@@ -173,7 +173,7 @@ One sentence. Store inline in code, in a wiki page, or as an ADR file. Pair with
 
 ### MADR 4.0.0 full template
 
-MADR 4.0.0 (released Sept 2024, current as of 2026-05) is the maintained successor to MADR 3.x. Key changes vs 3.x: `Validation` renamed to `Confirmation` and nested under `Decision Outcome`; `Deciders` renamed to `Decision Maker(s)`. [Source: github.com/adr/madr/releases — MADR 4.0.0]
+Key changes in MADR 4.0.0 vs 3.x: `Validation` renamed to `Confirmation` and nested under `Decision Outcome`; `Deciders` renamed to `Decision Maker(s)`. [Source: github.com/adr/madr/releases — MADR 4.0.0]
 
 ```markdown
 ---

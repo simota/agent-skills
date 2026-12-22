@@ -120,11 +120,10 @@ Question schemas for these triggers -> `reference/recipe-dispatch.md` § INTERAC
 
 Full feature matrix (Subgrid, Container Queries, `:has()`, `color-mix()`, `light-dark()`, Anchor Positioning, `@scope`, View Transitions, Scroll-Driven Animations, Grid Lanes) with Baseline status and fallback decisions: `reference/modern-css-baseline.md`.
 
-Critical 2025-2026 updates:
+Fallback traps:
 - CSS Masonry renamed to **CSS Grid Lanes** (`display: grid-lanes`) — avoid `masonry` as a value.
-- Container Queries are **Widely Available** (Aug 2025) — no fallback needed.
-- `@scope` and View Transitions (single-doc) crossed **Newly Available** in late 2025.
-- Anchor Positioning is multi-browser (Firefox 147+); `@position-try` still needs Safari 18.4+ — use `position-try-fallbacks`.
+- Subgrid, Container Queries, Nesting, `:has()`, and `light-dark()` are **Widely Available** — no fallback needed.
+- Anchor Positioning, `@scope`, View Transitions, and scroll-driven animations are **Newly Available** — guard with `@supports` for older audiences.
 
 ## Workflow
 
@@ -186,7 +185,6 @@ Behavior notes per Recipe (one-liners — full technical detail, incl. breakpoin
 
 Full system -> `reference/precision-spec.md`. Core concept: a YAML **Design Spec Sheet** catalogs every extracted value; each element carries **7 properties** (font-size, font-weight, color, line-height, margin, padding, background); all values become **CSS custom properties** in primitive -> semantic -> component layers so the code has zero magic numbers; VERIFY checks each value individually against the mockup; and REFINE modifies `:root` variables only, so one fix propagates everywhere.
 
-
 ### Confidence Levels
 
 | Level | Threshold | Annotation | When to use |
@@ -206,7 +204,7 @@ Vision prompt strategies -> `reference/design-extraction.md`; structured protoco
 
 ## LP Section Patterns
 
-Section identification heuristics (Hero/Navigation/Features/Pricing/Testimonials/FAQ/CTA/Footer visual cues) and complete templates → `reference/lp-section-patterns.md`.
+Section identification heuristics (Hero/Navigation/Features/Pricing/Testimonials/FAQ/CTA/Footer visual cues), CTA placement, and composition rules → `reference/lp-section-patterns.md`.
 
 ## Output Requirements
 
@@ -254,7 +252,7 @@ Templates: `reference/handoffs.md`. Key flows — **From Frame:** merge Figma da
 |-----------|---------------|
 | `reference/precision-spec.md` | EXTRACT phase: structured extraction protocol + CSS variable system |
 | `reference/design-extraction.md` | Claude Vision prompts for value extraction from mockups |
-| `reference/lp-section-patterns.md` | LP reproduction: section heuristics + templates |
+| `reference/lp-section-patterns.md` | LP reproduction: section heuristics, CTA rules, performance and a11y gates |
 | `reference/visual-verification.md` | VERIFY phase: Playwright screenshot comparison workflow |
 | `reference/gap-analysis-report.md` | Detailed gap report (8-dim × 5-severity × 9-RC, Raw/Adjusted/Post-Fix scoring, MD+JSON, visual artifacts) |
 | `reference/modern-css-baseline.md` | Modern CSS Baseline status matrix (Subgrid, `@container`, `:has`, Anchor, `@scope`, View Transitions, Grid Lanes) — fallback decisions |

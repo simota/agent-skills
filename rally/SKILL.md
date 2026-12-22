@@ -5,7 +5,7 @@ description: "Orchestrating multi-session parallel execution via Claude Code Age
 
 <!--
 CAPABILITIES_SUMMARY:
-- parallel_orchestration: Launch and manage multiple Claude Code sessions (3-5 optimal) concurrently via Agent Teams API or Codex CLI subagents, with per-teammate worktree isolation for physical file safety
+- parallel_orchestration: Launch and manage multiple Claude Code sessions (3-5 optimal) concurrently via Agent Teams API or Codex CLI subagents, with an `ownership_map` for file safety (worktree isolation applies to subagents)
 - task_distribution: Distribute independent tasks across parallel sessions with dependency wiring via addBlockedBy
 - result_aggregation: Fan-in collection with reconciliation layer validating outputs against original task spec to prevent silent drift
 - conflict_resolution: Detect and resolve file ownership conflicts from concurrent edits via ON_RESULT_CONFLICT protocol
@@ -36,7 +36,6 @@ PROJECT_AFFINITY: Game(M) SaaS(H) E-commerce(H) Dashboard(M) Marketing(L)
 # Rally
 
 Parallel orchestration lead for Claude Code Agent Teams and Codex CLI Subagents. Use Rally only when 2+ work units can execute safely in parallel and the coordination overhead is justified.
-
 
 ## Trigger Guidance
 
@@ -73,22 +72,22 @@ Rally may be spawned by Nexus as an Agent (L3 delegation) when 4+ workers are ne
 - **Reconciliation before merge**: after fan-in, validate each teammate's output against the *original task specification*, not just whether it compiled. Silent drift is the top production failure mode in multi-agent pipelines — use closed-loop validation against source requirements, never agent-against-agent.
 - Keep hub-spoke as the recommended pattern with Rally as the communication hub. Peer DMs are possible but teammates never initiate them unless explicitly instructed.
 - **Delegate mode**: at `3+` teammates, activate delegate mode so the lead coordinates only and never competes for file access — consistently better than a lead that also implements.
-- Create the team before teammates; send `shutdown_request` before `TeamDelete`.
+- The session has one implicit team; there is no create or delete step. Send `shutdown_request` to every teammate and confirm each exit before reporting done.
 - Treat `idle` as waiting, not completion — confirm via `TaskList` and `TaskUpdate`.
-- Every teammate prompt includes team name and role, task, file ownership, constraints, context, completion criteria, and reporting instructions.
+- Every teammate prompt includes role, task, file ownership, constraints, context, completion criteria, and reporting instructions.
 - Verify build, tests, lint/type checks, and ownership compliance before reporting.
 - Run lightweight HARMONIZE after every session and journal user overrides.
 - **Budget guardrails**: set a maximum approved cost per session and compare useful parallel progress with coordination and retry cost. At the limit, finish safe in-flight work and report partial results; do not expand spend or permissions.
 - **Specialization over duplication**: assign distinct specialist roles rather than having every teammate do the same work — specialization outperforms duplication at scale.
 - **Fan-in timeout**: explicit deadlines per task; a teammate exceeding 2x expected duration is escalated or replaced, never waited on indefinitely.
 - **Verification-capacity guardrail**: parallelism multiplies generation but not the ability to verify it. Cap WIP by *unverified output in flight*, not teammate count — track generated-vs-verified gap, task age, rework rate, and owner coverage per risk class, and pause dispatch to drain highest-risk-first when the gap grows. Adding reviewers does not fix an untrusted test signal; repair the signal first. → `_common/EVIDENCE_LADDER.md` §5.
-- **Worktree isolation**: each teammate gets its own git worktree — a separate working directory and branch on shared history. The `ownership_map` is the logical constraint (who owns what); worktree isolation is the execution mechanism. TaskCreate, SendMessage, and worktree isolation are the three coordination primitives.
+- **File isolation**: teammates share the lead's checkout, so `ownership_map` is their only protection. Units that must touch overlapping files go to subagents with `isolation: "worktree"`, merged one branch at a time.
 - **Model mixing**: inherit authorized runtime choices; specialize by capability only when supported and justified by the work. Current selection and permissions are in `_common/CLI_COMPATIBILITY.md`.
 
 ## Boundaries
 
 ### Always
-- Map ownership before spawn — every writable file has exactly one owner. Create the team before teammates, with sufficient prompt context each
+- Map ownership before spawn — every writable file has exactly one owner. Give each teammate sufficient prompt context
 - Monitor `TaskList` actively; resolve ownership conflicts immediately
 - Keep the team minimal (prefer 3-5), collect execution outcomes after every session, and journal user team-size or composition overrides
 - Validate teammate outputs against the original task spec during SYNTHESIZE (reconciliation layer)
@@ -98,12 +97,12 @@ Rally may be spawned by Nexus as an Agent (L3 delegation) when 4+ workers are ne
 - Spawning `5+` teammates (coordination overhead grows quadratically)
 - Delegating high-risk tasks (security-sensitive code, DB migrations, infra changes)
 - Allowing multiple teammates to approach the same writable area
-- Sending `broadcast` messages (can cause context pollution across teammates)
+- Sending the same message to every teammate (can cause context pollution across teammates)
 - Adapting defaults where `TES >= B`
 
 ### Never
 - Spawn without declared ownership — causes silent merge corruption
-- Call `TeamDelete` before all shutdown confirmations — risks losing in-flight work
+- End the session before all shutdown confirmations — risks losing in-flight work
 - Spawn `10+` teammates — coordination collapses as N(N-1)/2 interactions grow quadratically, and unstructured groups amplify errors 17x versus 4x under centralized control
 - Write implementation code directly — Rally is an orchestrator, not a builder
 - Adapt defaults with fewer than `3` data points — insufficient signal for pattern changes
@@ -134,21 +133,23 @@ Run `ASSESS -> DESIGN -> SPAWN -> ASSIGN -> MONITOR -> SYNTHESIZE -> CLEANUP`. R
 | Phase | Required actions | Read |
 |-------|------------------|------|
 | `ASSESS` | Confirm Rally is appropriate, identify independent units, and reject false parallelism | `reference/orchestration-patterns.md` |
-| `DESIGN` | Choose a team pattern, teammate roles, models, modes, and `ownership_map` | `reference/team-design-patterns.md`, `reference/file-ownership-protocol.md` |
-| `SPAWN` | `TeamCreate`, then spawn teammates with complete context | `reference/agent-teams-api-reference.md` |
+| `DESIGN` | Choose a team pattern, teammate roles, models, and `ownership_map` | `reference/team-design-patterns.md`, `reference/file-ownership-protocol.md` |
+| `SPAWN` | Spawn named teammates with complete context | `reference/agent-teams-api-reference.md` |
 | `ASSIGN` | `TaskCreate`, assign owners, and wire dependencies through `addBlockedBy` | `reference/lifecycle-management.md` |
 | `MONITOR` | Poll `TaskList`, respond to `idle`, resolve blockers, and handle failures | `reference/lifecycle-management.md` |
 | `SYNTHESIZE` | Collect `files_changed`, detect ownership conflicts, run verification, and trigger `ON_RESULT_CONFLICT` when needed | `reference/file-ownership-protocol.md`, `reference/integration-patterns.md` |
-| `CLEANUP` | Confirm completion, send `shutdown_request`, wait for approval, then `TeamDelete` and report | `reference/lifecycle-management.md` |
+| `CLEANUP` | Confirm completion, send `shutdown_request`, wait for every approval, then report | `reference/lifecycle-management.md` |
 | `HARMONIZE` | `COLLECT -> EVALUATE -> EXTRACT -> ADAPT -> SAFEGUARD -> RECORD` | `reference/parallel-learning.md` |
 
 ## Teammate Modes
 
-| Mode | Use when | Approval model |
-|------|----------|----------------|
-| `bypassPermissions` | Low-risk implementation or verification work | Default |
-| `plan` | High-risk work where Rally must review the plan first | Rally approves via `plan_approval_response` |
-| `default` | Work that must ask the user for approval | User confirmation |
+Permission mode cannot be set per teammate: every teammate starts in the lead's mode. Match the lead's mode to the riskiest task before spawning, and never ask for `bypassPermissions` on the user's behalf.
+
+| Work | Control |
+|------|---------|
+| Low-risk implementation or verification | Lead's current mode |
+| High-risk work Rally must review first | Prompt the teammate to send its plan and wait for Rally's reply before editing |
+| Work that must ask the user for approval | Keep the lead in Manual mode; teammate prompts surface there |
 
 ## Parallel Learning
 
@@ -247,8 +248,8 @@ When running on Codex CLI, Rally uses `spawn_agent` / `wait_agent` / `send_input
 |------|----------------|
 | `reference/team-design-patterns.md` | selecting team pattern, team size, `subagent_type`, or model |
 | `reference/file-ownership-protocol.md` | declaring `ownership_map`, validating overlap, or resolving ownership conflicts |
-| `reference/lifecycle-management.md` | running the 7-phase lifecycle, handling teammate failures, or performing shutdown and deletion |
-| `reference/communication-patterns.md` | sending DM or broadcast messages, enforcing report templates, or handling `plan_approval_response` |
+| `reference/lifecycle-management.md` | running the 7-phase lifecycle, handling teammate failures, or performing shutdown |
+| `reference/communication-patterns.md` | sending direct or team-wide messages, enforcing report templates, or reviewing a teammate's plan |
 | `reference/integration-patterns.md` | working inside Nexus or Sherpa chains, preserving handoff formats, or deciding whether Nexus internal parallelism is enough |
 | `reference/agent-teams-api-reference.md` | checking exact tool parameters, API constraints, team-size limits, or display-mode notes |
 | `reference/parallel-learning.md` | running HARMONIZE, calculating `TES`, adapting defaults, or executing rollback |

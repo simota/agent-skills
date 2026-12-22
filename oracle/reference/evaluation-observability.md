@@ -6,7 +6,6 @@ Purpose: Use this file when you are designing evaluation suites, CI gates, rollo
 - Eval dataset stratification and slices
 - Scenario generation (how cases are produced)
 - Release gate as conjunction
-- Two-layer evaluation model
 - LLM-as-judge anti-patterns
 - Task metrics
 - CI/CD and rollout gates
@@ -165,13 +164,6 @@ else:                             accept_for_canary
 
 **Change one variable at a time.** Model, prompt, and retrieval index moved together cannot be attributed when quality shifts.
 
-## Two-Layer Safety Net
-
-- Layer 1: automated metrics for fast regression detection
-- Layer 2: human review for nuance, bias, and domain correctness
-
-Use both. Automated metrics catch scale problems; humans catch subtle failures.
-
 ## LLM-as-Judge Anti-Patterns
 
 | ID | Anti-pattern | Mitigation |
@@ -185,25 +177,9 @@ Use both. Automated metrics catch scale problems; humans catch subtle failures.
 | `EV-07` | regenerated test sets | keep a stable test set |
 | `EV-08` | monolithic evaluation | split Retrieval / Generation / Task |
 
-Judge prompt essentials:
-- task
-- rubric anchors
-- question
-- ground truth
-- response under test
-- JSON output format
-
 ## Task-Specific Metrics
 
-| Task | Primary metrics |
-|------|-----------------|
-| classification | accuracy, F1, precision, recall |
-| extraction | exact match, partial match, F1 |
-| summarization | ROUGE-L, BERTScore, faithfulness |
-| generation | human preference, judge score |
-| RAG | faithfulness, relevancy, Recall@K |
-| code generation | Pass@K, execution success |
-| agentic systems | task completion, step efficiency, tool-call accuracy, cost |
+Choose the metric from the task type. For agentic systems score task completion, step efficiency, tool-call accuracy, and cost together.
 
 **When a human decides whether to accept the output, these metrics are incomplete on their own.** A
 model that scores well and is systematically over-accepted has a worse net outcome than a weaker
@@ -304,14 +280,6 @@ Deployment checklist:
 - latency within SLO
 - cost per query within budget
 - rollback plan documented
-
-## Tools
-
-- `DeepEval` for general LLM evaluation
-- `RAGAS` for RAG-specific metrics
-- `Langfuse` for tracing and observability
-- `Braintrust` for eval plus prompt versioning
-- custom suites for domain-specific acceptance
 
 ## Oracle Gates
 

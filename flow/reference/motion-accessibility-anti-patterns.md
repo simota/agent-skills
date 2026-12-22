@@ -42,46 +42,10 @@ Default to functional clarity. Motion is enhancement, not dependency.
 | Drag feedback | Keep if functionally required |
 | Success / error feedback | Color + icon + text |
 
-## Minimal Pattern
-
-```css
-.element {
-  transition: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .element {
-    transition: transform 200ms var(--ease-out), opacity 200ms var(--ease-out);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .element {
-    transition: opacity 120ms ease-out;
-  }
-}
-
-## MA-08: Scroll-Driven Animations Without Reduced-Motion
+## Scroll-Driven Motion
 
 | ID | Failure | Required Fix |
 |----|---------|--------------|
-| `MA-08` | Scroll-driven animations without reduced-motion fallback | Wrap in `@supports` inside `@media (prefers-reduced-motion: no-preference)` |
+| `MA-08` | Scroll-driven animations without reduced-motion fallback | Nest `@supports (animation-timeline: view())` inside `@media (prefers-reduced-motion: no-preference)` |
 
-### Safe Pattern
-
-```css
-/* Default: always visible */
-.reveal { opacity: 1; }
-
-@media (prefers-reduced-motion: no-preference) {
-  @supports (animation-timeline: view()) {
-    .reveal {
-      opacity: 0;
-      animation: fadeIn linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 60%;
-    }
-  }
-}
-```
-```
+The default style must leave content visible (`opacity: 1`); set the hidden start state only inside that nested block.

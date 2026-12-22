@@ -30,157 +30,12 @@ Instead of showing users exclusively one ranker's results, interleaving *merges*
 
 Team Draft Interleaving is the standard algorithm for interleaving two ranked lists. It constructs a merged list while tracking which ranker "owns" each position.
 
-### Algorithm
+Implementation rules (the draft algorithm itself is model-known):
 
-```
-Input:  List A = [a1, a2, a3, ...], List B = [b1, b2, b3, ...]
-Output: Merged list I, ownership map team[position]
-
-1. Flip a fair coin to decide which ranker picks first (reduces ordering bias)
-2. Repeat until merged list has desired length k:
-   a. Let the current team pick their highest-ranked item not yet in I
-   b. Add that item to I; record team ownership
-   c. The OTHER team also claims this item if it appears in their top-k
-      (prevents the first team from always getting credit for shared items)
-   d. Alternate picking teams
-```
-
-### TypeScript Implementation
-
-```typescript
-interface InterleavingResult {
-  mergedList: string[];
-  ownership: Map<string, 'A' | 'B' | 'both'>; // item → owning ranker
-}
-
-function teamDraftInterleave(
-  rankA: string[],  // Ranker A's ordered list of item IDs
-  rankB: string[],  // Ranker B's ordered list of item IDs
-  k: number         // Number of items to show
-): InterleavingResult {
-  const merged: string[] = [];
-  const ownership = new Map<string, 'A' | 'B' | 'both'>();
-  const inMerged = new Set<string>();
-
-  // Coin flip: 0 = A picks first, 1 = B picks first
-  let turn: 'A' | 'B' = Math.random() < 0.5 ? 'A' : 'B';
-
-  const posA = { idx: 0 };
-  const posB = { idx: 0 };
-
-  while (merged.length < k) {
-    const [picker, other, pickerPos, otherList] =
-      turn === 'A'
-        ? ['A' as const, 'B' as const, posA, rankB]
-        : ['B' as const, 'A' as const, posB, rankA];
-
-    const pickerList = turn === 'A' ? rankA : rankB;
-    const pickerPosRef = turn === 'A' ? posA : posB;
-    const otherPosRef = turn === 'A' ? posB : posA;
-
-    // Advance picker's pointer to the next item not yet in merged list
-    while (pickerPosRef.idx < pickerList.length && inMerged.has(pickerList[pickerPosRef.idx])) {
-      pickerPosRef.idx++;
-    }
-    if (pickerPosRef.idx >= pickerList.length) break;
-
-    const chosenItem = pickerList[pickerPosRef.idx];
-    merged.push(chosenItem);
-    inMerged.add(chosenItem);
-    ownership.set(chosenItem, picker);
-
-    // If the other ranker also has this item in their remaining top-k, mark as 'both'
-    const otherRemainingRank = otherList.indexOf(chosenItem);
-    if (otherRemainingRank !== -1 && otherRemainingRank < k) {
-      ownership.set(chosenItem, 'both');
-    }
-
-    turn = other;
-  }
-
-  return { mergedList: merged, ownership };
-}
-```
-
-### Computing Wins from Clicks
-
-After users interact with the merged list, tally clicks by owning ranker:
-
-```typescript
-interface InterleavingOutcome {
-  winner: 'A' | 'B' | 'tie';
-  clicksA: number;
-  clicksB: number;
-}
-
-function scoreInterleaving(
-  clickedItems: string[],
-  ownership: Map<string, 'A' | 'B' | 'both'>
-): InterleavingOutcome {
-  let clicksA = 0;
-  let clicksB = 0;
-
-  for (const item of clickedItems) {
-    const owner = ownership.get(item);
-    if (owner === 'A') clicksA++;
-    else if (owner === 'B') clicksB++;
-    // 'both' clicks are discarded (jointly owned items don't differentiate rankers)
-  }
-
-  const winner = clicksA > clicksB ? 'A' : clicksB > clicksA ? 'B' : 'tie';
-  return { winner, clicksA, clicksB };
-}
-```
-
-### Aggregating Win Rate Across Users
-
-```typescript
-interface InterleavingExperimentResult {
-  totalUsers: number;
-  winsA: number;
-  winsB: number;
-  ties: number;
-  winRateA: number;     // wins / (wins + losses), ties excluded
-  pValue: number;
-  isSignificant: boolean;
-}
-
-function aggregateInterleavingResults(
-  outcomes: InterleavingOutcome[],
-  significance = 0.05
-): InterleavingExperimentResult {
-  const winsA = outcomes.filter(o => o.winner === 'A').length;
-  const winsB = outcomes.filter(o => o.winner === 'B').length;
-  const ties = outcomes.filter(o => o.winner === 'tie').length;
-
-  // Binomial test on (winsA, winsB), ignoring ties
-  // H₀: P(A wins) = 0.5
-  const n = winsA + winsB;
-  const winRateA = n > 0 ? winsA / n : 0.5;
-
-  // Normal approximation to binomial
-  const se = Math.sqrt(0.25 / n);
-  const zScore = (winRateA - 0.5) / se;
-  const pValue = 2 * (1 - normalCDF(Math.abs(zScore)));
-
-  return {
-    totalUsers: outcomes.length,
-    winsA,
-    winsB,
-    ties,
-    winRateA,
-    pValue,
-    isSignificant: pValue < significance
-  };
-}
-
-function normalCDF(x: number): number {
-  const t = 1 / (1 + 0.3275911 * Math.abs(x));
-  const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t
-    - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x);
-  return x >= 0 ? 0.5 * (1 + y) : 0.5 * (1 - y);
-}
-```
+- Randomize which ranker picks first in **each round**, not once per list, and log the ownership map with the impression.
+- An item that both rankers place in their top-k is owned by `both`; its clicks are discarded because they do not differentiate the rankers.
+- Score per user or session (A wins / B wins / tie), then run a binomial test on wins against 0.5 with ties excluded. Clicks are not independent observations.
+- Report win rate as wins ÷ (wins + losses).
 
 ---
 
@@ -258,15 +113,6 @@ Multileaving enables comparing N candidates in a single experiment, but:
 - Statistical analysis requires pairwise win rate matrices across all ranker pairs
 - Recommended for ≤5 rankers simultaneously; beyond that, noise dominates
 
-```typescript
-// Multileaving win matrix output
-interface MultileavingResult {
-  rankers: string[];
-  // winMatrix[i][j] = fraction of impressions where ranker i beat ranker j
-  winMatrix: number[][];
-}
-```
-
 ---
 
 ## References
@@ -280,4 +126,4 @@ interface MultileavingResult {
 
 ## LLM evaluation: pairwise preference as a cousin of interleaving
 
-LMSYS Chatbot Arena uses the same statistical insight as interleaving — within-user pairwise comparison removes between-user variance — applied to LLM outputs instead of ranked lists. Two LLMs answer the same prompt; a human picks the better response; preferences are aggregated under a Bradley-Terry (1952) model into Elo-like scores with bootstrap confidence intervals. The 2025 methodology layer adds Vovk & Wang (2021) e-values to obtain valid sequential stopping over the live leaderboard. When evaluating LLM features (prompt changes, model upgrades, retrieval changes), pairwise voting (manual or LLM-as-judge) is the direct LLM-domain analog of `teamDraftInterleave` for ranking systems — reach for it before reaching for between-arm A/B on aggregate quality scores. See also  § "LLM / AI Feature Experimentation".
+LMSYS Chatbot Arena uses the same statistical insight as interleaving — within-user pairwise comparison removes between-user variance — applied to LLM outputs instead of ranked lists. Two LLMs answer the same prompt; a human picks the better response; preferences are aggregated under a Bradley-Terry (1952) model into Elo-like scores with bootstrap confidence intervals. The 2025 methodology layer adds Vovk & Wang (2021) e-values to obtain valid sequential stopping over the live leaderboard. When evaluating LLM features (prompt changes, model upgrades, retrieval changes), pairwise voting (manual or LLM-as-judge) is the direct LLM-domain analog of `teamDraftInterleave` for ranking systems — reach for it before reaching for between-arm A/B on aggregate quality scores.

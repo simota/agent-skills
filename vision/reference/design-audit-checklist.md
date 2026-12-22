@@ -24,18 +24,7 @@ Cap one audit at ~10 surfaces / 90 minutes of evaluation. Larger scopes need bat
 
 Score each surface 1-5 against:
 
-| # | Heuristic | Pass signal | Fail signal |
-|---|---|---|---|
-| 1 | Visibility of system status | Loading / progress / save state visible | Silent operations, no spinners |
-| 2 | Match between system and real world | Familiar terms, real-world metaphors | Jargon, system-centric labels |
-| 3 | User control and freedom | Undo, cancel, back works | One-way actions, no escape |
-| 4 | Consistency and standards | Same icons / colors mean same thing | Brand inconsistency across screens |
-| 5 | Error prevention | Confirmations, constraints, validation | Easy to make irreversible mistakes |
-| 6 | Recognition rather than recall | Visible options, autocomplete | Hidden menus, memorize-this-flag |
-| 7 | Flexibility and efficiency | Shortcuts (cmd-K), power-user paths | Same path for novice + power user |
-| 8 | Aesthetic and minimalist design | No irrelevant chrome | Visual noise, redundant info |
-| 9 | Error recovery (clear messages) | Plain language, suggested fix | Codes only, blame user |
-| 10 | Help and documentation | Inline help, contextual tips | Manual hidden, no help |
+One 1-5 score per Nielsen heuristic (H1-H10), each linked to at least one finding ID.
 
 Aggregate: avg < 3.0 → P1 systemic remediation; 3.0-4.0 → targeted; ≥ 4.0 → polish.
 
@@ -64,7 +53,7 @@ Mandatory checks per surface:
 | Color not sole signal | Status conveyed by icon + color, not color alone | Visual scan |
 | Motion / animation | Respects `prefers-reduced-motion` | DevTools emulation |
 
-ADA Title II reminder: as of 2026-04-24 (state/local pop. ≥ 50K), WCAG 2.1 AA is mandated; penalties up to $150K/violation. Document failures as legal risk.
+ADA Title II reminder: WCAG 2.1 AA is mandated for state and local governments from **2027-04-26** (population ≥ 50,000) and **2028-04-26** (smaller entities and special districts), per the [2026-04 DOJ interim final rule](https://www.federalregister.gov/documents/2026/04/20/2026-07663/extension-of-compliance-dates-for-nondiscrimination-on-the-basis-of-disability-accessibility-of-web). Existing ADA obligations apply in the meantime. Document failures as legal risk.
 
 ---
 
@@ -118,7 +107,7 @@ drift % = (hardcoded_values / total_style_declarations) × 100
 | LCP (Largest Contentful Paint) | < 2.5s | Core Web Vitals |
 | CLS (Cumulative Layout Shift) | < 0.1 | Core Web Vitals |
 | INP (Interaction to Next Paint) | < 200ms | Core Web Vitals |
-| Bounce rate | < 55% | Hotjar 2026 |
+| Bounce rate | < 55% | Audit default |
 | Page weight | < 1.5MB on initial load | Performance budget |
 | Time to interactive | < 3s perceived | Google |
 
@@ -286,11 +275,3 @@ Handoff:
 ```
 
 ---
-
-## 11. References
-- Nielsen Norman Group, 10 Usability Heuristics
-- W3C WCAG 2.2 (October 2023, current AA standard)
-- DOJ ADA Title II final rule (2026 compliance deadline)
-- Core Web Vitals (Google)
-- DTCG specification v2025.10
-- Adrian Roselli on APCA / WCAG 3 status

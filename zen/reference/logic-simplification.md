@@ -1,134 +1,11 @@
-# Logic Simplification Reference
+# Logic Simplification Delta
 
-Purpose: Collapse verbose conditionals, ternary chains, redundant transformations, and boolean-returning conditionals into concise equivalents. **Behavior-preserving only** — no functional change, only clarity.
+Purpose: Zen equivalence contract for the `simplify` recipe. The transforms themselves (boolean-returning conditionals, redundant negation, nested ternaries, `else` after `return`, collapsed nesting) are model-known.
 
-## Simplification Patterns
+## Shape Thresholds
 
-### 1. Boolean-returning conditional
-
-```js
-// Before
-if (condition) { return true; } else { return false; }
-// After
-return condition;
-
-// Before
-return condition ? true : false;
-// After
-return condition;
-
-// Before
-return !condition ? false : true;
-// After
-return condition;
-```
-
-### 2. Redundant negation
-
-```js
-// Before
-if (!(a === b))
-// After
-if (a !== b)
-
-// Before
-if (!items.some(x => !x.active))  // all items active
-// After
-if (items.every(x => x.active))
-```
-
-### 3. Nested ternary
-
-```js
-// Before (cognitive nightmare)
-const status = isActive ? (isPremium ? 'premium-active' : 'active') : (isPremium ? 'premium-inactive' : 'inactive');
-
-// After (lookup or guard)
-const status =
-  isActive && isPremium ? 'premium-active'
-  : isActive ? 'active'
-  : isPremium ? 'premium-inactive'
-  : 'inactive';
-
-// Or: lookup table (if 4+ states)
-const status = STATUS_MAP[`${isActive}-${isPremium}`];
-```
-
-### 4. Redundant else after return
-
-```js
-// Before
-if (condition) {
-  return early;
-} else {
-  doWork();
-  return result;
-}
-// After
-if (condition) return early;
-doWork();
-return result;
-```
-
-### 5. Double iteration
-
-```js
-// Before
-const filtered = items.filter(x => x.active);
-const mapped = filtered.map(x => x.name);
-// After (clearer intent + one pass)
-const names = items.filter(x => x.active).map(x => x.name);
-// Or single reduce if profiler shows perf matters
-const names = items.reduce((acc, x) => x.active ? [...acc, x.name] : acc, []);
-```
-
-### 6. Chained `if ... return x; if ... return y;`
-
-```js
-// Before
-if (type === 'A') { return handleA(); }
-if (type === 'B') { return handleB(); }
-if (type === 'C') { return handleC(); }
-return handleDefault();
-
-// After (dispatch table — clearer when 4+ branches)
-const handlers = { A: handleA, B: handleB, C: handleC };
-return (handlers[type] || handleDefault)();
-```
-
-### 7. Collapsed conditionals
-
-```js
-// Before
-if (user) {
-  if (user.active) {
-    if (user.permissions.includes('admin')) {
-      grantAccess();
-    }
-  }
-}
-
-// After
-if (user?.active && user.permissions?.includes('admin')) {
-  grantAccess();
-}
-```
-
-### 8. Redundant null check after type guard
-
-```ts
-// Before
-function getName(user: User | null): string {
-  if (user === null) return 'anonymous';
-  if (user.name === null || user.name === undefined) return 'anonymous';
-  return user.name;
-}
-
-// After
-function getName(user: User | null): string {
-  return user?.name ?? 'anonymous';
-}
-```
+- Use a lookup or dispatch table only at 4+ states or branches; below that keep guards or a flat ternary.
+- Replace a chained `filter`/`map` with a single pass only when a profile shows it matters.
 
 ## When NOT to Simplify
 
@@ -136,6 +13,12 @@ function getName(user: User | null): string {
 - If simplification changes evaluation order with side effects
 - If tests assert on intermediate state (breaking tests isn't behavior-preservation)
 - If the pattern is idiomatic in the project codebase (consistency wins)
+
+Common false equivalences to reject:
+
+- `?.` / `??` treat `null` and `undefined` alike; a strict `=== null` check does not.
+- `||` replaces every falsy value (`0`, `''`, `false`); `??` does not.
+- An object used as a dispatch table inherits prototype keys; an input such as `constructor` reaches a function instead of the default branch.
 
 ## Verification
 

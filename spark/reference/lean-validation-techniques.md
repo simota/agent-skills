@@ -98,11 +98,6 @@ Implications for Spark:
 - technical constraints must be explicit
 - Builder handoffs should be ready for spec-first execution
 
-Reference tool styles:
-- Amazon Kiro: requirements -> design -> tasks
-- GitHub spec-kit: multi-step spec plus constitution
-- Tessl: specification as a maintained artifact
-
 ## Spark Phase Mapping
 
 | Spark phase | Validation technique | Purpose |

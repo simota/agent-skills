@@ -28,17 +28,6 @@ I  Informed     — one-way communication after decision/action
 5. **I is one-way.** Heads-up only, no expectation of response.
 6. **A and R may be the same person.** For single-owner tasks.
 
-### Matrix shape
-
-```
-              Alice   Bob    Carol   Dave
-Decide KPI      A      C      R       I
-Draft spec      C      A      R       I
-Sign off        I      A      C       —
-Implement       —      R      R       A
-Test            —      I      C       A/R
-```
-
 ## RACI Variants
 
 | Variant | Adds | Use when |
@@ -60,34 +49,6 @@ Test            —      I      C       A/R
 | Regulated (SOC2 / HIPAA / ISO) | RACI-VS |
 | Program with shared infra teams | RASCI |
 | Kill-scope clarification | CAIRO |
-
-## DACI (Decision-Focused)
-
-```
-D — Driver       moves the decision forward, sets deadline
-A — Approver     has final say (one person)
-C — Contributor  provides expertise / opinions
-I — Informed     learns the outcome
-```
-
-Use for discrete decisions: "Which auth provider?", "SLO target?", "Launch date?"
-
-## RAPID (Bain) — for strategic decisions
-
-```
-R — Recommend   owner of proposal
-A — Agree       must veto if disagree (quality/policy gate)
-P — Perform     executes once decided
-I — Input       provides facts/analysis
-D — Decide      final call (one person)
-```
-
-Example:
-- Recommend: product lead proposes pricing change
-- Input: finance, sales provide data
-- Agree: legal must not object
-- Decide: CEO makes call
-- Perform: sales + product roll out
 
 ## Workflow
 
@@ -195,21 +156,6 @@ If any rows are decisions, annotate separately:
 - Stakeholder (elsewhere): ensure matrix aligns with engagement plan
 ```
 
-## Anti-Patterns
-
-| Anti-pattern | Fix |
-|--------------|-----|
-| Multiple A's per row | Pick one; others become R or C |
-| Blank A | Assign; if no one will own, row should not exist |
-| R with no A | R executes, but who's accountable? Add A |
-| Every row has 5 C's | Paralysis; tighten to 1-2 C's |
-| Matrix never updated | Review at phase boundaries and after org change |
-| Matrix is performative only | Explicit A-acknowledgment ceremony |
-| RACI used for strategic decisions | Use DACI or RAPID instead |
-| One person is A on 15+ rows | Bottleneck; redistribute or delegate |
-| Team members not on matrix | Missing scope coverage; expand rows or roster |
-| Cultural mismatch (US vs JP) | Adjust ceremony; accountability language differs |
-
 ## Deliverable Contract
 
 When `raci` completes, emit:
@@ -220,14 +166,3 @@ When `raci` completes, emit:
 - **Decision-variant rows** separated if any.
 - **Communication plan** (publish, acknowledge, review cadence).
 - **Handoffs**: Scribe L3, Sherpa, Magi, Scribe, Stakeholder.
-
-## References
-
-- Responsibility Assignment Matrix — PMI PMBOK chapter on resource management
-- Bain & Company — *RAPID®: Bain's tool for assigning decision rights* (Rogers & Blenko, HBR 2006)
-- Atlassian — DACI decision-making framework
-- Scaled Agile Framework (SAFe) — RACI in ART governance
-- ISO 9001 / ITIL — RACI for process control
-- Mind Tools — RACI chart introduction
-- McKinsey — *The people puzzle: decision rights* (decision rights adjacent to RACI)
-- *Responsibility Charting* — Beer, Eisenstat — organizational design foundations

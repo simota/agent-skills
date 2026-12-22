@@ -13,29 +13,16 @@ Purpose: Design multi-axis matrix builds in GitHub Actions that cover meaningful
 | Axis | Typical values | Default coverage |
 |------|----------------|------------------|
 | OS | `ubuntu-latest`, `windows-latest`, `macos-latest` | Linux always; add Windows/macOS only for platform-specific code paths |
-| runtime | `node: [20, 22]`, `python: ['3.11', '3.12', '3.13']`, `go: ['1.22', '1.23']` | current LTS + next LTS; drop EOL versions |
+| runtime | supported releases only, e.g. `node: [24, 26]` | the two newest LTS lines; drop EOL versions |
 | arch | `x64`, `arm64` | x64 baseline; add arm64 when shipping native binaries or targeting Graviton/Apple Silicon |
 | package manager | `pnpm`, `npm`, `yarn`, `bun` | pick one — do not cross-matrix unless the library itself is the subject |
-| framework | `react: [18, 19]`, `next: [14, 15]` | only for libraries distributed across versions |
+| framework | supported majors, e.g. `react: [18, 19]` | only for libraries distributed across versions |
 
 Rule: every added axis multiplies cost. If an axis fails identically across values, it is not giving independent signal — drop it.
 
 ## `include` / `exclude`
 
-Use `exclude` to drop impossible or low-value cells from a dense product:
-
-```yaml
-strategy:
-  fail-fast: false
-  matrix:
-    os: [ubuntu-latest, windows-latest, macos-latest]
-    node: [20, 22]
-    exclude:
-      - os: windows-latest
-        node: 20   # skip legacy Node on Windows
-      - os: macos-latest
-        node: 20   # skip legacy Node on macOS (cost)
-```
+Use `exclude` to drop impossible or low-value cells from a dense product.
 
 Use `include` to add sparse, targeted combinations on top of (or instead of) a product:
 
@@ -44,10 +31,10 @@ strategy:
   fail-fast: false
   matrix:
     include:
-      - { os: ubuntu-latest,  node: 22, coverage: true }
-      - { os: ubuntu-latest,  node: 20, coverage: false }
-      - { os: windows-latest, node: 22, coverage: false }
-      - { os: macos-latest,   node: 22, coverage: false }
+      - { os: ubuntu-latest,  node: 26, coverage: true }
+      - { os: ubuntu-latest,  node: 24, coverage: false }
+      - { os: windows-latest, node: 26, coverage: false }
+      - { os: macos-latest,   node: 26, coverage: false }
 ```
 
 Pure-`include` matrices are the sparsest viable coverage — 4 cells instead of the 3x2 = 6 product. Prefer this shape when you know which combinations matter.
@@ -89,9 +76,9 @@ jobs:
       - id: set
         run: |
           if [ "${{ github.event_name }}" = "schedule" ]; then
-            echo 'matrix={"node":[20,22,24],"os":["ubuntu-latest","windows-latest","macos-latest"]}' >> $GITHUB_OUTPUT
+            echo 'matrix={"node":[24,26],"os":["ubuntu-latest","windows-latest","macos-latest"]}' >> $GITHUB_OUTPUT
           else
-            echo 'matrix={"node":[22],"os":["ubuntu-latest"]}' >> $GITHUB_OUTPUT
+            echo 'matrix={"node":[26],"os":["ubuntu-latest"]}' >> $GITHUB_OUTPUT
           fi
 
   test:

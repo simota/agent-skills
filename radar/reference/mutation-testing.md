@@ -13,11 +13,11 @@ Rule of thumb: if the task is "strengthen the assertions in `order-calculator.ts
 
 | Language | Tool | Runner command | Notes |
 |----------|------|----------------|-------|
-| TS / JS | StrykerJS 7.0+ | `npx stryker run` | Vitest, Jest, Node Tap, Jasmine, Mocha runners supported; `stryker.config.mjs`. Source: [stryker-mutator.io/blog/announcing-stryker-js-7](https://stryker-mutator.io/blog/announcing-stryker-js-7/) |
+| TS / JS | StrykerJS | `npx stryker run` | Vitest, Jest, Node Tap, Jasmine, Mocha runners supported; `stryker.config.mjs`. Source: [stryker-mutator.io/blog/announcing-stryker-js-7](https://stryker-mutator.io/blog/announcing-stryker-js-7/) |
 | Java / Kotlin | PIT | `mvn org.pitest:pitest-maven:mutationCoverage` | Pair with pitest-junit5-plugin; JUnit 6 compat via pitest-junit5-plugin update |
 | Python | mutmut (default), cosmic-ray (advanced operators) | `mutmut run`, `cosmic-ray init` | mutmut is simpler; cosmic-ray for custom operators |
 | Rust | cargo-mutants | `cargo mutants` or `cargo mutants --test-tool nextest` | Focus with `--file` and `--function` flags; nextest mode runs mutants in parallel for large workspaces. Source: [mutants.rs](https://mutants.rs/) |
-| .NET | Stryker.NET 4.13+ | `dotnet stryker` | Microsoft Testing Platform (MTP) runner support in preview (Mar 2026); ML-based equivalent-mutant pruning (~30% noise reduction). Source: [stryker-mutator.io/blog/stryker-net-mtp-runner](https://stryker-mutator.io/blog/stryker-net-mtp-runner/) |
+| .NET | Stryker.NET | `dotnet stryker` | Microsoft Testing Platform projects need the MTP runner: [stryker-mutator.io/blog/stryker-net-mtp-runner](https://stryker-mutator.io/blog/stryker-net-mtp-runner/) |
 
 ## Workflow
 
@@ -57,7 +57,7 @@ Equivalent mutants are unavoidable and inflate apparent weakness. Keep a per-mod
 ]
 ```
 
-Review the allowlist during `mutation` handoff to prevent it becoming a dumping ground. Stryker .NET and Meta ACH (2025+) ship ML-assisted equivalent-mutant pruning — prefer tooling over hand-curation at scale.
+Review the allowlist during `mutation` handoff to prevent it becoming a dumping ground.
 
 ## CI Integration
 
@@ -83,24 +83,16 @@ PR-tier mutation job: scope to git-diff changed files only; keep wall time < 5 m
 - Using mutation score as the only quality signal — it complements, not replaces, branch coverage and property-based tests.
 - Ignoring survived mutants in new code while chasing survivors in legacy code — new-code ratchet matters more.
 
-## 2026 Rationale: The AI-Generated-Code Safety Net
+## AI-Authored Code
 
-By 2026 the empirical case for mutation testing has shifted from "nice-to-have for legacy auditing" to **"required safety net on any module touched by AI codegen"**. Independent reports from 2026 ("Mutation Testing: The Missing Safety Net for AI-Generated Code", `alexop.dev` on Vitest browser mode + AI agents, `johal.in` Stryker .NET / MutPy guide) converge on the same observation:
-
-- AI assistants produce tests that hit lines but **omit meaningful assertions** — `80%` line coverage with weak assertions catches almost nothing.
-- Branch coverage cannot distinguish "the test ran the branch" from "the test would notice if the branch's behavior changed". Mutation testing can.
-- The mutation algorithm is mechanical enough that an AI coding agent can perform it manually when no tool exists for the language (apply mutant → run test → restore → record).
-
-Operational guidance:
-
-1. **Gate AI-authored modules on mutation score, not branch coverage.** Critical modules: `≥ 85%` mutation score; standard: `≥ 60%`. Branch coverage alone passes too easily on AI-generated suites.
-2. **Run mutation testing in the same PR that introduces AI-authored code.** Deferring it to nightly lets the "passes-but-asserts-nothing" failure mode reach main.
-3. **Pair with property-based tests** (`fast-check`, Hypothesis, `proptest`) — they kill whole mutant families at once and reduce the assertion-tightening workload.
-4. **Use ML-assisted equivalent-mutant pruning** where the tooling supports it (Stryker .NET reports `~30%` noise reduction in 2026 builds) — equivalent mutants compound on AI-generated code because the model often emits semantically redundant guard clauses that are by definition equivalent.
+1. Gate AI-authored modules on mutation score, not branch coverage; use the thresholds above. AI-written suites reach lines without asserting outcomes, and branch coverage cannot tell the difference.
+2. Run mutation testing in the same PR that introduces the code, not in nightly.
+3. When no tool exists for the language, apply mutants by hand: mutate → run tests → restore → record.
+4. Expect more equivalent mutants from redundant guard clauses; triage them, do not add assertions for them.
 
 ## Pair With
 
-- **Property-based tests** (fast-check, Hypothesis, proptest): hypothesis + mutmut on async code has been reported to lift scores from 70% → 92% (johal.in 2026). Property tests kill whole classes of mutants at once.
+- **Property-based tests** (fast-check, Hypothesis, proptest): property tests kill whole classes of mutants at once.
 - **Branch coverage** — chase uncovered branches first, then run mutation.
 
 ## Handoff

@@ -1,6 +1,6 @@
 # Six Thinking Hats Reference
 
-Purpose: Edward de Bono's parallel-thinking protocol that separates a single deliberation into six discrete cognitive modes (one "hat" at a time, the whole group wears the same hat together). Replaces argumentative cross-talk with sequenced single-mode passes, surfacing facts, feelings, risks, benefits, alternatives, and process control without the role-fixation that plagues classic debate.
+Purpose: Magi's Six Hats contract — sequences, time boxes, mode discipline, and how hat outputs feed the Logos/Pathos/Sophia vote. The hats themselves are model-known.
 
 ## Scope Boundary
 
@@ -30,17 +30,6 @@ CAPTURE  →  scribe logs each hat's outputs as separate columns (W/R/B/Y/G)
 BLUE-2   →  summarize, choose action, route to Magi VOTE or extend a hat
          →  if Yellow+Green dominate Black: green-light; else loop
 ```
-
-## The Six Hats
-
-| Hat | Color | Mode | Prompt | Anti-mode (caution) |
-|-----|-------|------|--------|---------------------|
-| White | White | Facts and information | What do we know? What's missing? | Speculation, interpretation |
-| Red | Red | Emotion, intuition, gut | How does this feel? (no justification) | Rationalizing, defending |
-| Black | Black | Caution, risk, critical judgment | What could go wrong? What's the weakness? | Personal attack, blanket negativity |
-| Yellow | Yellow | Optimism, value, benefits | What's the upside? Why will it work? | Wishful thinking without basis |
-| Green | Green | Creativity, alternatives, new ideas | What else? What if? | Editing or judging ideas |
-| Blue | Blue | Process, meta, control | What hat next? Are we on track? | Acting in another hat's mode |
 
 ## Sequencing Protocols
 
@@ -74,13 +63,6 @@ Total typical session: 20-35 min for evaluation, 30-50 min for problem-solving.
 - **Red is brief and unjustified**: Red feelings are stated, not defended. "I feel uneasy" stands; "I feel uneasy because X" is Black in disguise.
 - **Green is judgment-free**: ideas float without evaluation; evaluation happens only when Black/Yellow return.
 
-## Facilitator (Blue Hat) Script
-
-- Opening: "We're deciding [proposal] in [time]. We'll use [sequence]. Hat order: [list]. I'll call hats and time-keep."
-- Mid-session: "We're now wearing [Hat]. The question is [hat's prompt]. Out-of-mode contributions get parked."
-- Park: "Good point — I'll park that as a [Black/Yellow/Green] item for when we get there."
-- Closing Blue: "Summary: [White facts] + [Yellow benefits] + [Black risks] + [Red gut] + [Green alternatives]. Recommended action: [verdict]."
-
 ## Tie-In With Magi's Three Perspectives
 
 - White outputs feed **Logos** (facts, evidence base).
@@ -90,16 +72,11 @@ Total typical session: 20-35 min for evaluation, 30-50 min for problem-solving.
 - Blue maps to Magi's facilitator role at SYNTHESIZE.
 - After Six Hats: pass hat outputs as evidence into the standard FRAME → DELIBERATE → VOTE workflow. Six Hats produces structured surfacings; Magi produces the verdict.
 
-## Anti-Patterns
+## Limits
 
-- Splitting hats across people ("you're Black, I'm Yellow") — that's classic debate with color labels, not parallel thinking. Group must wear the same hat together.
-- Skipping the second Blue — without a closing Blue, outputs scatter and no decision is named.
-- Over-running Black without matching Yellow — produces a critique session masquerading as deliberation; pairs of equal time.
-- Letting Red turn into argued opinion — "I feel X because Y, Z, and W" is Black in red costume. Cap Red at 60-90 seconds, no justification required.
-- Using Six Hats on a problem with no proposal — switch to problem-solving sequence (Green-heavy) or run Flux first to reframe.
-- Treating Six Hats as a verdict mechanism — it's a surfacing tool. Always feed outputs into Magi's VOTE phase for the actual decision.
-- Running Six Hats with one person — it's designed for parallel group thinking; solo use collapses into ordinary checklist review and loses the parallelism benefit.
-- Mixing hats in a single round (Black-then-Yellow ping-pong) — destroys mode discipline; use the planned sequence and hold the line.
+- Six Hats is a surfacing tool, not a verdict mechanism: always feed outputs into Magi's VOTE phase.
+- With no proposal on the table, use the problem-solving sequence or run Flux first.
+- Always close with the second Blue so an action is named.
 
 ## Handoff
 

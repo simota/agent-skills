@@ -4,21 +4,14 @@
 
 ## Table of Contents
 
-1. Architecture Levels
-2. Pattern Catalog
-3. Supervisor vs Swarm
-4. Rally Coordination Patterns
-5. Decision Tree
+1. Pattern Catalog
+2. Supervisor vs Swarm
+3. Rally Coordination Patterns
+4. Decision Tree
+5. Core Contract Long Form
+6. Codex CLI Subagent Orchestration
 
-## Architecture Levels
-
-| Level | Use when |
-|-------|----------|
-| Direct model call | single-step work such as classification or summary |
-| Single agent + tools | multi-step work within one domain |
-| Multi-agent | cross-domain work or true parallelizable work |
-
-Rule: start with the simplest workable solution, then justify extra orchestration.
+Start with the simplest workable solution, then justify extra orchestration.
 
 ## Pattern Catalog
 
@@ -67,12 +60,11 @@ What kind of task is this?
    └─ Solution path unknown -> Magentic -> Nexus or Sherpa
 ```
 
-
 ---
 
 ## Core Contract Long Form (SKILL.md excerpt)
 
-- **Worktree isolation**: Agent Teams assign each teammate its own git worktree — a separate working directory and branch sharing the same repository history. This provides physical file safety: teammates can edit overlapping files without interference. The `ownership_map` remains the logical constraint (who is responsible for what); worktree isolation is the execution mechanism (how conflicts are prevented). TaskCreate, SendMessage, and worktree isolation are the three core coordination primitives.
+- **File safety**: teammates share the lead's checkout, so `ownership_map` is what prevents overwrites. When units must edit overlapping files, use subagents with `isolation: "worktree"` (separate working directory and branch) and merge their branches one at a time.
 
 - **Reconciliation before merge**: after fan-in, validate each teammate's output against the original task specification — not just whether it compiled, but whether it answered what was asked. Silent drift (agent output subtly diverging from intent without errors) is the #1 production failure mode in multi-agent pipelines. Use closed-loop validation (check outputs independently against source requirements, not just against each other) — iterative closed-loop designs neutralize 40%+ of faults versus linear pass-through workflows.
 
@@ -90,13 +82,12 @@ When running on Codex CLI, Rally uses `spawn_agent` / `wait_agent` / `send_input
 
 | Claude Code Agent Teams | Codex CLI Subagents | Notes |
 |------------------------|---------------------|-------|
-| `TeamCreate` | N/A | No explicit team concept |
-| `TeamDelete` | `close_agent` × N | Close all subagents |
-| Teammate spawn | `spawn_agent(prompt)` | Returns agent ID |
+| `shutdown_request` × N | `close_agent` × N | Close all subagents |
+| Teammate spawn (`Agent` with `name`) | `spawn_agent(prompt)` | Returns agent ID |
 | `TaskCreate` / `TaskUpdate` | `send_input(id, msg)` | Send task via prompt or input |
 | `TaskList` / `TaskGet` | `wait_agent(id)` | Wait for completion |
-| `SendMessage` (DM) | `send_input(id, msg)` | Direct message to subagent |
-| `SendMessage` (broadcast) | `send_input` × N | Loop over all agents |
+| `SendMessage` (one teammate) | `send_input(id, msg)` | Direct message to subagent |
+| `SendMessage` (one per teammate) | `send_input` × N | Loop over all agents |
 | Plan approval | N/A | No plan mode in Codex subagents |
 
 ### Codex Subagent Parallel Pattern

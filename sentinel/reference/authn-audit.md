@@ -1,6 +1,6 @@
 # Authentication Audit Reference
 
-Purpose: Static review of authentication surfaces — session lifecycle, JWT handling, OAuth/OIDC flows, MFA enforcement, and password storage. Maps to OWASP A07:2025 Identification and Authentication Failures and CWE-287, CWE-384, CWE-521, CWE-798.
+Purpose: Static review of authentication surfaces — session lifecycle, JWT handling, OAuth/OIDC flows, MFA enforcement, and password storage. Maps to OWASP A07:2025 Authentication Failures and CWE-287, CWE-384, CWE-521, CWE-798.
 
 ## Scope Boundary
 
@@ -79,7 +79,7 @@ PRESENT    → severity + confidence + OWASP A07:2025 + CWE + file:line
 Finding: [short title]
 Severity: CRITICAL | HIGH | MEDIUM | LOW
 Confidence: HIGH | MEDIUM | LOW
-OWASP: A07:2025 – Identification and Authentication Failures
+OWASP: A07:2025 – Authentication Failures
 CWE: [287 | 384 | 521 | 798 | ...]
 File:Line: path/to/file.ts:NN
 Evidence: [3-6 line code quote]

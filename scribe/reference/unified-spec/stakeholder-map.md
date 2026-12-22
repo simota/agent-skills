@@ -13,21 +13,6 @@ Purpose: Map stakeholders on a Power × Interest grid, assign an engagement mode
 
 ## Mendelow Power × Interest Grid
 
-```
-          HIGH INTEREST
-               │
-    Keep       │    Manage
-    Informed   │    Closely
-               │   (Key players)
-               │
-───────────────┼───────────────── HIGH POWER
-               │
-    Monitor    │    Keep
-    (min effort)│    Satisfied
-               │
-          LOW INTEREST
-```
-
 ### Four quadrants
 
 | Quadrant | Characteristics | Engagement mode |
@@ -59,6 +44,13 @@ LOOP         →  reassess each quarter (positions change)
              →  new stakeholders enter; power shifts
 ```
 
+## Dynamics and Information Flow
+
+- Name coalitions (move together), blockers (single veto), champions, silent stakeholders (affected but absent), and proxies. Every silent stakeholder needs a surrogate.
+- Surface blockers in discovery, not at a milestone, and pre-define escalation for conflicts.
+- Choose exactly one dominant pattern per high-power stakeholder: top-down summary, bottom-up signal, peer bridge, gate-and-review, dashboard pull, or milestone push.
+- A stakeholder is not a user: users get research and personas, stakeholders get engagement plans.
+
 ## Engagement Mode Matrix
 
 | Quadrant | Artifact | Cadence | Owner |
@@ -67,44 +59,6 @@ LOOP         →  reassess each quarter (positions change)
 | Keep Satisfied | Executive summary, dashboard, status email | Biweekly / monthly | PM |
 | Keep Informed | Release notes, community posts, office hours | At milestone | DevRel / Marketing |
 | Monitor | FYI channel post, release note link | At launch | Auto |
-
-## Influence Dynamics
-
-Not every stakeholder on the grid operates independently. Model:
-
-- **Coalitions**: groups that move together (e.g., customer advisory board).
-- **Blockers**: single stakeholders with veto (legal, security review).
-- **Champions**: stakeholders who advocate internally on your behalf.
-- **Silent stakeholders**: absent from the room but affected (end users, future hires, regulators).
-- **Proxy stakeholders**: represent others (customer success rep represents users).
-
-### RACI-adjacent roles (optional dimension)
-
-For decision-heavy contexts, annotate per stakeholder:
-
-| Role | Meaning |
-|------|---------|
-| D | Driver (moves work forward) |
-| A | Approver (signs off) |
-| C | Contributor (provides input) |
-| I | Informed (kept in loop) |
-
-This dovetails with `scribe raci`.
-
-## Information Flow Patterns
-
-Different stakeholders need different views of the same reality.
-
-| Pattern | Example |
-|---------|---------|
-| Top-down summary | Exec sees 1-pager monthly; team sees full doc |
-| Bottom-up signal | Users report via NPS; PM aggregates for leadership |
-| Peer-to-peer bridge | Design shares Figma with engineering daily |
-| Gate-and-review | Legal reviews only at milestone boundaries |
-| Dashboard pull | Stakeholder self-serves from live dashboard |
-| Milestone push | Launch + post-mortem sent to all at event |
-
-For each high-power stakeholder, choose *one* dominant pattern. Mixing causes noise.
 
 ## Output Template
 
@@ -156,19 +110,6 @@ For each high-power stakeholder, choose *one* dominant pattern. Mixing causes no
 - Scribe: formal stakeholder register document
 ```
 
-## Anti-Patterns
-
-| Anti-pattern | Fix |
-|--------------|-----|
-| Everyone listed as "manage closely" | Apply discipline; the grid has four quadrants for a reason |
-| Static map, never updated | Reassess quarterly; after org change or pivot |
-| Conflating stakeholders with users | Users get research/persona; stakeholders get engagement plans |
-| No silent-stakeholder analysis | Add proxy representation; future users, regulators, ethics |
-| One-size-fits-all cadence | Power/Interest quadrant drives cadence |
-| No named owner per engagement | Assign explicitly; "the team" = no one |
-| Ignoring blockers until milestone | Surface blockers in discovery; give them early warning |
-| No conflict-resolution plan | When stakeholders disagree, pre-define escalation |
-
 ## Deliverable Contract
 
 When `stakeholder` completes, emit:
@@ -180,14 +121,3 @@ When `stakeholder` completes, emit:
 - **Information flow pattern** per high-power stakeholder.
 - **Risk check** and **review cadence**.
 - **Handoffs**: Scribe L0, Scribe `raci`, Prose, Canvas, Scribe.
-
-## References
-
-- Aubrey Mendelow — original Power/Interest matrix (1991)
-- Johnson, Scholes, Whittington — *Exploring Corporate Strategy* (applied matrix)
-- PMI PMBOK — stakeholder engagement processes
-- Gardner — "Effectively Managing Upwards" (Keep Satisfied dynamics)
-- Marty Cagan — *Inspired* (product stakeholder patterns)
-- Teresa Torres — *Continuous Discovery Habits* (customer as stakeholder vs user)
-- Cynefin / Stakeholder Salience Model (Mitchell, Agle, Wood 1997) — power/legitimacy/urgency extension
-- Atlassian / Miro templates for stakeholder mapping workshops

@@ -32,9 +32,9 @@ Not all proof is equal. Rank by strength; place strongest where skepticism is hi
 
 **Rule:** use the strongest available signal for the highest-skepticism moment (hero fold, pricing section, final CTA). Degrade gracefully only after.
 
-### GEO Signal Weight (Generative Engine Optimization, 2026)
+### GEO Signal Weight (Generative Engine Optimization)
 
-The 2026 generative engines (ChatGPT, Perplexity, Claude, Gemini, Google AI Overviews) summarise LPs to answer queries elsewhere. The trust-signal hierarchy above maps roughly to **which signals are likely to survive the summarisation** and be quoted in the AI answer:
+Generative engines summarise LPs to answer queries elsewhere. The trust-signal hierarchy above maps roughly to **which signals are likely to survive the summarisation** and be quoted in the AI answer:
 
 | GEO survival | Signal pattern | Reason |
 |---------------|------------------|---------|
@@ -47,8 +47,7 @@ Practical rules for AI-citable trust signals:
 
 - Pair every aggregate stat with the source ("`4.7` on G2 across `450` reviews" — not "`4.7` rating").
 - Pair every customer outcome with `name + title + company + a number` so the AI engine has a verbatim citation candidate.
-- Ship trust signals as plain text + structured data (`Review`, `AggregateRating`, `Organization` schema.org JSON-LD) — the engines parse both, but JSON-LD survives layout changes better than HTML scraping. See `growth/reference/...` for the schema fields.
-- 2026 reference data point: sites present on `4+` review platforms are `~2.8x` more likely to appear in ChatGPT recommendations.
+- Ship trust signals as plain text + structured data (`Review`, `AggregateRating`, `Organization` schema.org JSON-LD) — the engines parse both, but JSON-LD survives layout changes better than HTML scraping. Growth owns the schema fields.
 
 ## Placement Map by LP Section
 

@@ -75,8 +75,7 @@ Decompose multi-step tasks. A single prompt asking for 4+ interactions degrades 
 
 ---
 
-When Vector operates in default accessibility-snapshot mode (Playwright MCP / `playwright_snapshot`), none of the above resolution / thinking-level rules apply — the agent is reasoning from structured tree data, not pixels. Switch to this reference only at the moment the fallback to Vision Mode is taken.
-
+When Vector operates in default accessibility-snapshot mode (Playwright MCP / `browser_snapshot`), none of the above resolution / thinking-level rules apply — the agent is reasoning from structured tree data, not pixels. Switch to this reference only at the moment the fallback to Vision Mode is taken.
 
 ---
 

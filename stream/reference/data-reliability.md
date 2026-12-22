@@ -19,16 +19,6 @@ Purpose: reliability rules for quality gates, CDC selection, idempotency, backfi
 
 Use all three layers when the pipeline affects analytics, billing, or user-facing metrics.
 
-### Example Gate
-
-```python
-def run_quality_gate(**context):
-    result = context.run_checkpoint(checkpoint_name="orders_checkpoint")
-    if not result["success"]:
-        raise AirflowException(f"Quality check failed: {result['run_results']}")
-    return result
-```
-
 ## CDC Pattern Selection
 
 | Pattern | Latency | Complexity | Use Case |
@@ -42,24 +32,10 @@ Use log-based CDC for low-latency, replay-friendly pipelines. Keep schema and de
 ## Idempotency Patterns
 
 Preferred options:
-- deterministic idempotency keys
+- deterministic idempotency keys (hash of source, entity type, entity ID, event type, and event timestamp)
 - Redis or state-store deduplication
 - sink-side `UPSERT`
 - Kafka transactions only when the end-to-end path justifies them
-
-### Deterministic Key
-
-```python
-def generate_idempotency_key(event: dict) -> str:
-    components = [
-        event["source"],
-        event["entity_type"],
-        event["entity_id"],
-        event["event_type"],
-        event["timestamp"][:19],
-    ]
-    return hashlib.sha256("|".join(components).encode()).hexdigest()
-```
 
 ## Backfill And Rollback
 
@@ -88,12 +64,16 @@ def generate_idempotency_key(event: dict) -> str:
 5. Resume normal processing.
 
 ```bash
-airflow dags backfill \
-  --start-date YYYY-MM-DD \
-  --end-date YYYY-MM-DD \
-  --reset-dagruns \
-  pipeline_name
+# Airflow 3 (`airflow dags backfill` was removed)
+airflow backfill create \
+  --dag-id pipeline_name \
+  --from-date YYYY-MM-DD \
+  --to-date YYYY-MM-DD \
+  --reprocess-behavior completed \
+  --dry-run
 ```
+
+Review the dry run, then repeat without `--dry-run`. Source: [Airflow CLI reference](https://airflow.apache.org/docs/stable/cli-ref.html)
 
 ### Rollback Notes
 

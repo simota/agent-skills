@@ -12,7 +12,7 @@ Purpose: Map Sentinel findings to OWASP Top 10 (2025), run checklist-driven audi
 | `A02` | Security Misconfiguration | Moved up from #5 | 16 |
 | `A03` | Software Supply Chain Failures | **New** (expands A06:2021 Vulnerable Components) | 5 |
 | `A04` | Cryptographic Failures | Moved down from #2 | 32 |
-| `A05` | Injection | Moved down from #3 (LLM prompt injection is covered separately by the OWASP LLM Top 10, LLM01:2025) | 38 |
+| `A05` | Injection | Moved down from #3 (LLM prompt injection is covered separately by the OWASP LLM Top 10, LLM01:2026) | 38 |
 | `A06` | Insecure Design | Moved down from #4 | 39 |
 | `A07` | Authentication Failures | Kept #7 | 36 |
 | `A08` | Software or Data Integrity Failures | Kept #8 | 14 |

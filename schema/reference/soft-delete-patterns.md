@@ -110,7 +110,7 @@ The most common bug: forgot to filter, exposed deleted rows.
 
 Belt-and-suspenders: combine RLS + view for defense in depth.
 
-## GDPR Right-to-Erasure (2026-05 stance)
+## GDPR Right-to-Erasure
 
 Soft delete preserves PII. GDPR Article 17 (right to erasure) generally requires actual erasure within one month of a valid request — the soft-delete-only model is **not compliant** for production EU/UK data. Combine soft-delete-for-UX with a scheduled hard-erasure pathway. The same posture applies under CCPA/CPRA "right to delete" (10-business-day acknowledge + 45-calendar-day fulfil) and Japan's APPI consent-withdrawal requests.
 
@@ -129,7 +129,7 @@ Steps:
 4. **Hard delete**: after the retention-compliance overlap (financial records often 7 years; consent-withdrawal-only data should hard-delete within 30 days of the scrub).
 5. **Cascading erasure**: linked tables (sessions, comments, audit log payloads with PII, embeddings, backups, search index, BI warehouse) receive the same treatment — coordinate via Cloak.
 
-### Common 2026 violation patterns
+### Common violation patterns
 
 - "We soft-deleted; that satisfies GDPR" — no, PII still exists.
 - Embeddings (pgvector) of user content not scrubbed — text reconstructable from embeddings under some models; treat embeddings as PII derivatives.
@@ -141,48 +141,10 @@ Steps:
 Use a hashed subject ID in audit logs so erasure is traceable without retaining PII:
 
 ```
-audit.subject_id_hash = SHA256(subject_id || HMAC_secret)
+audit.subject_id_hash = HMAC_SHA256(secret, subject_id)
 ```
 
 After PII scrub, the hash still allows verifying compliance without identifying.
-
-## Schema Design Workflow
-
-```
-INVENTORY    →  list entities; classify which need soft delete
-             →  PII flag per entity (Cloak coordination)
-
-CHOOSE       →  per entity: deleted_at / status / tombstone
-             →  audit columns (deleted_by, deleted_reason)
-
-INDEX        →  partial unique on active subset
-             →  filtered indexes for hot queries
-             →  plain index on deleted_at for cleanup jobs
-
-FK           →  cascade strategy on soft delete (typically: keep refs valid)
-             →  hard delete cascade rules (separate)
-
-DEFAULT      →  view + RLS + ORM default scope (belt-and-suspenders)
-             →  naming convention if applicable
-
-GDPR         →  PII scrub procedure
-             →  retention period before hard delete
-             →  audit log entries
-             →  Cloak handoff for PII tagging
-
-CLEANUP      →  scheduled hard-delete after retention
-             →  archive to cold storage if regulated
-
-VERIFY       →  unique-collision test
-             →  default-scope leak test
-             →  ORM N+1 / scope inheritance test
-             →  GDPR walkthrough
-
-HANDOFF      →  Cloak: PII rules
-             →  Canon[regulatory]: retention compliance
-             →  Builder: ORM scope wiring
-             →  Audit-log: deletion event capture
-```
 
 ## Output Template
 
@@ -259,17 +221,3 @@ When `soft-delete` completes, emit:
 - **Cleanup job** schedule.
 - **Test plan** including re-create, RLS, ORM, GDPR walkthrough.
 - **Handoffs**: Cloak, Canon[regulatory], Builder, audit-log, migration-rollback.
-
-## References
-
-- Postgres — partial indexes, RLS policies
-- *Database Design for Mere Mortals* — Hernandez (logical-deletion fundamentals)
-- Joe Celko — *SQL for Smarties* (state machines via flags)
-- GDPR Article 17 — Right to erasure
-- ICO (UK) — Right to be forgotten guidance
-- Rails — `default_scope` / Paranoia gem
-- Django — soft-delete managers
-- Prisma — middleware for soft delete
-- AWS Database blog — soft-delete patterns
-- *Refactoring Databases* — Ambler & Sadalage (transitional schemas)
-- *Domain-Driven Design* — Evans (when soft delete is a domain concept)

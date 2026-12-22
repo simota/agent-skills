@@ -46,18 +46,7 @@ The Magic Number must be:
 3. **Achievable within TTV window** (most new users can reach it in < target TTV).
 4. **Specific and testable** (not "uses the app regularly" — "sends ≥3 messages within 48h").
 
-## Industry Examples
-
-| Product | Aha-moment | Magic Number | Evidence |
-|---------|-----------|--------------|----------|
-| Facebook | "I see familiar people in my feed" | 7 friends in 10 days | Retention 2x+ vs non-activated |
-| Twitter | "I see content I care about" | Follow 30 accounts | Retention 3x+ post-Chamath era |
-| Slack | "My team is actually using this" | 2,000 messages sent (team total) | Channel stickiness threshold |
-| Dropbox | "My files follow me" | 1 file in 1 folder on 1 device | Early PLG Magic Number |
-| Zynga (FarmVille) | "I want to come back tomorrow" | Return on Day 1 | Classic D1 hook |
-| HubSpot | "I got a real contact in" | 5 contacts within 1 week | SaaS PLG benchmark |
-
-## Activation Rate Benchmarks (2024-2026)
+## Activation Rate Benchmarks
 
 | Product Type | Target Activation Rate | TTV Target |
 |-------------|------------------------|-----------|
@@ -67,7 +56,7 @@ The Magic Number must be:
 | SaaS sales-assisted | 60-80% in 30 days | < 30 days (often onboarding-gated) |
 | Enterprise | N/A (use deployment milestones) | Measured in weeks post-kickoff |
 | Elite PLG | 75%+ | < 1 hour first value |
-| AI / agent product (new in 2026) | "First successful task" within first session; aim 50-70% session-1 | Sub-5-minute first usable output; if the model can't deliver value in the first try, the Magic Number must include retry/repair behavior |
+| AI / agent product | "First successful task" within first session; aim 50-70% session-1 | Sub-5-minute first usable output; if the model can't deliver value in the first try, the Magic Number must include retry/repair behavior |
 
 AI-product caveat: an activation event for an agent product should be **outcome-grounded** ("first task completed with user-confirmed success"), not "first prompt sent" (which is the AI-native equivalent of `signup_completed` — fires on intent, not on value). Pair with an offline eval score to detect activation rates inflated by users who "completed" a low-quality output.
 
@@ -121,45 +110,9 @@ ACTIVATION
    └─[activation_reached]              ← retention predictive threshold
 ```
 
-## SQL — Activated vs Non-Activated Retention
+## Validation Query Contract
 
-```sql
-WITH activated_cohort AS (
-  SELECT
-    user_id,
-    DATE(activated_at) AS activation_date
-  FROM events
-  WHERE event_name = 'activation_reached'
-),
-all_signups AS (
-  SELECT
-    user_id,
-    DATE(signed_up_at) AS signup_date
-  FROM users
-),
-cohort_labels AS (
-  SELECT
-    s.user_id,
-    s.signup_date,
-    CASE WHEN a.user_id IS NOT NULL THEN 'activated' ELSE 'not_activated' END AS status
-  FROM all_signups s
-  LEFT JOIN activated_cohort a USING (user_id)
-)
-SELECT
-  c.status,
-  DATE_DIFF('week', c.signup_date, DATE(e.event_at)) AS weeks_since_signup,
-  COUNT(DISTINCT e.user_id) * 1.0 /
-    COUNT(DISTINCT c.user_id) OVER (PARTITION BY c.status) AS retention_rate
-FROM cohort_labels c
-LEFT JOIN events e
-  ON e.user_id = c.user_id
-  AND e.event_name = 'nsm_action_completed'
-  AND e.event_at >= c.signup_date
-GROUP BY c.status, weeks_since_signup
-ORDER BY weeks_since_signup;
-```
-
-Expected signal: activated cohort retains ≥1.5x (preferably ≥2x) vs non-activated at Week 4+. If lift < 1.5x, the Magic Number is not yet predictive — refine the threshold or event definition.
+Compare weekly retention of the activated and non-activated cohorts from the same signup weeks, counting only the NSM action as "active" and only events after signup. Expected signal: activated cohort retains ≥1.5x (preferably ≥2x) vs non-activated at Week 4+. If lift < 1.5x, the Magic Number is not yet predictive — refine the threshold or event definition.
 
 ## Segment Cuts
 
@@ -209,12 +162,3 @@ When `activation` completes, emit:
 - **Drift alerts** with thresholds and severity.
 - **Activation Registry entry** (template above).
 - **Handoff targets**: Prose for onboarding copy, Experiment for uplift testing, Growth for post-activation engagement, Field for qualitative validation.
-
-## References
-
-- Sean Ellis — "Hacking Growth" (activation definition + north star)
-- Hila Qu — "The Art of PLG Activation" and Reforge PLG course
-- Facebook / Chamath Palihapitiya — "7 friends in 10 days" (Stanford talk, 2015)
-- Andrew Chen — "New Data Shows Losing 80% of Mobile Users is Normal"
-- Amplitude — Product-Led Growth Playbook (activation benchmarks)
-- Appcues — PLG Benchmarks Report 2024 (TTV, activation rate)

@@ -51,8 +51,6 @@ Two main methods. Pick based on dataset size and smoothness need.
 | Gaussian KDE | Smooth, publication-quality, handles sparse data | Compute-heavy, bandwidth tuning required | n<50k events, exploratory analysis |
 | Grid bucketing | Fast, predictable, easy to cache | Blocky, sensitive to bucket size | n>100k events, dashboards, responsive aggregates |
 
-KDE bandwidth tuning: Silverman's rule-of-thumb (`h = 1.06 * sigma * n^(-1/5)`) is a safe default. Manual tuning required when the page has both dense hotspots and sparse regions (bimodal density).
-
 Grid bucket size: 20-50 CSS pixels typical. Too small = noisy; too large = hides hotspots.
 
 ## Responsive Coordinate Handling
@@ -100,18 +98,9 @@ A common error: treating move-heatmap hotspots as evidence of interest in clicka
 - **Both high**: engaged interaction zone.
 - **Both low**: dead zone — if it's above the fold, content-priority question.
 
-## Tool Feature Comparison
+## Tool Selection
 
-| Tool | Click | Move | Scroll | Attention | Mobile-aware | Privacy masking |
-|------|-------|------|--------|-----------|--------------|-----------------|
-| Hotjar | Yes | Yes | Yes | Via integrations | Partial | Opt-in masking |
-| Crazy Egg | Yes | Yes | Yes | Confetti view | Limited | Opt-in masking |
-| Mouseflow | Yes | Yes | Yes | Attention heatmap | Partial | Opt-in masking |
-| Microsoft Clarity | Yes | Yes | Yes | Via session replay | Yes | Automatic sensitive-field masking |
-| Contentsquare | Yes | Yes | Yes | Zone-based attention | Yes | Enterprise-grade |
-| FullStory | Via analytics | Limited | Yes | No | Yes | Element-level block rules |
-
-Selection criteria: (1) native mobile-aware coordinate handling, (2) automatic form-field masking by default, (3) API access for pipeline aggregation, (4) responsive breakpoint support.
+Verify each criterion in the vendor's current documentation: (1) native mobile-aware coordinate handling, (2) automatic form-field masking by default, (3) API access for pipeline aggregation, (4) responsive breakpoint support.
 
 ## Privacy Considerations
 

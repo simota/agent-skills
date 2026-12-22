@@ -10,7 +10,7 @@ name it, or when scanning what this skill can consult at all.
 
 | File | Read this when |
 |------|----------------|
-| `reference/strategies.md` | Versioning, CHANGELOG, release notes, rollback options, hotfix flow, release windows, or command references. |
+| `reference/strategies.md` | Versioning, CHANGELOG mapping, release-note content, rollback options, Go/No-Go gates, or release windows. |
 | `reference/patterns.md` | Multi-agent release orchestration or handoff payload expectations. |
 | `reference/feature-flag-pitfalls.md` | Feature flag lifecycle rules, debt controls, or cleanup thresholds. |
 | `reference/rollback-anti-patterns.md` | Rollback design, DB migration safety, recovery sequencing, or rolling back an AI feature (prompt / model revision / index / embeddings / adapter / runtime / tool schema). |

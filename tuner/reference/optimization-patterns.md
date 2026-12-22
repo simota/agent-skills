@@ -1,121 +1,30 @@
-# Query Optimization Patterns
+# Query Optimization Delta
 
-Purpose: Use this file when recommending common query rewrites, index checks, or index recommendation structure.
+Purpose: Use this file for Tuner's index-screening thresholds and the index recommendation structure. Rewrite techniques (N+1 → `JOIN`, `OFFSET` → keyset, subquery → `JOIN`) are model-known; their triggers live in `slow-query-benchmarks.md` § Critical Thresholds and `query-index-anti-patterns.md`.
 
-Contents:
-- rewrite patterns
-- missing-index detection
-- unused-index detection
-- index recommendation template
+## Rewrite Rule
 
-## Common Rewrites
+On PostgreSQL 12+, a CTE is inlined unless it is `MATERIALIZED`, referenced more than once, or volatile. Propose a CTE for readability, not as a performance fix, unless the before/after plan shows a gain.
 
-| Before | After | Use when |
-|--------|-------|----------|
-| N+1 query loop | `JOIN` or batched `IN` query | repeated per-row fetches |
-| deep subquery | `CTE` or `JOIN` | planner struggles or readability is poor |
-| `OFFSET` pagination | cursor pagination | large offsets |
+## Missing-Index Screening
 
-### N+1 -> JOIN
+| Engine | Source | Candidate when |
+|--------|--------|----------------|
+| PostgreSQL | `pg_stat_user_tables` | `seq_scan > 100` and `seq_tup_read / seq_scan > 1000`, ordered by `seq_tup_read` |
+| MySQL | `information_schema.TABLES` + `STATISTICS` | `TABLE_ROWS > 10000` and fewer than 2 indexed columns |
 
-```sql
-SELECT o.*, u.name
-FROM orders o
-JOIN users u ON o.user_id = u.id;
-```
+## Unused-Index Screening
 
-### Subquery -> CTE
+| Engine | Source | Candidate when |
+|--------|--------|----------------|
+| PostgreSQL | `pg_stat_user_indexes` | `idx_scan = 0`, excluding primary keys, ordered by size |
+| MySQL | `performance_schema.table_io_waits_summary_by_index_usage` | `count_read = 0`, ordered by `count_write` |
 
-```sql
-WITH active_users AS (SELECT id FROM users WHERE active)
-SELECT o.*
-FROM orders o
-JOIN active_users au ON o.user_id = au.id;
-```
-
-### OFFSET -> Cursor
-
-```sql
-SELECT *
-FROM items
-WHERE id > last_seen_id
-ORDER BY id
-LIMIT 20;
-```
-
-## Missing Index Checks
-
-### PostgreSQL
-
-```sql
-SELECT
-    schemaname || '.' || relname AS table,
-    seq_scan,
-    seq_tup_read,
-    idx_scan
-FROM pg_stat_user_tables
-WHERE seq_scan > 100
-  AND seq_tup_read / GREATEST(seq_scan, 1) > 1000
-ORDER BY seq_tup_read DESC
-LIMIT 20;
-```
-
-### MySQL
-
-```sql
-SELECT
-    t.TABLE_SCHEMA,
-    t.TABLE_NAME,
-    t.TABLE_ROWS,
-    IFNULL(i.index_count, 0) AS index_count
-FROM information_schema.TABLES t
-LEFT JOIN (
-    SELECT TABLE_SCHEMA, TABLE_NAME, COUNT(*) AS index_count
-    FROM information_schema.STATISTICS
-    GROUP BY TABLE_SCHEMA, TABLE_NAME
-) i
-ON t.TABLE_SCHEMA = i.TABLE_SCHEMA AND t.TABLE_NAME = i.TABLE_NAME
-WHERE t.TABLE_TYPE = 'BASE TABLE'
-  AND t.TABLE_ROWS > 10000
-  AND IFNULL(i.index_count, 0) < 2
-ORDER BY t.TABLE_ROWS DESC;
-```
-
-## Unused Index Checks
-
-### PostgreSQL
-
-```sql
-SELECT
-    schemaname || '.' || relname AS table,
-    indexrelname AS index,
-    pg_size_pretty(pg_relation_size(indexrelid)) AS size,
-    idx_scan
-FROM pg_stat_user_indexes
-WHERE idx_scan = 0
-  AND indexrelname NOT LIKE '%_pkey'
-ORDER BY pg_relation_size(indexrelid) DESC;
-```
-
-### MySQL
-
-```sql
-SELECT
-    object_schema,
-    object_name AS table_name,
-    index_name,
-    count_read,
-    count_write
-FROM performance_schema.table_io_waits_summary_by_index_usage
-WHERE index_name IS NOT NULL
-  AND count_read = 0
-  AND object_schema NOT IN ('mysql', 'performance_schema')
-ORDER BY count_write DESC;
-```
+A candidate is not a verdict. Before proposing a drop, check the statistics reset time, replica usage, and whether the index backs a unique or foreign-key constraint. Dropping an index is an Ask First action.
 
 ## Index Recommendation Template
 
-```markdown
+````markdown
 ## Index Recommendation: [Table].[Column(s)]
 
 ### Problem
@@ -138,4 +47,4 @@ CREATE INDEX CONCURRENTLY idx_table_column ON table (column);
 
 ### Validation
 - Re-run `EXPLAIN ANALYZE`
-```
+````

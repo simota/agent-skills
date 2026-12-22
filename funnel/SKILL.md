@@ -199,7 +199,7 @@ Detailed SEO implementation → delegate to Growth. LP-specific concerns:
 | Structured data | FAQPage JSON-LD for FAQ section; Product JSON-LD for pricing |
 | OGP | Required for paid traffic sharing: og:title, og:description, og:image (1200×630) |
 
-### Consent Mode v2 & Analytics (2025 Mandatory)
+### Consent Mode v2 & Analytics
 
 Google Consent Mode v2 is mandatory since March 2024 for EEA/UK traffic; since July 21, 2025 Google disables advertising features (remarketing, conversion tracking, demographic reporting) for non-compliant accounts. LP analytics specs must include CMP integration (`ad_user_data`/`ad_personalization` signals), advanced-mode behavioral modeling, and GA4 + GTM Server-Side for high-traffic LPs. Signal details, recovery rate, sources → `reference/patterns.md`.
 
@@ -286,7 +286,7 @@ Parse the first token of user input:
 
 ### A/B Testing Platform Landscape
 
-When delegating variant execution to Experiment, name the target platform: **GrowthBook** (warehouse-native, OSS, statistical rigor), **PostHog** (all-in-one, no-SQL setup, generous free tier), **Statsig** (high-volume flags, fewer samples), **Optimizely** (enterprise, WYSIWYG for non-devs). Architecture, fit, and pricing detail -> `reference/patterns.md`.
+When delegating variant execution to Experiment, name the target platform: **GrowthBook** (warehouse-native, OSS, statistical rigor), **PostHog** (all-in-one, no-SQL setup, generous free tier), **Statsig** (high-volume flags; run by Amplitude since May 2026), **Optimizely** (enterprise, WYSIWYG for non-devs). Architecture, fit, and pricing detail -> `reference/patterns.md`.
 
 
 ## Output Requirements

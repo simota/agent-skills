@@ -77,22 +77,7 @@ Standard captions transcribe spoken dialogue only. SDH adds everything else a he
 | Off-screen narration | Yes | Yes, marked as `[narrator]:` |
 | Silence / pause | No | Only when narratively significant |
 
-Deliver SDH when the platform requires WCAG 1.2.2 (pre-recorded captions) and 1.2.3 (audio description or transcript) compliance. **ADA compliance deadline**: as of April 24, 2026, US public entities serving populations over 50,000 must meet WCAG 2.1 Level AA (DOJ final rule, April 2024) — this covers video captions, audio description, and keyboard-accessible player controls [Source: testparty.ai/blog/video-captioning-requirements].
-
-## SRT Cue Example
-
-```
-12
-00:01:23,480 --> 00:01:26,720
-- Alex: We ship every Friday.
-- Priya: Even during incident response?
-
-13
-00:01:26,800 --> 00:01:28,600
-[phone rings]
-```
-
-Two frames gap: cue 12 ends at `26,720` and cue 13 starts at `26,800` (80ms). Cue 12 is a two-line multi-speaker cue with dash prefix.
+Deliver SDH when the platform requires WCAG 1.2.2 (pre-recorded captions) and 1.2.3 (audio description or transcript) compliance. **ADA Title II**: US public entities serving populations of 50,000 or more must meet WCAG 2.1 Level AA by April 26, 2027; smaller entities and special districts by April 26, 2028 — this covers video captions, audio description, and keyboard-accessible player controls [Source: govinfo.gov/content/pkg/FR-2026-04-20/html/2026-07663.htm].
 
 ## Burn-in vs Soft-Sub Tradeoffs
 

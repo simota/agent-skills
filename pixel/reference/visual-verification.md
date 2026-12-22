@@ -32,123 +32,9 @@ Generate Code → Serve Locally → Capture Screenshot → Compare with Mockup �
 
 ## Playwright Screenshot Setup
 
-### Basic Screenshot Script
-
-```javascript
-// capture-screenshot.js
-const { chromium } = require('playwright');
-const path = require('path');
-
-async function captureScreenshot(htmlPath, outputPath, options = {}) {
-  const {
-    width = 1440,
-    height = 900,
-    fullPage = true,
-    deviceScaleFactor = 2,
-  } = options;
-
-  const browser = await chromium.launch();
-  const context = await browser.newContext({
-    viewport: { width, height },
-    deviceScaleFactor,
-  });
-  const page = await context.newPage();
-
-  // Load the HTML file
-  await page.goto(`file://${path.resolve(htmlPath)}`);
-
-  // Wait for fonts and images to load
-  await page.waitForLoadState('networkidle');
-  await page.waitForTimeout(500); // Allow render stabilization
-
-  // Capture
-  await page.screenshot({
-    path: outputPath,
-    fullPage,
-  });
-
-  await browser.close();
-  console.log(`Screenshot saved: ${outputPath}`);
-}
-
-// Usage
-captureScreenshot(
-  process.argv[2] || './index.html',
-  process.argv[3] || './screenshot.png'
-);
-```
-
-### Multi-Viewport Capture
-
-```javascript
-// capture-responsive.js
-const { chromium } = require('playwright');
-const path = require('path');
-
-const VIEWPORTS = [
-  { name: 'mobile', width: 375, height: 812 },
-  { name: 'tablet', width: 768, height: 1024 },
-  { name: 'desktop', width: 1440, height: 900 },
-];
-
-async function captureAllViewports(htmlPath, outputDir) {
-  const browser = await chromium.launch();
-
-  for (const vp of VIEWPORTS) {
-    const context = await browser.newContext({
-      viewport: { width: vp.width, height: vp.height },
-      deviceScaleFactor: 2,
-    });
-    const page = await context.newPage();
-    await page.goto(`file://${path.resolve(htmlPath)}`);
-    await page.waitForLoadState('networkidle');
-    await page.waitForTimeout(500);
-
-    await page.screenshot({
-      path: path.join(outputDir, `screenshot-${vp.name}.png`),
-      fullPage: true,
-    });
-
-    await context.close();
-    console.log(`Captured: ${vp.name} (${vp.width}x${vp.height})`);
-  }
-
-  await browser.close();
-}
-
-captureAllViewports(
-  process.argv[2] || './index.html',
-  process.argv[3] || './'
-);
-```
-
-### Section-Level Capture
-
-```javascript
-// capture-section.js
-const { chromium } = require('playwright');
-
-async function captureSection(htmlPath, selector, outputPath) {
-  const browser = await chromium.launch();
-  const page = await browser.newPage({
-    viewport: { width: 1440, height: 900 },
-    deviceScaleFactor: 2,
-  });
-
-  await page.goto(`file://${require('path').resolve(htmlPath)}`);
-  await page.waitForLoadState('networkidle');
-
-  const element = await page.$(selector);
-  if (element) {
-    await element.screenshot({ path: outputPath });
-    console.log(`Section captured: ${selector} -> ${outputPath}`);
-  } else {
-    console.error(`Selector not found: ${selector}`);
-  }
-
-  await browser.close();
-}
-```
+- Desktop `1440x900`, tablet `768x1024`, mobile `375x812`, all at `deviceScaleFactor: 2`.
+- Wait for `networkidle` and `document.fonts.ready` before capture.
+- Capture the full page for the overview and one element-level screenshot per section for component checks.
 
 ---
 
@@ -160,35 +46,7 @@ Use both programmatic pixel comparison and AI vision analysis for comprehensive 
 
 #### 1. Programmatic Comparison (pixelmatch)
 
-Generate a diff image to visually highlight discrepancies:
-
-```javascript
-// compare-images.js
-const pixelmatch = require('pixelmatch');
-const { PNG } = require('pngjs');
-const fs = require('fs');
-
-function compareImages(mockupPath, screenshotPath, diffPath) {
-  const mockup = PNG.sync.read(fs.readFileSync(mockupPath));
-  const screenshot = PNG.sync.read(fs.readFileSync(screenshotPath));
-
-  // Images must be same dimensions — resize screenshot to match mockup if needed
-  const { width, height } = mockup;
-  const diff = new PNG({ width, height });
-
-  const mismatchedPixels = pixelmatch(
-    mockup.data, screenshot.data, diff.data,
-    width, height,
-    { threshold: 0.1 }  // 0 = strict, 1 = lenient
-  );
-
-  fs.writeFileSync(diffPath, PNG.sync.write(diff));
-  const totalPixels = width * height;
-  const matchRatio = 1 - (mismatchedPixels / totalPixels);
-  console.log(`Match: ${(matchRatio * 100).toFixed(1)}% (${mismatchedPixels} pixels differ)`);
-  return { mismatchedPixels, matchRatio, totalPixels };
-}
-```
+Generate a pixelmatch diff image with `threshold: 0.1`. Mockup and screenshot must have identical dimensions; resize the screenshot to the mockup first. Report `1 - mismatchedPixels / totalPixels` as the match ratio.
 
 #### 2. AI Vision Comparison
 
@@ -318,43 +176,13 @@ If the score improvement between iterations is less than 2%, stop iterating and 
 
 ---
 
-## Playwright toHaveScreenshot() Advanced Configuration
+## Playwright toHaveScreenshot() Calibration
 
 For projects with Playwright test infrastructure, use the built-in visual comparison API:
 
 ### Recommended Configuration
 
-The 2026-05 community guidance for `toHaveScreenshot` settles on a three-knob recipe: `threshold` for per-pixel color tolerance, `maxDiffPixelRatio` for fraction of pixels allowed to differ, and `maxDiffPixels` for an absolute cap on localised drift. Picking *one* of the latter two — not both — keeps signals interpretable.
-
-```typescript
-// playwright.config.ts
-import { defineConfig } from '@playwright/test';
-
-export default defineConfig({
-  expect: {
-    toHaveScreenshot: {
-      // Pixel color sensitivity. 0.2 is the documented default;
-      // 0.15 is a slightly stricter starting point for mockup matching.
-      threshold: 0.15,
-
-      // Tolerance for anti-aliasing drift across font renderers.
-      // 0.001 (~0.1%) catches real regressions while ignoring sub-pixel noise.
-      maxDiffPixelRatio: 0.001,
-
-      // Useful as a backstop on small artifacts (logo crops, icons).
-      // Keep low (50-100) for mockup work; raise for content-heavy pages.
-      maxDiffPixels: 100,
-
-      // Freeze CSS animations and the caret so captures are deterministic.
-      animations: 'disabled',
-      caret: 'hide',
-
-      // High-DPI capture for retina-fidelity comparison.
-      scale: 'device',
-    },
-  },
-});
-```
+Three knobs: `threshold` for per-pixel color tolerance, `maxDiffPixelRatio` for fraction of pixels allowed to differ, and `maxDiffPixels` for an absolute cap on localised drift. Picking *one* of the latter two — not both — keeps signals interpretable. Always set `animations: 'disabled'`, `caret: 'hide'`, and `scale: 'device'`; mask timestamps, avatars, and iframes with `mask`.
 
 ### Calibration Cheatsheet
 
@@ -364,35 +192,6 @@ export default defineConfig({
 | Marketing LP regression | `0.15–0.20` | `0.005` | `200–500` | Tolerates hero image and font-rendering drift |
 | Cross-browser smoke | `0.20–0.25` | `0.01` | `500` | Each browser stores its own baseline directory — do not share baselines across engines |
 | Data-rich dashboard | `0.20` | `0.002` | `200` (with masks) | Mask charts, timestamps, and live numbers; assert structure not content |
-
-### Full Parameter Reference
-
-| Parameter | Default | Description |
-|-----------|---------|-------------|
-| `threshold` | `0.2` | Per-pixel color difference tolerance (YIQ color space, 0-1) |
-| `maxDiffPixels` | — | Absolute max differing pixels allowed |
-| `maxDiffPixelRatio` | — | Max ratio of differing pixels to total (0-1) |
-| `animations` | `"disabled"` | Freeze CSS animations/transitions during capture |
-| `caret` | `"hide"` | Hide text cursor |
-| `mask` | `[]` | Array of Locators to mask (covered with pink box) |
-| `maskColor` | `"#FF00FF"` | Mask overlay color (v1.35+) |
-| `scale` | `"css"` | `"device"` for high-DPI precision |
-| `stylePath` | — | CSS file to inject (hide dynamic elements) (v1.41+) |
-| `fullPage` | `false` | Capture full scrollable page |
-| `clip` | — | `{x, y, width, height}` for partial capture |
-
-### Dynamic Content Handling
-
-```typescript
-await expect(page).toHaveScreenshot('hero.png', {
-  mask: [
-    page.locator('.timestamp'),      // Dynamic dates
-    page.locator('.user-avatar'),     // User-specific content
-    page.locator('iframe'),           // Third-party embeds
-  ],
-  stylePath: './hide-dynamic.css',   // Additional hiding rules
-});
-```
 
 ### Environment Consistency
 
@@ -412,22 +211,3 @@ Screenshots differ across OS/browser/font rendering. Best practices:
 2. Feed all three to Claude Vision with the "1枚目 / 2枚目 / 3枚目" prompt template from the previous section.
 3. Ask the model to label each regression with the same CRITICAL / MODERATE / MINOR severity used in this skill.
 4. Apply targeted CSS fixes, then re-run `toHaveScreenshot` to re-baseline.
-
-This pattern — automated detection plus AI-grounded explanation — is the same hybrid loop adopted by managed VRT services (Argos, Percy, Chromatic) in 2026, and it consistently beats either layer alone for mockup-to-code reproduction.
-
----
-
-## Verification Best Practices Summary
-
-1. **Segment comparison**: Compare section-by-section, not just full page — easier to isolate issues
-2. **Consistent environment**: Same browser, viewport, scale factor for all captures
-3. **Font load waiting**: `await page.evaluate(() => document.fonts.ready)` before screenshot
-4. **Anti-aliasing tolerance**: Set `threshold: 0.1-0.2` to avoid false positives from rendering differences
-5. **Diff image feedback loop**: Pass the pixelmatch diff image back to the AI for targeted fixes — this is the single most effective technique for iterative refinement
-
-
----
-
-## VERIFY Essentials (SKILL.md excerpt)
-
-- VERIFY phase essentials: use `animations: 'disabled'` in `toHaveScreenshot()`; `mask: [locator]` for dynamic content, `stylePath` for unmaskable elements; `maxDiffPixelRatio: 0.01-0.02` + `threshold: 0.2`; prefer element-level screenshots for component checks; run visual regression exclusively in Chromium with OS-normalized Docker in CI (cross-browser snapshots never match due to font/sub-pixel/scrollbar differences). Full workflow: `reference/visual-verification.md`.

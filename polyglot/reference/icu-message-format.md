@@ -1,192 +1,37 @@
 # ICU Message Format & Translation Key Conventions
 
-Patterns for ICU MessageFormat syntax and translation file organization.
+Format choice, message-authoring rules, and key conventions. ICU `plural` / `select` / `selectordinal` syntax is model-known; per-locale plural branches → `pluralize-cldr-rules.md`.
 
-## 2026 Format Landscape: ICU MF1 Stays the Default
+## Format Choice
 
-| Format | Status (2026-05) | Recommended for |
-|--------|-------------------|------------------|
-| **ICU MessageFormat 1** | Stable, default | Every new project in 2026; covered by every TMS (Lokalise / Crowdin / Phrase / Locize / Tolgee) and every major library (i18next, FormatJS / react-intl, next-intl, vue-i18n, LinguiJS) |
-| **MessageFormat 2** | Stable spec since 2025; refinements in CLDR 47 (Oct 2025) and CLDR 48 | Greenfield projects with MF2-aware tooling, or libraries piloting MF2 (e.g., experimental i18next adapter) — **do not migrate** an MF1 codebase to MF2 yet, the TMS / SDK ecosystem has not caught up |
-| **CLDR 47** | Current shipping release; powers `Intl.PluralRules`, `Intl.NumberFormat`, `Intl.RelativeTimeFormat` in modern runtimes | Pull in via tzdata-style OS package + JDK / browser ICU refresh |
+| Format | Use it when |
+|--------|-------------|
+| **ICU MessageFormat 1** | Existing MF1 codebases, and any project whose strings pass through a TMS or library without confirmed MF2 support |
+| **MessageFormat 2** (stable since CLDR 47, March 2025) | New projects where the library, the extractor, and the TMS all round-trip MF2; confirm each one before choosing |
 
-Practical posture for 2026:
+- Do not migrate an MF1 codebase to MF2 unless every TMS boundary is confirmed.
+- Refresh CLDR / ICU on the same cadence as tzdata. CLDR 49 (October 2026) is the latest release located ([release note](https://cldr.unicode.org/downloads/cldr-49)); a long-lived container on an older ICU disagrees with newer browsers on plural categories and number formats. Check a Node runtime with `process.versions.cldr`.
 
-- **Default to ICU MessageFormat 1** for new code. Every TMS and every mainstream framework still consumes MF1; switching to MF2 today means manually patching the round-trip pipeline at every TMS boundary.
-- **Watch MessageFormat 2** as a 12-24 month migration target. Locize and a handful of next-intl experiments support it; broad TMS support (Crowdin / Lokalise / Phrase) is still pending — Crowdin's monthly 2026 release notes contained zero MF2 mentions through the first half of 2026.
-- **Refresh CLDR / ICU** on the same cadence as tzdata. CLDR 47 changes plural categories for several minority languages and rounding behaviour for several currencies; long-lived containers running on CLDR 45 or older will silently disagree with newer browsers on the same input.
+## Message Authoring Rules
 
----
+- Keep the whole sentence inside each plural/select branch; never concatenate translated fragments.
+- `select` always has an `other` branch; use it for unknown gender or type values.
+- Use `=0` only when zero has its own UX text.
+- Interpolation syntax follows the library: ICU uses `{name}`, i18next's native format uses `{{name}}`. Do not mix them in one file.
 
-## ICU Message Format
+## Translation Key Conventions
 
-### Basic Plural
-
-```json
-// en.json
-{
-  "items_count": "{count, plural, =0 {No items} one {# item} other {# items}}"
-}
-
-// ja.json
-{
-  "items_count": "{count, plural, other {#個のアイテム}}"
-}
-```
-
-```typescript
-t('items_count', { count: 0 });  // → "No items"
-t('items_count', { count: 1 });  // → "1 item"
-t('items_count', { count: 5 });  // → "5 items"
-```
-
-### Select (Gender/Type)
-
-```json
-{
-  "greeting": "{gender, select, male {He} female {She} other {They}} liked your post.",
-  "notification_type": "{type, select, comment {commented on} like {liked} share {shared} other {interacted with}} your post"
-}
-```
-
-```typescript
-t('greeting', { gender: 'female' });           // → "She liked your post."
-t('notification_type', { type: 'comment' });    // → "commented on your post"
-```
-
-### SelectOrdinal
-
-```json
-{
-  "ranking": "You came in {place, selectordinal, one {#st} two {#nd} few {#rd} other {#th}} place!"
-}
-```
-
-```typescript
-t('ranking', { place: 1 });  // → "You came in 1st place!"
-t('ranking', { place: 3 });  // → "You came in 3rd place!"
-```
-
-### Nested Messages
-
-```json
-{
-  "notification": "{count, plural, =0 {No new notifications} one {{name} sent you a message} other {{name} and # others sent you messages}}"
-}
-```
-
-### Date and Number in Messages
-
-```json
-{
-  "last_login": "Last login: {date, date, medium}",
-  "account_balance": "Your balance is {amount, number, currency}"
-}
-```
-
-### Complex Example
-
-```json
-{
-  "order_summary": "{itemCount, plural, =0 {Your cart is empty.} one {You have # item ({price, number, currency}) ready for checkout.} other {You have # items (total: {price, number, currency}) ready for checkout.}}"
-}
-```
-
----
-
-## Translation Key Naming Conventions
-
-### Flat vs Nested Structure
-
-```json
-// BAD: Flat (hard to maintain)
-{
-  "homeHeroTitle": "Welcome",
-  "homeHeroDescription": "Description",
-  "authLoginTitle": "Login"
-}
-
-// GOOD: Nested (organized by feature/page)
-{
-  "home": {
-    "hero": {
-      "title": "Welcome",
-      "description": "Description"
-    }
-  },
-  "auth": {
-    "login": {
-      "title": "Login",
-      "button": "Sign In"
-    }
-  }
-}
-```
+Use nested keys organized by feature or page, never flat camelCase (`home.hero.title`, not `homeHeroTitle`).
 
 ### Namespace Design
 
 ```
-locales/
-├── en/
-│   ├── common.json      # Shared across app (buttons, labels)
-│   ├── auth.json         # Login, signup, password reset
-│   ├── dashboard.json    # Dashboard-specific
-│   ├── settings.json     # Settings page
-│   ├── errors.json       # Error messages
-│   └── validation.json   # Form validation messages
-├── ja/
-│   ├── common.json
-│   ├── auth.json
-│   └── ...
-```
-
-### Common Namespace Examples
-
-**common.json** — Shared UI elements:
-```json
-{
-  "actions": {
-    "save": "Save",
-    "cancel": "Cancel",
-    "delete": "Delete",
-    "edit": "Edit",
-    "submit": "Submit",
-    "back": "Back",
-    "next": "Next",
-    "close": "Close"
-  },
-  "status": {
-    "loading": "Loading...",
-    "saving": "Saving...",
-    "success": "Success!",
-    "error": "An error occurred"
-  },
-  "pagination": {
-    "previous": "Previous",
-    "next": "Next",
-    "page": "Page {{current}} of {{total}}"
-  }
-}
-```
-
-**errors.json** — Error messages with context:
-```json
-{
-  "network": {
-    "offline": "You appear to be offline. Please check your connection.",
-    "timeout": "Request timed out. Please try again.",
-    "server": "Server error. Please try again later."
-  },
-  "auth": {
-    "invalid_credentials": "Invalid email or password.",
-    "session_expired": "Your session has expired. Please log in again."
-  },
-  "validation": {
-    "required": "This field is required.",
-    "email_invalid": "Please enter a valid email address.",
-    "password_weak": "Password must be at least 8 characters."
-  }
-}
+locales/<locale>/
+├── common.json      # Shared buttons, labels, status, pagination
+├── auth.json        # Login, signup, password reset
+├── <feature>.json   # One file per feature
+├── errors.json      # Error messages
+└── validation.json  # Form validation messages
 ```
 
 ### Key Naming Patterns
@@ -199,19 +44,6 @@ locales/
 | `feature.label.field` | `profile.label.email` | Form labels |
 | `feature.placeholder.field` | `search.placeholder.query` | Input placeholders |
 | `feature.title.page` | `settings.title.page` | Page titles |
-
-### Context-Aware Keys
-
-```json
-{
-  "user_profile": {
-    "page_title": "User Profile",
-    "form": {
-      "submit": "Update Profile"
-    }
-  }
-}
-```
 
 ### Translator Comments
 
@@ -228,101 +60,13 @@ locales/
 }
 ```
 
-## TypeScript Type-Safe Translation Keys
+## Type-Safe Keys
 
-### next-intl v4 (Recommended for Next.js)
+Derive key types from the source-locale JSON so an unknown key fails the type check:
 
-```typescript
-// global.d.ts
-import en from './messages/en.json';
+- next-intl: `declare module 'next-intl' { interface AppConfig { Messages: typeof en; Locale: ... } }`
+- i18next: `declare module 'i18next' { interface CustomTypeOptions { defaultNS: 'common'; resources: { common: typeof common } } }`
 
-declare module 'next-intl' {
-  interface AppConfig {
-    Messages: typeof en;
-    Locale: 'en' | 'ja' | 'zh' | 'ko';
-  }
-}
+## AI Translation Workflow
 
-// Usage — type errors on invalid keys
-const t = useTranslations('HomePage');
-t('title');          // OK
-t('nonExistent');    // TS Error
-```
-
-### i18next TypeScript Extension
-
-```typescript
-// i18next.d.ts
-import 'i18next';
-import type common from '../locales/en/common.json';
-import type auth from '../locales/en/auth.json';
-
-declare module 'i18next' {
-  interface CustomTypeOptions {
-    defaultNS: 'common';
-    resources: {
-      common: typeof common;
-      auth: typeof auth;
-    };
-  }
-}
-```
-
-### Dot-Notation Key Type Utility
-
-```typescript
-type DotKeys<T, Prefix extends string = ''> = T extends object
-  ? {
-      [K in keyof T]: K extends string
-        ? T[K] extends object
-          ? DotKeys<T[K], `${Prefix}${K}.`>
-          : `${Prefix}${K}`
-        : never;
-    }[keyof T]
-  : never;
-
-import type en from '../locales/en.json';
-type TranslationKey = DotKeys<typeof en>;
-// → "home.hero.title" | "home.hero.description" | "auth.login.title" | ...
-```
-
-## AI Translation Workflow Integration
-
-### GitHub Actions Auto-Translation
-
-```yaml
-# .github/workflows/i18n-translate.yml
-name: Auto Translate i18n
-on:
-  push:
-    branches: [main]
-    paths:
-      - 'messages/en.json'
-
-jobs:
-  translate:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: i18n-actions/ai-i18n@v1
-        with:
-          provider: anthropic
-          source-locale: en
-          target-locales: ja,zh,ko
-          source-file: messages/en.json
-          format: json
-        env:
-          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-      - uses: peter-evans/create-pull-request@v6
-        with:
-          title: 'i18n: auto-translate updated strings'
-          body: 'LLM auto-translation. Merge after human review.'
-          branch: i18n/auto-translate
-```
-
-### Best Practices
-
-- LLM translation is effective for UI copy (buttons, error messages) at minimal cost
-- Include translation context in prompts (`_comment` field helps)
-- Recommended workflow: machine translate → human review → update translation memory
-- Use lingo.dev CLI for CI/CD integration: `lingo push` / `lingo pull`
+Machine translate → human review → update translation memory. Open the generated strings as a pull request, never commit them to the default branch directly, and pass the `_comment` fields and glossary to the model as context. TMS integration and QA gates → `translate-tms-workflow.md`.

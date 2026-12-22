@@ -21,32 +21,9 @@ Use for heisenbugs, race conditions, or failures that disappear under observatio
 | Replay.io | browser, JS/TS | `~3%` | deterministic browser replay |
 | Pernosco | rr-based Linux analysis | cloud | collaborative analysis |
 
-### `rr` Flow
-
-```bash
-rr record ./program
-rr replay
-(rr) reverse-continue
-(rr) reverse-step
-(rr) watch -l var
-```
-
-### Replay.io Flow
-
-1. record the failing run
-2. upload the session
-3. inspect with DevTools without local reproduction
-
 ## Flaky-Test Strategy
 
-Common causes:
-
-- shared test state
-- fixed `sleep`
-- random data
-- current-time dependency
-- unmanaged external dependencies
-- race conditions
+Cause classification: `reference/flake-investigation.md`.
 
 Management sequence:
 
@@ -71,26 +48,7 @@ Extended severity classes:
 
 ## `RICE` And `ICE`
 
-### `RICE`
-
-`RICE Score = (Reach × Impact × Confidence) / Effort`
-
-| Factor | Scale |
-|--------|-------|
-| Reach | absolute count |
-| Impact | `3`, `2`, `1`, `0.5`, `0.25` |
-| Confidence | `100%`, `80%`, `50%` |
-| Effort | estimated person-months |
-
-### `ICE`
-
-`ICE Score = Impact × Confidence × Ease`
-
-| Factor | Scale |
-|--------|-------|
-| Impact | `1-10` |
-| Confidence | `1-10` |
-| Ease | `1-10` |
+Use the standard formulas. Scales: RICE Impact `3 / 2 / 1 / 0.5 / 0.25`, Confidence `100% / 80% / 50%`, Effort in person-months; every ICE factor `1-10`.
 
 ### Selection Rule
 

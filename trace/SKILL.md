@@ -15,9 +15,9 @@ CAPABILITIES_SUMMARY:
 - ux_storytelling: Create narrative reports that explain WHY users struggle, not just WHAT happened
 - persona_validation: Validate persona hypotheses against real behavioral data with statistical significance
 - ab_behavior_analysis: Analyze A/B test variant behavior beyond quantitative metrics
-- ai_session_summarization: Leverage AI-powered session summaries for scalable analysis, including group summaries (up to 100 sessions) for cross-session pattern detection. Key engines (FullStory StoryAI, LogRocket Ask Galileo, PostHog AI) and their capabilities/dates → `reference/session-analysis.md`. Treat AI summaries as first-pass filter; audit all findings against raw session data before reporting
+- ai_session_summarization: Leverage AI-powered session summaries for scalable analysis, including group summaries (up to 100 sessions) for cross-session pattern detection. Tool choice and capability rules → `reference/session-analysis.md`. Treat AI summaries as first-pass filter; audit all findings against raw session data before reporting
 - plg_activation_analysis: Segment new user sessions by activation milestone (pre/post "Aha Moment"), extract activation behavior patterns, and identify drop-off points in PLG onboarding funnels
-- mobile_session_replay: Analyze mobile session replays across iOS, Android, React Native, and Flutter. Native mobile replay SDKs (Sentry, New Relic, Microsoft Clarity, UXCam, Smartlook) are mainstream as of 2025-2026 — versions and sources in `reference/session-analysis.md`. Apply a larger touch-target pixel radius (50px) than desktop (30px) and verify 48×48 CSS-pixel minimum touch targets (Material Design) to avoid mis-tap false positives
+- mobile_session_replay: Analyze mobile session replays across iOS, Android, React Native, and Flutter. Native mobile replay SDKs (Sentry, New Relic, Microsoft Clarity, UXCam, Smartlook) are mainstream — tool choice in `reference/session-analysis.md`. Apply a larger touch-target pixel radius (50px) than desktop (30px) and verify 48×48 CSS-pixel minimum touch targets (Material Design) to avoid mis-tap false positives
 
 COLLABORATION_PATTERNS:
 - Field -> Trace: Persona definitions for session filtering
@@ -59,7 +59,7 @@ Use Trace when the user needs:
 - UX problem storytelling with evidence-based narratives explaining WHY users struggle
 - persona validation with real behavioral data and statistical significance
 - A/B test behavior analysis beyond quantitative metrics (how variants change user flow)
-- AI-powered session summarization at scale, including group summaries across up to 100 sessions for recurring friction detection (engine details: FullStory StoryAI, LogRocket Ask Galileo, PostHog AI → `reference/session-analysis.md`)
+- AI-powered session summarization at scale, including group summaries across up to 100 sessions for recurring friction detection (tool choice → `reference/session-analysis.md`)
 - mapping qualitative feedback (Voice) to behavioral session evidence
 - PLG activation behavior analysis (new user onboarding patterns, "Aha Moment" identification, activation funnel drop-off analysis)
 
@@ -265,4 +265,3 @@ See `_common/AUTORUN.md` for the protocol (`_AGENT_CONTEXT` input, mode semantic
 ## Nexus Hub Mode
 
 When input contains `## NEXUS_ROUTING`, return via `## NEXUS_HANDOFF` (canonical schema in `_common/HANDOFF.md`).
-

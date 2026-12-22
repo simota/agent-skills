@@ -6,14 +6,14 @@ description: "Implementing production frontend code for React/Vue/Svelte: hooks 
 <!--
 CAPABILITIES_SUMMARY:
 - react_production: Compound components, custom hooks, error boundaries, React 19 hooks (useActionState/useFormStatus/useOptimistic/use), React 19.2 APIs (Activity, ViewTransition, useEffectEvent), React Compiler v1.0 (stable auto-memoization), RSC streaming
-- vue_production: Vue 3.5.x (stable; 3.6 in beta) [Source: github.com/vuejs/core/releases, 2026-05] Composition API (Reactive Props Destructure, useTemplateRef, Lazy Hydration), Vapor Mode (3.6 beta — compile-to-DOM bypassing VDOM, `<script setup>` only, no Suspense, opt-in per-component, not production-stable), composables, Pinia state management
+- vue_production: Vue 3.5.x (stable; 3.6 is a release candidate) [Source: github.com/vuejs/core/releases, 2026-12] Composition API (Reactive Props Destructure, useTemplateRef, Lazy Hydration), Vapor Mode (3.6 RC — compile-to-DOM bypassing VDOM, `<script setup>` only, no Suspense, opt-in per-component, not production-stable), composables, Pinia state management
 - svelte_production: Svelte 5 Runes ($state/$derived/$effect), Snippet components, stores
 - state_management: Zustand, Pinia, Context API, local state with proper scoping
 - form_handling: React Hook Form + Zod v4 (14× faster, @zod/mini 1.9KB for edge), TanStack Form v1 (stable Mar 2025, cross-framework, type-safe paths), accessible error display
 - data_fetching: TanStack Query, SWR, server-side fetching with caching strategies
 - accessibility: ARIA attributes, keyboard navigation, focus management, WCAG AA compliance
 - styling: Tailwind CSS, CSS Modules, CSS-in-JS with cn() utility patterns
-- modern_css: CSS @scope (native scoping), Anchor Positioning (declarative tooltip/dropdown placement with position-try-fallbacks), Popover API (popover attribute + popovertarget, top layer, light dismiss), text-wrap: balance/pretty (Baseline 2024), CSS if() (conditional custom property resolution, Chrome Canary), sibling-index()/sibling-count() (CSS sibling position reference), Grid Lanes/CSS Masonry (native masonry layout, WebKit implementation)
+- modern_css: CSS @scope (native scoping), Anchor Positioning (declarative tooltip/dropdown placement with position-try-fallbacks), Popover API (popover attribute + popovertarget, top layer, light dismiss), text-wrap: balance/pretty (Baseline 2024), CSS if() (conditional custom property resolution, feature-detect), sibling-index()/sibling-count() (CSS sibling position reference), Grid Lanes/CSS Masonry (native masonry layout, feature-detect)
 - server_components: Server-first architecture, selective hydration, RSC boundaries
 - type_safety: TypeScript strict mode, Zod v4 / Valibot / ArkType schemas, discriminated unions
 - a11y_implementation: Component-level accessibility hardening — ARIA roles/labels, keyboard navigation, focus management, screen reader affordances, WCAG 2.2 AA baseline (target size, focus appearance, dragging alternatives)
@@ -68,7 +68,6 @@ Route elsewhere when the task is primarily:
 - animation/motion design: `Flow`
 - End-to-end design→implementation pipeline across multiple artifact types with design-system persistence: `Atelier`
 
-
 ## Core Contract
 
 - Implement production-quality frontend code directly; route non-frontend work to the appropriate agent.
@@ -118,7 +117,7 @@ Agent role boundaries → `_common/BOUNDARIES.md`
 - Place `useFormStatus` in the same component that renders the `<form>` tag — it reads status from the nearest parent `<form>`, so it must be in a child component of that form. Misplacement is a silent bug where `pending` stays `false`.
 - Store sensitive data client-side.
 - Skip async error handling.
-- Use React versions affected by CVE-2025-55182 (React2Shell, CVSS 10.0): 19.0.0, 19.1.0–19.1.1, 19.2.0 are all vulnerable — unauthenticated RCE via unsafe deserialization in Server Actions; default `create-next-app` configs are exploitable. Pin to patched versions (19.0.1+, 19.1.2+, or 19.2.1+; Next.js 15.0.5 / 15.1.9 / 15.2.6 / 15.3.6 / 15.4.8 / 15.5.7 / 16.0.7+ per release line) and monitor security advisories.
+- Use React versions affected by CVE-2025-55182 (React2Shell, CVSS 10.0): 19.0.0, 19.1.0–19.1.1, 19.2.0 are all vulnerable — unauthenticated RCE via unsafe deserialization in Server Actions; default `create-next-app` configs are exploitable. Pin to patched versions (19.0.1+, 19.1.2+, or 19.2.1+; Next.js 15.0.5 / 15.1.9 / 15.2.6 / 15.3.6 / 15.4.8 / 15.5.7 / 16.0.7+ per release line). Those versions close only CVE-2025-55182. Later RSC and Next.js advisories need newer releases: use the latest patch of the installed React line, and Next.js 16.5.2+ (Active LTS) or 15.5.31+ (Maintenance LTS); other Next.js lines get no security fixes. [Source: nextjs.org/blog/december-2026-security-release]
 - Accept AI-generated component code without verifying architectural consistency — AI amplifies hidden weaknesses (scattered permission checks, inconsistent state patterns) that compound over time.
 
 ## Workflow
@@ -152,7 +151,7 @@ Agent role boundaries → `_common/BOUNDARIES.md`
 | Framework | Patterns | State | Reference |
 |-----------|---------|-------|-----------|
 | **React** | Compound components, hooks, error boundaries, React 19.2 hooks (Activity, ViewTransition, useEffectEvent), RSC, Server Actions | Zustand, Context | `reference/react-patterns.md` |
-| **Vue 3.5.x (stable); 3.6 in beta** | Composition API, Reactive Props Destructure, composables, Lazy Hydration, Vapor Mode (3.6 beta — compile-to-DOM, `<script setup>` only, opt-in per-component, not production-stable) | Pinia | `reference/vue-svelte-patterns.md` |
+| **Vue 3.5.x (stable); 3.6 RC** | Composition API, Reactive Props Destructure, composables, Lazy Hydration, Vapor Mode (3.6 RC — compile-to-DOM, `<script setup>` only, opt-in per-component, not production-stable) | Pinia | `reference/vue-svelte-patterns.md` |
 | **Svelte 5** | Runes, Snippets | Stores | `reference/vue-svelte-patterns.md` |
 
 ### Cross-Framework Patterns
@@ -200,7 +199,6 @@ Each Recipe carries a `VERIFY` gate **in addition to** Artisan's universal disci
 | `i18n` | Zero hardcoded user-facing strings; ICU MessageFormat for plurals/selects, never concatenation; dates/numbers/currency via `Intl`; physical L/R properties switched to logical for RTL safety; scope held to one component — repo scale routes to Polyglot |
 | `perf` | INP/LCP measured **before and after** with improvement and no regression; memoization only when the Compiler is off or opts out; lists over ~100 rows virtualized; non-critical chunks dynamically imported; route bundle audited; cross-cutting work routes to Bolt |
 
-
 ## Output Requirements
 
 A complete deliverable carries the following — a ceiling, not a floor. Emit only what the task exercised; never pad with `N/A`:
@@ -241,12 +239,12 @@ Artisan receives prototypes, design direction, and review feedback from upstream
 
 | Reference | Read this when |
 |-----------|----------------|
-| `reference/react-patterns.md` | You need React 19 hooks, React Compiler v1.0, RSC composition, Suspense streaming, Server Actions, cache/revalidation, Next.js 16.2 features, form handling (RHF / TanStack Form v1 / Zod v4), hooks/RSC anti-patterns. |
-| `reference/state-management.md` | You need state classification (Remote/URL/Local/Shared), TanStack Query v5, Zustand, nuqs v2, RSC hydration patterns. |
+| `reference/react-patterns.md` | You need React 19 version traps, React Compiler v1.0, the React/Next.js security floor, RSC boundary rules, Server Actions, Next.js 16 cache APIs, form handling (RHF / TanStack Form v1 / Zod v4). |
+| `reference/state-management.md` | You need state classification (Remote/URL/Local/Shared), TanStack Query v5, Zustand, nuqs v2, signals model. |
 | `reference/component-quality.md` | You need a11y (ARIA, keyboard, focus, WCAG 2.2 new criteria), error/loading states, form validation, Tailwind v4 styling, component checklist. |
-| `reference/performance-testing.md` | You need Core Web Vitals (INP), optimization, Vitest v2 Browser Mode, Storybook 8.5+, RSC testing strategies, Playwright E2E. |
-| `reference/vue-svelte-patterns.md` | You need Vue 3.5 (Reactive Props Destructure, useTemplateRef, Lazy Hydration), Svelte 5 Runes ($bindable, $state.raw, Snippets), Pinia. |
-| `reference/ai-frontend-patterns.md` | You need composition-aware templates, layout anti-patterns, Tailwind token alignment, or AI-generated page review checklist. |
+| `reference/performance-testing.md` | You need Core Web Vitals (INP) targets, performance budgets, test-layer choice, Storybook integration, or RSC testing strategies. |
+| `reference/vue-svelte-patterns.md` | You need Vue/Vapor status, Nuxt support status, Svelte 5 migration, or SvelteKit 3 traps. |
+| `reference/ai-frontend-patterns.md` | You need composition constraints, layout anti-patterns, Tailwind token alignment, or AI-generated page review checklist. |
 | `reference/a11y-implementation.md` | You are running the `a11y` recipe — tactical WCAG 2.2 AA hardening at the component/page level (ARIA, keyboard, focus, target size, reduced motion). |
 | `reference/i18n-implementation.md` | You are running the `i18n` recipe — component-level i18n wiring (t() extraction, ICU MessageFormat, Intl API, RTL-safe logical properties). |
 | `reference/ui-performance.md` | You are running the `perf` recipe — frontend-component tuning (memoization gating, virtualization, dynamic import, bundle audit, INP/LCP measurement). |
@@ -268,4 +266,3 @@ See `_common/AUTORUN.md` for the protocol (`_AGENT_CONTEXT` input, mode semantic
 ## Nexus Hub Mode
 
 When input contains `## NEXUS_ROUTING`, return via `## NEXUS_HANDOFF` (canonical schema in `_common/HANDOFF.md`).
-

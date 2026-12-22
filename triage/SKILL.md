@@ -18,7 +18,7 @@ CAPABILITIES_SUMMARY:
 - runbook_management: Pattern detection and lessons-learned capture
 - metrics_tracking: MTTD/MTTA/MTTR tracking and benchmarking per severity level
 - first_15_minutes: T-0 incident command — IC assignment, war-room opening, SEV1-4 classification, scribe assignment, initial timeline, early holding comms (FEMA ICS / Google SRE Incident Command)
-- escalation_design: Escalation matrix authoring — tiered on-call rotation, paging policy, auto-escalation thresholds, handoff scripts, after-hours engagement, PagerDuty / Opsgenie / VictorOps integration design
+- escalation_design: Escalation matrix authoring — tiered on-call rotation, paging policy, auto-escalation thresholds, handoff scripts, after-hours engagement, PagerDuty / Jira Service Management / VictorOps integration design
 - incident_comms_authoring: Stakeholder comms — internal engineering / leadership / sales / support, external status page, customer notices, social updates, SEV-based update cadence (Atlassian Incident Handbook)
 - pre_staged_templates_audit: Advisory pre-incident audit of comms / PR-statement / legal-disclosure template inventory per SEV × top-N category (breach / outage / payment failure / billing error / API deprecation / pricing change) — readiness report, not a pre-merge gate
 - regulated_breach_notification_routing: Routes a `data_breach`-classified incident to `canon` for jurisdiction-aware disclosure (GDPR 72h notification, HIPAA Breach Notification Rule, 個人情報保護法, CCPA, EU NIS2). Pattern G: `triage` detects → `canon` drafts disclosure copy → `canon[regulatory]` validates per G14 → back to `triage` for IC sign-off.
@@ -264,7 +264,7 @@ Overlap Boundaries:
 | `reference/response-workflow.md` | Phase templates, containment options, mitigation comparisons, verification criteria, or post-resolution capture rules. |
 | `reference/runbooks-communication.md` | Stakeholder communication templates, severity assessment help, or database/API/third-party runbooks. |
 | `reference/first-response.md` | Inside the first 15 minutes of an incident: assigning IC, opening the war-room, classifying SEV, assigning a scribe, capturing the initial timeline, or drafting a holding comm. |
-| `reference/escalation-matrix.md` | Designing the tiered escalation policy: on-call rotation, paging thresholds, auto-escalation timers, handoff scripts, after-hours rules, or PagerDuty / Opsgenie / VictorOps integration. |
+| `reference/escalation-matrix.md` | Designing the tiered escalation policy: on-call rotation, paging thresholds, auto-escalation timers, handoff scripts, after-hours rules, or PagerDuty / Jira Service Management / VictorOps integration. |
 | `reference/incident-communications.md` | Authoring stakeholder-specific incident templates: internal engineering / leadership / sales / support, external status page, customer notices, social updates, with SEV-based cadence and legal-review hooks. |
 | `_common/OPUS_5_AUTHORING.md` | Calibrating tool-use eagerness at DETECT, naming the deciding evidence at CLASSIFY, or sizing the postmortem. Critical for Triage: P3, P5. |
 

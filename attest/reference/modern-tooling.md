@@ -41,12 +41,12 @@ Source: pactflow.io/ai/
 
 ## Reqnroll over SpecFlow — .NET BDD
 
-SpecFlow has been stagnant since 2022; Reqnroll is the active fork.
+SpecFlow reached end of life on 2024-12-31; Reqnroll is the active fork.
 
 - Same Gherkin syntax, .NET 10 and Cucumber Messages v30 compatible.
 - Verification reports targeting .NET stacks must call out the migration explicitly rather than continuing to cite SpecFlow.
 
-Source: reqnroll.net; reqnroll.net/news/2024/02/from-specflow-to-reqnroll-why-and-how/
+Source: reqnroll.net; reqnroll.net/news/2025/01/specflow-end-of-life-has-been-announced/; reqnroll.net/news/2024/02/from-specflow-to-reqnroll-why-and-how/
 
 ---
 

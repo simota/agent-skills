@@ -13,18 +13,18 @@ Purpose: load this during `VERIFY` to apply format checks, content checks, the `
 
 ## Relationship to Gauge
 
-Sigil's `12`-point rubric and Gauge's `16`-item normalization checklist serve **different decision surfaces** and are not interchangeable:
+Sigil's `12`-point rubric and Gauge's `21`-item normalization checklist serve **different decision surfaces** and are not interchangeable:
 
-| Aspect | Sigil 12-point rubric | Gauge 16-item checklist |
+| Aspect | Sigil 12-point rubric | Gauge 21-item checklist |
 |--------|----------------------|--------------------------|
 | Purpose | Real-time install gate during CRAFT/VERIFY | Ecosystem-wide format compliance audit |
-| Granularity | 4 axes × 0-3 (Format/Relevance/Completeness/Actionability) | 16 binary items (F1/L1/H1-3/S1-9/A1-2/R1) |
+| Granularity | 4 axes × 0-3 (Format/Relevance/Completeness/Actionability) | 21 items (19 structural + 2 content) |
 | Pass threshold | `9+/12` install, `6-8` recraft, `0-5` abort | Health score percentage with PASS/PARTIAL/FAIL per item |
 | Scope | Project-local generated skill | Any SKILL.md including ecosystem agents |
 | Frequency | Every install, every refresh | On audit request, after structural change, scheduled |
 | Source of truth | This file | `gauge/reference/normalization-checklist.md` |
 
-**Routing rule**: when a generated skill has `ecosystem impact` (PROJECT_AFFINITY: universal or multi-project scope, or it is being promoted into `~/.claude/skills/`), forward the artifact to Gauge for full 16-item validation **after** Sigil's own 9+/12 install gate passes. Gauge is a stricter, format-focused superset; passing Sigil does not imply passing Gauge.
+**Routing rule**: when a generated skill has `ecosystem impact` (PROJECT_AFFINITY: universal or multi-project scope, or it is being promoted into `~/.claude/skills/`), forward the artifact to Gauge for full 21-item validation **after** Sigil's own 9+/12 install gate passes. Gauge is a stricter, format-focused superset; passing Sigil does not imply passing Gauge.
 
 Treat Gauge's checklist as a **read-only input signal** during DISCOVER and CRAFT — use it to inform template choices, but do not let it replace this rubric's quantitative scoring during VERIFY.
 
@@ -178,7 +178,6 @@ Full minimum:
 - Sync: IN_SYNC | DRIFT_REPAIRED | PARTIAL_FAIL
 ```
 
-
 ---
 
 # Error Handling (full recovery table)
@@ -204,4 +203,3 @@ Recovery paths for failure modes encountered during the canonical pipeline. Sigi
 | Insufficient data for weight adjustment | `ATTUNE` | Fewer than `3` batches contributing to a weight | Skip the adjustment for this batch; record observation only; surface `Action: No weight change` in the ATTUNE entry. |
 
 **Escalation rule**: when two consecutive failures occur on the same skill (e.g., score 6-8 → re-craft → score 6-8 again), stop retrying and escalate to `Judge` for independent review. Do not enter unbounded recraft loops.
-

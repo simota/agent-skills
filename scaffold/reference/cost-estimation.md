@@ -2,14 +2,6 @@
 
 Purpose: Use this file when you need a cost estimate, warning thresholds, tagging rules, or budget patterns for Terraform-managed infrastructure.
 
-Contents:
-1. Estimation workflow
-2. Infracost quick start
-3. High-cost signals
-4. Environment multipliers and formulas
-5. Report template
-6. Budgets, tagging, commitments, optimization
-
 ## Estimation Workflow
 
 1. Read Terraform files and identify billable resource blocks.
@@ -23,29 +15,9 @@ Contents:
    - category subtotal
    - warning list
 
-## Infracost Quick Start
+## Infracost
 
-```bash
-brew install infracost
-infracost auth login
-infracost breakdown --path /path/to/terraform
-infracost diff --path /path/to/terraform --compare-to infracost-base.json
-```
-
-Monorepo example:
-
-```yaml
-version: 0.1
-projects:
-  - path: environments/dev
-    name: dev
-  - path: environments/staging
-    name: staging
-  - path: environments/prod
-    name: prod
-```
-
-Note: the free tier referenced in the existing skill is `1,000` runs/month.
+Use `infracost breakdown --path <dir>` for a total and `infracost diff --path <dir> --compare-to <baseline.json>` for a change. In a monorepo, declare each environment as a project in the config file. The free plan covers `1,000` runs/month, and a PR diff uses two runs.
 
 ## High-Cost Signals
 

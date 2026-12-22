@@ -21,55 +21,13 @@
 
 | Rule | Detail |
 |------|--------|
-| Digital goods via Apple IAP only | External payment links are forbidden (Reader App exception applies) |
+| Digital goods via Apple IAP | On the United States storefront, buttons and links to other purchase methods are allowed without an entitlement. On other storefronts they need the StoreKit External Purchase Link Entitlement where Apple offers it, and are otherwise forbidden ([3.1.1(a)](https://developer.apple.com/app-store/review/guidelines/)) |
 | Restore purchases | Place a Restore button on the Settings screen or similar |
 | Subscription terms | Disclose duration, price, and auto-renewal before purchase |
 | Free trial | Disclose post-trial billing in advance |
 | Price display | Show in local currency (obtained from ProductResponse) |
 
-### StoreKit 2 Implementation Pattern
-
-```swift
-import StoreKit
-
-@Observable
-class SubscriptionManager {
-    private(set) var products: [Product] = []
-    private(set) var purchasedSubscriptions: [Product] = []
-
-    func loadProducts() async {
-        do {
-            products = try await Product.products(for: ["com.app.monthly", "com.app.yearly"])
-        } catch {
-            // Handle error
-        }
-    }
-
-    func purchase(_ product: Product) async throws -> Transaction? {
-        let result = try await product.purchase()
-        switch result {
-        case .success(let verification):
-            let transaction = try checkVerified(verification)
-            await transaction.finish()
-            await updatePurchasedSubscriptions()
-            return transaction
-        case .userCancelled, .pending:
-            return nil
-        @unknown default:
-            return nil
-        }
-    }
-
-    func checkVerified<T>(_ result: VerificationResult<T>) throws -> T {
-        switch result {
-        case .unverified:
-            throw StoreError.failedVerification
-        case .verified(let safe):
-            return safe
-        }
-    }
-}
-```
+Use StoreKit 2 with server-side receipt validation; an unverified transaction never unlocks content.
 
 ### Common Rejection Reasons
 
@@ -105,45 +63,7 @@ class SubscriptionManager {
 | Grace period | Configure a grace period on payment failure (recommended) |
 | Account hold | Handle the account-hold state |
 
-### Billing Implementation Pattern (Kotlin)
-
-```kotlin
-class BillingManager(private val activity: Activity) {
-    private val billingClient = BillingClient.newBuilder(activity)
-        .setListener(purchasesUpdatedListener)
-        .enablePendingPurchases()
-        .build()
-
-    fun startConnection() {
-        billingClient.startConnection(object : BillingClientStateListener {
-            override fun onBillingSetupFinished(billingResult: BillingResult) {
-                if (billingResult.responseCode == BillingClient.BillingResponseCode.OK) {
-                    queryProducts()
-                }
-            }
-            override fun onBillingServiceDisconnected() {
-                // Retry connection
-            }
-        })
-    }
-
-    private fun queryProducts() {
-        val productList = listOf(
-            QueryProductDetailsParams.Product.newBuilder()
-                .setProductId("monthly_subscription")
-                .setProductType(BillingClient.ProductType.SUBS)
-                .build()
-        )
-        val params = QueryProductDetailsParams.newBuilder()
-            .setProductList(productList)
-            .build()
-
-        billingClient.queryProductDetailsAsync(params) { billingResult, productDetailsList ->
-            // Handle product details
-        }
-    }
-}
-```
+Play Billing Library **8 or later** is required for new apps and updates since 2026-08-31 (the extension ended 2026-11-01); version 8 stops being accepted on 2027-08-31 ([Google](https://developer.android.com/google/play/billing/deprecation-faq)). Version 8 removed the no-argument `enablePendingPurchases()`; pass `PendingPurchasesParams`.
 
 ---
 

@@ -44,19 +44,9 @@ Avoid:
 
 ## Shape Up
 
-Key concepts:
-
-| Concept | Meaning |
-| --- | --- |
-| `6-week cycle` | fixed delivery window for meaningful work |
-| `Shaping` | define the pitch at a high level before commitment |
-| `Betting Table` | leadership decides whether to invest |
-| `Cooldown` | bug fixes, exploration, and next-cycle preparation |
-
-How Spark uses it:
-- treat the proposal as the pitch
-- define appetite before expanding scope
-- combine appetite with `RICE Score` to avoid overcommitment
+- Treat the proposal as the pitch.
+- Define appetite before expanding scope.
+- Combine appetite with `RICE Score` to avoid overcommitment.
 
 ## Outcome-Driven Innovation (ODI)
 

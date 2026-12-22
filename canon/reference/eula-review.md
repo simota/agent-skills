@@ -37,18 +37,6 @@ REPORT    →  per-clause findings with risk level, statute/case citation, propo
 SUGGEST   →  proposed redlines, missing-clause inserts, jurisdiction-specific overrides
 ```
 
-## License Type Matrix
-
-| Type | Grant pattern | Revenue model | Termination effect | Common pitfalls |
-|------|--------------|---------------|--------------------|-----------------| 
-| Perpetual | One-time fee, perpetual license, time-bound maintenance | Upfront | License survives; updates stop | No version-lock clause; "perpetual" is undefined |
-| Subscription (on-prem) | Time-limited license, auto-renew | Recurring | License terminates; software must stop running | License-key kill-switch unstated |
-| SaaS | Right to access service, no software delivery | Recurring | Access ends; data export window | No exit-data clause; lock-in by default |
-| Embedded SDK | License to integrate into licensee product, royalty or per-seat | Mixed | Sublicense to end users — depth must be defined | Sublicense scope unclear |
-| OSS (permissive) | MIT / Apache 2.0 / BSD — broad grant, attribution required | Free | None | Patent grant absence (BSD/MIT); attribution gaps |
-| OSS (copyleft) | GPL / AGPL / LGPL / MPL — derivative-work disclosure | Free | Auto-termination on breach | AGPL network-use trigger ignored in SaaS |
-| Dual license | Commercial + OSS — pick one | Mixed | Per chosen license | Internal use of OSS edition triggers commercial license without notice |
-
 ## Clause Checklist
 
 > **Canonical ToS-overlap clauses** (T-12 governing law, T-13 dispute resolution, T-15 severability, T-08 limitation of liability, T-06 IP ownership) live in `legal-document-checklists.md`. This table covers **EULA-specific software-license clauses only**. Treat the canonical T-08/T-12/T-13 rows as primary for generic liability and venue.
@@ -88,10 +76,8 @@ SUGGEST   →  proposed redlines, missing-clause inserts, jurisdiction-specific 
 
 - **One EULA for all jurisdictions** — US-template "AS IS, NO WARRANTIES" survives in California but is partially void in Germany and Japan. Either localize or include jurisdiction-specific overrides.
 - **Liability cap below fees paid** — caps at "$100" or "fees in last month" while taking $1M ARR is the textbook unconscionability case. Cap at 12 months' fees with carve-outs is the market standard.
-- **No IP indemnity carve-back for combinations / modifications** — forces licensor to defend claims arising from licensee's mods. Add carve-back for combinations with non-licensor products and licensee modifications.
 - **Reverse-engineering ban without interoperability carve-out in EU** — Software Directive 2009/24 Art. 6 grants a non-waivable right to decompile for interoperability. Absolute bans are void in EU, exposing the entire restriction clause.
 - **AI-training silence on user content / outputs** — 2024+ users assume their inputs train your model and your outputs train competitors'. State clearly whether (a) licensee inputs train licensor models, (b) licensor outputs may be used to train licensee models, (c) outputs are licensee-owned or licensor-owned.
-- **OSS attribution buried or stale** — copyleft auto-terminates on breach; missing attribution for a single MIT component can trigger termination of the entire grant. Ship a current NOTICES file and verify it on every release.
 - **AGPL component in SaaS without disclosure** — using AGPL code to power your service triggers the network-use copyleft. Either license commercially, replace, or open-source the corresponding source.
 - **"Perpetual" with no version qualifier** — does perpetual mean v1.0 forever, or every future version? Without a version-lock or maintenance-tied clause, licensors face indefinite update obligations and licensees face surprise sunsets.
 - **Audit rights with no notice or scope cap** — surprise audits + access to all financial records reads as oppressive and gets struck. Use 30-day notice, business-hours, scope-limited to license usage, NDA-bound auditor.

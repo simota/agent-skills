@@ -94,7 +94,7 @@ Verify the exact set for any target locale against CLDR (<https://cldr.unicode.o
 
 Ordinal category sets differ from cardinal — English ordinal has 4 categories (`one`/`two`/`few`/`other`), Japanese has 1.
 
-### MF2 (MessageFormat 2.0, CLDR 46.1, finalized March 2025)
+### MF2 (MessageFormat 2.0, CLDR 47, stable since March 2025)
 
 ```mf2
 .input {$count :number}
@@ -176,6 +176,6 @@ describe.each([
 **To TMS (via `translate` subcommand):**
 - ICU plural strings flagged as "do not flatten" for MT — require human translator coverage of all CLDR categories for the target locale.
 
-**Escape hatches / follow-ups:**
-- `#TODO(agent): add CLDR category coverage gate` when a locale ships without full category support.
-- `#TODO(agent): migrate plural string to MF2` when MF1 nesting becomes unreadable.
+**Report as follow-ups:**
+- A CLDR category coverage gate when a locale ships without full category support.
+- Splitting the message or moving it to MF2 when MF1 nesting becomes unreadable.

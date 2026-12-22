@@ -6,7 +6,6 @@
 ---
 
 ## Contents
-- Cynefin Framework Overview
 - Domain Classification Criteria
 - Framework Selection Matrix
 - Classification Procedure
@@ -14,110 +13,17 @@
 
 ---
 
-## Cynefin Framework Overview
-
-The Cynefin framework (Dave Snowden, 1999) classifies problems into domains based on the relationship between cause and effect.
-
-```
-┌──────────────────┬──────────────────┐
-│    Complex        │   Complicated     │
-│  因果は事後判明     │   因果は分析で判明   │
-│  Probe→Sense→    │   Sense→Analyze→  │
-│  Respond          │   Respond         │
-├──────────────────┼──────────────────┤
-│    Chaotic        │   Clear           │
-│  因果関係なし       │   因果関係明確      │
-│  Act→Sense→      │   Sense→          │
-│  Respond          │   Categorize→     │
-│                   │   Respond         │
-└──────────────────┴──────────────────┘
-          ┌──────────┐
-          │ Confused  │
-          │ (未分類)   │
-          └──────────┘
-```
-
----
-
 ## Domain Classification Criteria
 
-### Clear (明確)
+Cynefin definitions are model-known. Use these signals in the user's input:
 
-**Characteristics:**
-- Cause and effect are obvious to everyone.
-- Best practices exist and are well-documented.
-- The problem has been solved many times before.
-- Constraints are known and stable.
-
-**Signals in user input:**
-- "We know the solution but need a better version"
-- "Standard approach isn't working well enough"
-- "How do we optimize X?"
-
-**Response pattern:** Sense → Categorize → Respond
-
----
-
-### Complicated (煩雑)
-
-**Characteristics:**
-- Cause and effect discoverable through analysis.
-- Expert knowledge required to understand relationships.
-- Multiple valid approaches exist.
-- Good practices (not best practices) apply.
-
-**Signals in user input:**
-- "We have options but can't decide which is best"
-- "The experts disagree on the approach"
-- "We need to analyze before deciding"
-
-**Response pattern:** Sense → Analyze → Respond
-
----
-
-### Complex (複雑)
-
-**Characteristics:**
-- Cause and effect only understood in retrospect.
-- Emergent behavior — outcomes are unpredictable.
-- Multiple interacting agents/systems.
-- The problem changes as you try to solve it.
-
-**Signals in user input:**
-- "We keep solving the wrong problem"
-- "Every fix creates new problems"
-- "We don't know what we don't know"
-- "Stakeholders can't agree on what the problem even is"
-
-**Response pattern:** Probe → Sense → Respond
-
----
-
-### Chaotic (混沌)
-
-**Characteristics:**
-- No perceivable cause and effect relationship.
-- High turbulence, novel situation.
-- Need to act first to create stability.
-- No time for analysis.
-
-**Signals in user input:**
-- "Everything is falling apart"
-- "Nothing we try works"
-- "This is completely unprecedented"
-- "We need to do something, anything"
-
-**Response pattern:** Act → Sense → Respond
-
----
-
-### Confused (未分類)
-
-**Characteristics:**
-- Cannot determine which domain the problem belongs to.
-- Insufficient information to classify.
-
-**Action:** Gather more information. Break the problem into smaller pieces that can be classified independently.
+| Domain | Signals | Response pattern |
+|---|---|---|
+| **Clear** (明確) | "Standard approach isn't working well enough" · "How do we optimize X?" | Sense → Categorize → Respond |
+| **Complicated** (煩雑) | "We have options but can't decide" · "The experts disagree on the approach" | Sense → Analyze → Respond |
+| **Complex** (複雑) | "We keep solving the wrong problem" · "Every fix creates new problems" · "Stakeholders can't agree on what the problem even is" | Probe → Sense → Respond |
+| **Chaotic** (混沌) | "Everything is falling apart" · "This is completely unprecedented" | Act → Sense → Respond |
+| **Confused / Disorder** (未分類) | Insufficient information to classify | Gather information, split into pieces that can be classified independently |
 
 ---
 

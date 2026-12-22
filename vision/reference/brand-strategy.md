@@ -241,10 +241,3 @@ Handoff:
 ```
 
 ---
-
-## 10. References
-- Marty Neumeier, The Brand Gap
-- DTCG (Design Tokens Community Group) v2025.10
-- Brad Frost, Atomic Design — multi-brand cascade
-- Refactoring UI (Adam Wathan & Steve Schoger) — palette generation
-- WCAG 2.2 AA contrast requirements

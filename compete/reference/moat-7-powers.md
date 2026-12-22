@@ -1,6 +1,6 @@
 # Moat / 7 Powers Assessment Reference
 
-Purpose: Evaluate durable competitive advantage using Hamilton Helmer's 7 Powers framework (2016) — the field's most rigorous moat taxonomy. A Power is a condition that creates the potential for persistent differential returns; only seven such conditions exist. This reference scores moat durability, distinguishes real Powers from anti-moats, and separates the statics (does the Power exist?) from the dynamics (can we get it?).
+Purpose: Evaluate durable competitive advantage using Hamilton Helmer's 7 Powers framework (2016). Scores moat durability, separates real Powers from anti-moats, and separates statics from dynamics.
 
 ## Scope Boundary
 
@@ -39,15 +39,7 @@ REPORT    →  Powers held, Powers absent, anti-moats present, durability score
 
 ## The 7 Powers (Helmer 2016)
 
-| Power | Benefit (to holder) | Barrier (to challenger) | Typical exemplar |
-|---|---|---|---|
-| Scale Economies | Lower per-unit cost as volume grows | Subscale challenger faces structural cost gap | Netflix content amortization, AWS infrastructure |
-| Network Economies | Value to each user grows with user count | Challenger cannot match utility without users | Visa, LinkedIn, Bloomberg Terminal |
-| Counter-Positioning | Novel business model superior to incumbent's | Incumbent rationally chooses not to copy (cannibalization) | Vanguard vs active asset managers, Netflix vs Blockbuster |
-| Switching Costs | Customer faces real cost to leave | Challenger must compensate for the switching cost | SAP, Salesforce admin lock-in, learned-workflow tools |
-| Branding | Customer assigns higher value at same objective quality | Challenger cannot replicate without history and trust | Tiffany, Hermes, Coca-Cola |
-| Cornered Resource | Preferential access to scarce input | Challenger cannot acquire the resource | Pixar's brain trust, ARM IP, exclusive licenses |
-| Process Power | Embedded organizational/process superiority | Challenger faces hysteresis — slow, hard-to-replicate development | Toyota Production System, TSMC manufacturing |
+Scale Economies · Network Economies · Counter-Positioning · Switching Costs · Branding · Cornered Resource · Process Power.
 
 The double test: a Power requires **both** a Benefit (improved cash flow for holder) **and** a Barrier (challengers cannot or will not eliminate it). Either alone is insufficient. A great feature with no barrier is just temporary differentiation.
 
@@ -63,14 +55,9 @@ The double test: a Power requires **both** a Benefit (improved cash flow for hol
 
 Apply the decade test to every claimed Power: "If a smart, well-funded competitor entered tomorrow with the goal of neutralizing this Power, could they do it within 10 years?" If yes, durability is `<=3`. If no, justify why structurally.
 
-## Power Dynamics: Statics vs Dynamics
+## Power Dynamics
 
-Helmer separates two questions:
-
-- **Statics** — does the Power exist in the current state? (Use the 7 definitions.)
-- **Dynamics** — how was the Power created, and can it still be created?
-
-Powers form during specific industry phases (Origination, Take-Off, Stability). Most Powers can only be acquired during Origination — once an industry is in Stability, the windows have closed. This is why incumbents rarely add new Powers and challengers must wait for industry inflection points.
+State both answers: **statics** (does the Power exist now?) and **dynamics** (how was it created, and can it still be created?).
 
 | Phase | Power-formation opportunity |
 |---|---|
@@ -82,16 +69,7 @@ Strategic implication: if the industry is in Stability and you hold no Powers, d
 
 ## Counter-Positioning vs Differentiation
 
-Counter-Positioning is the most-misunderstood Power. It is **not** "we're different." It is a specific structure:
-
-| Test | Counter-Positioning | Mere differentiation |
-|---|---|---|
-| Incumbent's response | Rationally declines to copy | Will copy if it works |
-| Reason for non-copy | Cannibalizes incumbent's existing business | None — would copy if profitable |
-| Time-bound | Persists as long as incumbent business persists | Disappears when copied |
-| Examples | Vanguard's index funds (active managers cannibalize) | Most "challenger brand" stories |
-
-Counter-Positioning fails the test if the incumbent could copy without self-harm. Most "we are the disruptor" narratives are differentiation, not Counter-Positioning. Apply this filter ruthlessly.
+Test: would the incumbent rationally decline to copy because copying cannibalizes its existing business? If the incumbent could copy without self-harm, classify the claim as differentiation.
 
 ## Anti-Moat Identification
 
@@ -113,14 +91,7 @@ Anti-moat rule: a single anti-moat can neutralize a Power. Score the net moat as
 ## Anti-Patterns
 
 - Calling features "moats" — features without barriers are temporary differentiation. Apply the double test.
-- Confusing first-mover advantage with a Power — being first creates no durable advantage unless it triggered a Power-formation mechanism (network, scale, switching cost) during Take-Off.
-- Treating brand as a default Power — Branding requires demonstrably higher willingness-to-pay at equal objective quality. Most "brands" are just recognition, not Branding-as-Power.
-- Skipping the dynamics question — knowing a Power exists today does not tell you whether you can still acquire one. Map the industry phase.
-- Counter-Positioning misuse — labeling any new business model as Counter-Positioning. Test: would the incumbent rationally decline to copy? If they would copy, it is not Counter-Positioning.
-- Ignoring anti-moats — a strong Power with a severe anti-moat is fragile; investors and operators routinely overweight Powers and underweight anti-moats.
-- Static-only analysis — describing today's moat without explaining how it formed leaves the team unable to defend or extend it.
 - Multiple-Power inflation — most companies hold one or zero Powers. Claiming three or more is usually evidence of weak classification discipline.
-- Confusing "hard to build" with "hard to replicate" — Process Power requires both organizational embedding **and** hysteresis. Hard-to-build alone (e.g., complex software) is not Process Power; competitors can also build hard things.
 
 ## Handoff
 

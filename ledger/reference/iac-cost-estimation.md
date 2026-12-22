@@ -43,37 +43,6 @@ infracost comment --path . --format github-comment --behavior update
 
 ---
 
-## Pricing API Reference
-
-### AWS Pricing
-
-| Method | Use Case | Accuracy |
-|--------|----------|----------|
-| AWS Pricing API | Programmatic lookup | High |
-| AWS Cost Calculator | Interactive planning | High |
-| Infracost | Terraform-native | High (90%+ resources) |
-| Cost Explorer forecast | Historical projection | Medium |
-
-### GCP Pricing
-
-| Method | Use Case | Accuracy |
-|--------|----------|----------|
-| GCP Pricing Calculator | Interactive planning | High |
-| Cloud Billing API | Programmatic lookup | High |
-| Infracost | Terraform-native | High |
-| Billing Export to BigQuery | Historical analysis | High |
-
-### Azure Pricing
-
-| Method | Use Case | Accuracy |
-|--------|----------|----------|
-| Azure Pricing Calculator | Interactive planning | High |
-| Azure Cost Management API | Programmatic lookup | High |
-| Infracost | Terraform-native | High |
-| Cost Analysis + Advisor | Historical + recommendations | Medium-High |
-
----
-
 ## High-Cost Resource Flags
 
 The following resources have a large cost impact, so always flag them at creation time:
@@ -128,14 +97,8 @@ The following resources have a large cost impact, so always flag them at creatio
 
 ---
 
-## Data Transfer Cost Matrix
+## Pricing Sources
 
-| Transfer Type | AWS | GCP | Azure |
-|--------------|-----|-----|-------|
-| Same AZ | Free | Free | Free |
-| Cross-AZ | $0.01/GB | $0.01/GB | Free (most) |
-| Cross-region | $0.02/GB | $0.01-0.08/GB | $0.02-0.05/GB |
-| Internet egress | $0.09/GB (first 10TB) | $0.12/GB (first 1TB) | $0.087/GB (first 5GB free) |
-| VPC Peering cross-region | $0.01/GB | $0.01/GB | $0.035/GB |
-
-**Note:** Pricing changes frequently. Check each cloud provider's pricing page for current prices.
+- Prefer Infracost for the diff; use the provider's pricing API or calculator for resources it does not price, and historical billing exports for usage assumptions.
+- Look up unit prices at estimate time and record the region and date. The dollar figures in the High-Cost Resource Flags table rank attention; they are not quotes.
+- Itemize data transfer as same-AZ, cross-AZ, cross-region, peering, and internet egress. Rates differ by provider and direction, so never copy one provider's rate to another.

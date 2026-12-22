@@ -1,6 +1,6 @@
 # Storytelling Archetypes
 
-Purpose: Pick a duration-locked story blueprint when planning a demo. Each archetype has a beat-by-beat structure, target channel, and hook template. Use this with `scenario-guidelines.md` (hook + pain + show-don't-tell) and `playwright-config.md` (aspect ratios).
+Purpose: Pick a duration-locked story blueprint when planning a demo. Each archetype has a beat-by-beat structure, target channel, and hook template. Use this with `demo-scenario-guidelines.md` (hook + pain + show-don't-tell) and `demo-playwright-config.md` (aspect ratios).
 
 ## When to Read
 
@@ -192,9 +192,9 @@ Layer with text reveal (jump-cut) + screen state change + optional whoosh SFX.
 
 | Time | Beat | Note |
 |------|------|------|
-| 0:00–0:03 | **Task chapter** | `showChapter({ title: 'Task: <description>' })` |
+| 0:00–0:03 | **Task chapter** | `showChapter('Task: <description>')` |
 | 0:03–end | **Execution** | Real agentic flow; `showActions()` annotates clicks |
-| (end) | **Result chapter** | `showChapter({ title: 'Done: <outcome>' })` |
+| (end) | **Result chapter** | `showChapter('Done: <outcome>')` |
 
 ### Notes
 
@@ -220,8 +220,8 @@ Layer with text reveal (jump-cut) + screen state change + optional whoosh SFX.
 
 ## Cross-References
 
-- Aspect ratios and viewport pairings → `playwright-config.md → Aspect Ratio Presets`.
-- Hook design (layered hook, 3-sec rule) → `scenario-guidelines.md → 3-Second Layered Hook`.
-- Quality verdict per archetype → `checklist.md → Quality Scorecard (/97)`.
-- Transcript + VideoObject for AI citation → `geo-packaging.md`.
-- TTS narration per archetype → `voiceover-design.md → Voice Selection Matrix`.
+- Aspect ratios and viewport pairings → `demo-playwright-config.md → Aspect Ratio Presets`.
+- Hook design (layered hook, 3-sec rule) → `demo-scenario-guidelines.md → 3-Second Layered Hook`.
+- Quality verdict per archetype → `demo-checklist.md → Quality Scorecard (/97)`.
+- Transcript + VideoObject for AI citation → `demo-geo-packaging.md`.
+- TTS narration per archetype → `demo-voiceover-design.md → Voice Selection Matrix`.

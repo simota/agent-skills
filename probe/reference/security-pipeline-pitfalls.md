@@ -2,14 +2,6 @@
 
 Purpose: Use this file when designing CI/CD security gates, staging scan placement, SARIF workflows, or DAST rollouts that developers will actually use.
 
-## Contents
-
-- `SP-01..SP-08`
-- Stage placement
-- Risk-based gating
-- Pipeline KPIs
-- Probe quality gates
-
 ## Security Pipeline Anti-Patterns
 
 | ID | Anti-pattern | Risk | Correction |

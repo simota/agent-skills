@@ -143,7 +143,9 @@ Choose the schema that matches the LP type. Validate with Rich Results Test befo
 
 Always include: `Organization`, `WebSite`, `WebPage`, `BreadcrumbList`, `FAQPage` (when FAQs exist), `Person` (when author authority matters).
 
-### 2.3 Core Web Vitals (2026 thresholds)
+`FAQPage` earns no Google rich result: display ended May 7, 2026 and the Rich Results Test dropped it. Validate it with the Schema Markup Validator and use it for page understanding and AI citation only. Source: [Google Search Central — FAQPage](https://developers.google.com/search/docs/appearance/structured-data/faqpage).
+
+### 2.3 Core Web Vitals
 
 | Metric | Good | Needs improvement | Poor |
 |--------|------|--------------------|------|
@@ -159,7 +161,7 @@ Ship target: all three Good. Bolt owns this gate.
 - `twitter:card` = `summary_large_image`; `twitter:title`, `twitter:description`, `twitter:image`.
 - Per-locale variants when hreflang is in scope.
 
-### 2.5 AI Crawler / Bot Policy (2026)
+### 2.5 AI Crawler / Bot Policy
 
 Robots policy must distinguish **Training** bots from **Search/Retrieval** bots. Blocking one does not block the other; conflating them costs AI-search visibility.
 
@@ -172,12 +174,12 @@ Robots policy must distinguish **Training** bots from **Search/Retrieval** bots.
 | `Claude-SearchBot` | Claude Search retrieval | **Allow** |
 | `Claude-User` | User-initiated browsing | Allow |
 | `PerplexityBot` | Perplexity retrieval | **Allow** |
-| `Google-Extended` | Bard/Gemini training | Allow or deny per training policy |
+| `Google-Extended` | Gemini training and grounding control | Allow or deny per training policy |
 | `Googlebot` / `Googlebot-Image` | Google Search + AI Overviews | **Allow** |
 
-**Anti-pattern**: blanket `Disallow: /` for `User-agent: *` then forgetting AI search bots. Estimated 73% of sites unintentionally block Search-class bots this way.
+**Anti-pattern**: blanket `Disallow: /` for `User-agent: *` then forgetting AI search bots.
 
-Verify crawl access in production via server log inspection (presence of expected User-Agent hits within 7 days of launch). `llms.txt` is NOT honored by major AI crawlers as of 2026; do not rely on it.
+Verify crawl access in production via server log inspection (presence of expected User-Agent hits within 7 days of launch). Do not rely on `llms.txt` for crawl control.
 
 ### 2.6 Image & Video SEO
 
@@ -201,7 +203,7 @@ Videos:
 - `<link rel="preconnect">` for known third-party origins (fonts, analytics, CDN)
 - `<link rel="dns-prefetch">` for opportunistic origins
 - `<link rel="preload">` for LCP-critical font/image
-- **IndexNow** ping (Bing/Yandex; Cloudflare default in 2026) for instant indexing — supplements sitemap.xml, not replaces
+- **IndexNow** ping (Bing/Yandex) for instant indexing — supplements sitemap.xml, not replaces
 
 ### 2.8 Technical SEO Audit Checklist
 
@@ -321,7 +323,7 @@ LLM-driven search (Perplexity, ChatGPT search, Gemini, Claude search, AI Overvie
 | **Author byline + credentials** | E-E-A-T signal for LLM trust; couples to §3.3 Author Entity |
 | **Last-updated date visible** | Freshness signal — LLMs prefer fresh sources |
 
-### 4.1.1 Per-Platform Tactics (2026)
+### 4.1.1 Per-Platform Tactics
 
 Different AI search engines weight different signals. Tune for the platforms your audience actually uses.
 
@@ -330,8 +332,8 @@ Different AI search engines weight different signals. Tune for the platforms you
 | **Perplexity** | `PerplexityBot` | Recency + stat-with-source + URL-rich text | Date-stamp content; embed primary-source stats; explicit author byline |
 | **ChatGPT Search** | `OAI-SearchBot` + `ChatGPT-User` | Structured Q&A; clear definitions | FAQPage schema; question-as-H2; 40–60 word direct answers |
 | **Claude Search** | `Claude-SearchBot` + `Claude-User` | Authoritative sources (Wikipedia / Reuters / academic) | Wikidata `sameAs`; press-link pyramid; cite primary sources |
-| **Google AI Overviews / AI Mode** | `Googlebot` | Existing search rank × structured data | Strong technical SEO + FAQPage + HowTo + Speakable |
-| **Gemini** | `Google-Extended` + `Googlebot` | Same as AI Overviews + multimodal context | Add structured image/video schema + transcripts |
+| **Google AI Overviews / AI Mode** | `Googlebot` | Existing search rank × structured data | Strong technical SEO + visible content that matches the structured data |
+| **Gemini** | `Googlebot` (`Google-Extended` is a robots.txt control token, not a crawler) | Same as AI Overviews + multimodal context | Add structured image/video schema + transcripts |
 
 ### 4.2 GEO Content Patterns
 
@@ -347,8 +349,7 @@ Different AI search engines weight different signals. Tune for the platforms you
 - `dateModified` and `dateCreated` exposed in schema and visible UI.
 - `mainEntityOfPage` set on the primary content; `@graph` + `@id` cross-references for entity disambiguation.
 - `citation` field in schema for original research.
-- `speakable` schema for voice-AI answer eligibility.
-- `HowTo` schema for procedural content (high citation pickup in step-by-step queries).
+- `HowTo` markup earns no Google rich result; write procedural content as visible numbered steps.
 - `QAPage` (distinct from `FAQPage`) when the page itself answers one primary question.
 - AI-crawler access verified via server log within 7 days of launch (PerplexityBot / OAI-SearchBot / Claude-User hits present).
 
@@ -397,7 +398,7 @@ Composite gate enforced by `funnel premium` at Optimize stage exit:
 |---------|-----------|-------|
 | IA rubric | ≥ 15/20 | `funnel premium` + Funnel |
 | Technical SEO checklist | All boxes ticked | Growth |
-| Schema validity | Rich Results Test green | Growth |
+| Schema validity | Rich Results Test green for eligible types; Schema Markup Validator green for the rest | Growth |
 | CWV | All Green | Bolt |
 | Content SEO | Primary keyword aligned (title/H1/first para); intent matched | Growth |
 | GEO rubric | ≥ 15/20 | Growth |

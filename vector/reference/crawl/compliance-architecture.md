@@ -6,27 +6,6 @@ Legal compliance is not an afterthought — it is a structural subsystem designe
 
 ## robots.txt Parser Service
 
-### Architecture
-
-```
-┌──────────────┐     ┌───────────────────┐
-│  Worker N     │────▶│  robots.txt Cache │
-│  (fetch URL)  │     │  Service          │
-└──────────────┘     └────────┬──────────┘
-                              │ Cache miss
-                              ▼
-                       ┌──────────────┐
-                       │  Fetch       │
-                       │  robots.txt  │
-                       └──────┬───────┘
-                              │
-                              ▼
-                       ┌──────────────┐
-                       │  Parse +     │
-                       │  Store       │
-                       └──────────────┘
-```
-
 ### Design Specifications
 
 | Component | Specification |
@@ -55,7 +34,7 @@ Edge cases:
 - Fetch error (5xx): retry 3x with backoff, then conservative policy
 ```
 
-## EU AI Act Compliance (GPAI obligations live since 2025-08-02; AI Office enforcement/fines from 2026-08-02)
+## EU AI Act Compliance (GPAI obligations since 2025-08-02; AI Office enforcement and fines since 2026-08-02)
 
 GPAI Code of Practice (final 2025-07-10): 26 signatories including OpenAI, Anthropic, Google, Microsoft, Amazon, IBM, Cohere, Mistral, Aleph Alpha (xAI signed only Safety chapter). Copyright chapter Commitment 1 explicitly requires signatories to "only employ web crawlers that follow the Robot Exclusion Protocol (RFC 9309) as specified by IETF, and identify and comply with other appropriate machine-readable protocols to express opt-outs." The EU Commission opened a 2025-12 stakeholder consultation on TDM opt-out protocols (Article 53(1)(c)) and will publish a maintained list of agreed machine-readable opt-out solutions, reviewed every two years.
 
@@ -93,7 +72,7 @@ Log every opt-out decision for audit trail.
 
 | Violation | Penalty (EU AI Act) |
 |-----------|---------------------|
-| GPAI data obligations (Art. 53) | Up to €15M or 3% global revenue (Art. 101); AI Office enforcement powers active from 2026-08-02 |
+| GPAI data obligations (Art. 53) | Up to €15M or 3% global revenue (Art. 101); AI Office enforcement powers active since 2026-08-02 ([EC](https://digital-strategy.ec.europa.eu/en/policies/enforcement-ai-act)) |
 | Copyright opt-out violation | National copyright law + EU AI Act overlay |
 | Data minimization failure (GDPR) | Up to €20M or 4% global turnover (Art. 83) |
 
@@ -111,7 +90,7 @@ For AI-training and inference crawlers targeting Cloudflare-fronted sites (~20% 
 
 | Jurisdiction | Key Law | Risk Level | Key Requirement |
 |-------------|---------|------------|-----------------|
-| EU | AI Act + GDPR + Copyright Directive 2019/790 Art 4 (TDM opt-out) | High | Respect all machine-readable opt-out signals (RFC 9309 robots.txt + TDMRep + others on EU Commission's list), data minimization, DPIA for PII; GPAI fines from 2026-08-02 (up to €15M or 3% revenue) |
+| EU | AI Act + GDPR + Copyright Directive 2019/790 Art 4 (TDM opt-out) | High | Respect all machine-readable opt-out signals (RFC 9309 robots.txt + TDMRep + others on EU Commission's list), data minimization, DPIA for PII; GPAI fines since 2026-08-02 (up to €15M or 3% revenue) |
 | US | CFAA (post Van Buren / hiQ Ninth Circuit 2022) + state laws + Fair Use | Medium | hiQ v. LinkedIn settled 2024-12 with permanent injunction against hiQ + $500K damages — CFAA does NOT prohibit scraping public data, but ToS + state-law + copyright + trespass-to-chattels claims remain (Reddit v. Anthropic 2025, Reddit v. Perplexity 2025-10-22, NYT v. Perplexity 2025-12-05, Anthropic-Authors $1.5B settlement 2025-09). Architecture must avoid hard-block circumvention (NYT alleged Perplexity bypassed hard-block). |
 | UK | UK GDPR + ICO guidance | Medium-High | Similar to EU, ICO enforcement actions |
 | Japan | Copyright Act Art. 30-4 (informational analysis exception, 2018) | Low-Medium | Broad research/AI training exception, but commercial collection should respect opt-out signals; cultural agency 2024 guidance flagged "unjustly prejudice the interests" carve-out |
@@ -155,12 +134,11 @@ Indexing: Date-partitioned for efficient querying
 Access: Read-only for audit, write-only for crawler
 ```
 
-
 ## Legal Landscape + Sources (SKILL.md excerpt)
 
 - Design systems with CAPTCHA circumvention as a primary path — violates ToS and triggers legal action under CFAA (18 U.S.C. § 1030). hiQ v. LinkedIn settled 2024-12 with permanent injunction against hiQ + $500K damages; the Ninth Circuit 2022 ruling that CFAA does not bar scraping of public data stands, but ToS / state-law / copyright / trespass-to-chattels claims remain (Reddit v. Anthropic 2025, Reddit v. Perplexity 2025-10, NYT v. Perplexity 2025-12 alleging hard-block circumvention, Anthropic-Authors $1.5B settlement 2025-09).
 
-- Recommend ignoring robots.txt, Crawl-Delay, or adjacent machine-readable opt-out protocols (ai.txt, TDM Reservation Protocol, meta tags, HTTP headers) — EU AI Act full enforcement activates 2026-08-02; GPAI Art. 101 penalties up to €15M or 3% of global revenue; German courts have ruled that plain-text ToS opt-out constitutes valid reservation of rights. The GPAI Code of Practice explicitly commits signatories to respect robots.txt and subsequent IETF versions.
+- Recommend ignoring robots.txt, Crawl-Delay, or adjacent machine-readable opt-out protocols (ai.txt, TDM Reservation Protocol, meta tags, HTTP headers) — AI Office enforcement for GPAI models has applied since 2026-08-02; GPAI Art. 101 penalties up to €15M or 3% of global revenue; German courts have ruled that plain-text ToS opt-out constitutes valid reservation of rights. The GPAI Code of Practice explicitly commits signatories to respect robots.txt and subsequent IETF versions.
 
 - Design aggressive IP rotation pools that enable DDoS-equivalent traffic on a single target — OpenAI's 600-IP rotation crashed Trilegangers in early 2026; AI crawler bursts at 39,000 req/min are documented industry failures. Fleet-wide per-target concurrency caps are structural, not optional.
 

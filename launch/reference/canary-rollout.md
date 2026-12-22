@@ -61,12 +61,6 @@ Define per-service baselines from the last 7-day rolling p50.
 
 ### Halt (freeze at current stage)
 
-```bash
-# Example: K8s service weighting
-kubectl patch svc myservice -p '{"spec":{"selector":{"version":"stable"}}}'  # fall back to stable
-# Or: Istio VirtualService weight: canary 0, stable 100
-```
-
 Halt is a **decision point**, not a final state. Within 15 min, oncall must choose:
 - Rollback (revert to stable)
 - Roll forward (fix + re-canary)
@@ -74,12 +68,7 @@ Halt is a **decision point**, not a final state. Within 15 min, oncall must choo
 
 ### Rollback (full traffic back to stable)
 
-```bash
-# Route 100% → stable
-# Stop canary deployment
-# Run post-rollback verification (smoke tests)
-# Notify stakeholders
-```
+Route 100% to stable, stop the canary deployment, run post-rollback smoke tests, notify stakeholders.
 
 Rollback SLO: ≤ 3 minutes from decision to traffic fully routed.
 
@@ -101,67 +90,6 @@ For each stage transition:
 | Yellow (marginal drift, no threshold breach) | Extend observation 50%, then re-evaluate |
 | Red on any guardrail | Halt + oncall decides |
 | Red on multiple guardrails | Auto-rollback |
-
-## Traffic Splitter Configuration Snippets
-
-### Kubernetes + Istio
-
-```yaml
-apiVersion: networking.istio.io/v1beta1
-kind: VirtualService
-spec:
-  http:
-  - route:
-    - destination:
-        host: myapp
-        subset: stable
-      weight: 90
-    - destination:
-        host: myapp
-        subset: canary
-      weight: 10
-```
-
-### AWS ALB Weighted Target Groups
-
-```
-TargetGroup stable: weight 900
-TargetGroup canary: weight 100
-(ratio = 90:10)
-```
-
-### Argo Rollouts
-
-```yaml
-apiVersion: argoproj.io/v1alpha1
-kind: Rollout
-spec:
-  strategy:
-    canary:
-      steps:
-      - setWeight: 1
-      - pause: { duration: 10m }
-      - setWeight: 10
-      - pause: { duration: 30m }
-      - setWeight: 50
-      - pause: { duration: 60m }
-      - setWeight: 100
-      analysis:
-        templates:
-        - templateName: error-rate-check
-        args:
-        - name: service-name
-          value: myapp
-```
-
-### LaunchDarkly Percentage Rollout
-
-```
-Flag: new-checkout
-Rule: percentage rollout
-  canary: 1% → 10% → 50% → 100%
-  (increment via scheduled releases)
-```
 
 ## Per-Change-Type Recommendations
 

@@ -6,7 +6,7 @@
 
 ## 1. GenAI Semantic Conventions (OTel)
 
-OpenTelemetry defines standardized attribute names for AI/LLM telemetry under the `gen_ai.*` namespace (Semantic Conventions v1.40+).
+OpenTelemetry defines standardized attribute names for AI/LLM telemetry under the `gen_ai.*` namespace. The GenAI conventions moved out of the core semconv repository into `open-telemetry/semantic-conventions-genai` and are at Development status.
 
 ### Key Span Attributes
 

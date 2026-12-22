@@ -2,14 +2,6 @@
 
 Purpose: Read this when the diagram must remain understandable for color-vision deficiency, screen-reader use, or plain-text fallback.
 
-## Contents
-
-- CVD-safe palette
-- Shape and pattern differentiation
-- Alt text rules
-- ASCII fallback triggers
-- Accessibility checklist
-
 ## CVD-Safe Palette
 
 | Role | Hex | Notes |
@@ -22,15 +14,6 @@ Purpose: Read this when the diagram must remain understandable for color-vision 
 | Gray | `#BBBBBB` | Neutral or de-emphasis |
 | Purple | `#AA3377` | Accent |
 | Light Blue | `#99DDFF` | Soft highlight |
-
-## Why This Matters
-
-| Condition | Approx. prevalence | Design implication |
-|-----------|--------------------|--------------------|
-| Protanopia | `~1%` | Avoid red-only meaning |
-| Deuteranopia | `~1%` | Avoid green-only meaning |
-| Tritanopia | `~0.01%` | Avoid blue-yellow-only meaning |
-| Achromatopsia | `~0.003%` | Use labels, line style, and shape, not color alone |
 
 ## Rules
 

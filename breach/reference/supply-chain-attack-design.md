@@ -33,7 +33,7 @@ Breach models adversary movement across these arrows, not just the nodes.
 | Pattern | Primary vector | Example indicator | Framework |
 |---------|----------------|-------------------|-----------|
 | Dependency confusion | Internal name resolvable on public registry | Registry-resolution log shows public vs private order | CWE-1357, SLSA L2 gap |
-| Typosquatting | Cousin name (`reqeusts`, `lodahs`) installed by typo | Install event on unknown package with recent first-publish | OWASP A06 |
+| Typosquatting | Cousin name (`reqeusts`, `lodahs`) installed by typo | Install event on unknown package with recent first-publish | OWASP A03:2025 |
 | **Slopsquatting** (AI-hallucinated package name) | Coding-assistant invents a non-existent package name; attacker registers it | AI-suggested import that "almost matches" a real package | 2024–2026 emerging |
 | Compromised maintainer | Legitimate package, new malicious version | Rapid version bump with no changelog / dist-tag shuffle | ATT&CK T1195.002 |
 | Build-tool compromise (SolarWinds-style) | Injected into the build system itself | Binary / lockfile drift between branches | ATT&CK T1195.002, SLSA L3 gap |
@@ -104,12 +104,12 @@ REPORT      → findings with remediation, SLSA-level uplift recommendation,
 
 ## SLSA Provenance and In-Toto Attestation
 
-| SLSA Level | Expectation | Breach test |
+| SLSA Build level (v1.2) | Expectation | Breach test |
 |------------|-------------|-------------|
 | L1 | Provenance exists | Is any provenance generated at all? |
 | L2 | Hosted build, authenticated provenance | Can a developer forge provenance from a local build? |
 | L3 | Non-forgeable, isolated build | Can a compromised build step inject into a sibling step? |
-| L4 | Hermetic + reproducible | Does a second build produce byte-identical output? |
+| Beyond the levels | Reproducible build (not a SLSA requirement; "L4" is v0.1 numbering) | Does a second build produce byte-identical output? |
 
 In-toto attestation shape to look for: `predicateType` (`slsa-provenance`, `vuln-scan`, `test-results`), signed by a build identity tied to Sigstore / Fulcio / offline key — not a shared long-lived secret.
 

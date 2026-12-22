@@ -17,7 +17,7 @@
 | T-04 | Fees and payment terms | High | 特商法 第11条 |
 | T-05 | Prohibited conduct | Medium | - |
 | T-06 | Intellectual property ownership | High | 著作権法 |
-| T-07 | User-generated content (UGC) handling | High | 著作権法・プロバイダ責任制限法 |
+| T-07 | User-generated content (UGC) handling | High | 著作権法・情報流通プラットフォーム対処法（旧プロバイダ責任制限法） |
 | T-08 | Disclaimers and limitation of liability | High | 消費者契約法 第8条・第10条 |
 | T-09 | Service change, suspension, and termination | Medium | - |
 | T-10 | Procedure for amending the terms | High | 民法 第548条の4 (amendment of standard-form contracts) |
@@ -42,6 +42,8 @@
 ## Privacy Policy Checklist
 
 ### Japan (Act on Protection of Personal Information / 個人情報保護法)
+
+The [2026 amendment](https://www.ppc.go.jp/news/press/2026) was promulgated on 2026-07-17 and takes effect, with some exceptions, on a date set by Cabinet Order within two years. Verify the commencement date and current article numbers before citing the table below.
 
 | # | Clause | Risk (if missing) | Statute |
 |---|--------|-------------------|---------|
@@ -155,7 +157,6 @@ This is an advisory substantiation-coverage review. Report `rule coverage verifi
 
 For each finding, record the exact claim location, target jurisdiction/audience, required evidence, evidence owner, expiry/revalidation date, and safer proposed wording. Do not infer substantiation from polished copy or customer testimonials alone.
 
-
 ---
 
 ## Recipe Behavior Detail (SKILL.md excerpt)
@@ -164,6 +165,6 @@ For each finding, record the exact claim location, target jurisdiction/audience,
 |---|---|---|---|---|
 | DPA Review | `dpa` | | Data Processing Agreement review. Identify role pairing (controller/processor/sub-processor) and transfer geography first. Walk Art. 28(3) mandatory clauses, SCC module selection, Schrems II Transfer Impact Assessment, audit-rights scope. Hand implementation gaps (sub-processor list page, breach SLA pipeline, encryption-key custody) to Cloak; framework mapping (SOC2 vendor management, ISO 27001 supplier relationships, HIPAA BAA equivalence) to Canon[regulatory]; codebase verification of DPA-promised controls to Canon. | `reference/dpa-review.md` |
 | EULA Review | `eula` | | End User License Agreement review. Identify license type (perpetual / subscription / SaaS / embedded SDK / OSS / dual) and governing-law jurisdiction first. Walk grant scope, restrictions (including AI-training clauses), IP ownership, warranty/indemnity, OSS notices. Apply jurisdiction-specific enforceability tests (US unconscionability, EU UCTD/Software Directive Art. 6 interoperability carve-out, Japan Consumer Contract Act). Hand telemetry implementation to Cloak; OSS-license codebase audit to Canon; license-key/audit-log endpoints to Builder. | `reference/eula-review.md` |
-| Cookie Consent | `cookie` | | Cookie banner and policy review (ePrivacy, GDPR consent, IAB TCF v2.3, categorization). Identify jurisdictions and CMP/TCF participation first. Walk banner parity, granular choices, withdraw path, cookie inventory, and scanner-policy diff. Verify EU opt-in, US-state opt-out/GPC, and Japan APPI logic. | `reference/cookie-consent.md` |
+| Cookie Consent | `cookie` | | Cookie banner and policy review (ePrivacy, GDPR consent, IAB TCF, categorization). Identify jurisdictions and CMP/TCF participation first. Walk banner parity, granular choices, withdraw path, cookie inventory, and scanner-policy diff. Verify EU opt-in, US-state opt-out/GPC, and Japan APPI logic. | `reference/cookie-consent.md` |
 | App Store Disclosures | `appstore` | | Mobile app store disclosure review covering DSA Trader / DMA Anti-Steering / 5.1.2(i) third-party-AI consent / Sign in with Apple / Google Play AI labeling / EAA accessibility statement. Identify target stores (iOS / Android), jurisdictions (EU triggers DSA + DMA + EAA), feature scope (third-party AI usage / external purchase / IAP / generative content). Walk: (1) DSA Trader Status alignment between App Store Connect / Play Console and ToS operator; (2) DMA external-purchase wording and CTF disclosure for EU iOS; (3) 5.1.2(i) third-party-AI consent screen — must be provider-named (e.g., "OpenAI"), describe shared data, offer explicit accept/decline; on-device inference (Foundation Models / Gemini Nano) exempt; (4) Sign in with Apple language when third-party SSO present (Guideline 4.8); (5) Google Play AI-Generated Content visible-label policy alignment and in-app reporting/flag mechanism; (6) EAA accessibility statement wording. Hand consent-UI implementation to Native via Cloak; flow-level legal text plain-language pass to Prose; codebase verification to Canon. Verify all current deadlines before citing them. | `reference/legal-document-checklists.md` |
 | Advertising Claims | `claims` | | Advisory claim-substantiation coverage for superlatives, price advantages, health claims, endorsements, absolute safety/automation claims, and DMA self-preference claims. Never emit `claim approved`; route insufficient evidence to the accountable human and qualified counsel. | `reference/legal-document-checklists.md` |

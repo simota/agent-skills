@@ -2,8 +2,6 @@
 
 Purpose: Design the contract for sunsetting parts of an API. Cover RFC 8594 (`Sunset` header), RFC 9745 (`Deprecation` header), deprecation timeline, client SDK migration, customer communication, and removal cutover.
 
-> **2026-05 baseline**: **RFC 9745** "The Deprecation HTTP Response Header Field" was published **2025-03** (Standards Track, [datatracker](https://datatracker.ietf.org/doc/html/rfc9745)) — earlier docs in this skill that cited a 2024 date are wrong. The header is an **Item Structured Field** whose value is a `Date` per RFC 9651 (Structured Field Values for HTTP, 2024-09). Example: `Deprecation: @1688169599`. Use RFC 8594 `Sunset` (HTTP-date format) and RFC 8288 `Link; rel="deprecation"` / `rel="successor-version"` in tandem.
-
 ## Scope Boundary
 
 - **gateway `deprecation`**: Deprecation policy + signals (this document).
@@ -24,7 +22,7 @@ ACTIVE  →  DEPRECATED  →  SUNSET (removal)
 | Stage | Signal | Operation |
 |-------|--------|-----------|
 | Active | none | Normal usage |
-| Deprecated | `Deprecation: true`, `Sunset: <date>`, `Link: <migration-url>; rel="deprecation"` | Still works; clients warned |
+| Deprecated | `Deprecation: @<unix-ts>`, `Sunset: <date>`, `Link: <migration-url>; rel="deprecation"` | Still works; clients warned |
 | Sunset | `Sunset` date passed; HTTP 410 Gone or 308 redirect | Removed |
 
 ## RFC 9745 — `Deprecation` Header
@@ -34,7 +32,7 @@ Deprecation: @1727136000           # Date (RFC 9651 Structured Field, Unix times
 Deprecation: true                   # legacy boolean form (older drafts; many clients still recognize)
 ```
 
-RFC 9745 was published **2025-03** (Standards Track). The value is an Item Structured Field of type Date per RFC 9651. Many clients still send the legacy boolean form — accept both on the receive side but emit the Date form for new responses.
+The value is a Structured Field Date (RFC 9651). Accept the legacy boolean form on the receive side; emit the Date form.
 
 ## RFC 8594 — `Sunset` Header
 
@@ -51,22 +49,7 @@ Link: <https://api.example.com/docs/migrate-v1-to-v2>; rel="deprecation"
 Link: <https://api.example.com/v2/orders>; rel="successor-version"
 ```
 
-Multiple `Link` headers are allowed. `rel="deprecation"` is RFC-defined; `rel="successor-version"` is conventional.
-
-## Combined Example
-
-```
-HTTP/1.1 200 OK
-Deprecation: @1727136000
-Sunset: Wed, 11 Nov 2026 23:59:59 GMT
-Link: <https://api.example.com/docs/migrate-v1-to-v2>; rel="deprecation"
-Link: <https://api.example.com/v2/orders>; rel="successor-version"
-Content-Type: application/json
-
-{ "orders": [...] }
-```
-
-The endpoint still returns 200 with the data; signals are advisory.
+Multiple `Link` headers are allowed. The endpoint still returns 200 with its data while deprecated; the signals are advisory.
 
 ## Timeline Standards
 
@@ -116,47 +99,6 @@ Deprecation maps to versioning style:
 | Single rolling | Avoid; deprecation is about retiring something |
 
 Hand off the version-strategy choice to the `versioning` recipe; this doc handles signaling once chosen.
-
-## Workflow
-
-```
-INVENTORY    →  endpoints / fields / params being deprecated
-             →  reason classification
-
-TIMELINE     →  per-audience window (public / partner / internal)
-             →  events: announce, T-90, T-30, T-7 brownout, T-0 sunset
-
-SUCCESSOR    →  identify replacement (path / version / new endpoint)
-             →  migration guide URL
-             →  SDK update plan
-
-SIGNALING    →  Deprecation header (NumericDate)
-             →  Sunset header (HTTP-date)
-             →  Link rel="deprecation" + rel="successor-version"
-
-COMMS        →  blog / email / changelog / in-product
-             →  cadence per timeline
-             →  hand off to Voice for customer-facing copy
-
-BROWNOUT     →  schedule (T-7 or per-endpoint)
-             →  fail-mode (503 with hint vs 200 with louder warning)
-             →  opt-out for critical clients
-
-CUTOVER      →  remove endpoint; respond 410 Gone with successor Link
-             →  monitor 410 hits; escalate to top callers
-             →  hand off to Launch for actual deploy
-
-POST         →  remove 410 stub after grace period
-             →  archive deprecation announcement
-             →  update version-coverage docs
-
-HANDOFF      →  versioning: strategy alignment
-             →  Launch: cutover scheduling
-             →  Voice: customer-facing copy
-             →  Canon[regulatory]: regulated context check
-             →  Beacon: 410 / 503 traffic monitoring
-             →  Builder: SDK updates
-```
 
 ## Output Template
 
@@ -258,19 +200,3 @@ When `deprecation` completes, emit:
 - **SDK migration plan**.
 - **Monitoring plan**.
 - **Handoffs**: versioning, Launch, Voice, Canon[regulatory], Beacon, Builder.
-
-## References
-
-- **RFC 9745 — The Deprecation HTTP Response Header Field (2025-03, Standards Track)** — [datatracker](https://datatracker.ietf.org/doc/html/rfc9745)
-- RFC 8594 — The Sunset HTTP Header Field (2019)
-- RFC 8288 — Web Linking (Link header + rels)
-- RFC 9651 — Structured Field Values for HTTP (2024-09; defines Date type used by Deprecation)
-- RFC 9457 — Problem Details for HTTP APIs (2023-07, obsoletes RFC 7807)
-- IETF httpbis-deprecation-header — historical drafts
-- Google Cloud — API deprecation policy
-- AWS — API deprecation patterns and brownouts
-- Stripe API versioning + deprecation case study
-- Microsoft REST API guidelines — deprecation chapter
-- SemVer spec — for SDK version coordination
-- "API Versioning and Deprecation" — Phil Sturgeon, *APIs You Won't Hate*
-- Heroku — public deprecation post-mortems (good cautionary reading)

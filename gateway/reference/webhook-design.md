@@ -90,7 +90,7 @@ Hybrid: send thin notification plus a stable snapshot URL — subscriber decides
 
 Webhook event types evolve. Signal retirement the same way HTTP APIs do:
 
-- **`Deprecation: Sun, 01 Jun 2026 00:00:00 GMT`** — RFC 9745, marks the event type as deprecated from the given date.
+- **`Deprecation: @1780272000`** — RFC 9745, marks the event type as deprecated from the given date.
 - **`Sunset: Sun, 01 Dec 2026 00:00:00 GMT`** — RFC 8594, date after which the event will no longer be emitted.
 - **`Link: <https://api.example.com/docs/events/v2>; rel="successor-version"`** — pointer to replacement.
 

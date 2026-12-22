@@ -56,20 +56,6 @@ Rules:
 - Minimum spacing between adjacent targets: 8px (ideally matches the target-size value). Spacing trades mis-tap rate against reachable density — that trade-off is what Fitts models; the 8px figure itself is platform convention.
 - Inline text links are the most common target-size exemption. When possible, use a button style for important inline actions.
 
-```css
-.icon-button {
-  width: 24px;  /* visual */
-  height: 24px;
-  position: relative;
-}
-.icon-button::before {
-  /* Expanded hit area */
-  content: '';
-  position: absolute;
-  inset: -12px; /* 24 + 12*2 = 48px hit zone */
-}
-```
-
 ## Gesture Affordances
 
 Hidden gestures are a usability tax. Every custom gesture must have a visible alternative or onboarding hint.
@@ -106,14 +92,7 @@ Rules:
 
 Use `env(safe-area-inset-*)` (web) / `SafeAreaView` (RN) / `safeAreaInsets` (SwiftUI) — never hardcode padding for notches, home indicators, or Dynamic Island.
 
-```css
-.bottom-bar {
-  padding-bottom: max(12px, env(safe-area-inset-bottom));
-}
-.header {
-  padding-top: max(12px, env(safe-area-inset-top));
-}
-```
+Use `max(12px, env(safe-area-inset-*))` so devices without insets keep padding.
 
 Test on: iPhone with notch, iPhone with Dynamic Island, Android with gesture-nav, Android with three-button nav, iPad in split view, landscape orientation.
 

@@ -48,7 +48,7 @@ Code implementation.
 | **Builder** | Business-logic, CLI/TUI, and grammar implementation | API integrations, data models, image-generation APIs, CLI/TUI tools (`cli`), regex / parser / DSL (`grammar`) | Yes |
 | **Artisan** | Frontend implementation | Production React/Vue/Svelte | Yes |
 | **Forge** | Prototyping | Fast prototypes for both frontend and backend | Yes |
-| **Native** | Pure-native mobile implementation | iOS Swift 6.3 + SwiftUI / Android Kotlin 2.4+ + Jetpack Compose (RN/Flutter/KMP/CMP out of scope) | Yes |
+| **Native** | Pure-native mobile implementation | iOS Swift 6.4 + SwiftUI / Android Kotlin 2.4+ + Jetpack Compose (RN/Flutter/KMP/CMP out of scope) | Yes |
 | **Pixel** | Mockup → code | Pixel-accurate HTML/CSS from images | Yes |
 
 ## Testing (5)

@@ -2,26 +2,6 @@
 
 Purpose: Use this file for resilience-pattern verification, especially retry, timeout, circuit-breaker, bulkhead, and fallback behavior.
 
-## Contents
-
-- Pattern overview
-- Circuit breaker parameters
-- Retry strategies and decision matrix
-- Bulkhead sizing
-- Verification checklist
-
-## Pattern Overview
-
-| Pattern | Purpose | Failure type |
-| --- | --- | --- |
-| Circuit Breaker | stop calling a failing dependency | downstream failure |
-| Retry | recover from transient issues | transient failure |
-| Bulkhead | isolate failure domains | resource exhaustion |
-| Timeout | bound wait time | slow response |
-| Fallback | return degraded service | persistent failure |
-| Rate Limiter | protect from overload | traffic spike |
-| Shed Load | reject excess work | capacity exceeded |
-
 ## Circuit Breaker
 
 ### Parameters
@@ -33,28 +13,7 @@ Purpose: Use this file for resilience-pattern verification, especially retry, ti
 | Recovery timeout | time spent OPEN | `30-60s` |
 | Half-open limit | probes allowed in HALF-OPEN | `1-3` requests |
 
-### Example
-
-```python
-class CircuitBreaker:
-    def __init__(self, failure_threshold=5, recovery_timeout=30, success_threshold=3):
-        self.failure_threshold = failure_threshold
-        self.recovery_timeout = recovery_timeout
-        self.success_threshold = success_threshold
-        self.state = "CLOSED"
-```
-
 ## Retry Patterns
-
-### Strategies
-
-| Strategy | Delay pattern | Use |
-| --- | --- | --- |
-| Immediate | `0ms` | rare network blip only |
-| Fixed delay | `1s, 1s, 1s` | simple rate-limited APIs |
-| Exponential backoff | `1s, 2s, 4s, 8s` | generic transient failure |
-| Exponential + jitter | randomized exponential | high concurrency |
-| Linear backoff | `1s, 2s, 3s` | gradual recovery |
 
 ### Decision Matrix
 
@@ -68,33 +27,9 @@ class CircuitBreaker:
 | Connection refused | No | favor circuit breaker |
 | DNS resolution | Yes once | short delay |
 
-### Jitter Example
-
-```python
-import random
-import time
-
-def retry_with_backoff(func, max_retries=3, base_delay=1.0, max_delay=30.0):
-    for attempt in range(max_retries + 1):
-        try:
-            return func()
-        except RetryableError:
-            if attempt == max_retries:
-                raise
-            delay = min(base_delay * (2 ** attempt), max_delay)
-            time.sleep(delay * random.uniform(0.5, 1.5))
-```
+Defaults: 3 retries, base delay 1s, max delay 30s, jitter ×0.5–1.5.
 
 ## Bulkhead
-
-### Isolation Strategies
-
-| Type | Mechanism | Granularity |
-| --- | --- | --- |
-| Thread pool | separate pool per dependency | per dependency |
-| Semaphore | separate connection limit | per dependency |
-| Process | separate process | per service |
-| Pod | separate deployment | per workload |
 
 ### Sizing Formula
 

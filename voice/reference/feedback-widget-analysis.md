@@ -2,16 +2,9 @@
 
 Purpose: Use this file when the task is in-app feedback capture, feedback categorization, sentiment analysis, or user-response templates.
 
-> **2026 widget landscape.** Hotjar, Zonka, Qualaroo, Sprig, FullStory, LogRocket, and dozens of others ship in-app NPS / feedback widgets with `~2-minute` setup and **AI categorisation built in**. The 2026 differentiator is no longer "do you have an AI categoriser" — it is **whose codebook the categoriser uses**; pipe widget submissions through the team-curated taxonomy and accuracy discipline in `thematic-coding.md` before they drive routing decisions. The keyword tables below are the **fallback for low-volume / sample-of-one feedback**, not the production classifier — for any volume worth analysing, use a tuned LLM coder against the same locked codebook.
+> **Classifier rule.** Route widget submissions through the team-curated codebook and accuracy discipline in `thematic-coding.md` before they drive routing decisions; a vendor's built-in AI categories do not replace it. The keyword rules below are the **fallback for low-volume / sample-of-one feedback**, not the production classifier.
 >
-> **Tool name changes (2023→):** Apptentive (formerly a standalone mobile feedback platform) was acquired by Alchemer in January 2023 and is now branded **Alchemer Mobile** (https://www.alchemer.com/apptentive-is-now-alchemer-mobile/). Do not reference "Apptentive" as an independent product — use Alchemer Mobile.
-
-Contents:
-- Widget design and event contract
-- Feedback categories and sentiment rules
-- Minimal analysis logic
-- Feedback analysis report format
-- Close-the-loop response templates
+> Apptentive is now **Alchemer Mobile** ([Alchemer](https://www.alchemer.com/apptentive-is-now-alchemer-mobile/)); do not reference it as an independent product.
 
 ## In-App Feedback Widget
 

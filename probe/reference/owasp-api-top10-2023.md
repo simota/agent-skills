@@ -2,15 +2,7 @@
 
 Purpose: Use this file when API scope exists and you need a concise test strategy for API1-API10, including manual-vs-automated priority and Probe-specific emphasis.
 
-> **Currency note (2026-05)**: OWASP API Security Top 10 **2023** remains the active, published edition — there is no successor list yet (the next refresh cycle is in active community discussion at `owasp.org/API-Security/`). Treat the 2023 numbering as authoritative. For complementary AI/agent surfaces, pair with **OWASP Top 10 for LLM Applications 2025 v2.0** (released 2024-11-18) and **OWASP Top 10 for Agentic Applications** (released 2025-12-09, see `reference/llm-agent-security-2026.md`).
-> **BOLA prevalence update (2026-02)**: Wallarm's *2026 API ThreatStats Report* found that **43% of all 2025 additions to CISA KEV (106 / 245) were API-related**, **97% of API vulns are exploitable in a single request**, and **52% of disclosed API breaches in 2025 traced to broken authentication**. BOLA remains the #1 risk by attack volume.
-
-## Contents
-
-- API1-API10 summary
-- Test emphasis by risk
-- Automation and manual split
-- Probe quality gates
+> The **2023** edition is the current list (`https://owasp.org/API-Security/`). For AI and agent surfaces, pair it with `reference/llm-agent-security-2026.md`.
 
 ## API1-API10 Summary
 
@@ -47,7 +39,7 @@ Purpose: Use this file when API scope exists and you need a concise test strateg
 - Always include `API1` / `BOLA` when API scope exists.
 - Prioritize `API1`, `API2`, `API5`, and `API7` before medium-priority misconfiguration checks.
 - Treat `API6` and `API10` as business-context-heavy: automation is not enough.
-- When the API exposes LLM-backed endpoints (chat, RAG, agent tool-call surfaces), cross-test with **OWASP Top 10 for LLM 2025 v2.0** (LLM01 Prompt Injection, LLM02 Sensitive Information Disclosure, LLM06 Excessive Agency, LLM08 Vector and Embedding Weaknesses) and **OWASP Top 10 for Agentic Applications 2025** (ASI01 Agent Goal Hijacking, indirect instruction injection via RAG content). Wallarm's *2026 API ThreatStats* found **36% of AI vulnerabilities overlap with API vulnerabilities** and MCP-related vulns grew 270% Q2-Q3 2025.
+- When the API exposes LLM-backed endpoints (chat, RAG, agent tool-call surfaces), cross-test with the LLM and Agentic Top 10 checks in `reference/llm-agent-security-2026.md`; the two vulnerability classes overlap.
 
 ## Quality Gates
 

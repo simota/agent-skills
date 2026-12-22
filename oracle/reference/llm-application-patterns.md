@@ -23,7 +23,7 @@ Purpose: Use this file when you are choosing agent architecture, MCP design, str
 | `AP-07` | Reflexion (act → self-critique → revise) | tasks where the model can score its own output against an explicit rubric | reflection without ground truth amplifies bias |
 | `AP-08` | Tree-of-Thoughts | very hard reasoning where multiple branches must be compared | cost explosion; gate with budget |
 
-Default (2026):
+Default:
 - use **Plan-and-Execute** for predictable multi-step work; default to the "secure plan-then-execute" variant when the input can be attacker-controlled;
 - use **ReAct** only for dynamic sub-tasks bounded by a step ceiling;
 - use **CodeAct** when the same task in ReAct would require chained JSON tool calls with brittle field plumbing — emit code, run it in a sandbox, observe the result;
@@ -31,7 +31,7 @@ Default (2026):
 
 ### Agentic Workflows vs Agentic Loops
 
-The 2026 framing distinguishes **Agentic Loops** (open-ended Think→Act, agent decides everything) from **Agentic Workflows** (structured, stateful, verifiable software modules with bounded planning + bounded execution). Treat workflows as the default and loops as an opt-in for genuinely open-ended sub-tasks. Composio, Microsoft Agent Framework, and OpenAI Agents SDK have all converged on this distinction during 2026.
+Distinguish **Agentic Loops** (open-ended Think→Act, agent decides everything) from **Agentic Workflows** (structured, stateful, verifiable software modules with bounded planning + bounded execution). Treat workflows as the default and loops as an opt-in for genuinely open-ended sub-tasks.
 
 ## Reliability Principles
 
@@ -56,12 +56,6 @@ The 2026 framing distinguishes **Agentic Loops** (open-ended Think→Act, agent 
 | State corruption | snapshot diff | explicit state handling |
 
 ## MCP Design
-
-### Core Primitives
-
-- Tools: actions
-- Resources: read-only structured context
-- Prompts: reusable templates
 
 ### MCP Best Practices
 
@@ -116,13 +110,6 @@ Prompt-cache traps specific to tool-heavy designs: a changed tool list invalidat
 - light agents `<3k` tokens are preferred;
 - `25k+` custom agents are bottlenecks.
 
-## Streaming And UX
-
-- token streaming for chat
-- progressive loading for long generation
-- optimistic UI only when downstream semantics are safe
-- user cancellation support for long tasks
-
 ## Oracle Gates
 
 - no structured-output schema -> block at `DESIGN`
@@ -132,16 +119,14 @@ Prompt-cache traps specific to tool-heavy designs: a changed tool list invalidat
 - attacker-controllable input feeds into a Plan-and-Execute design without a hardened executor (no tool allow-list, no I/O sandboxing) -> block; require the secure plan-then-execute variant
 - `AP-06` CodeAct without an isolated runtime (separate process, network egress controls, FS scoping) -> block; CodeAct without sandbox is `LLM-RCE-as-a-feature`
 
-
 ---
 
 ## Critical Decision Rules Long Form (SKILL.md excerpt)
 
+Rows that add detail beyond the table in `oracle/SKILL.md` § Critical Decision Rules.
+
 | Area | Rule |
 |---|---|
 | Prompt       | use `3-5` few-shot examples only when they measurably help; prefer constrained decoding for structured outputs (reduces iteration rate from `38.5%` to `12.3%`); for Claude, use XML tags (`<instructions>`, `<context>`, `<examples>`) over Markdown for unambiguous parsing — avoid aggressive language ("CRITICAL!", "YOU MUST", "NEVER EVER") which overtriggers newer Claude models and degrades output quality; size the prompt by what only the author knows (audience, constraints, quality bar) — cut stale instructions, not context; structure prompts for caching: static content first, variable last (`45-80%` cost / `13-31%` TTFT reduction via prompt caching); on current Claude models, adaptive thinking is the mechanism (always on for Opus 5.5 / 5.6 and Sonnet 5.6) — extended thinking / `budget_tokens` returns a `400` from Opus 4.7 and Sonnet 5 on and is deprecated on Opus 4.6 / Sonnet 4.6; the `effort` parameter controls thinking depth (default `medium` on Opus 5.5 / 5.6 and Sonnet 5.6; raise it on eval evidence), agentic multi-step loops benefit most; do not add "verify your work" instructions — Opus 5 self-verifies and they cause over-verification |
-| RAG          | default to Hybrid Search; keep context to top `5-8` chunks; require `Recall@5 >= 0.8`, `Precision@5 >= 0.7`, `Faithfulness >= 0.8`; benchmark chunking strategy (semantic vs fixed-size) before production — naive chunking drops faithfulness to `0.47-0.51`; validate vector store inputs against poisoning attacks (BadRAG, TrojanRAG per OWASP LLM08) |
 | RAG architecture | standard retrieve-then-generate RAG is increasingly obsolete for static corpora `< 1M` tokens — default to Context-Augmented Generation (CAG) unless data changes frequently; for dynamic multi-hop workflows, evaluate Agentic RAG with structured retrieval; hybrid RAG+CAG creates complexity explosion (dual refresh cycles, routing logic, cross-pipeline debugging) — justify before adopting; `40-60%` of RAG implementations fail to reach production — treat retrieval quality, governance, and observability as first-class concerns from day one, not afterthoughts |
-| Evaluation   | fixed test sets only; regressions `>= 5%` block merge or rollout; LLM-as-judge needs a different judge model or human calibration; prefer pairwise comparison over single-score for higher consistency; guard against position bias (`40%` GPT-4 inconsistency), verbosity bias (`~15%` inflation), self-enhancement bias (`5-7%` boost); TNR `< 25%` means judges miss invalid outputs — add adversarial test cases; for high-stakes evals, use multi-agent judge debate (multiple judges deliberate, then vote) for higher human alignment than single-judge scoring; LLM judges are vulnerable to adversarial prompt manipulation — validate judge inputs and monitor for score distribution anomalies; for agentic systems, evaluate goal completion rate and tool usage efficiency across multi-step workflows, not just single-turn accuracy; set `max_turns` based on task complexity (`3-5` for focused tasks, `8-10` for multi-step workflows); ensure traceability — link every eval score to the exact prompt version, model version, and dataset version |
-| Cost         | budget alert `> 120%`; wasted-token cost target `< 5%`; model routing dispatches to cheapest adequate model (`87%` cost reduction, premium models handle only `~10%` of queries); consider cascade routing (route → escalate on low confidence) for `14%` better cost-quality tradeoffs vs fixed routing; semantic cache: similarity threshold `>= 0.8`, hit rate target `>= 60%` (practical range `60-85%`, up to `73%` cost reduction in high-repetition workloads, `96.9%` latency reduction on cache hits); prompt caching: static prefix first (`45-80%` cost savings); combined techniques deliver `70-90%` total savings |
-| Agent design | prefer custom agents `< 3k` tokens; `25k+` agents need redesign; measure compounding layer failure (`95%` per layer = `77%` at 5 layers) across retrieval, reranking, generation, tool calls, and validation; design MCP tools as domain-aware actions (e.g., `submit_expense_report`) not generic CRUD — agents reason better with semantic tool names and descriptive metadata (schema, cost, permissions); keep MCP tool descriptions under `2KB` (Claude Code truncates at this limit) — front-load the most important usage context |
+| Evaluation   | for high-stakes evals use multi-agent judge debate (judges deliberate, then vote); treat judge inputs as an injection surface and monitor score distributions; set `max_turns` to `3-5` for focused tasks and `8-10` for multi-step workflows |

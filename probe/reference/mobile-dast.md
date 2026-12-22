@@ -2,10 +2,7 @@
 
 Purpose: Dynamically test built iOS and Android apps for runtime security flaws — insecure storage, weak transport, deep-link abuse, WebView XSS, IPC exposure — using MobSF, Frida, and OWASP MASVS / MASTG as the authoritative control catalog. Source-only review is out of scope — cross-link to Sentinel.
 
-> **Currency note (2026-05)**:
-> - **MobSF v4.4.6** is the latest release (2026-03-21, `github.com/MobSF/Mobile-Security-Framework-MobSF/releases`). MobSF v4.4.1 introduced **Frida 17+ support** with a breaking change for Corellium iOS (requires `frida-server >= 17`), updated SSL/pinning-bypass scripts, and improved Frida bridges. Pin MobSF `>= 4.4.6` and Frida `>= 17.5.2`.
-> - **Frida 17.5.2** is the latest stable (released 2025-12-15, `frida.re/news/releases/`). Frida 17.4.0 (2025-10) added the new **`simmy` backend** for instrumenting Apple's CoreSimulator on iOS 18, fixed `dyld_sim` detection, and patched `Java.deoptimize*()` / `Java.backtrace()` on **Android 16**. Use `simmy` instead of bare `usbmuxd` for iOS 18 simulator instrumentation.
-> - **OWASP MAS standard stack (2026)**: MASVS v2.0 (2023) + MASVS-PRIVACY v2.1 (2024) is still the published flagship. The MAS project also ships **MASTG** (testing guide) and **MASWE** (weakness catalog). No MASVS v3 has been released as of 2026-05 — track `mas.owasp.org` for status.
+> **Version floors:** MobSF `>= 4.4.6` and Frida `>= 17.5.2`. MobSF 4.4.1+ needs `frida-server >= 17` for Corellium iOS. The control catalog is MASVS 2.1 with MASTG (tests) and MASWE (weaknesses); no MASVS v3 exists (`https://github.com/OWASP/masvs/releases`).
 
 ## Scope Boundary
 
@@ -18,7 +15,7 @@ If the question is "does the source opt into ATS?" → Sentinel. "Does the built
 
 **AUTHORIZATION**: Written scope authorization is mandatory before any dynamic testing. Rooted / jailbroken device, SSL pinning bypass, Frida instrumentation, and repackaging are high-impact techniques that require explicit scope sign-off naming each technique. Testing on devices you do not own, or against app backends without written approval, is illegal. Passive-only inspection (public-store binary metadata, permissions declared in manifest) is the default until authorization arrives.
 
-## OWASP MASVS 2.0 / MASTG Coverage
+## OWASP MASVS / MASTG Coverage
 
 | MASVS | Control area | Primary dynamic check |
 |-------|--------------|------------------------|

@@ -49,17 +49,7 @@ Purpose: HAZOP (Hazard and Operability study, IEC 61882) is a systematic deviati
 
 ## Guideword Set
 
-| Guideword | Meaning | Software example |
-|-----------|---------|------------------|
-| NO / NONE | Complete negation | Zero messages delivered |
-| MORE | Quantitative increase | Throughput exceeds SLA 5× |
-| LESS | Quantitative decrease | Retrieval returns <1% of expected rows |
-| AS WELL AS | Qualitative addition | Extra unexpected fields in payload |
-| PART OF | Qualitative decrease | Truncated payload, missing fields |
-| REVERSE | Opposite direction | Events replayed out of order |
-| OTHER THAN | Complete substitution | Wrong tenant's data routed in |
-| EARLY / LATE | Timing deviation | Message arrives after TTL |
-| BEFORE / AFTER | Ordering deviation | DB commit precedes validation |
+`NO` · `MORE` · `LESS` · `AS WELL AS` (extra) · `PART OF` (missing part) · `REVERSE` · `OTHER THAN` (substitution, such as the wrong tenant's data) · `EARLY` / `LATE` · `BEFORE` / `AFTER`.
 
 Keep the EARLY/LATE/BEFORE/AFTER extensions for any system with temporal semantics — they catch ordering bugs that NO/MORE/LESS miss.
 
@@ -112,25 +102,14 @@ Next review: <date>
 
 ## HAZOP vs STPA
 
-| Dimension | HAZOP | STPA |
-|-----------|-------|------|
-| Origin | Process safety (ICI, 1960s) | Systems theory (Leveson, 2010s) |
-| Unit of study | Node + parameters | Control loops + unsafe control actions |
-| Best fit | Data pipelines, message flows, transport | Autonomy, control systems, emergent behavior |
-| Strength | Exhaustive at node level | Captures system-level emergent hazards |
-| Weakness | Weak at emergent / cross-node behavior | Heavier ramp-up, fewer practitioners |
-| Software fit | Good for flow-dominant systems | Better for control-dominant systems |
-
 Rule of thumb: if the architecture diagram looks like a DAG of flows, start with HAZOP. If it looks like a controller with feedback, start with STPA.
 
 ## Anti-Patterns
 
 - Running HAZOP without a design-intent document — deviations have nothing to deviate from.
-- Skipping "N/A" cells instead of marking them — review cannot distinguish skip from miss.
 - Letting the designer facilitate — they will unconsciously defend rather than challenge.
 - Collapsing Consequence and Safeguard into one column — loses the gap between "what would happen" and "what stops it today".
 - Leaving actions without owner + due date — the worksheet becomes a museum piece.
-- Using HAZOP where STPA fits better (tight control loops, emergent hazards).
 - Running a 6-hour marathon session — quality collapses after hour three; split across days.
 
 ## Handoff

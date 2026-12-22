@@ -2,14 +2,6 @@
 
 Purpose: Use this file when feedback must be merged across surveys, support, reviews, social channels, interviews, or sales notes.
 
-Contents:
-- Source inventory and channel priority
-- Unified taxonomy
-- Normalization contract
-- Priority-scoring rule
-- Cross-channel report format
-- Handoff heuristics
-
 ## Source Inventory
 
 | Channel | Type | Typical collection method | Priority |
@@ -131,29 +123,17 @@ Use the score to rank issues after normalization, not before.
 - Route bug clusters to `Scout`.
 - Route metric gaps or dashboard needs to `Pulse`.
 
-## LLM-Powered Synthesis (2025-2026)
+## LLM Classification at Scale
 
-When using LLMs to synthesise cross-channel feedback at scale, apply the hybrid pipeline pattern confirmed by 2025 research:
-
-- Use few-shot LLMs for aspect identification and opinion-term extraction (~90% accuracy on B2B English feedback).
-- Use fine-tuned compact models (BERT-class) for per-aspect sentiment classification at high volume — better cost/latency profile.
-- Multimodal ABSA (combining text + behavioural signals) is emerging: the LRSA framework (2025) injects LLM-generated rationales into smaller models via dual cross-attention for improved accuracy on ambiguous feedback.
-- Always build confusion matrices per channel — systematic misclassification patterns differ by source (support tickets vs app reviews vs NPS verbatims).
-
-Sources:
-- Frontiers in AI — "Model uncertainty and variability in LLM-based sentiment analysis" (2025) — https://www.frontiersin.org/journals/artificial-intelligence/articles/10.3389/frai.2025.1609097/full
-- arXiv — "Beyond the Star Rating: Scalable ABSA Using LLMs and Text Classification" (2026) — https://arxiv.org/html/2602.21082
-- arXiv — "Enhanced Multimodal ABSA by LLM-Generated Rationales" (2025) — https://arxiv.org/abs/2505.14499
-
+- Use few-shot LLMs for aspect and opinion-term extraction, and a fine-tuned compact model for per-aspect sentiment when volume makes cost or latency matter.
+- Build a confusion matrix per channel: misclassification patterns differ between support tickets, app reviews, and NPS verbatims.
 
 ---
 
-## Market and Regulatory Context (SKILL.md excerpt)
+## Market and Regulatory Context
 
-**2025-2026 NPS industry medians**: all-industry average 32, median 44; B2B SaaS 41, E-commerce 61, Financial Services 68, Healthcare 37 (Retently 2026 — https://www.retently.com/blog/good-net-promoter-score/; CustomerGauge B2B 2025 — https://customergauge.com/blog/b2b-nps-benchmarks-tying-revenue-to-your-experience-program). Always cite the benchmark edition year — scores drift 2-5 points annually.
+**NPS benchmarks**: read the current edition of the Retently (https://www.retently.com/blog/good-net-promoter-score/) or CustomerGauge B2B (https://customergauge.com/blog/b2b-nps-benchmarks-tying-revenue-to-your-experience-program) report, and always cite the edition year — scores drift 2-5 points annually.
 
-**VoC platform market (2026)**: Gartner Magic Quadrant for VoC Platforms 2026 (https://www.gartner.com/en/documents/6367011) identifies Qualtrics, Medallia, and Sprinklr as Leaders. The market grew 22% in 2025, driven by AI-powered analysis, omnichannel listening, and autonomous agents. Forrester consolidated its Customer Feedback Management Wave into a broader "Customer Feedback Management and Analytics Solutions" category.
+**VoC platform and micro-survey selection**: shortlist from the current Gartner VoC Magic Quadrant or the tools already in the stack. Choose a micro-survey tool after a 2-week pilot with an A/B test before scaling; require behavioral targeting and recontact-interval controls.
 
-**EU AI Act & GDPR for feedback pipelines**: The EU Digital Omnibus (November 2025) proposed amendments explicitly recognizing AI training on personal data as a legitimate interest under GDPR, subject to data minimisation, transparency, and an unconditional right to object (https://www.whitecase.com/insight-alert/eu-digital-omnibus-what-changes-lie-ahead-data-act-gdpr-and-ai-act). For VoC pipelines: collect only feedback necessary for the stated purpose; disclose that LLM classification is applied to verbatim responses; honour subject opt-out from automated profiling. Applies whenever respondents are EU residents.
-
-**Micro-survey tooling (2026)**: Sprig, Qualaroo, and Hotjar Surveys lead in-product micro-surveys. Sprig supports behavioral targeting and recontact-interval controls; Qualaroo specialises in contextual Nudge-style 1-2 question surveys; Hotjar combines inline surveys with heatmap/session-recording context. Choose after a 2-week pilot with an A/B test before scaling.
+**GDPR for feedback pipelines** (whenever respondents are EU residents): collect only feedback necessary for the stated purpose; disclose that LLM classification is applied to verbatim responses; honour subject opt-out from automated profiling. The EU Digital Omnibus amendments to the AI Act are in force since July 2026 ([Orrick](https://www.orrick.com/en/Insights/2026/07/EU-AI-Act-Update-Digital-Omnibus-Finalizes-8-Compliance-Changes)), but its GDPR part is a proposal: do not rely on its "legitimate interest for AI training" clause as a legal basis.

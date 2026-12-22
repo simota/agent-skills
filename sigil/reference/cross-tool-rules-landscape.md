@@ -4,12 +4,11 @@ Purpose: load this during `SCAN` when the project uses multiple AI rule systems 
 
 ## Contents
 
-1. Tool comparison
-2. Shared rule shapes
-3. Interoperability strategies
-4. Path-based scoping
-5. Canonical rule file patterns (SCAN detection set)
-6. Sigil implications
+1. Shared rule shapes
+2. Interoperability strategies
+3. Path-based scoping
+4. Canonical rule file patterns (SCAN detection set)
+5. Sigil implications
 
 ## Canonical Rule File Patterns
 
@@ -20,73 +19,22 @@ When running `SCAN`, detect convention sources by matching these glob patterns. 
 | Pattern | Origin tool |
 |---------|-------------|
 | `CLAUDE.md`, `CLAUDE.local.md`, `**/CLAUDE.md` | Claude Code |
-| `AGENTS.md`, `**/AGENTS.md` | Cline / Roo / Codex CLI |
-| `.cursorrules`, `.cursor/rules/**/*.mdc` | Cursor |
-| `.windsurfrules` | Windsurf |
-| `.github/copilot-instructions.md` | GitHub Copilot |
+| `AGENTS.md`, `**/AGENTS.md` | Codex CLI, GitHub Copilot, Windsurf, Cline / Roo, and others |
+| `.cursor/rules/**/*.mdc`, `.cursorrules` (legacy) | Cursor |
+| `.windsurf/rules/**`, `.devin/rules/*.md`, `.windsurfrules` (legacy) | Windsurf / Devin Desktop |
+| `.github/copilot-instructions.md`, `.github/instructions/**/*.instructions.md` | GitHub Copilot |
+| `.claude/rules/**/*.md` | Claude Code; Copilot CLI reads it too |
 | `GEMINI.md` | Antigravity CLI (`agy`) |
 
-### JavaScript / TypeScript
+### Project configuration
 
-| Pattern | Purpose |
-|---------|---------|
-| `.eslintrc*`, `eslint.config.{js,mjs,cjs,ts}` | Lint rules → coding conventions |
-| `tsconfig*.json` | Path aliases, strictness, target |
-| `.prettierrc*`, `prettier.config.{js,cjs,mjs}` | Formatting policy |
-| `jest.config.*`, `vitest.config.*`, `playwright.config.*` | Test framework + location convention |
-| `next.config.{js,mjs,ts}`, `vite.config.*`, `webpack.config.*` | Framework-specific build rules |
-| `package.json` (`scripts`, `engines`, `workspaces` fields) | Toolchain, command surface, monorepo layout |
+Inspect the project's own manifests, lint, format, type-check, test, build, container, hook, and CI configuration for each detected language, plus `Makefile` / `Taskfile.yml` targets (recurring commands worth skilling). Three limits:
 
-### Python
-
-| Pattern | Purpose |
-|---------|---------|
-| `pyproject.toml` | Build, deps, linter, formatter (Ruff/Black) config |
-| `setup.cfg`, `setup.py` | Legacy build/lint config |
-| `pytest.ini`, `tox.ini`, `conftest.py` | Test discovery + fixtures |
-| `mypy.ini`, `.mypy.ini` | Type-check strictness |
-| `requirements*.txt`, `Pipfile`, `poetry.lock`, `uv.lock` | Dependency lock |
-
-### Go
-
-| Pattern | Purpose |
-|---------|---------|
-| `go.mod`, `go.sum`, `go.work` | Module/workspace structure |
-| `.golangci.yml`, `.golangci.yaml` | Lint policy |
-| `Makefile` (target naming) | Build/test entry conventions |
-
-### Rust
-
-| Pattern | Purpose |
-|---------|---------|
-| `Cargo.toml`, `Cargo.lock`, `rust-toolchain.toml` | Crate, deps, toolchain pin |
-| `clippy.toml`, `rustfmt.toml` | Lint + formatting policy |
-
-### General (cross-language)
-
-| Pattern | Purpose |
-|---------|---------|
-| `.editorconfig` | Indentation, line endings |
-| `.gitignore`, `.gitattributes` | What is/isn't source |
-| `.env*` (read names only — never values) | Required runtime config keys |
-| `.pre-commit-config.yaml`, `lefthook.yml`, `.husky/**` | Git hooks → quality gates |
-| `Dockerfile`, `compose.{yml,yaml}`, `.devcontainer/**` | Runtime environment |
-| `.github/workflows/**/*.{yml,yaml}`, `.gitlab-ci.yml`, `.circleci/config.yml` | CI policy → automation surface |
-| `LICENSE`, `LICENSE.md` | License constraint on generated artifacts |
-| `README.md`, `docs/**/*.md` | Implicit conventions and onboarding |
+- `.env*`: read variable names only, never values.
+- `LICENSE*`: note any constraint on generated artifacts.
+- `README.md`, `docs/**/*.md`: implicit conventions; rule files win on conflict.
 
 **SCAN policy**: read these files with **path + selective excerpt** strategy. Do not full-read everything — sample first 100 lines and grep for keys that match Sigil's detection patterns (e.g., `paths` in tsconfig, `[tool.ruff]` in pyproject, `lint:` in eslint config). Heavy reads are reserved for files with confirmed convention payload.
-
-## Tool Comparison
-
-| Capability | `CLAUDE.md` | `.cursorrules` / `.cursor/rules/` | `.windsurfrules` | `AGENTS.md` | `.github/copilot-instructions.md` |
-|------------|-------------|------------------------------------|------------------|-------------|-----------------------------------|
-| Primary tool | Claude Code | Cursor | Windsurf | Cline / Roo | GitHub Copilot |
-| Scoped by directory | Yes | partial / file-pattern based | No | Yes | No |
-| `@path` import support | Yes (load-time, not deferred) | No | No | No | No |
-| Dynamic context | Yes (`!`command``) | No | No | No | No |
-| Hook integration | Yes | No | No | No | No |
-| Skill system | Yes | No | No | No | No |
 
 ## Shared Rule Shapes
 
@@ -111,22 +59,9 @@ Keep tool-specific instructions separate when they depend on:
 
 Best when the project intentionally supports multiple AI tools.
 
-```text
-project/
-├── .ai-rules/
-├── CLAUDE.md
-├── .cursorrules
-├── .windsurfrules
-└── .github/copilot-instructions.md
-```
-
 ### Strategy B: `rulesync`-Style Build Step
 
 Use when one source of truth should feed multiple rule formats.
-
-```bash
-npm run sync-rules
-```
 
 ### Strategy C: `CLAUDE.md` as Master
 
@@ -134,13 +69,15 @@ Use when Claude Code is primary and the team can derive flatter rule files for o
 
 ## Path-Based Scoping
 
-| Tool | Scope model |
-|------|-------------|
+| Rule file | Scope model |
+|-----------|-------------|
 | `CLAUDE.md` | directory-local files |
+| `.claude/rules/` | whole project, or files matching `paths:` |
 | `.cursor/rules/` | file-pattern matching |
-| `AGENTS.md` | directory-local files |
-| `.windsurfrules` | global only |
-| Copilot instructions | global only |
+| `AGENTS.md` | [nearest file wins in Copilot](https://docs.github.com/copilot/customizing-copilot/adding-custom-instructions-for-github-copilot); [root-to-directory files combine in Windsurf](https://docs.devin.ai/desktop/cascade/agents-md) |
+| `.devin/rules/` | per-rule `trigger`: `always_on`, `glob`, `model_decision`, `manual` |
+| `.github/instructions/` | `applyTo` globs |
+| `.github/copilot-instructions.md` | repository-wide |
 
 For monorepos, prefer directory-scoped rule systems for per-package conventions.
 

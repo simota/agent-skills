@@ -42,10 +42,9 @@ Read `animation-extraction.md` first. Extract micro-interactions from mockup sig
 - Recommended easing: `--ease-out cubic-bezier(0.16, 1, 0.3, 1)`.
 - Wrap in `@media (prefers-reduced-motion: reduce)` for the disable path.
 - Animate `transform` and `opacity` only (composite-only). Layout-trigger properties (`width`, `height`, `top`) are forbidden.
-- Scroll-driven animations (`animation-timeline: scroll()` / `view()`) are available in Chrome 115+ / Firefox 110+ / Safari 18+ — add a `@supports (animation-timeline: scroll())` guard.
+- Scroll-driven animations (`animation-timeline: scroll()` / `view()`) are Baseline Newly Available (Oct 2026: Chrome 115+ / Firefox 159+ / Safari 26+) — add a `@supports (animation-timeline: scroll())` guard.
 - View Transitions API (single-doc) is Baseline Newly Available (Oct 2025) — use `document.startViewTransition()` + `@starting-style`.
-- Cross-doc View Transitions are Firefox-unsupported; gate with `@media (prefers-reduced-motion: no-preference)` fallback.
-
+- Cross-doc View Transitions are Baseline Newly Available (Dec 2026, Firefox 162+); gate with `@media (prefers-reduced-motion: no-preference)`.
 
 ---
 

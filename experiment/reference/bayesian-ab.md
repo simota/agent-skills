@@ -11,68 +11,15 @@ Purpose: Design Bayesian A/B tests — specify priors, update with data to form 
 - **Magi (elsewhere)**: Decision arbitration under uncertainty.
 - **oracle (elsewhere)**: ML-adjacent Bayesian inference outside experiments.
 
-## Why Bayesian A/B
+## Model Choice
 
-| Question | Frequentist answer | Bayesian answer |
-|----------|---------------------|-----------------|
-| "Does treatment work?" | p-value / reject H0 | P(treatment > control \| data) |
-| "By how much?" | CI (frequency interpretation) | Credible interval (probability interpretation) |
-| "Should we ship?" | p < α + effect > MDE | P(uplift > threshold) + expected loss |
-| "What if I peek?" | Invalidates inference | Posterior updates freely; decision rule separate |
+| Metric | Likelihood | Prior |
+|--------|-----------|-------|
+| Conversion | Bernoulli | Beta (table below) |
+| Continuous, light tail | Normal | Normal-Inverse-Gamma |
+| Revenue, AOV, heavy tail | log-Normal, negative binomial, or Bayesian bootstrap | Weakly informative on the log scale |
 
-**Communication advantage**: executives understand "80% probability treatment beats control by ≥ 2%" better than "p = 0.03".
-
-**Caveats**: priors matter; Bayesian does not eliminate bias (bad prior = bad posterior); peeking still requires decision-rule discipline (ROPE or expected loss, not "ship when P(better) > 0.95").
-
-## Core Model — Bernoulli / Conversion Metric
-
-### Data
-Binary outcomes (clicked / purchased / signed up). For each variant, observed `s` successes in `n` trials.
-
-### Prior
-Beta(α₀, β₀). Conjugate to Bernoulli.
-
-| Prior strength | Beta params | Interpretation |
-|----------------|-------------|----------------|
-| Uninformative | Beta(1, 1) | Uniform [0,1] |
-| Weakly informative | Beta(2, 2) | Centered at 0.5 |
-| Informed by historical rate | Beta(α, β) s.t. α/(α+β) = historical rate, α+β = "effective past sample size" | Anchors to prior belief; data updates away |
-
-### Posterior
-Beta(α₀ + s, β₀ + n - s).
-
-### Probability to beat
-P(θ_T > θ_C) = ∫∫ [θ_T > θ_C] · posterior_T(θ_T) · posterior_C(θ_C) dθ_T dθ_C.
-
-Closed form is awkward; in practice use Monte Carlo — draw 10k samples from each posterior, count fraction where T > C.
-
-### Example
-
-| Variant | s | n | Posterior |
-|---------|---|---|-----------|
-| Control | 250 | 5000 | Beta(251, 4751) |
-| Treatment | 270 | 5000 | Beta(271, 4731) |
-
-- Posterior mean control: 251/5002 ≈ 5.02%
-- Posterior mean treatment: 271/5002 ≈ 5.42%
-- P(T > C) via sampling ≈ 0.87
-- P(uplift > 5% relative) ≈ 0.36
-
-## Core Model — Continuous Metric (Revenue, AOV, etc.)
-
-### Data
-Continuous observations per user; may be heavy-tailed.
-
-### Prior
-Normal-Inverse-Gamma (conjugate to Normal likelihood with unknown mean and variance).
-
-Alternatively: log-transform revenue → approximately normal; use Normal prior.
-
-### Posterior
-Normal-Inverse-Gamma updated. Samples from posterior predictive distribution.
-
-### For heavy-tailed metrics
-Bootstrapped differences or Bayesian bootstrap; or fit negative-binomial / log-normal / Tweedie.
+Revenue is not Normal; a Normal likelihood on raw revenue is a design defect.
 
 ## Decision Rules
 
@@ -99,7 +46,7 @@ Compute expected loss for each action:
 - L(ship) = E[max(θ_C - θ_T, 0)] — cost if treatment is actually worse.
 - L(keep) = E[max(θ_T - θ_C, 0)] — cost of not shipping an improvement.
 
-Ship when L(ship) < threshold (cost-aligned, e.g., $0.01/user). Statsig's engine uses this.
+Ship when L(ship) < threshold (cost-aligned, e.g., $0.01/user).
 
 ### Rule 4 — Value of Information
 
@@ -135,39 +82,7 @@ For multi-segment experiments (per-country, per-plan), fit a hierarchical model 
 - Shrinkage reduces false "winning" segments.
 - Natural for heterogeneous treatment effects.
 
-Use PyMC, Stan, or Turing.jl. Statsig and Eppo support hierarchical analysis.
-
-## Workflow
-
-```
-FRAME       →  define metric (conversion / revenue / etc.)
-            →  choose likelihood (Bernoulli / Normal / log-Normal / NB)
-
-PRIOR       →  weakly informative by default
-            →  if historical data exists, anchor with effective sample size ≤ 10% of expected n
-            →  document explicitly
-
-POWER       →  Bayesian "power" = P(correct decision) under true effect size
-            →  Monte Carlo simulation under assumed truth
-
-RUN         →  collect data
-            →  SRM check per look (always)
-
-POSTERIOR   →  update: posterior = prior × likelihood
-            →  sample posteriors via MCMC or conjugate closed-form
-
-REPORT      →  posterior mean + 95% credible interval
-            →  P(T > C)
-            →  P(uplift > X%)
-            →  expected loss under ship / keep
-
-DECIDE      →  apply decision rule (ROPE / expected loss)
-            →  sensitivity-analyze prior
-
-HANDOFF     →  Launch: if ship
-            →  Magi: if ROPE inconclusive
-            →  Pulse: update metric priors for future tests
-```
+Use PyMC, Stan, or Turing.jl.
 
 ## Output Template
 
@@ -248,18 +163,7 @@ When `bayesian` completes, emit:
 - **SRM check** (always).
 - **Handoffs**: Launch, Magi, Pulse.
 
-## References
+## Sources
 
-- Gelman, Carlin, Stern, Dunson, Vehtari, Rubin — *Bayesian Data Analysis* (3rd ed, 2013)
-- Kruschke — *Doing Bayesian Data Analysis* (2nd ed, 2014) — introduces ROPE
-- Kruschke & Liddell — "Bayesian New Statistics" (2018) — ROPE + credible intervals
-- VWO — "Bayesian Testing for Online Experimentation" whitepaper
-- Statsig (now part of OpenAI Applications post 2025-09 acquisition) — expected-loss decision engine documentation
-- Eppo by Datadog (post 2025-05 acquisition) — Bayesian framework docs
-- LaunchDarkly — *Experimentation statistical methodology for Bayesian experiments* (2025 docs) and *"Experimentation your way: Introducing Frequentist and Bayesian experiments in LaunchDarkly"* blog
-- PostHog — new experimentation engine docs (Bayesian default, Frequentist optional)
-- Chris Stucchio — "Bayesian vs Frequentist A/B Testing" (Wayfair engineering blog)
-- PyMC / Stan / Turing.jl / CmdStanR — Bayesian inference libraries
-- Evan Miller — "Simple Sequential A/B Testing" (frequentist sequential counterpart)
-- Kohavi / Tang / Xu — *Trustworthy Online Controlled Experiments* (2020) — pragmatic Bayesian chapter
-- Spotify Engineering — *Risk-Aware Product Decisions in A/B Tests with Multiple Metrics* (Mar 2024) — expected-loss decision rules across a metric portfolio; *Beyond Win Rates: How Spotify Quantifies Learning in Product Experiments* (InfoQ 2025)
+- Kruschke & Liddell, "Bayesian New Statistics" (2018) — ROPE + credible intervals
+- Spotify Engineering, *Risk-Aware Product Decisions in A/B Tests with Multiple Metrics* (2024) — expected-loss rules across a metric portfolio

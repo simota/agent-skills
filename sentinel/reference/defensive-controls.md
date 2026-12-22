@@ -17,61 +17,11 @@ Purpose: Apply established defensive controls during `SECURE`, and manage false 
 
 Note: `X-XSS-Protection` is deprecated in modern browsers; CSP is the replacement.
 
-### Next.js
+Baseline values: CSP `default-src 'self'`, no `'unsafe-inline'` or `'unsafe-eval'` in `script-src`, `frame-ancestors 'none'`, `base-uri 'self'`, `form-action 'self'`; HSTS `max-age=31536000; includeSubDomains`; `X-Content-Type-Options: nosniff`; `Referrer-Policy: strict-origin-when-cross-origin`; `Permissions-Policy` denying unused features. Ask before adding HSTS `preload`: removal from the preload list takes months.
 
-```typescript
-const securityHeaders = [
-  {
-    key: 'Content-Security-Policy',
-    value: [
-      "default-src 'self'",
-      "script-src 'self'", // Avoid 'unsafe-inline' 'unsafe-eval' in production
-      "style-src 'self' 'unsafe-inline'",
-      "img-src 'self' data: https:",
-      "font-src 'self'",
-      "connect-src 'self' https://api.example.com",
-      "frame-ancestors 'none'",
-      "base-uri 'self'",
-      "form-action 'self'",
-    ].join('; '),
-  },
-  { key: 'Strict-Transport-Security', value: 'max-age=31536000; includeSubDomains; preload' },
-  { key: 'X-Content-Type-Options', value: 'nosniff' },
-  { key: 'X-Frame-Options', value: 'DENY' },
-  { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
-  { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
-];
+### CSP Rollout
 
-module.exports = {
-  async headers() {
-    return [{ source: '/:path*', headers: securityHeaders }];
-  },
-};
-```
-
-### Express.js (`helmet`)
-
-```typescript
-import helmet from 'helmet';
-app.use(helmet());
-app.use(
-  helmet.contentSecurityPolicy({
-    directives: {
-      defaultSrc: ["'self'"], scriptSrc: ["'self'"],
-      styleSrc: ["'self'", "'unsafe-inline'"], imgSrc: ["'self'", 'data:', 'https:'],
-      connectSrc: ["'self'", 'https://api.example.com'], fontSrc: ["'self'"],
-      objectSrc: ["'none'"], frameSrc: ["'none'"], upgradeInsecureRequests: [],
-    },
-  })
-);
-```
-
-### CSP Violation Reporting
-
-```typescript
-// Use report-only mode during rollout, then switch to enforcing
-{ key: 'Content-Security-Policy-Report-Only', value: "default-src 'self'; report-uri /api/csp-report" }
-```
+Start with `Content-Security-Policy-Report-Only` and a report endpoint, then switch to enforcing.
 
 ---
 
@@ -79,42 +29,7 @@ app.use(
 
 Boundary validation is mandatory. Prefer `Zod` when adding runtime schemas.
 
-### Zod Schema Examples
-
-```typescript
-import { z } from 'zod';
-
-const emailSchema = z.string().email().max(254);
-const passwordSchema = z.string().min(8).max(128)
-  .regex(/[A-Z]/).regex(/[a-z]/).regex(/[0-9]/).regex(/[^A-Za-z0-9]/);
-const urlSchema = z.string().url().refine((url) => url.startsWith('https://'), 'Must use HTTPS');
-const uuidSchema = z.string().uuid();
-
-const userFormSchema = z.object({
-  email: emailSchema,
-  password: passwordSchema,
-  name: z.string().min(1).max(100).trim(),
-  age: z.number().int().min(13).max(120).optional(),
-});
-```
-
-### Express Validation Middleware
-
-```typescript
-function validate(schema: ZodSchema) {
-  return (req: Request, res: Response, next: NextFunction) => {
-    const result = schema.safeParse({ body: req.body, query: req.query, params: req.params });
-    if (!result.success) {
-      return res.status(400).json({
-        error: 'Validation failed',
-        details: result.error.issues.map((i) => ({ path: i.path.join('.'), message: i.message })),
-      });
-    }
-    req.validated = result.data;
-    next();
-  };
-}
-```
+Validate `body`, `query`, and `params`; bound every string length; return path and message only, never the raw input. Reuse the repository's existing validation library when it has one.
 
 ---
 
@@ -122,28 +37,8 @@ function validate(schema: ZodSchema) {
 
 Never hardcode secrets. Prefer environment variables with schema validation, then move to managed secret stores for production.
 
-### Environment Variables
-
-```typescript
-const envSchema = z.object({
-  API_KEY: z.string().min(1),
-  DATABASE_URL: z.string().url(),
-  JWT_SECRET: z.string().min(32),
-  NODE_ENV: z.enum(['development', 'production', 'test']),
-});
-const env = envSchema.parse(process.env);
-```
-
-### `.env` Hygiene
-
-```bash
-# .gitignore
-.env
-.env.local
-.env.*.local
-*.pem
-*.key
-```
+- Parse the environment through a schema at startup and fail on a missing value; JWT secrets are at least 32 characters.
+- `.gitignore` covers `.env`, `.env.local`, `.env.*.local`, `*.pem`, `*.key`.
 
 ### Secret Stores (Production)
 
@@ -157,15 +52,10 @@ const env = envSchema.parse(process.env);
 
 Use stricter limits on auth and expensive endpoints.
 
-```typescript
-import rateLimit from 'express-rate-limit';
-
-const limiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 100, standardHeaders: true, legacyHeaders: false });
-app.use(limiter);
-
-const authLimiter = rateLimit({ windowMs: 60 * 60 * 1000, max: 5, skipSuccessfulRequests: true });
-app.use('/api/auth/login', authLimiter);
-```
+| Endpoint | Default |
+|----------|---------|
+| General | 100 requests per 15 min |
+| Login | 5 failed attempts per 60 min (successful requests not counted) |
 
 For distributed systems, use Redis-backed stores (`rate-limit-redis`).
 

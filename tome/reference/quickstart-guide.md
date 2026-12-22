@@ -109,15 +109,11 @@ If the natural path is >15 min, the product needs a smaller first-success — no
 - Inline-installing slow prereqs — "first, install Postgres locally" inside the 15-min path destroys the budget for most readers.
 - Treating success as the end — without "Next steps," users hit success and bounce. Provide one or two opinionated forward paths.
 
-## Why 15 Minutes — and Onboarding Benchmarks (2026)
+## AGENTS.md as a Quickstart Companion
 
-The 15-minute budget aligns with current onboarding-velocity benchmarks. Industry medians for **time-to-first-commit** sit at 2-3 weeks for typical teams, while DORA elite / high-performing teams reach first commit in 1-5 days; structured onboarding with automated environment provisioning has compressed two-week timelines to under two hours in published case studies. [Source: em-tools.io — Time to First Commit; cycloid.io 2026 Developer Onboarding Process guide] If a quickstart pushes past 15 minutes, the bottleneck is almost always environment setup or access provisioning — fix that upstream rather than padding the quickstart.
+If the target repo is consumed by AI coding agents (Codex, Copilot Coding Agent, Cursor, Jules, Claude Code via `CLAUDE.md`, Gemini CLI), pair the human quickstart with an `AGENTS.md` at the repo root.
 
-## AGENTS.md as a Quickstart Companion (2026)
-
-If the target repo is consumed by AI coding agents (Codex, Copilot Coding Agent, Cursor, Jules, Claude Code via `CLAUDE.md`, Gemini CLI), pair the human quickstart with an `AGENTS.md` at the repo root. The format was stewarded by the Agentic AI Foundation under the Linux Foundation (donated Dec 2025) and is now read by 20+ AI coding tools. [Source: agents.md; github.com/agentsmd/agents.md]
-
-Recommended AGENTS.md sections (six core areas surfaced by GitHub's analysis of 2,500+ repos): **commands, testing, project structure, code style, git workflow, boundaries**. [Source: github.blog — How to write a great agents.md]
+Recommended AGENTS.md sections: **commands, testing, project structure, code style, git workflow, boundaries**. [Source: github.blog — How to write a great agents.md]
 
 Treat AGENTS.md as the agent-readable counterpart to the human quickstart: the same "first success" outcome, expressed as exact commands an agent can run without inference. Where human prose says "install dependencies," AGENTS.md states the literal command. Stale-root-fresh-package mismatch (root AGENTS.md outdated while a package-scoped one is current) is the dominant silent-wrong-output failure mode — agents read the nearest doc.
 

@@ -17,8 +17,8 @@
 ## UI Bug Reproduction
 
 **Environment:**
-- Browser: [Chrome 120 / Firefox 121 / Safari 17]
-- OS: [macOS 14 / Windows 11 / Ubuntu 22]
+- Browser: [name and version]
+- OS: [name and version]
 - Screen size: [1920x1080 / Mobile 375x667]
 - User role: [Admin / Regular / Guest]
 

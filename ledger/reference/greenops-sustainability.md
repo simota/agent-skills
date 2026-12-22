@@ -9,17 +9,14 @@ Purpose: Overlay carbon-awareness onto FinOps. Design architectures that account
 - **ledger `ri-sp` / `rightsizing` (elsewhere)**: Individual optimizations that overlap with GreenOps.
 - **Scaffold (elsewhere)**: IaC execution of region choices.
 - **Beacon (elsewhere)**: SCI dashboards and SLO-equivalents.
-- **Canon[regulatory] (elsewhere)**: CSRD / SEC climate-disclosure reporting.
+- **Canon[regulatory] (elsewhere)**: CSRD and other climate-disclosure reporting.
 
-## Why GreenOps Now
+## Disclosure Drivers (verified 2026-12-22)
 
-- EU CSRD (effective 2024 onward) mandates Scope 1-3 carbon disclosure for large companies.
-- SEC climate disclosure rules (US).
-- Customer RFPs increasingly include sustainability criteria.
-- Hyperscalers (AWS, Azure, GCP) publish customer-specific carbon dashboards.
-- ISO/IEC 21031 — Software Carbon Intensity (SCI) published 2023.
+- **EU CSRD:** the [Omnibus I directive](https://www.europarl.europa.eu/legislative-train/package-simplification-business/file-first-omnibus-package-on-sustainability-proposal-amending-csrd-and-csddd), in force since 2026-03-18, limits reporting to companies with more than 1,000 employees and more than EUR 450 million net turnover. Confirm the company is in scope before citing CSRD as a reason.
+- **US SEC climate rules:** not an active obligation. The [Commission stopped defending the 2024 rules in court and is moving to rescind them](https://www.debevoise.com/insights/publications/2026/05/27-esg-update). Check for state-level rules and customer requirements instead.
 
-FinOps teams are inheriting sustainability responsibility because the data flow is similar: billing → usage → attribution.
+Regulatory applicability belongs to Canon[regulatory].
 
 ## Core Metric: SCI (ISO/IEC 21031)
 
@@ -38,25 +35,10 @@ Key insight: SCI is normalized per functional unit, so it scales with your produ
 
 | Component | How to measure |
 |-----------|----------------|
-| E (energy) | Cloud provider tools — AWS CCFT, Azure Emissions Impact Dashboard, GCP Carbon Footprint |
-| I (carbon intensity) | Region-specific grid carbon data — WattTime, Electricity Maps |
+| E (energy) | The provider's own carbon or emissions report |
+| I (carbon intensity) | Region-specific grid carbon data, current (WattTime, Electricity Maps) |
 | M (embodied) | Hardware lifecycle CO2e amortized over use; provider-disclosed |
 | R (functional unit) | Per request / DAU / transaction — from Pulse |
-
-## Region Carbon Intensity (illustrative ranges, 2024)
-
-| Region | Avg gCO2e/kWh | Notes |
-|--------|----------------|-------|
-| eu-north-1 (Stockholm) | ~10-30 | Mostly hydro + nuclear |
-| ca-central-1 (Montreal) | ~30 | Mostly hydro |
-| eu-west-1 (Ireland) | ~300-400 | Mixed gas |
-| us-west-2 (Oregon) | ~300-400 | Mixed hydro + gas |
-| ap-northeast-1 (Tokyo) | ~450-550 | Gas + coal |
-| ap-southeast-1 (Singapore) | ~450 | Gas + LNG |
-| us-east-1 (N. Virginia) | ~400-500 | Gas + nuclear + coal |
-| ap-south-1 (Mumbai) | ~700-900 | Coal-heavy |
-
-Numbers shift by year and provider investment. Always pull live data from provider dashboards.
 
 ## Five Sustainability Levers
 
@@ -67,6 +49,8 @@ Move workloads to low-carbon regions. Caveats:
 - Data sovereignty (GDPR / APPI).
 - Cost differences (cheap regions aren't always green).
 - Provider-specific constraints.
+
+Compare regions on current grid data, never on remembered averages; hydro- and nuclear-heavy regions usually win and coal-heavy ones lose by an order of magnitude.
 
 Typical win: 40-70% emissions reduction moving US-East-1 → EU-North-1 or CA-Central-1.
 
@@ -81,26 +65,16 @@ Run non-urgent workloads when/where grid is clean.
 | Demand response | Scale down in peak-carbon hours |
 | CI cadence | Schedule CI runs during off-peak carbon hours |
 
-Tools: Google Carbon-Aware Compute, AWS scheduled actions, WattTime API, Carbon Aware SDK (Green Software Foundation).
-
 ### 3. Right-sizing + efficiency
 
 Fewer idle resources = less embodied + operational. Overlaps with `rightsizing`.
-- Serverless > always-on VMs for bursty workloads.
-- Efficient languages / runtimes (Rust / Go > Python / Ruby in hot path).
-- Smaller container images = faster cold starts, less storage.
-
 ### 4. Hardware efficiency
 
-- ARM (Graviton / Cobalt / Axion) → 30-60% better perf/watt than x86.
-- Latest-gen instances are usually more efficient (m7g > m6g > m5).
-- GPU right-sizing for AI workloads (use L40S instead of H100 for inference).
+ARM and newer instance generations usually do more work per watt; match the GPU to the job instead of running inference on training hardware.
 
 ### 5. Storage class tiering
 
-- Cold data → Glacier / Archive (lower embodied cost).
-- Lifecycle policies to auto-tier.
-- Dedup reduces storage footprint.
+Tier cold data and deduplicate with lifecycle policies.
 
 ## FinOps × GreenOps Trade-off Matrix
 
@@ -139,7 +113,7 @@ TRADEOFF    →  for each proposed change, score FinOps Δ + GreenOps Δ
             →  flag conflicts for Magi
 
 REPORT      →  SCI trend, emissions by team/service/region
-            →  CSRD / SEC compliance data (Canon[regulatory] handoff)
+            →  CSRD compliance data, when in scope (Canon[regulatory] handoff)
 
 HANDOFF     →  Scaffold: region migration, carbon-aware scheduling
             →  Beacon: SCI dashboard
@@ -191,13 +165,12 @@ HANDOFF     →  Scaffold: region migration, carbon-aware scheduling
 
 ### Compliance
 - [ ] CSRD Scope 2 electricity data
-- [ ] SEC climate disclosure package
 - [ ] Provider carbon dashboard integrated
 
 ### Handoffs
 - Scaffold: region migration IaC, carbon-aware scheduler wiring
 - Beacon: SCI dashboard
-- Canon[regulatory]: CSRD / SEC filing data
+- Canon[regulatory]: CSRD filing data
 - Magi: FinOps × GreenOps conflict arbitration
 - Launch: carbon in release plan
 - Scribe: sustainability report for leadership / investor relations
@@ -227,23 +200,5 @@ When `greenops` completes, emit:
 - **Levers assessment** with CO2e + $ delta estimates.
 - **Trade-off flags** (FinOps × GreenOps conflicts).
 - **Targets** aligned to SBTi / internal.
-- **Compliance readiness** (CSRD / SEC).
+- **Compliance readiness** (CSRD, when in scope).
 - **Handoffs**: Scaffold, Beacon, Canon[regulatory], Magi, Launch, Scribe.
-
-## References
-
-- ISO/IEC 21031:2024 — Software Carbon Intensity (SCI)
-- GHG Protocol — Corporate Standard, Scope 1/2/3 definitions
-- Green Software Foundation — Principles of Green Software Engineering
-- Green Software Foundation — Carbon Aware SDK
-- AWS — Customer Carbon Footprint Tool (CCFT)
-- Azure — Emissions Impact Dashboard
-- Google Cloud — Carbon Footprint tool
-- WattTime — real-time grid carbon intensity API
-- Electricity Maps — live carbon intensity map + API
-- Principles of Green Software (training on Linux Foundation / edX)
-- SBTi — Science Based Targets initiative criteria
-- CSRD — EU Corporate Sustainability Reporting Directive
-- SEC — Climate-Related Disclosures rule
-- O'Reilly — *Building Green Software* (Anne Currie et al., 2024)
-- FinOps Foundation — Cloud Sustainability capability (FinOps Framework 2024)

@@ -23,23 +23,7 @@ Total cloud spend tells leadership little. Unit cost answers decisions:
 | Is this traffic spike unprofitable? | Cost per request × margin |
 | Are our free users a loss? | Cost per free user × future conversion |
 
-## Core Equations
-
-```
-Gross Margin = (Revenue − COGS) / Revenue
-Contribution Margin = (Revenue − Variable Costs) / Revenue
-LTV = ARPU × Gross Margin × (1 / Churn)
-LTV / CAC = Lifetime Value / Customer Acquisition Cost
-Payback Period = CAC / (ARPU × Gross Margin per month)
-```
-
-### Cost per unit
-
-```
-Cost per unit = Σ (attributable cloud cost) / (unit count in period)
-```
-
-Attribution is the hard part.
+Compute margin twice: gross margin subtracts all COGS, contribution margin subtracts variable cost only. LTV uses gross margin, not revenue.
 
 ## COGS Decomposition for SaaS
 
@@ -91,33 +75,6 @@ Tools: OpenCost (CNCF), Kubecost, StormForge. Attribution via:
 - Pod-level resource requests × price.
 - Workload labels → team / tenant.
 - Namespace → team boundary.
-
-## Unit Types
-
-### Per-customer
-
-Granularity: individual paying customer.
-Use for: pricing decisions, deal-profitability analysis.
-
-### Per-tenant (B2B SaaS)
-
-Granularity: org account.
-Use for: enterprise contract renegotiation, tenant migration decisions.
-
-### Per-transaction
-
-Granularity: payment / order / message / API call.
-Use for: variable-cost pricing, margin per transaction.
-
-### Per-feature
-
-Granularity: feature use.
-Use for: feature kill/keep decisions, AI feature profitability.
-
-### Per-user
-
-Granularity: active user (paid or free).
-Use for: free-tier sustainability, freemium conversion economics.
 
 ## Fixed vs Variable Cost Classification
 
@@ -260,17 +217,3 @@ When `unit-economics` completes, emit:
 - **Recommendations** (pricing, reduction targets, kill-candidates).
 - **Attribution gaps** report.
 - **Handoffs**: Magi, Pulse, Launch, Tagging, Scribe.
-
-## References
-
-- FinOps Foundation — Unit Economics capability (2024 framework)
-- *Cloud FinOps* (Storment & Fuller, 2nd ed, O'Reilly)
-- SaaS CFO / Benchmarkit — SaaS benchmark reports
-- KeyBanc Capital — *SaaS Survey* (annual)
-- OpenCost — CNCF project for Kubernetes cost allocation
-- Kubecost — commercial Kubernetes unit economics
-- AWS Well-Architected Cost Pillar
-- Azure Well-Architected Cost Optimization
-- Google Cloud FinOps best practices
-- David Skok — SaaS unit economics primer
-- SaaStr — content library on unit-economics for SaaS leaders

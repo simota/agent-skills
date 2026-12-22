@@ -50,7 +50,7 @@ ANNOUNCE → WARN → DEPRECATE → SUNSET → REMOVE
 
 ### WARN
 
-- `Deprecation: true` HTTP response header.
+- `Deprecation: @<unix-seconds>` HTTP response header (RFC 9745).
 - Deprecation-warning log line per call.
 - Docs marked ⚠️ deprecated.
 - In-product banner pointing to replacement.
@@ -82,16 +82,16 @@ ANNOUNCE → WARN → DEPRECATE → SUNSET → REMOVE
 - Docs moved to "Removed" section with gravestone linking to replacement.
 - Monitoring alert if any call still reaches the removed endpoint (404 expected).
 
-## HTTP Headers (RFC 8594 / IETF)
+## HTTP Headers (RFC 9745 / RFC 8594)
 
 ```
-Deprecation: Wed, 11 Nov 2026 23:59:59 GMT
-Sunset: Wed, 11 May 2027 23:59:59 GMT
+Deprecation: @1794441599
+Sunset: Tue, 11 May 2027 23:59:59 GMT
 Link: <https://api.example.com/v2/users>; rel="successor-version"
 Link: <https://example.com/deprecations/v1-users>; rel="deprecation"
 ```
 
-Emit `Deprecation` in the WARN stage; add `Sunset` at the DEPRECATE stage with the cutoff date.
+`Deprecation` is a structured date (`@` + Unix seconds), not `true` and not an HTTP date; `Sunset` keeps the HTTP-date format and must not be earlier than the deprecation date. Emit `Deprecation` in the WARN stage; add `Sunset` at the DEPRECATE stage with the cutoff date.
 
 ## Usage-Metric Gate for Safe Removal
 
@@ -242,11 +242,5 @@ When `deprecate` completes, emit:
 
 ## References
 
-- RFC 8594 — The `Sunset` HTTP Header Field
-- IETF draft — `Deprecation` HTTP header
-- Stripe API versioning policy
-- GitHub API deprecation policy
-- Google Cloud deprecation policy
-- Semantic Versioning 2.0.0
-- Martin Fowler — "ToleranceReadingService" / evolutionary APIs
-- ThoughtWorks Tech Radar — deprecation patterns
+- [RFC 9745](https://www.rfc-editor.org/rfc/rfc9745.html) — The `Deprecation` HTTP response header field
+- [RFC 8594](https://www.rfc-editor.org/rfc/rfc8594.html) — The `Sunset` HTTP header field

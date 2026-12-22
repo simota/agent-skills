@@ -36,39 +36,73 @@ Each pattern ships with a grep command and the verification step that must run b
 
 ```bash
 # Add new archived projects here as the ecosystem changes.
-grep -rln -P 'Stack Graphs|SpecFlow\b|Beyla\b(?!.*OBI)' SKILL_GLOBS \
-  | xargs -I{} grep -L 'archived\|superseded\|deprecated\|donated' {} 2>/dev/null
+grep -lE 'Stack Graphs|stack-graphs|SpecFlow|Beyla|depcheck|tfsec|kaniko|ingress-nginx|minio/minio|AlecAivazis/survey|golang/mock|CDK for Terraform|CDKTF|create-react-app' SKILL_GLOBS \
+  | xargs grep -LiE 'archived|superseded|deprecated|donated|retired|end[- ]of[- ]life' 2>/dev/null
 ```
 
 Verification: a match is a finding only when the surrounding sentence does NOT already note the archived/superseded status. Files that mention the project as part of a migration guide (e.g. `archived → use X`) are not findings.
 
-Known archived as of the catalog's last refresh: `github/stack-graphs` (2025-09-09), `SpecFlow` (stagnant since 2022, fork is Reqnroll), `Beyla` (donated to OpenTelemetry as OBI).
+Known status as of the catalog's last refresh (2026-12-22, read from each repository page):
+
+| Project | Status | Use instead |
+|---------|--------|-------------|
+| `github/stack-graphs` | archived 2025-09-09 | tree-sitter queries or an LSP |
+| `SpecFlowOSS/SpecFlow` | repository removed | Reqnroll |
+| `depcheck/depcheck` | archived 2025-06-16 | `knip` |
+| `GoogleContainerTools/kaniko` | archived 2025-06-03 | BuildKit / Buildah |
+| `kubernetes/ingress-nginx` | archived 2026-03-24 | a Gateway API implementation |
+| `minio/minio` | archived 2026-04-25 | another S3-compatible store |
+| `hashicorp/terraform-cdk` | archived 2026-11-18 | HCL or Pulumi |
+| `AlecAivazis/survey` | archived 2024-04-19 | `bubbletea` / `huh` |
+| `golang/mock` | archived 2023-06-27 | `uber-go/mock` |
+| `grafana/beyla` | active; development moved upstream | OpenTelemetry eBPF Instrumentation (OBI) |
+| `nadeesha/ts-prune` | active again; "archived" claims are stale | `knip` for wider coverage |
+
+A repository can be un-archived. Open its page before repeating an "archived" claim.
 
 ### SD-2 Superseded Versions
 
 ```bash
-grep -rln -E 'SLSA v1\.0\b|SLSA v1\.1\b|Cosign v2\b|Rekor v1\b|OWASP Top 10:2021' SKILL_GLOBS
+grep -lE 'SLSA v1\.[01]\b|SLSA (Level |L)4\b|v1\.2 \(?RC|Cosign v2\b|OWASP Top 10:2021|LLM Top 10[ :(]*2025|LLM(0[1-9]|10):2025|ATT&CK v1[0-9]\b|Suricata [67]\b' SKILL_GLOBS
 ```
 
 Verification: same as SD-1 — flag only if the line does not also reference the current version.
 
+Current versions (2026-12-22):
+
+| Subject | Current | Trap |
+|---------|---------|------|
+| SLSA | v1.2, Approved | Build track ends at L3; "SLSA L4" is v0.1 numbering |
+| OWASP LLM Top 10 | 2026 (2026-08-04) | IDs were renumbered: Excessive Agency `LLM06`→`LLM03`, System Prompt Leakage `LLM07`→Hidden Context Exposure `LLM08`, Improper Output Handling `LLM05`→`LLM10`. Always write the year with the ID |
+| MITRE ATT&CK | v20 (2026-10-13) | The v19 split of TA0005 / TA0112 is a dated event, not a stale version |
+| Suricata | 8.x | 7.0.x reached EOL 2026-07-07 |
+| Cosign | v3 | Rekor v1 is still the public-good default log, so `Rekor v1` is not a finding |
+
 ### SD-3 EOL Runtimes
 
-EOL dates as of 2026-08 (update via Self-Update Protocol):
+EOL dates as of 2026-12-22 (update via Self-Update Protocol):
 
 | Runtime | EOL date | Action when found alone |
 |---------|----------|--------------------------|
-| Node.js 20 | 2026-04 | Replace with Node 24 LTS; keep Node 22 only when the project supports it |
-| Node.js 18 | 2025-04 | Replace with Node 24 LTS |
+| Node.js 22 | 2027-04-30 (maintenance) | Annotate as approaching EOL |
+| Node.js 20 | 2026-04-30 | Replace with Node 26 (active LTS) or Node 24 (maintenance LTS to 2028-04-30) |
+| Node.js 18 | 2025-04-30 | Replace with Node 26 or 24 LTS |
 | Node.js 16 | 2023-09 | Hard reject — long past EOL |
-| Python 3.9 | 2025-10 | Replace with 3.12 / 3.13 |
-| Python 3.10 | 2026-10 | Annotate as approaching EOL |
-| Go ≤ 1.24 | 2026-02 (1.26 GA, 1.24 EOL) | Replace with current minor |
-| Ruby ≤ 3.2 | 2026-03 (3.2 EOL) | Replace with 3.4+ |
+| Python 3.9 | 2025-10-31 | Replace with 3.13 / 3.14 |
+| Python 3.10 | 2026-10-01 | Replace with 3.13 / 3.14 |
+| Python 3.11 | 2027-10 | Annotate as approaching EOL |
+| Go ≤ 1.25 | 2026-08-19 (1.27 GA ended 1.25 support) | Replace with 1.27 or 1.26 |
+| Ruby ≤ 3.2 | 2026-04-01 (3.2 EOL) | Replace with 3.4+ |
 | Java 8 | 2022-03 (Oracle Premier; Extended to 2030-12) | Replace with 21 / 25 LTS |
+| Java 17 | 2026-09 (Oracle Premier; Extended to 2029-09) | Prefer 25 LTS in new recommendations; other vendors support 17 longer |
+| .NET 8 / 9 | 2026-11-10 | Replace with .NET 10 LTS |
+| PostgreSQL ≤ 14 | 2026-11-12 | Replace with 17+ |
+| PHP ≤ 8.1 | 2025-12-31 (8.2 ends 2026-12-31) | Replace with 8.4+ |
+
+Sources: [Node.js release schedule](https://github.com/nodejs/Release/blob/main/schedule.json) · [Python versions](https://devguide.python.org/versions/) · [Go release policy](https://go.dev/doc/devel/release) · [Ruby branches](https://www.ruby-lang.org/en/downloads/branches/) · [Oracle Java roadmap](https://www.oracle.com/java/technologies/java-se-support-roadmap.html) · [.NET support policy](https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core) · [PostgreSQL versioning](https://www.postgresql.org/support/versioning/) · [PHP supported versions](https://www.php.net/supported-versions.php)
 
 ```bash
-grep -rln -E 'Node(\.js)? (16|18|20)\b|Python 3\.9\b|Ruby 3\.[0-2]\b|Go 1\.(1[0-9]|2[0-4])\b|Java 8\b' SKILL_GLOBS
+grep -lE 'Node(\.js)? (16|18|20)\b|Python 3\.([6-9]|10)\b|Ruby (2\.[0-9]|3\.[0-2])\b|Go 1\.(1[0-9]|2[0-5])\b|Java 8\b|\.NET [5-9]\b|PostgreSQL (9|1[0-4])\b|PHP (7|8\.[01])\b' SKILL_GLOBS
 ```
 
 Verification: matches inside migration-guide context (`shift`, `port`, `quill`, `trail` static-rules) are PASS — they describe the source side of a migration and SHOULD reference the old version. Matches inside min-version baselines (`iOS X+`, `Node Y+`) with the "+" suffix are PASS. Bare references in bootstrap / setup / recommended-runtime tables are FAILS.
@@ -105,10 +139,10 @@ Verification: a benchmark dated 2024/2025 is a finding only when the surrounding
 ### SD-6 Old Standards / Specs
 
 ```bash
-grep -rln -E 'ISO 25010:2011|IEEE 830[^\.]|OWASP Top 10 \(2021\)|WCAG 2\.0\b|WCAG 2\.1\b' SKILL_GLOBS
+grep -lE 'ISO(/IEC)? 25010:2011|ISO(/IEC)? 40500:2012|IEEE 830[^\.]|OWASP Top 10 \(2021\)|ASVS (v)?4\b|WCAG 2\.[01]\b' SKILL_GLOBS
 ```
 
-Verification: matches inside change-history notes (`replaces`, `superseded by`, `formerly`) are PASS. Bare references in current-state recommendations are FAILS.
+Verification: `WCAG 2.1` is PASS where a law or standard cites it (US ADA Title II, EN 301 549). Matches inside change-history notes (`replaces`, `superseded by`, `formerly`) are PASS. Bare references in current-state recommendations are FAILS.
 
 ### SD-7 Single-CVE Windows
 
@@ -186,9 +220,9 @@ Gauge's `staleness` recipe emits findings in this YAML envelope so downstream au
 
 ```yaml
 staleness_audit:
-  audited_at: 2026-05-12T00:00:00Z
+  audited_at: 2026-12-22T00:00:00Z
   scope: claude-skills/
-  catalog_version: "1"
+  catalog_version: "2"
   guard_rules_applied: 7
   summary:
     p0: 0

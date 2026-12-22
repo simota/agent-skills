@@ -15,14 +15,14 @@
 6. **Supply-chain hardening** — Treat the DaC pipeline as production infrastructure. A compromised pipeline can push attacker-controlled rules that silently blind the SOC.
 7. **Adversary-emulation tests are non-negotiable** — Every Sigma / YARA rule pairs with an **Atomic Red Team** (or equivalent) procedure that maps to the same ATT&CK technique. A rule with no emulation test is a hypothesis, not a detection.
 
-## Engine Snapshot (2026-05)
+## Engine Snapshot (2026-12)
 
 | Engine | Status | Use it when |
 |--------|--------|-------------|
-| **YARA-X** (Rust rewrite, VirusTotal) | `1.0.0` stable since 2025-06; powers VirusTotal Livehunt / Retrohunt at billions-of-files scale; ~`99%` rule compatibility with classic YARA; heavy rules (large regex, deep loops) run seconds faster | New rule authoring, threat hunting pipelines, any project that can afford a one-time migration |
+| **YARA-X** (Rust rewrite, VirusTotal) | Stable since 2025-06 (`1.x`); powers VirusTotal Livehunt / Retrohunt at billions-of-files scale; ~`99%` rule compatibility with classic YARA; heavy rules (large regex, deep loops) run seconds faster | New rule authoring, threat hunting pipelines, any project that can afford a one-time migration |
 | **YARA 4.x** (classic, C) | Maintenance mode — only bug fixes land here; new features go exclusively to YARA-X | Legacy pipelines that have not yet migrated; budget the YARA-X migration |
 | **Sigma** (SigmaHQ) | Active; the de-facto vendor-agnostic log-detection format. Compile to Splunk SPL / Elastic ES\|QL / Sentinel KQL / Sumo / etc. via `sigma-cli` | First-class authoring for log-based detections; all rules in this repo start as Sigma |
-| **Snort 3 / Suricata 7** | Active; network-traffic detection. See `snort-network-detection.md` | Packet-level signatures, IDS / IPS rules |
+| **Snort 3 / Suricata 8** | Active; Suricata 7.0.x reached EOL 2026-07-07. Network-traffic detection. See `snort-network-detection.md` | Packet-level signatures, IDS / IPS rules |
 
 ### Pipeline Supply-Chain Controls (GitHub Actions 2026 baseline)
 
@@ -94,7 +94,8 @@ jobs:
     steps:
       - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11  # v4.1.1 — pin to SHA, never @v4
       - name: Install sigma-cli
-        run: pip install sigma-cli
+        run: |
+          pip install sigma-cli
       - name: Lint Sigma rules
         run: sigma check sigma/
 
@@ -103,20 +104,23 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11  # v4.1.1
+      - name: Install sigma-cli
+        run: pip install sigma-cli
       - name: True positive tests
         run: |
-          for rule in sigma/**/*.yml; do
-            sigma_id=$(basename "$rule" .yml)
+          for rule in $(find sigma -name "*.yml"); do
+            sigma_id=$(basename "$rule" .yml | cut -d- -f1-2)   # det-001
             if [ -f "tests/true_positive/${sigma_id}-tp.json" ]; then
-              sigma test "$rule" --input "tests/true_positive/${sigma_id}-tp.json"
+              sigma match -q -F jsonl --ignore-logsource -e "tests/true_positive/${sigma_id}-tp.json" "$rule" \
+                | grep -q . || { echo "no match: $rule"; exit 1; }
             fi
           done
       - name: False positive tests
         run: |
-          for rule in sigma/**/*.yml; do
-            sigma_id=$(basename "$rule" .yml)
+          for rule in $(find sigma -name "*.yml"); do
+            sigma_id=$(basename "$rule" .yml | cut -d- -f1-2)   # det-001
             if [ -f "tests/false_positive/${sigma_id}-fp.json" ]; then
-              sigma test "$rule" --input "tests/false_positive/${sigma_id}-fp.json" --expect-no-match
+              sigma match --ignore-logsource --fail-on-match -e "tests/false_positive/${sigma_id}-fp.json" "$rule"
             fi
           done
 
@@ -130,7 +134,9 @@ jobs:
     steps:
       - uses: actions/checkout@b4ffde65f46336ab88eb53be808477a3936bae11  # v4.1.1
       - name: Convert to SIEM format
-        run: sigma convert --target splunk sigma/ -o output/
+        run: |
+          pip install sigma-cli && sigma plugin install splunk
+          sigma convert -t splunk --output-dir output/ sigma/
       - name: Assume cloud role via OIDC
         uses: aws-actions/configure-aws-credentials@e3dd6a429d7300a6a4c196c26e071d42e0343502  # v4.0.2 — SHA-pinned
         with:
@@ -159,31 +165,27 @@ jobs:
 
 ### Test Data Format
 
+`sigma match` reads a JSON object, a JSON array of events, JSONL, CSV, or EVTX. Store the raw events only; the directory (`true_positive/`, `false_positive/`) carries the expected result.
+
 ```json
-{
-  "test_cases": [
-    {
-      "name": "True positive: PowerShell encoded command",
-      "expected": "match",
-      "log": {
-        "EventID": 1,
-        "Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
-        "CommandLine": "powershell.exe -enc SQBFAFgAIAAoA..."
-      }
-    }
-  ]
-}
+[
+  {
+    "EventID": 1,
+    "Image": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+    "CommandLine": "powershell.exe -enc SQBFAFgAIAAoA..."
+  }
+]
 ```
 
 ### Test Types
 
 | Type | When | Tool | Pass Criteria |
 |------|------|------|---------------|
-| Syntax lint | Every PR | sigma-cli check / `yara-x check` | No syntax errors |
-| True positive | Every PR | sigma-cli test / `yara-x scan` | Rule matches known-bad data |
-| False positive | Every PR | sigma-cli test / `yara-x scan` (negative) | Rule does NOT match known-benign data |
+| Syntax lint | Every PR | sigma-cli check / `yr compile` | No syntax errors |
+| True positive | Every PR | `sigma match` / `yr scan` | Rule matches known-bad data |
+| False positive | Every PR | `sigma match` / `yr scan` (negative) | Rule does NOT match known-benign data |
 | Adversary emulation | Every PR | Atomic Red Team (`Invoke-AtomicTest`) on a sandbox host | Rule fires on the technique's simulated execution |
-| Performance | Weekly | SIEM benchmark / `yara-x` regex-cost report | Rule executes within time budget |
+| Performance | Weekly | SIEM benchmark / `yr scan --profiling` (needs a build with the `rules-profiling` feature) | Rule executes within time budget |
 | Coverage | Monthly | Custom script + MITRE Vector | ATT&CK coverage meets target |
 
 ---
@@ -219,9 +221,9 @@ DRAFT → REVIEW → TEST → STAGE → PRODUCTION → TUNE → RETIRE
 
 ## SKILL.md Excerpts (moved detail)
 
-- Use Sigma Specification v2.1+ as the default rule format — leverage correlation rules for multi-event detection sequences, new modifiers (cidr, regex, time extraction) for precision filtering, and Sigma Filters for centralized false-positive exclusion rules that apply across multiple detections. Use pySigma/sigma-cli as the conversion and validation toolchain. **sigma-cli 2.0.1** (released 2026-01-08; v2.0.0 was released 2025-11-30) and **pySigma ≥ 1.3.0** are the current baseline — pySigma 1.3.0 patched a code-execution vulnerability present in earlier versions; pin to ≥ 1.3.0 in all DaC pipelines. Major pySigma backends have concurrent v2 releases: Splunk 2.1.0 (2026-03), Elasticsearch 2.0.2 (2026-01). Source: [github.com/SigmaHQ/sigma-cli/releases](https://github.com/SigmaHQ/sigma-cli/releases), [pypi.org/project/pySigma/](https://pypi.org/project/pySigma/)
+- Use Sigma Specification v2.1+ as the default rule format — leverage correlation rules for multi-event detection sequences, new modifiers (cidr, regex, time extraction) for precision filtering, and Sigma Filters for centralized false-positive exclusion rules that apply across multiple detections. Use pySigma/sigma-cli as the conversion and validation toolchain. The current baseline is **sigma-cli 4.x** with **pySigma 2.x** (4.2.0 and 2.5.0 on 2026-12-22). pySigma 1.3.0 patched a code-execution vulnerability present in earlier versions, so `1.3.0` is the hard floor in all DaC pipelines. Match the backend plugin major version to the installed pySigma. sigma-cli has no `test` subcommand: use `sigma match` to run rules against sample events. Source: [github.com/SigmaHQ/sigma-cli/releases](https://github.com/SigmaHQ/sigma-cli/releases), [pypi.org/project/pySigma/](https://pypi.org/project/pySigma/)
 
-- ATT&CK v19 (released 2026-04-28) splits Defense Evasion (TA0005) into two tactics: **Stealth** (inherits TA0005, covers masquerading/obfuscation/hiding like T1036, T1027, T1218, T1564) and **Defense Impairment** (net-new tactic TA0112, covers actively disabling security controls like stopping logging pipelines, tampering with EDR agents, and subverting trust controls). The former parent technique T1562 (Impair Defenses) has been reorganized — its sub-techniques merged into the new technique T1685 (Disable or Modify Tools) under TA0112. Enterprise v19 now includes 697 Detection Strategies and 1,758 Analytics. Any rule, dashboard, or report that still references TA0005 alone without the Stealth vs Defense Impairment distinction has tactic-level blind spots — audit all T1562-parent detections and realign sub-techniques to the new tactic mapping. Source: [attack.mitre.org/resources/updates/updates-april-2026/](https://attack.mitre.org/resources/updates/updates-april-2026/)
+- ATT&CK v19 (released 2026-04-28) splits Defense Evasion (TA0005) into two tactics: **Stealth** (inherits TA0005, covers masquerading/obfuscation/hiding like T1036, T1027, T1218, T1564) and **Defense Impairment** (net-new tactic TA0112, covers actively disabling security controls like stopping logging pipelines, tampering with EDR agents, and subverting trust controls). The former parent technique T1562 (Impair Defenses) has been reorganized — its sub-techniques merged into the new technique T1685 (Disable or Modify Tools) under TA0112. The current release is **v20** (2026-10-13): 703 Detection Strategies and 1,770 Analytics for Enterprise. Any rule, dashboard, or report that still references TA0005 alone without the Stealth vs Defense Impairment distinction has tactic-level blind spots — audit all T1562-parent detections and realign sub-techniques to the new tactic mapping. Source: [v19](https://attack.mitre.org/resources/updates/updates-april-2026/), [v20](https://attack.mitre.org/resources/updates/updates-october-2026/)
 
 - Harden Detection-as-Code CI/CD pipelines with GitHub Actions 2026 supply-chain controls: pin every third-party action to a **full commit SHA** (never mutable branch/tag), use **OIDC** for cloud authentication (never long-lived static secrets), set **job-level `permissions:`** to least-privilege (default `contents: read`), never use `pull_request_target` to execute untrusted PR code, enable secret scanning + push protection, and sign deployment artifacts with Sigstore/Cosign.
 

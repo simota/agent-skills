@@ -13,63 +13,24 @@ A logo is the most demanding SVG asset: it carries brand identity, must work at 
 
 ### Logo Classification
 
-| Class | Definition | Example |
-|-------|-----------|---------|
-| Wordmark / Logotype | Stylized typography of the full name | Google, Coca-Cola, FedEx |
-| Lettermark / Monogram | 1–4 letter abbreviation | IBM, HBO, NASA |
-| Brandmark / Symbol | Abstract or pictorial mark only | Apple, Twitter (bird), Nike (swoosh) |
-| Combination | Wordmark + symbol | Adidas, Lacoste, Burger King |
-| Lockup | Specific arrangement of marks | logo + tagline; logo + sub-brand |
-| Emblem | Mark within a containing shape | Starbucks (siren in circle), NFL teams |
-| Dynamic / responsive | Variants for context | MIT Media Lab, AOL |
+Classes: wordmark, lettermark/monogram, brandmark, combination, lockup, emblem, responsive.
 
 Pick class based on: name length, market crowding, scalability requirement, brand stage.
 
 ### Typographic Construction
 
-For wordmarks / monograms, type choice is the logo:
+For wordmarks / monograms, type choice is the logo. Kern every pair by hand and space optically; auto-kerning is not accepted for a logo.
 
-| Step | Decision |
-|------|----------|
-| Typeface license | Verify desktop / web / logo / commercial use covered |
-| Custom vs licensed | Custom > licensed for permanent identity (no future license risk) |
-| Outlines vs live | Outline (convert to paths) for delivery; keep editable source |
-| Kerning | Manual kerning per pair; auto-kerning never sufficient for logo |
-| Letter spacing | Optical, not metric |
-| Baseline | Custom baseline rules per glyph |
-| Ligatures | Custom for hero pairs (often 'tt', 'fi', 'ee') |
-| Apertures | Tighten / open per legibility test |
-| Diacritics | Verify support if international |
-
-Common license traps (verify current EULAs as of 2026-05):
+Common license traps (read the current EULA for every face):
 
 - Many free fonts (Google Fonts / OFL, etc.) actually **permit** logo use under OFL — but the OFL **prohibits selling the font itself**. Verify the specific font's RFN (Reserved Font Name) clause. Some Google Fonts ship under Apache 2.0 (no logo restriction).
-- Adobe Fonts: not licensed for logo / trademark use even on commercial subscriptions; explicit prohibition in current EULA.
+- Adobe Fonts: [a logo made with its fonts can be registered as a trademark](https://helpx.adobe.com/ca/fonts/web/font-licensing/font-licensing.html); the typeface design itself cannot. Fonts installed under another desktop license follow that license.
 - MyFonts / Fontspring / Monotype: read the EULA — desktop license covers some uses, "extended" or "logo" license required for trademark filing.
-- Custom commission: ~$5K–$50K but resolves licensing forever; AI-typeface tools (e.g., Monotype Font Studio) blur authorship/licensing — confirm explicit grant of rights for trademark use.
-
-### The Logo Grid
-
-Build the logo on a grid — usually proportional to a baseline element (capital height, x-height, or symbol size).
-
-| Grid | Use |
-|------|-----|
-| Capital-height grid | Wordmarks; relate every dimension to cap height |
-| Square grid | Monograms; n × n geometry |
-| Golden-ratio | Display logos with spatial harmony |
-| Custom / radial | Emblems with rotational symmetry |
-
-The grid is the logo's skeleton; without it, scaling and reproduction drift.
+- Custom commission resolves licensing only if the contract assigns the rights; AI-typeface tools (e.g., Monotype Font Studio) blur authorship/licensing — confirm explicit grant of rights for trademark use.
 
 ### Clear-Space Rule
 
-Every logo needs a **clear-space margin** — space around the mark where no other element can encroach.
-
-| Method | Example |
-|--------|---------|
-| Cap-height multiple | "Clear space = 0.5 × cap height" |
-| Symbol-width multiple | "Clear space = 1 × symbol width" |
-| Brand grid unit | "Clear space = 2 grid units" |
+Every logo needs a **clear-space margin** — space around the mark where no other element can encroach. Express it relative to the mark: `0.5 × cap height`, `1 × symbol width`, or `2` brand-grid units.
 
 Document in the style guide with a visual diagram. Clear-space violations are the #1 brand misuse.
 
@@ -102,16 +63,7 @@ Verify each at minimum size. Single-color often requires re-design (gradients fl
 
 ### Lockups
 
-Often a logo has multiple official lockups:
-
-| Lockup | Use |
-|--------|-----|
-| Horizontal (symbol left, wordmark right) | Header, sponsorship banner |
-| Stacked (symbol top, wordmark bottom) | Square spaces, social avatar adjacent |
-| Symbol-only | Favicon, app icon, profile circle |
-| Wordmark-only | Hero typography, business card |
-| With tagline | Marketing materials |
-| Sub-brand lockup | Product / division extension |
+Consider horizontal, stacked, symbol-only, wordmark-only, with-tagline, and sub-brand lockups.
 
 Spec each: alignment, gap, kerning relationship, official scale ratio.
 
@@ -135,26 +87,9 @@ A complete logo package:
 
 For business documents: also `.eps` (print partner), `.ai` (designer source), `.pdf` (vector reference).
 
-### Favicon Strategy (2026)
-
-Modern favicon best practices:
-
-```html
-<link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-<link rel="icon" href="/favicon-32.png" sizes="32x32" />
-<link rel="apple-touch-icon" href="/apple-touch-icon-180.png" />
-<link rel="manifest" href="/site.webmanifest" />
-```
-
-SVG favicon is the modern default — supported in Chrome 80+ / Firefox 41+ / Safari 16.4+ (2023-03). PNG fallbacks for older browsers and email clients. Modern SVG favicons can use `prefers-color-scheme` inside `<style>` so a single file adapts to light/dark browser chrome.
-
 ### Type Outlining
 
-For SVG delivery: convert all type to outlines (paths). Why:
-
-- Recipient doesn't need the typeface installed.
-- License compliance (typeface bytes not redistributed).
-- Rendering identical across systems.
+For SVG delivery: convert all type to outlines (paths).
 
 Keep an editable source file (Illustrator / Figma) with live type for future modifications. Never deliver a logo as live type unless the recipient has signed a font license.
 
@@ -172,49 +107,6 @@ Once a logo is used commercially:
 | Renewal | 10-year cycles in most jurisdictions. |
 
 For commercially serious logos, engage a trademark attorney before public launch.
-
-### Versioning
-
-Logos evolve. Version each major change:
-
-| Version | When |
-|---------|------|
-| v1.0 | Original launch |
-| v1.1 | Minor refinement (kerning fix) |
-| v2.0 | Major redesign |
-
-Archive prior versions; document the change rationale; coordinate cross-platform rollout to avoid legacy logos surviving in some channels.
-
-### Brand Style Guide Section
-
-The logo section of a brand style guide includes:
-
-1. Logo classification / family overview.
-2. Each variant with file links.
-3. Clear-space rule with visual.
-4. Minimum size rule with visual.
-5. Color rules (primary, mono, prohibited variants).
-6. 8-10 do / don't examples.
-7. Co-branding rules.
-8. Where to download.
-
-Without a style guide, the logo is misused within 6 months of release.
-
-## Workflow
-
-1. **Choose class** — wordmark / monogram / brandmark / combination / lockup / emblem.
-2. **Verify type license** — covers logo / trademark use; or commission custom.
-3. **Set the grid** — cap-height / square / golden-ratio.
-4. **Design master** — single canonical version, full vector.
-5. **Outline type** — convert live type to paths.
-6. **Build clear-space + min-size rules** with visual diagrams.
-7. **Generate color variants** — primary / mono black / mono white / knock-out.
-8. **Build lockups** — horizontal / stacked / symbol-only / with-tagline.
-9. **Test at scale extremes** — favicon (16 px) + billboard (1m+).
-10. **Deliver package** — SVG / PNG @1×@2×@3× / favicon set / OG / app icon.
-11. **Author style guide** — usage rules, do / don't.
-12. **(Optional) trademark filing** — engage attorney before public launch.
-13. **Set version cadence** — refinement plan; archive prior versions.
 
 ## Output Template
 
@@ -272,26 +164,11 @@ logo_construction:
 
 ## Anti-Patterns
 
-- Using an unlicensed font for logo work — IP risk.
-- Live type instead of outlined paths — reproduction breaks.
-- No clear-space rule — logo crammed in branded media.
-- No minimum size rule — illegible favicons / business cards.
-- One color variant only — fails mono print contexts.
 - Multi-color symbol that doesn't survive monochrome reduction.
-- No favicon — unprofessional in browser tabs.
 - Favicon as scaled-down full logo — illegible at 16 px.
-- No OG / social card variant — broken social previews.
-- App icon designed at small size — fails at 1024 px master.
-- Identical lockup spacing across platforms — feels off in some contexts.
-- No style guide — logo misused immediately.
-- Co-branding rules undocumented — partnerships create logo Frankensteins.
 - Using ® before trademark grant — false claim risk.
-- No archive of prior versions — lost provenance.
-- Logo file delivered as raster PNG only — print partners can't scale.
 - Gradient logo without flat fallback — breaks in single-color contexts.
-- Drop-shadow logo — flattens awkwardly; vendors interpret differently.
 - Using a stock symbol from icon library as logo — attribution / uniqueness risk.
-- Tagline locked to logo — can't update tagline without re-doing logo.
 - Logo design done by AI without human verification + license clearance — current AI image tools don't guarantee uniqueness or rights.
 
 ## Deliverable Contract
@@ -300,7 +177,7 @@ A logo construction package is complete when:
 
 - Class chosen and rationale documented.
 - Type license covers logo / trademark use.
-- Grid system documented.
+- Construction grid documented (cap height, square, or radial).
 - Master vector with type outlined.
 - Clear-space + min-size rules with diagrams.
 - 5+ color variants delivered.
@@ -310,22 +187,3 @@ A logo construction package is complete when:
 - Style guide section authored with do / don't examples.
 - (Commercial) trademark filing plan + attorney engaged.
 - Version + cadence documented.
-
-## References
-
-- Paul Rand, *Thoughts on Design* (1947) — foundational logo principles.
-- Saul Bass — corporate identity classics (AT&T, Bell, Continental Airlines).
-- Sagi Haviv (Chermayeff & Geismar & Haviv), *Identify* (2011) — logo design methodology.
-- Aaron Draplin, *Pretty Much Everything* (2016) — independent designer logo workflow.
-- Rob Janoff (designer of Apple logo) — interviews on simplicity.
-- Lance Wyman — Mexico City 1968 Olympics + Mexico Metro pictograms / wordmarks.
-- Massimo Vignelli — corporate-identity foundational work.
-- USPTO Trademark Manual of Examining Procedure (TMEP) — registration guide.
-- WIPO Madrid Protocol — international trademark filing.
-- Adobe Fonts EULA / Google Fonts License (OFL) / MyFonts EULA — license-comparison reference.
-- Brand New (Under Consideration) — UnderConsideration.com — modern logo redesign analysis.
-- Logoed (Bill Gardner) — annual showcase.
-- The Logo Pond / Logo Lounge annual books — current trends.
-- Material Design / Apple HIG / Microsoft Fluent — favicon and app-icon platform standards.
-- W3C web app manifest spec — PWA icon delivery.
-- favicon.io / RealFaviconGenerator — practical favicon generation.

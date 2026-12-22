@@ -64,7 +64,7 @@ Pick the lowest-ceremony option that closes the loop for the task at hand.
 
 `RenderPreview` is the piece that changes the economics: it closes the visual feedback loop **without a simulator boot or a developer switching to the canvas**. Agents discover the target window via `XcodeListWindows` before operating. [rudrank.com](https://rudrank.com/exploring-xcode-using-mcp-tools-cursor-external-clients) · [Xcode 26.3 teardown](https://awesomeagents.ai/news/xcode-26-3-agentic-coding-teardown/)
 
-Full `simctl` / `devicectl` / `xctrace` command surface → `reference/xcrun-cli.md`.
+CLI rules and traps → `reference/xcrun-cli.md`.
 
 ---
 
@@ -77,7 +77,7 @@ Full `simctl` / `devicectl` / `xctrace` command surface → `reference/xcrun-cli
 | **Generate Code From Screenshot** | Preview panel | Design mock → starting Compose implementation. Treat output as a scaffold, not a deliverable. |
 | **Preview render-failure debugging** | Gemini in Android Studio | Analyzes the render error + code to find root cause. Faster than reading a stack trace by hand for `@Preview` failures. |
 | **Journeys** | Android Studio | XML-defined test steps, run against local or remote devices. The test panel shows **per-step screenshots plus the model's stated reason for each action** — this makes an agent-driven flow auditable rather than opaque. |
-| **Raw CLI** | `adb exec-out screencap -p > out.png`, `adb shell screenrecord`, `adb shell input`, `logcat` | Full surface → `reference/adb-cli.md` |
+| **Raw CLI** | `adb exec-out screencap -p > out.png`, `adb shell screenrecord`, `adb shell input`, `logcat` | Rules, traps, state reset → `reference/adb-cli.md` |
 
 Sources: [Agent Mode docs](https://developer.android.com/studio/gemini/agent-mode) · [Otter 3 Feature Drop release notes](https://developer.android.com/studio/releases/past-releases/as-otter-3-feature-drop-release-notes) · [Generate UI with image attachments](https://developer.android.com/studio/gemini/generate-ui-with-images)
 
@@ -166,8 +166,8 @@ Observed in practice; treat each as a standing guard, not a hypothetical.
 
 ## 8. Cross-References
 
-- `reference/xcrun-cli.md` — full `simctl` / `devicectl` / `xctrace` / `xcresulttool` surface, status-bar override, recording recipes.
-- `reference/adb-cli.md` — full `adb` surface, screencap / screenrecord / input / Perfetto.
+- `reference/xcrun-cli.md` — target resolution, `xctrace`, status-bar override and reset, `xcresulttool` traps.
+- `reference/adb-cli.md` — screencap / screenrecord traps, device-state reset, Perfetto.
 - `reference/patterns.md` — where snapshot tooling sits in the overall per-platform test matrix.
 - `voyager/reference/ios-identifier-strategy.md` — accessibility identifier taxonomy (the §1 prerequisite) and per-framework assignment rules.
 - `voyager/reference/ios-screenshot-strategies.md` — XCUITest capture APIs, `XCTAttachment` lifetime, App Store screenshot pipelines.

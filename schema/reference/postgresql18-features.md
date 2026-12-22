@@ -1,18 +1,19 @@
 # PostgreSQL 18 Features Guide
 
-Reference for PostgreSQL 18 (GA 2025-09-25) schema-design–relevant features. Snapshot: 2026-05.
+Reference for PostgreSQL 18 (GA 2025-09-25) schema-design–relevant features. All items apply to PostgreSQL 19 as well unless noted.
 
 > Migrating from PostgreSQL 17? Most 17 features still apply — see `postgresql17-features.md` for SQL/JSON (`JSON_TABLE`, `JSON_VALUE`, `JSON_QUERY`, `JSON_EXISTS`), partition maintenance, logical replication failover, and `pg_createsubscriber`. PostgreSQL 18 keeps those capabilities and adds the items below.
 
-## Release Timeline
+## PostgreSQL 19 Delta (GA 2026-11-19)
 
-| Version | GA | Status (2026-05) |
-|---------|----|-----|
-| PostgreSQL 17 | 2024-09-26 | minor 17.5 (May 2025), full community support |
-| PostgreSQL 18 | 2025-09-25 | minor 18.x in 2026, current stable |
-| PostgreSQL 19 | expected late-2026 | in beta cycle |
+Schema-relevant changes from the [release notes](https://www.postgresql.org/docs/19/release-19.html):
 
-Source: postgresql.org news/release-18.html.
+- `REPACK (CONCURRENTLY)` rebuilds a table without an access-exclusive lock; it replaces `VACUUM FULL` and `CLUSTER`.
+- `CREATE PUBLICATION ... FOR ALL SEQUENCES` replicates sequence values, and `EXCEPT` excludes tables from `ALL TABLES`. DDL is still not replicated.
+- `ALTER TABLE ... ALTER CONSTRAINT ... [NOT] ENFORCED` works on `CHECK` constraints.
+- Upgrade blockers: `btree_gist` indexes on `inet`/`cidr` stop `pg_upgrade`. Reindex `pg_trgm` and full-text indexes under non-libc locale providers.
+- JIT is off by default, and `default_toast_compression` is `lz4`.
+- `UPDATE` / `DELETE ... FOR PORTION OF` and `MERGE` / `SPLIT PARTITION` are not in the 19 release notes although beta material announced them. Do not design against them.
 
 ## UUIDv7 Native Generator
 
@@ -144,24 +145,10 @@ PG 18 retains and refines the building blocks:
 
 - PostgreSQL 18 release notes — https://www.postgresql.org/docs/18/release-18.html
 - PostgreSQL 18 temporal keys and GiST requirements — https://www.postgresql.org/docs/18/sql-createtable.html (verified 2026-09-13)
-- PostgreSQL 18 announcement (2025-09-25) — https://www.postgresql.org/about/news/postgresql-18-released-3142/
-- Aiven blog — temporal constraints walkthrough
-- Crunchy Data — Get Excited About Postgres 18
-- Bytebase — What's New in PostgreSQL 18
-- Xata — Postgres 18 features
 - RFC 9562 (Universally Unique IDentifiers) — 2024-05
-
 
 ---
 
-## Migration and Constraint Rules (SKILL.md excerpt)
+## Nullable Unique Columns
 
-- Use expand-contract for risky rename/type-change flows, populated `NOT NULL`, and phased deprecation. Consider pgroll for automated expand-contract with versioned schemas and data backfills. On PostgreSQL 18, use `RETURNING OLD.*` / `RETURNING NEW.*` in UPDATE/DELETE statements to verify data correctness during dual-write and backfill phases without separate SELECT queries.
-
-- On PostgreSQL 18, use `NOT VALID` when adding CHECK, FK, or NOT NULL constraints to skip immediate validation of existing rows — validate separately with `VALIDATE CONSTRAINT` after the transaction commits to avoid long-held `ACCESS EXCLUSIVE` locks during migrations.
-
-- On PostgreSQL 18, use virtual generated columns (now the default) for derived values — they compute on read without storing, avoiding table rewrites during schema evolution.
-
-- On PostgreSQL 18, use temporal constraints (`PRIMARY KEY ... WITHOUT OVERLAPS`, `FOREIGN KEY ... PERIOD`) for scheduling, booking, and bitemporal schemas instead of application-level overlap checks.
-
-- Use `UNIQUE NULLS DISTINCT` (PostgreSQL 15+) for unique constraints on nullable columns — treats each NULL as a distinct value, eliminating partial-index workarounds for optional-but-unique fields (e.g., email, external_id).
+`UNIQUE` already treats NULLs as distinct by default. Declare `NULLS NOT DISTINCT` (PostgreSQL 15+) when at most one NULL row is allowed.

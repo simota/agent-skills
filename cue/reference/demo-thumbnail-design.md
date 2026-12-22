@@ -10,12 +10,6 @@ Purpose: Design per-platform thumbnails for demo videos. Cover aspect ratios (Yo
 - **funnel (elsewhere)**: Landing-page visuals (different domain).
 - **ink / builder `image` (elsewhere)**: Illustration / AI image-generation code (asset-layer tools).
 
-## Why Thumbnails Matter
-
-YouTube: 90% of top-performing videos use custom thumbnails. CTR correlates strongly with thumbnail quality. A ×2 CTR improvement typically doubles view-through.
-
-For LinkedIn / X / Product Hunt: thumbnail is the *only* pre-click signal. Static preview image = entire marketing asset.
-
 ## Platform Spec Matrix
 
 | Platform | Aspect | Size | File | Notes |
@@ -31,13 +25,13 @@ For LinkedIn / X / Product Hunt: thumbnail is the *only* pre-click signal. Stati
 | Slack / Discord preview | 16:9 | 1280×720 | any | Default OG-image |
 | OG image (web) | 1.91:1 | 1200×630 | JPG / PNG | Site share |
 
-Generate thumbnails for *all* target platforms. Reusing a 16:9 thumbnail on 1:1 Product Hunt crops the sides.
+Target ≤ 300KB for OG images. Generate thumbnails for *all* target platforms. Reusing a 16:9 thumbnail on 1:1 Product Hunt crops the sides.
 
 ## Core Composition Principles
 
 ### Rule of Thirds + Focal Point
 
-Place key subject at one of four intersection points (not dead-center). Eye-tracking research: viewers scan F-pattern, attention lands at upper-left or upper-right third.
+Place the key subject at an upper-left or upper-right third, not dead-center.
 
 ### Three-Element Rule
 
@@ -60,13 +54,6 @@ Optional: Emotion marker (arrow, circle, emoji) — don't overuse.
 | Font family | Sans-serif (Inter, Montserrat, Bebas, Impact) |
 
 Text should be readable at **120px wide** (mobile thumbnail). Test by scaling to 10%.
-
-### Color
-
-- High-contrast palette (complementary or split-complementary)
-- Brand color + contrasting accent
-- Avoid: muted / similar-value schemes
-- YouTube popular: red / yellow / blue accents on dark BG
 
 ### Face Expression
 
@@ -105,20 +92,6 @@ For high-stakes demos, produce 3-5 variants and A/B test. Axes:
 
 YouTube Studio supports thumbnail A/B testing natively (since 2023-2024). Rotate every 48-72h, pick winner by CTR.
 
-## File Optimization
-
-```bash
-# Optimize JPG (YouTube accepts up to 2MB; aim smaller)
-cwebp -q 85 thumbnail.png -o thumbnail.webp    # webp, small
-imageoptim thumbnail.jpg                        # JPG quality
-oxipng -o 4 thumbnail.png                       # PNG
-
-# Verify dimensions
-magick identify thumbnail.jpg
-```
-
-Target ≤ 300KB for web OG-image (fast preview load), ≤ 2MB for YouTube.
-
 ## Mobile Preview Test
 
 Thumbnail appears at ~180×100px on mobile YouTube feed. Test by scaling to 15%.
@@ -138,17 +111,6 @@ If text is unreadable at 180×100 → enlarge font or reduce word count.
 - Color-blind safe: don't rely on red/green contrast alone
 - Avoid flashing / high-motion patterns (photosensitive epilepsy)
 - Provide ALT text when embedded in articles / social cards
-
-## Tools
-
-| Tool | Use |
-|------|-----|
-| Figma | Vector design, template library |
-| Photoshop | Raster + retouching |
-| Canva | Quick templates, 1-person teams |
-| Midjourney / DALL-E / Gemini | AI background / concept generation |
-| TubeBuddy / VidIQ | YouTube A/B thumbnail testing |
-| Thumbnail Preview extension | Browser preview at multiple sizes |
 
 ## Workflow
 
@@ -291,26 +253,3 @@ When `thumbnail` completes, emit:
 - **File budget** + format per platform.
 - **Accessibility** (contrast, color-blind, photosensitivity).
 - **Handoffs**: growth, cue bundle, Builder, funnel.
-
-## References
-
-- YouTube Creator Academy thumbnail guidelines — creatoracademy.youtube.com
-- YouTube Studio thumbnail A/B test — support.google.com/youtube/answer
-- LinkedIn video post spec — linkedin.com/help/linkedin
-- X Cards (Summary with Large Image) — developer.twitter.com/en/docs
-- Product Hunt asset guide — producthunt.com/ship
-- Open Graph protocol — ogp.me
-- "5 Principles of Effective Thumbnail Design" — TubeBuddy blog
-- "MrBeast's Thumbnail Strategy" — YouTube creator analysis
-- *Typography Essentials* — Ina Saltz
-- *Universal Principles of Design* — Lidwell, Holden, Butler
-- WCAG 2.1 Success Criterion 1.4.3 Contrast — w3.org/TR/WCAG21
-- Figma templates — figma.com/community (search "YouTube thumbnail")
-- Canva Video Thumbnail gallery — canva.com
-- TubeBuddy / VidIQ A/B tools — tubebuddy.com, vidiq.com
-- "Eye Tracking and Web Design" — Nielsen Norman Group
-- Color Contrast Checker — webaim.org/resources/contrastchecker
-- Coolors / Adobe Color — palette generators
-- Midjourney / DALL-E / Google Gemini — AI image generation (concept bg)
-- "How Thumbnails Boost CTR" — YouTube Creator Insider research
-- "Small Screen Legibility" — Apple HIG, Material Design guidelines

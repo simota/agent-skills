@@ -77,8 +77,8 @@ If Auto Layout is used, prefer:
 display: flex;  /* horizontal/vertical based on layout direction */
 gap: <itemSpacing>px;
 padding: <paddingTop>px <paddingRight>px <paddingBottom>px <paddingLeft>px;
-align-items: <primaryAxisAlignItems>;
-justify-content: <counterAxisAlignItems>;
+justify-content: <primaryAxisAlignItems>;
+align-items: <counterAxisAlignItems>;
 ```
 
 ---
@@ -206,13 +206,3 @@ Handoff:
   □ Pixel for visual fidelity verification
   □ Artisan for production component implementation
 ```
-
----
-
-## 9. References
-- Figma Layout Grid documentation
-- Figma Constraints API
-- Figma Auto Layout properties
-- CSS Grid Layout Module Level 2
-- CSS Container Queries (`@container`)
-- W3C CSS Logical Properties (`padding-inline`, `margin-inline`)

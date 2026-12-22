@@ -14,7 +14,7 @@ Read when: FRAME phase (deciding platform) and PUBLISH phase (applying platform-
 | Narrative-first welcomed | Very high | Moderate | Low | High |
 | Monetization path | 有料記事, マガジン購読, サポート | 本販売 (書籍機能), 企業スポンサー | Organizations (企業), LGTM社内評価 | Official cross-post traffic, dev community brand |
 | Series feature | マガジン | Book (paid) + トピック | Organization series weak | Series feature (native) |
-| GitHub integration | No | Yes (.md commit-based publish) | No | Yes (markdown-friendly API) |
+| GitHub integration | No | Yes (.md commit-based publish) | Yes (Qiita CLI + GitHub Actions) | Yes (markdown-friendly API) |
 | SEO default | Good (note.com authority) | Good (trending boost) | Good (trending boost) | Good (dev.to authority) |
 
 ## note
@@ -26,8 +26,6 @@ Read when: FRAME phase (deciding platform) and PUBLISH phase (applying platform-
 - 目次 auto-generation from H2/H3 headings. A clear hierarchy produces a clear TOC.
 - Paid articles, supporter tips (サポート), and magazine subscriptions are native monetization.
 - AI学習対価還元プログラム (started August 1, 2025): note provides creator text to partnered AI companies and returns revenue to creators. Opt-out is available. Covers free/paid articles and membership content (images/audio/video excluded). Source: [help-note.com FAQ](https://www.help-note.com/hc/ja/articles/44723422427417)
-- AI流入（2025年時点の自社調査）: noteは、AIアシスタントに引用されたドメインの調査でWikipediaに次ぐ2位と発表している。現在の順位や普遍的なSEO優位を示すものとして扱わず、一次体験を明示した記事設計の参考情報に限定する。Source: [note.com/info](https://note.com/info/n/n49bbcbdefe1a)
-- Google capital tie-up (January 2025): note raised ~¥489M from Google and announced a partnership to develop features using Gemini.
 
 ### Metadata
 
@@ -193,33 +191,9 @@ If primary publish is note (Japanese) and you want dev.to English reach:
 - Missing `canonical_url` on cross-posts: SEO duplicate-content penalty affects both locations.
 - Tags over 4: the 5th+ silently drops, looks sloppy.
 
-## SEO Considerations for Tech Blog Platforms (2025-2026)
+## SEO Handoff
 
-Tech platforms (note, Zenn, Qiita, dev.to) inherit the domain's SEO authority, so on-page SEO is less make-or-break than on a self-hosted blog. Still:
-
-| Lever | Impact | Applied by |
-|-------|--------|-----------|
-| Title length + specificity | Medium | You (platform-agnostic) |
-| H-tag hierarchy (H1 → H2 → H3) | Medium | You (ensures crawl + reader parsing) |
-| First 155 chars / first 40-60 words (atomic answer) | High | You: put conclusion/answer in first 1/3 of article; 44.2% of AI citations come from this zone |
-| Internal links to other articles | Medium | You (boost within-platform navigation) |
-| Canonical URL (cross-post) | High for cross-post | You (in front-matter for dev.to; in URL settings for note/Zenn) |
-| Keywords naturally in H2s | Low | You (don't stuff, don't avoid) |
-| Schema.org JSON-LD | Medium | Platform auto (you don't control) |
-| Page load speed | Low (platform-hosted) | Platform |
-| E-E-A-T signals (author credibility, sourcing) | High (2025+) | You: cite sources, link primary docs, use real names/profiles |
-
-### Google AI Overviews & Bing Generative Search (2025-2026)
-
-AI Overviews appeared on 48% of all Google queries as of March 2026 (up from 34.5% in December 2025), reducing organic CTR by 15-46% depending on query type. However, pages that earn citations _inside_ AI Overviews can see CTR increases of up to 35%. Key tactics for earning AI citations:
-
-- Front-load a self-contained answer (40-60 words) that directly addresses the title question.
-- 85% of AI Overview citations come from content published in the last two years — freshness matters more than ever.
-- Transparent sourcing and E-E-A-T signals (first-hand experience, named author, cited sources) increase AI citation probability.
-- Keyword stuffing is actively penalized by Google's December 2025 and February 2026 updates; write for readers, not crawlers.
-- LinkedIn ranks #2 in AI citation sources globally — include it as a distribution spoke for English-language content.
-
-Source: [stackmatix.com AI Overviews 2026](https://www.stackmatix.com/blog/google-ai-overview-seo-impact), [Semrush AI Overviews Study 2025](https://www.semrush.com/blog/semrush-ai-overviews-study/)
+The platform controls Schema.org markup and page speed. Tome controls the title, the heading hierarchy, a self-contained answer in the first 40-60 words, cited sources with a named author, and `canonical_url` on cross-posts (dev.to front-matter only; note, Zenn, and Qiita have no canonical field).
 
 Growth handoff: if SEO strategy matters (product launch post, evergreen educational content), hand off to Growth after draft completion with: title candidates (3-5), meta description draft, H-tag outline, target keyword list. Tome does not do keyword research.
 
@@ -263,7 +237,6 @@ dev.to:
 - [ ] `series:` if part of a series (auto prev/next nav)
 - [ ] Scannable H2s, short paragraphs (mobile readers common)
 - [ ] Emoji in H2 headings is acceptable (cultural norm)
-
 
 ## INTERACTION_TRIGGERS Question Set
 
@@ -311,13 +284,11 @@ questions:
     multiSelect: false
 ```
 
-
-
 ## Per-Platform Quick Reference (SKILL.md excerpt)
 
 | Platform | Audience | Length | Key metadata | Discoverability |
 |----------|----------|--------|--------------|-----------------|
-| note | 日本語読者、ビジネス/クリエイティブ寄りも混在 | 3000-6000字 | タグ 3-5 (1 primary), マガジン, 見出しで目次自動, AI学習対価還元設定 | マガジン購読, タグ, note内検索, 外部SNS, AI引用 (#2 after Wikipedia) |
+| note | 日本語読者、ビジネス/クリエイティブ寄りも混在 | 3000-6000字 | タグ 3-5 (1 primary), マガジン, 見出しで目次自動, AI学習対価還元設定 | マガジン購読, タグ, note内検索, 外部SNS |
 | Zenn | エンジニア、技術コミュニティ | 2000-5000字 | emoji + topics max 5, タイプ (Tech/Idea), Scrap限定公開(2025-03〜) | GitHub連携, トレンド, トピック購読, Publication Pro |
 | Qiita | 日本語エンジニア、Tips志向 | 1500-4000字 | tags, Organizations, TL;DR 冒頭 | タグトレンド, LGTM, Organization feed |
 | dev.to | English global, friendly tone | 1000-2500 words | cover image 1000×420, tags max 4, liquid tags, canonical_url | Tag feeds, series feature, discuss tag, dashboard |

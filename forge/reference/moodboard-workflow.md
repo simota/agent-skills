@@ -2,16 +2,6 @@
 
 Purpose: Use this reference when visual direction is unclear and the project needs exploratory design before committing to a direction. Forge generates moodboard variants that Vision evaluates.
 
-## Contents
-
-- When to Use Moodboard Mode
-- 4-Step Workflow
-- Variant Definition Structure
-- Evaluation Criteria
-- Selection and Handoff
-
----
-
 ## When to Use Moodboard Mode
 
 Use moodboard mode when:

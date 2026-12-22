@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Every AI-generated image needs a paper trail: who made it, what model, what prompt, what date, what permissions. C2PA Content Credentials, SynthID watermarks, and EXIF AI-disclosure tags are the 2026 standards. Without them, commercial use, journalism, regulated industries, and EU AI Act compliance all break. This reference defines the embedding, verification, and takedown-response protocol.
+Every AI-generated image needs a paper trail: who made it, what model, what prompt, what date, what permissions. This reference defines the embedding, verification, and takedown-response protocol.
 
 ## Scope Boundary
 
@@ -11,19 +11,11 @@ Every AI-generated image needs a paper trail: who made it, what model, what prom
 
 ## Core Concepts
 
-### Why Provenance Matters in 2026
+### Drivers
 
-| Driver | Effect |
-|--------|--------|
-| EU AI Act Article 50 | Mandates AI-content disclosure for "deepfakes" and synthetic content; enforcement from 2026 |
-| US state laws (CA, NY, TX) | Require AI-disclosure for political ads, deepfakes |
-| Platform policy (Meta, X, TikTok, YouTube) | Most major platforms require AI-content labels |
-| Journalism / news | AP, Reuters, NYT require provenance; reject undocumented synthetic |
-| Stock-photo platforms | Adobe Stock, Getty enforce provenance; otherwise reject |
-| Brand legal | Liability for misrepresentation if AI not disclosed |
-| Court / evidence | C2PA-signed images survive evidentiary challenge |
-
-A 2025 image with no provenance is a 2026 liability.
+- EU AI Act Article 50 has applied since 2026-08-02: machine-readable marking by the provider, disclosure of deepfakes by the deployer. Generators already on the market before that date had until 2026-12-02 for the marking.
+- Regional labeling rules (China, Korea, India, US states) -> `image-generation-content-safety.md`.
+- Platforms, stock libraries, and newsrooms reject or relabel undocumented synthetic images.
 
 ### The Three Standards
 
@@ -37,47 +29,23 @@ These complement each other: C2PA for chain-of-custody, SynthID for tamper-evide
 
 ### C2PA Content Credentials
 
-The Coalition for Content Provenance and Authenticity (Adobe, Microsoft, BBC, NYT, etc.) ships an open standard (v2.0 in 2026):
+Record in the manifest: generating tool, model, prompt summary, action sequence (created, edited, exported), source images as ingredients, and parent manifests for derived images. Target the current specification at [spec.c2pa.org](https://spec.c2pa.org/) (2.4 or later) and use the maintained SDK or `c2patool`; do not hand-build manifests.
 
-| Manifest Field | Content |
-|----------------|---------|
-| `claim_generator` | Tool that created the manifest (e.g., `nano-banana-2`) |
-| `signature` | X.509 certificate chain |
-| `actions` | Sequence of operations (created, edited, exported) |
-| `assertions` | Specific facts (model name, prompt summary, training-data attestation) |
-| `ingredients` | Source images / references used |
-| `parent_relations` | If derived from prior C2PA-signed image |
-
-Implementation:
-
-```python
-# Python c2patool example
-from c2pa import builder
-
-builder.add_assertion("c2pa.actions", {
-    "actions": [{"action": "c2pa.created"}]
-})
-builder.add_assertion("c2pa.training_data", {
-    "training_data_used": "Imagen-4 base model, March 2026 checkpoint"
-})
-builder.sign(certificate, private_key, "output.jpg")
-```
-
-Verification: open in Photoshop / Premiere / VLC 4+ — Content Credentials panel shows the manifest. Online: contentcredentials.org/verify.
+Verify with `c2patool` or contentcredentials.org/verify.
 
 ### SynthID
 
-Google's invisible-watermark system (DeepMind 2023, expanded 2024-2026):
+Google's invisible-watermark system:
 
 | Property | Detail |
 |----------|--------|
 | Visibility | Imperceptible to humans |
 | Robustness | Survives compression (JPEG quality 60+), cropping (>50% retained), color shifts |
 | Detection | Google's SynthID Detector or compatible third-party tools |
-| Models supporting | Imagen, Nano Banana, Veo (video), Lyria (audio) |
+| Models supporting | Gemini image models (Nano Banana), Veo (video), Lyria (audio) |
 | API | Embedded automatically in Google AI generations; cannot opt-out |
 
-For Imagen / Nano Banana 2 outputs, SynthID is **always on**. Disclosure is mandatory; verification gives audiences a way to check.
+For Gemini image outputs, SynthID is **always on**. Disclosure is mandatory; verification gives audiences a way to check.
 
 ### EXIF / XMP AI Tags
 
@@ -171,18 +139,6 @@ Keep for 10+ years (or jurisdictional limits):
 
 Storage: S3 with object lock / GCS retention policy / cold archive.
 
-### Verification Tools
-
-| Tool | Use |
-|------|-----|
-| contentcredentials.org/verify | Web upload; shows C2PA |
-| c2patool CLI | github.com/contentauth/c2patool — script verification |
-| Photoshop Content Credentials panel | Designer-friendly |
-| Truepic | Mobile capture-to-verify |
-| Project Origin (BBC) | News-org C2PA verification |
-| Google SynthID Detector | Detects Google AI watermarks |
-| Anthropic / OpenAI provenance APIs | Per-vendor verification |
-
 ### When NOT to Use Provenance Embedding
 
 | Scenario | Reason |
@@ -193,32 +149,6 @@ Storage: S3 with object lock / GCS retention policy / cold archive.
 
 Default: embed by default. Skip only with documented reason.
 
-### Anti-Patterns
-
-| Anti-pattern | Risk |
-|--------------|------|
-| Strip EXIF on export "for privacy" | Breaks provenance; can't prove origin |
-| Use "Save for Web" without C2PA preservation | Loses manifest in optimization |
-| No takedown-response log | Pattern not visible; same issue recurs |
-| Generic "AI generated" without specifying model | Insufficient for some platforms |
-| Public-figure depiction without rationale | Legal exposure |
-| Trust unsigned images claiming provenance | Forgery risk |
-| Skip SynthID detection on third-party uploads | Miss undisclosed AI |
-| Disclose only in caption, not metadata | Caption can be stripped |
-
-## Workflow
-
-1. **Choose provenance standards** — C2PA (mandatory) + SynthID (auto for Google) + EXIF / XMP (mandatory).
-2. **Set up project certificate** — for C2PA signing (per-org or per-project).
-3. **Configure generation pipeline** — embed C2PA at first export.
-4. **Document model + prompt** in C2PA assertions and EXIF UserComment.
-5. **Preserve manifest** through edits — Photoshop / Premiere honor C2PA chain.
-6. **Verify final export** — open in c2patool / contentcredentials.org.
-7. **Apply platform disclosure** per distribution channel.
-8. **Build long-term archive** — original + manifest + distribution log.
-9. **Document takedown-response** template for likely scenarios.
-10. **Quarterly audit** — re-verify a sample; check certificate validity.
-
 ## Output Template
 
 ```yaml
@@ -226,8 +156,8 @@ provenance_setup:
   standards:
     c2pa:
       enabled: yes
-      certificate_id: org-aether-2026
-      certificate_expires: 2027_01_01
+      certificate_id: "[org certificate]"
+      certificate_expires: YYYY_MM_DD
     synthid:
       enabled: auto_via_google
       verifier: google_synthid_detector
@@ -291,20 +221,3 @@ A provenance setup is complete when:
 - Long-term archive populated with all artifacts.
 - Takedown-response template documented.
 - Quarterly audit scheduled.
-
-## References
-
-- C2PA specification — c2pa.org/specifications.
-- Content Authenticity Initiative — contentauthenticity.org.
-- contentcredentials.org/verify — public verification UI.
-- Google SynthID — deepmind.google/technologies/synthid.
-- Adobe Content Credentials — helpx.adobe.com/firefly/using/content-credentials.
-- Project Origin (BBC) — projectorigin.org.
-- IPTC Photo Metadata Standard 2024.
-- EU AI Act Regulation (EU) 2024/1689 — Articles 50-52 on synthetic content disclosure.
-- US AI EO 14110 (2023) and follow-on state laws.
-- Truepic — truepic.com (mobile capture-to-verify).
-- Reuters / AP / NYT AI-image policies (2024-2026 public statements).
-- Adobe Stock / Getty / Shutterstock AI policies.
-- DeepMind, *SynthID: Identifying AI-generated content* (2023 paper).
-- W3C XMP Specification.

@@ -7,7 +7,6 @@ Purpose: Use this file when you are auditing production failure modes, architect
 - Agent anti-patterns
 - Reasoning compensations
 - Graceful degradation ladder
-- Security threat matrix
 - Oracle gates
 
 # LLM Production Anti-Patterns
@@ -97,17 +96,7 @@ Decide what to lose *before* the outage. Graceful degradation is not keeping the
 
 **Safe default ≠ most restrictive default.** Each level offers the user a next action: related documents instead of an answer, a saved draft instead of a send, a diff plus runbook instead of a change, a queue ID and ETA instead of a result. Rehearse the ladder in a game day; a degradation path that has never been executed is a design sketch.
 
-## Security Threat Matrix
-
-| Threat | Defense |
-|--------|---------|
-| prompt injection | instruction/data separation and sanitization |
-| unsafe output handling | escaping, sanitization, sandboxing |
-| sensitive info disclosure | PII masking and filtering |
-| excessive agency | least privilege and approval gates |
-| data poisoning | source authentication and quality checks |
-| system prompt leakage | externalized secrets and prompt isolation |
-| vector weaknesses | access controls and partitioning |
+Security threats and guardrail layers: `reference/ai-safety-guardrails.md`.
 
 ## Oracle Gates
 

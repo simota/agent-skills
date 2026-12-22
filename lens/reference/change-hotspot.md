@@ -1,6 +1,6 @@
 # Change Hotspot Analysis
 
-Reference for Lens's `hotspot` recipe. Identify "hot+complex" files via change frequency × cognitive complexity. Pioneered by Adam Tornhill ("Your Code as a Crime Scene", 2015).
+Reference for Lens's `hotspot` recipe. Identify "hot+complex" files via change frequency × cognitive complexity. Method: Adam Tornhill, "Your Code as a Crime Scene".
 
 ---
 
@@ -37,10 +37,12 @@ Output format:
 ### Cognitive complexity
 Per language:
 - TS/JS: SonarSource `eslint-plugin-sonarjs` rule `cognitive-complexity`
-- Python: `radon cc`
-- Go: `gocyclo`
+- Python: `flake8-cognitive-complexity`
+- Go: `gocognit`
 - Java: SonarQube
-- Rust: `cargo-geiger` (related)
+- Rust: `clippy::cognitive_complexity`
+
+`radon cc` and `gocyclo` report cyclomatic complexity; do not compare their output with the thresholds below.
 
 ```bash
 # TS example: per-file complexity report
@@ -112,20 +114,6 @@ Hotspot Map (size = LOC, color = complexity, brightness = churn)
 ███       PaymentProcessor.ts   [COLD-HIGH]   3 commits, complexity 31  ← bug-prone but stable
 ```
 
-### Mermaid heatmap
-```mermaid
-graph TD
-  classDef critical fill:#dc2626,color:#fff
-  classDef hot fill:#f97316,color:#fff
-  classDef cold fill:#9ca3af,color:#fff
-  US[UserService.ts]:::critical
-  OH[OrderHandler.ts]:::critical
-  DB[Dashboard.tsx]:::hot
-  PP[PaymentProcessor.ts]:::cold
-```
-
----
-
 ## 6. Time-Window Sensitivity
 
 | Window | Insight |
@@ -195,11 +183,3 @@ Handoff:
   □ Builder for execution
   □ Sweep for orphan-related cleanup
 ```
-
----
-
-## 10. References
-- Adam Tornhill: "Your Code as a Crime Scene" (Pragmatic, 2015)
-- SonarSource Cognitive Complexity white paper
-- CodeScene (commercial tool implementing this methodology)
-- Microsoft: "Don't Touch My Code" (2009 paper, code stability research)

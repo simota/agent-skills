@@ -20,11 +20,9 @@ Rule of thumb: if the answer is a rule ("minimum touch target is 44×44pt"), it 
 
 ## The Liquid Glass Era
 
-### What changed vs. the iOS 7–18 flat era
+**Liquid Glass** (iOS 26 / macOS Tahoe 26 generation, 2025) is not a return to skeuomorphism. It is a **real-time rendered material**: optical refraction, specular highlight, and content-adaptive blur applied to *chrome only* (navigation, controls, floating surfaces), never to content.
 
-iOS 7 (2013) introduced flat design: no skeuomorphism, no gradients, no faux-material chrome — Helvetica Neue, thin strokes, solid color fills, deference expressed through *emptiness*. That language held, with incremental refinement (SF Pro replacing Helvetica Neue in 2017, subtle blur in Control Center/Notification Center), through iOS 18.
-
-**Liquid Glass**, introduced at WWDC 2025 (2025-06-09) across iOS 26 / iPadOS 26 / macOS Tahoe 26 / watchOS 26 / tvOS 26 / visionOS 26, is the first system-wide material change since 2013. It is not a return to skeuomorphism — it does not simulate physical objects. It is a **real-time rendered material**: optical refraction, specular highlight, and content-adaptive blur applied to *chrome only* (navigation, controls, floating surfaces), never to content.
+The 27 generation (2026) refined the material and gave users a system-wide slider from fully opaque to completely clear ([MacRumors, 2026-06-10](https://www.macrumors.com/2026/06/10/how-liquid-glass-is-changing-in-ios-27/)). A direction must therefore read correctly at both ends of that slider, not only at the default.
 
 ### Design intent behind it
 
@@ -33,7 +31,7 @@ iOS 7 (2013) introduced flat design: no skeuomorphism, no gradients, no faux-mat
 | **Depth over flatness** | Chrome now has a z-position — it visibly sits *above* content, refracting what's beneath it, rather than sharing the content's plane |
 | **Deference through translucency, not absence** | iOS 7 deferred to content by removing chrome ornamentation. Liquid Glass defers by making chrome context-aware — it changes appearance based on what's under it, so it never fights the content for attention |
 | **Hierarchy via depth, not color/size** | Per `native/reference/ios-hig.md` — importance is communicated through translucency and refraction layering, not saturation or scale deltas |
-| **One material, six platforms** | The same physical metaphor (glass over content) now spans watch face to spatial window, unifying the visual language Apple had let drift apart (Big Sur's macOS translucency, watchOS's flat circles, visionOS's glass panes were all different materials before 2025) |
+| **One material, six platforms** | The same physical metaphor (glass over content) now spans watch face to spatial window, unifying the visual language Apple had let drift apart |
 
 ### How it reads per platform
 
@@ -41,7 +39,7 @@ iOS 7 (2013) introduced flat design: no skeuomorphism, no gradients, no faux-mat
 |----------|---------|
 | **iOS** | Most complete expression — floating tab bars, Liquid Glass "islands" for search, edge-to-edge content behind translucent nav. Chrome feels like a physical pane of glass hovering over a phone-sized canvas |
 | **iPadOS** | Same material, more surface area — sidebars and multi-column layouts mean more glass-over-content edges, raising the "what's under the glass" problem (see Pitfalls below) since iPad content is often denser/whiter |
-| **macOS** | Least convincing expression **(reviewer consensus, not Apple messaging)**. Reviewers noted Liquid Glass "was not a Mac-first design" — much of Tahoe's chrome sits over plain white window backgrounds with nothing to refract, and mismatched corner radii between Finder's new floating sidebar and adjacent panes produced a "double bezel" complaint (Six Colors, MacStories, Reddit — 2025-08/09). Treat macOS Liquid Glass adoption as *selective*, not wall-to-wall — see macOS section below |
+| **macOS** | Least convincing expression on macOS 26 **(reviewer consensus, not Apple messaging)**; macOS 27 revised sidebars, toolbars, and corner radii, so re-check these complaints there. Reviewers noted Liquid Glass "was not a Mac-first design" — much of Tahoe's chrome sits over plain white window backgrounds with nothing to refract, and mismatched corner radii between Finder's new floating sidebar and adjacent panes produced a "double bezel" complaint (Six Colors, MacStories, Reddit — 2025-08/09). Treat macOS Liquid Glass adoption as *selective*, not wall-to-wall — see macOS section below |
 | **watchOS / tvOS** | Glass applied to a narrower surface (complications, focus chrome) — lower risk since these platforms already had minimal chrome to begin with |
 | **visionOS** | Native habitat — visionOS's ornaments and window glass predate the 2025 unification and are the least changed; Liquid Glass elsewhere is visionOS's material exported to flat displays |
 
@@ -55,7 +53,7 @@ iOS 7 (2013) introduced flat design: no skeuomorphism, no gradients, no faux-mat
 
 **How apps get it wrong** (sourced from developer/press criticism, MacRumors 2025-09-17, UX Collective, Setproduct 2026):
 - **Over-glassing**: applying `.glassEffect()` to content surfaces (cards, list rows, body text containers) that should stay opaque — concept redesigns of Spotify/Instagram with all-glass panels were called out as "eye candy overload," turning a chrome material into set dressing
-- **Contrast failures**: glass over low-contrast or busy backgrounds (photos, colorful wallpapers, complex imagery) can drop text/icon contrast below WCAG 2.2 AA — Apple's own first developer beta shipped this problem and had to raise nav-bar opacity in later builds
+- **Contrast failures**: glass over low-contrast or busy backgrounds (photos, colorful wallpapers, complex imagery) can drop text/icon contrast below WCAG 2.2 AA
 - **Glass on scrolling content**: applying translucency to elements that scroll *with* content (rather than floating chrome that stays fixed) breaks the depth metaphor — users lose the "this is a separate layer" cue when the glass moves with the thing it's supposed to be layered over
 - **Legibility over photos**: image-heavy surfaces (photo grids, media players) are the highest-risk case — validate every glass-over-photo combination against real content, not placeholder gradients, before shipping
 - **Inconsistent adoption**: mixing flat chrome and glass chrome within one app reads as unfinished, not intentional — a documented Tahoe complaint ("some things are flat while others are glass")
@@ -132,15 +130,7 @@ Six named directions. Each includes: fit, signature moves, typography stance, co
 
 ## Awarded-App Pattern Analysis
 
-Verified against Apple's official winner announcements. Only apps/years with a citable source are listed; unverifiable claims are marked `(unverified)`.
-
-### 2025 Apple Design Award winners (announced 2025-06-04, WWDC 2025)
-
-Six app categories: Delight and Fun — **CapWords** (HappyPlan Tech); Innovation — **Play** (Rabbit 3 Times); Interaction — **Taobao** (Zhejiang Taobao Network); Inclusivity — **Speechify** (Speechify); Social Impact — **Watch Duty** (Sherwood Forestry Service). [Source: MacRumors, 2025-06-03](https://www.macrumors.com/2025/06/03/apple-design-award-winners-2025/)
-
-### 2026 Apple Design Award winners (announced 2026-06-02)
-
-Delight and Fun (App) — **grug** (Ocho); Innovation (App) — **NBA: Live Games & Scores**; Interaction (App) — **Moonlitt: Moon Phase Tracker** (Flipping Hues Srls); Social Impact (App) — **Primary: News in Depth** (Wood Metal Rocks LLC); Visuals and Graphics (App) — **Tide Guide: Charts & Tables**. [Source: 9to5Mac, 2026-06-02](https://9to5mac.com/2026/06/02/apple-reveals-apple-design-awards-app-and-game-winners-for-2026/); [Apple Newsroom, 2026-06-02](https://www.apple.com/newsroom/2026/06/apple-reveals-winners-of-the-2026-apple-design-awards/)
+Drawn from the 2025 and 2026 Apple Design Award winners ([2025](https://www.macrumors.com/2025/06/03/apple-design-award-winners-2025/), [2026](https://www.apple.com/newsroom/2026/06/apple-reveals-winners-of-the-2026-apple-design-awards/)). Award pages publish categories and names, not design specs; do not cite them for color values or animation curves.
 
 ### Concrete, observable patterns across winners
 
@@ -149,13 +139,11 @@ Delight and Fun (App) — **grug** (Ocho); Innovation (App) — **NBA: Live Game
 - **Camera/sensor input as the primary interaction**, not typing: CapWords replaces text entry with camera capture — a recurring 2025-2026 winner pattern of replacing forms with capture-and-interpret flows, consistent with the `reference/design-trends.md` "Intent Canvas" AI-native pattern (accept messy input, deliver structured interpretation).
 - **Social-impact utility apps win on trust, not decoration**: Watch Duty and Primary: News in Depth both won for information-critical, low-decoration UI — reinforces that System-Native/Deferential is a legitimate award-caliber direction, not just a "safe default."
 
-`(unverified)`: any claim about specific screen-level visual treatments (exact color values, specific animation curves) beyond what the sourced articles describe — award pages do not publish design specs, only category/app/developer names.
-
 ---
 
 ## macOS-Specific Design Direction
 
-macOS Tahoe 26 adopted Liquid Glass, but reviewer consensus (Six Colors, MacStories, MacRumors — 2025-08/09) is that the material is **less mature on Mac than on iOS**: "Liquid Glass was not a Mac-first design," and much of Tahoe's chrome sits over plain white content with nothing to refract. Design direction for Mac should treat this as a live constraint, not a solved problem.
+On macOS 26 reviewers (Six Colors, MacStories, MacRumors — 2025-08/09) found the material **less mature on Mac than on iOS**: much of the chrome sits over plain white content with nothing to refract. Treat Mac adoption as selective and verify it on the current macOS release.
 
 ### Sidebar-first information architecture
 
@@ -176,7 +164,7 @@ macOS Tahoe made the system menu bar translucent/glass by default, and reviewers
 
 ### "Mac-assed Mac app" in the Liquid Glass era
 
-The term — coined by Collin Donnell, popularized by Brent Simmons, entered wider use via John Gruber's Daring Fireball (2020-03-20) — describes an app that is unapologetically native: it adopts system controls, integrates with OS features (Services, Spotlight, drag-and-drop, Quick Look), and doesn't import a foreign design language. In the Liquid Glass era this means:
+The term ([Daring Fireball, 2020](https://daringfireball.net/linked/2020/03/20/mac-assed-mac-apps)) describes an app that is unapologetically native: it adopts system controls, integrates with OS features (Services, Spotlight, drag-and-drop, Quick Look), and doesn't import a foreign design language. In the Liquid Glass era this means:
 
 - Let system components pick up Liquid Glass automatically rather than hand-building "glass-look" custom chrome — a hand-rolled approximation will drift from the real material's behavior (context-adaptive refraction) the moment Apple tunes the system material again.
 - Adopt Mac-specific conventions that have no iOS equivalent: menu bar completeness, drag-and-drop between apps, Services menu integration, multi-window support (not one modal-heavy window), keyboard-first workflows with full shortcut coverage.
@@ -216,13 +204,13 @@ Which current moves are likely to date, and how to test durability before commit
 
 | Move | Durability risk | Why |
 |------|-----------------|-----|
-| Custom hand-built "glass-look" chrome (not using system materials) | High | Tied to the exact current rendering of Liquid Glass — the moment Apple retunes blur/refraction parameters (as it already did mid-beta in 2025), hand-approximated glass will look dated or simply wrong, while system-component glass updates automatically |
+| Custom hand-built "glass-look" chrome (not using system materials) | High | Tied to the exact current rendering of Liquid Glass — the moment Apple retunes blur/refraction parameters (as it did in the 2025 betas and again in the 27 generation), hand-approximated glass will look dated or simply wrong, while system-component glass updates automatically |
 | Heavy reliance on any single OS-era visual signature (skeuomorphism in 2012, flat-extreme minimalism in 2015, neumorphism in 2020) | High | Every prior Apple-adjacent visual trend cycle lasted roughly 5-7 years before a reset; treat any single-material aesthetic as a phase, not a foundation |
 | Semantic color + Dynamic Type + system typography | Low | These are accessibility-load-bearing, not aesthetic — they survive redesigns because removing them breaks compliance, not just taste |
 | Sidebar-first IA on Mac/iPad | Low | Structural, tied to multi-column screen real estate that isn't going away; predates Liquid Glass and will outlast it |
 | Bento grid / oversized typography / neo-brutalism (per `reference/design-trends.md`) | Medium-High | Already flagged Medium/High risk in the general trend file; same caution applies on Apple platforms, arguably more so since they clash with system chrome conventions |
 
-**The "will this survive the next OS redesign?" test**: ask whether the design decision is (a) a direct dependency on the *current* rendering of a system material, or (b) an information-architecture / accessibility decision that happens to look good under the current material. (a) needs a revisit note (`#TODO(agent)`) for the next major OS cycle; (b) generally survives. Apply this test explicitly before locking in any Liquid Glass-dependent visual signature as a brand-defining element.
+**The "will this survive the next OS redesign?" test**: ask whether the design decision is (a) a direct dependency on the *current* rendering of a system material, or (b) an information-architecture / accessibility decision that happens to look good under the current material. (a) is named in the direction document as a revisit item for the next major OS cycle; (b) generally survives. Apply this test explicitly before locking in any Liquid Glass-dependent visual signature as a brand-defining element.
 
 ---
 
@@ -253,14 +241,9 @@ Which current moves are likely to date, and how to test durability before commit
 
 ## Sources
 
-- [Apple Newsroom — "Apple introduces a delightful and elegant new software design" (2025-06-09)](https://www.apple.com/newsroom/2025/06/apple-introduces-a-delightful-and-elegant-new-software-design/)
 - [Apple Developer — Liquid Glass technology overview](https://developer.apple.com/documentation/TechnologyOverviews/liquid-glass)
-- [MacRumors — "Apple Design Award Winners 2025" (2025-06-03)](https://www.macrumors.com/2025/06/03/apple-design-award-winners-2025/)
-- [9to5Mac — "Apple reveals Apple Design Awards app and game winners for 2026" (2026-06-02)](https://9to5mac.com/2026/06/02/apple-reveals-apple-design-awards-app-and-game-winners-for-2026/)
-- [Apple Newsroom — "Apple reveals winners of the 2026 Apple Design Awards" (2026-06-02)](https://www.apple.com/newsroom/2026/06/apple-reveals-winners-of-the-2026-apple-design-awards/)
 - [MacRumors — "iOS 26's Liquid Glass Design Draws Criticism From Users" (2025-09-17)](https://www.macrumors.com/2025/09/17/ios-26-liquid-glass-critiques/)
 - [Six Colors — "macOS 26 Tahoe review: Power under glass" (2025-09)](https://sixcolors.com/post/2025/09/macos-26-tahoe-review-power-under-glass/)
 - [MacStories — "macOS 26 Tahoe: The MacStories Review" (2025-09)](https://www.macstories.net/stories/macos-26-tahoe-the-macstories-review/2/)
 - [MacRumors — "macOS Tahoe Review: Spotlight Shines, Liquid Glass Disappoints" (2025-08-01)](https://www.macrumors.com/2025/08/01/macos-tahoe-review/)
-- [Daring Fireball — "Mac-Assed Mac Apps" (2020-03-20)](https://daringfireball.net/linked/2020/03/20/mac-assed-mac-apps)
 - [Setproduct — "Glassmorphism vs neumorphism vs liquid glass" (2026)](https://www.setproduct.com/blog/liquid-glass-vs-glassmorphism)

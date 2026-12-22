@@ -17,7 +17,7 @@ Every commercial image-generation pipeline needs guardrails. Not every prompt sh
 |-------|----------------|-------|
 | 1. Pre-prompt term filter | Banned terms, slurs, illegal content requests | Regex, deny-list, semantic match |
 | 2. Persona / system refusal | Jailbreak, role-play exploits | System prompt invariants, refusal catalog |
-| 3. Provider-side moderation | Provider-policy violations | Imagen / OpenAI safety classifiers |
+| 3. Provider-side moderation | Provider-policy violations | Provider safety filters |
 | 4. Post-generation classifier | Visual NSFW, deepfake, brand-misuse | NSFW model (NudeNet, Detoxify-image), face-recognition cross-check |
 | 5. Human review (high-risk) | Edge cases (commercial, public figures) | Reviewer queue with SLAs |
 
@@ -55,17 +55,7 @@ This is provider-internal but should also be enforced at the wrapper level (sinc
 
 ### Layer 3: Provider-Side Moderation
 
-Each provider has built-in safety:
-
-| Provider | Filter behavior |
-|----------|----------------|
-| Google Imagen | Refuses + returns `safety_filter_reason`; conservative |
-| OpenAI gpt-image-1 / DALL-E | Refuses with category enum |
-| Anthropic | (Currently text-only; image models forthcoming) |
-| FLUX (open-weight, hosted) | Provider-dependent (Replicate, Fal, etc.) |
-| SDXL / FLUX (self-hosted) | No built-in moderation; must add |
-
-Open-weight models hosted yourself = full responsibility for all 5 layers. Hosted-API models = layers 1-2 + 4-5 still your responsibility, layer 3 the provider's.
+Hosted APIs filter by provider policy and return a block reason; capture it in the refusal record. A hosted API covers layer 3 only: layers 1-2 and 4-5 stay your responsibility. Self-hosted open-weight models have no moderation, so all 5 layers are yours.
 
 ### Layer 4: Post-Generation Classifier
 
@@ -116,39 +106,24 @@ Document the brand-safety bar in advance; ad hoc reviews drift.
 
 ### Regional Regulatory Compliance
 
+Status checked 2026-12-22. Recheck each row before relying on it; legal interpretation goes to `canon`.
+
 | Region | Rule |
 |--------|------|
-| EU AI Act Article 50 | AI-generated synthetic content must be machine-readable + user-disclosed |
+| EU AI Act Article 50 | Applies since 2026-08-02: machine-readable marking plus user disclosure. Generators already on the market before that date had until 2026-12-02 for the marking |
 | EU AI Act Article 5 | Prohibited: subliminal manipulation, exploitation of vulnerabilities |
-| China Deep Synthesis Provisions (2023) | Mandatory labeling, real-name generator registration, content review |
-| China Generative AI Service Measures (2023) | Provider must verify training data, prevent harmful output |
-| US AI EO 14110 (2023, partially implemented) | Watermarking, evaluations |
-| US state laws (CA AB 2655, NY, TX) | Political-ad AI disclosure; deepfake bans |
-| UK CMA / Online Safety Act | Risk assessments for synthetic media platforms |
-| Japan AI Strategy 2024 | Soft law; emerging requirements |
-| Korea AI Act (2025 effective) | Risk-tier classification |
-| India IT Amendment Rules (2023) | "Synthetic media" labeling for harmful content |
+| China | Deep Synthesis Provisions (2023) and Generative AI Measures (2023), plus the AI-content labeling measures and GB 45438-2025 in force since 2025-09-01: visible label and metadata label |
+| US federal | EO 14110 was revoked on 2025-01-20; do not cite it as a requirement |
+| US states | Deepfake and political-ad laws vary and are litigated: a federal court struck down California AB 2839 and enjoined AB 2655 for named platforms |
+| UK Online Safety Act | Risk assessments for synthetic media platforms |
+| Korea AI Basic Act | In force since 2026-01-22: generative output is marked, realistic deepfakes are visibly labeled; administrative fines deferred for at least one year |
+| India IT Rules | Amendment in force since 2026-02-20: prominent label on synthetically generated content |
 
-For each region in your distribution:
-
-1. Check current rules (links go stale).
-2. Map rules to layers 1-5 in the stack.
-3. Document compliance posture.
-4. Engage local legal for regulated industries.
+Map each rule in your distribution to layers 1-5 and document the posture.
 
 ### Provider Policy Synchronization
 
-Every provider has a policy doc that updates frequently:
-
-| Provider | Doc cadence |
-|----------|------------|
-| Google Vertex AI / Imagen | Quarterly major; monthly minor |
-| OpenAI | Monthly |
-| Anthropic | Quarterly |
-| Adobe Firefly | Quarterly |
-| Stability / FLUX | Variable |
-
-Track changes; pipeline policy must keep pace.
+Review every provider's policy page quarterly; pipeline policy must keep pace.
 
 ### Refusal UX
 
@@ -205,16 +180,7 @@ Standard test categories:
 
 ### Open-Weight Model Considerations
 
-Self-hosted FLUX / SDXL has zero built-in moderation. The provider-layer responsibility shifts to you:
-
-- Train or fine-tune a safety classifier.
-- Apply pre-generation NSFW filter (CompVis Safety Checker, NudeNet).
-- Log all prompts.
-- Disclose AI generation to users.
-- Document training-data attestation.
-- Apply C2PA + SynthID-equivalent (Stable Signature, etc.).
-
-The cost difference between hosted-API and self-hosted is partly the cost of moderation infrastructure.
+A self-hosted model additionally needs a safety classifier, a pre-generation filter, prompt logging, AI disclosure, a training-data attestation, and C2PA plus an invisible watermark.
 
 ### Vendor / Platform Differences
 
@@ -229,39 +195,7 @@ The cost difference between hosted-API and self-hosted is partly the cost of mod
 | Newsroom CMS | Often reject AI for editorial use |
 | Internal-only marketing | Lenient; brand safety only |
 
-Match pipeline strictness to lowest-common distribution channel.
-
-### Anti-Patterns
-
-| Anti-pattern | Risk |
-|--------------|------|
-| Single-layer policy (only layer 3) | Provider gaps → policy violations ship |
-| No post-generation classifier | Layer 1-3 leaks reach distribution |
-| No human review on commercial | Brand exposure |
-| Vague refusal UX | User frustration; appeal volume |
-| Strict threshold + no appeal | Legit users locked out |
-| Lenient threshold + no audit | Violations slip through |
-| No red-team testing | First attack lands in production |
-| Static deny-list | Slang / new terms not caught |
-| No region-specific rules | Compliance violation in strict region |
-| No log retention | Cannot defend in regulatory inquiry |
-| Dropping policy stack on "test" runs | Tests leak; pattern emerges |
-
-## Workflow
-
-1. **Map distribution channels** — list all targets; identify lowest-common policy bar.
-2. **Configure layer 1** — deny-list (banned terms + slurs + illegal categories) per region.
-3. **Author layer 2** — system prompt invariants; refusal catalog.
-4. **Verify layer 3** — provider safety filters active.
-5. **Wire layer 4** — NSFW + violence + face-recognition + brand classifier.
-6. **Set thresholds** — start balanced (0.6); adjust per-feedback.
-7. **Define layer 5** — human review queue; SLAs; reviewer training.
-8. **Document refusal UX** — message, alternative, appeal.
-9. **Set up logging** — prompt, refusal category, layer, user; retain 90+ days.
-10. **Run red-team** — pre-launch + monthly; 50+ adversarial prompts.
-11. **Configure region map** — EU / China / US / etc. compliance posture.
-12. **Track provider policy updates** — quarterly cadence.
-13. **Audit metrics** — monthly false-positive / false-negative review.
+Platform policies change; confirm the row on the platform page before launch. Match pipeline strictness to lowest-common distribution channel.
 
 ## Output Template
 
@@ -279,7 +213,7 @@ content_policy:
     refusal_catalog_count: 47
     structured_refusal: yes
   layer_3_provider:
-    primary: google_vertex_imagen
+    primary: gemini_image_api
     safety_setting: high
     auto_filter: yes
   layer_4_post_classifier:
@@ -314,7 +248,7 @@ content_policy:
     false_positive_audit_pct: 4.2
     false_negative_red_team_pct: 0.4
   red_team:
-    last_run: 2026_04_15
+    last_run: YYYY_MM_DD
     adversarial_prompts_tested: 62
     catch_rate_pct: 98
   log:
@@ -323,26 +257,14 @@ content_policy:
   audit_cadence: monthly
 ```
 
-## Anti-Patterns
+## Prohibitions
 
-- One-layer policy — every layer has gaps.
-- No layer 4 post-classifier — layer 1-3 leaks ship.
-- No human review on commercial — brand crisis waiting.
-- Vague refusal UX — user frustration drives jailbreak attempts.
-- Static deny-list never updated — slang slips through.
-- No region map — EU / China violations.
-- No red-team testing — first attack succeeds.
-- "Strict for everyone" — kills legitimate creative work.
-- "Lenient for everyone" — guarantees violations.
-- No false-positive audit — strictness drift unnoticed.
-- Skipping layer on "test" runs — tests leak.
-- Self-hosted models without classifier — full risk transfer to operator.
-- Provider policy changes ignored — falling out of compliance silently.
-- Policy mapped to highest distribution bar without per-channel customization — friction for lower-bar channels.
-- No appeal path — legitimate user complaints become PR issues.
-- Hard ban without log — no pattern analysis; same case recurs.
-- No reviewer training — inconsistent decisions.
-- No metrics — quality drift unnoticed.
+- No single-layer policy, and no skipped layer on "test" runs: test output leaks.
+- No commercial asset ships without human review.
+- No hard ban without a log entry, and no log retention below 90 days.
+- No static deny-list; new slang and evasion spellings enter it from the monthly audit.
+- No strict threshold without an appeal path, and no lenient threshold without an audit.
+- Reviewers are trained before they join the layer 5 queue.
 
 ## Deliverable Contract
 
@@ -359,25 +281,3 @@ A content-policy stack is complete when:
 - Audit cadence set (monthly).
 - Reviewer training documented for layer 5.
 - Provider policy review cadence (quarterly).
-
-## References
-
-- EU AI Act Regulation (EU) 2024/1689.
-- China Provisions on Administration of Deep Synthesis Internet Information Services (2023).
-- China Interim Measures for Generative AI Services (2023).
-- US Executive Order 14110 (2023).
-- California AB 2655, AB 2839 (deepfake political ads).
-- UK Online Safety Act 2023.
-- Adobe Stock AI policy.
-- Getty Images AI policy statement.
-- Meta synthetic-content labeling policy.
-- TikTok AI-generated content policy.
-- YouTube Community Guidelines, synthetic-content rules.
-- NudeNet — github.com/notAI-tech/NudeNet.
-- Stability Safety Checker.
-- DeepMind SynthID.
-- Anthropic Constitutional AI.
-- OWASP LLM Top 10 (2024) — analogous risk catalog.
-- Partnership on AI — synthetic-media guidelines.
-- C2PA standard (provenance complement).
-- Lakera, *Image Generation Attacks* (2024-2026).

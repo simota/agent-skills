@@ -2,14 +2,6 @@
 
 Purpose: High-leverage patterns beyond the basic unit/integration stack. Read this when a normal test is not enough to protect the behavior.
 
-Contents:
-
-- property-based testing
-- contract testing
-- mutation testing
-- snapshot strategy
-- Testcontainers
-
 ## Property-Based Testing
 
 Use property-based tests when the behavior is better expressed as an invariant than as a small fixed example set.
@@ -23,34 +15,6 @@ Use property-based tests when the behavior is better expressed as an invariant t
 | Parsing / validation | valid inputs are accepted, invalid ones are rejected |
 | Business rules | totals never go negative, discounts never exceed price |
 
-### Minimal Examples
-
-```typescript
-fc.assert(
-  fc.property(fc.array(fc.integer()), (arr) => {
-    const sorted = [...arr].sort((a, b) => a - b);
-    const sortedTwice = [...sorted].sort((a, b) => a - b);
-    expect(sorted).toEqual(sortedTwice);
-  })
-);
-```
-
-```python
-@given(st.lists(st.integers()))
-def test_sort_idempotent(values):
-    assert sorted(sorted(values)) == sorted(values)
-```
-
-```go
-rapid.Check(t, func(t *rapid.T) {
-    arr := rapid.SliceOf(rapid.Int()).Draw(t, "arr")
-    sort.Ints(arr)
-    sorted := append([]int(nil), arr...)
-    sort.Ints(arr)
-    assert.Equal(t, sorted, arr)
-})
-```
-
 ## Contract Testing
 
 Use contract tests when teams or services can drift independently.
@@ -61,21 +25,6 @@ Use contract tests when teams or services can drift independently.
 - service-to-service HTTP or RPC boundaries
 - third-party integrations where payload shape matters
 - event-driven schemas that must remain compatible
-
-### Pact Shape
-
-```typescript
-await provider
-  .addInteraction()
-  .given('user 1 exists')
-  .uponReceiving('a request for user 1')
-  .withRequest('GET', '/api/users/1')
-  .willRespondWith(200, {
-    body: { id: '1', name: 'Test User' },
-  });
-```
-
-Consumer and provider verification belong in the same contract chain. Do not stop at consumer-side generation.
 
 ## Mutation Testing
 
@@ -164,17 +113,6 @@ Avoid when:
 
 - a pure unit test would prove the same behavior
 - the repository has no container pattern and the setup cost dominates the value
-
-## Test Pyramid Revisited
-
-| Layer | Radar Role |
-|-------|------------|
-| Unit | Primary default |
-| Property-based | Stress the invariant surface |
-| Integration | Real boundaries with limited setup |
-| Contract | Service compatibility |
-| Mutation | Verify test strength |
-| E2E | Hand off to Voyager |
 
 ## Quick Rules
 

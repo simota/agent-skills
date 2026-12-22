@@ -3,14 +3,9 @@
 **Purpose:** Format reference for Magi Founder Mode session structure, time-boxing, and 1:1 vs group dynamics.
 **Read when:** You are setting up a session, choosing the right Recipe, or deciding when to force CLOSE.
 
-## Background
+## Formats
 
-Y Combinator runs two formats of "office hours":
-
-1. **One-on-One Office Hours (1:1 OH)** — ~25-30 minute private session with a single partner. Founder presents progress and biggest blocker; partner gives direct pattern-matched advice and extracts action items.
-2. **Group Office Hours (GOH)** — ~3-hour session with 6-8 founders + 1-2 partners. Each founder gets ~30 min of focused attention while peers listen and contribute. Cross-pollination of patterns is the core value.
-
-Magi Founder Mode supports both. Default is `office-hours`; a group variant simulates 2-3 peer founder voices alongside the mentor.
+Magi Founder Mode supports 1:1 and group sessions. Default is `office-hours`; a group variant simulates 2-3 peer founder voices alongside the mentor.
 
 ## 1:1 Session Structure
 
@@ -109,9 +104,9 @@ Founder Mode works best on a weekly cadence. The default `Next_Checkpoint` is on
 
 Sessions in 2026 should anchor numerical "is this normal?" probes against the current public benchmarks, not 2022 numbers.
 
-| Anchor | 2026-05 Baseline | Use When |
+| Anchor | 2026 Baseline | Use When |
 |--------|------------------|----------|
-| Seed post-money median | ~$24M (Carta Q4 2025, all-time high) | Founder is calibrating dilution / round size — AI software ~$19M median for AI-specific seed, ~1.6x premium vs non-AI |
+| Seed post-money median | ~$23.9M (Carta Q2 2026) | Founder is calibrating dilution / round size — AI software ~$19M median for AI-specific seed, ~1.6x premium vs non-AI |
 | AI seed median deal size | ~$4.6M (~1.3x premium vs broader market) | Sizing the raise against milestone-to-Series-A |
 | Seed dilution | ~19-20% standard; AI hot rounds occasionally 10.5% | Pushing back on excessive dilution or unrealistic-low expectations |
 | Seed → Series A graduation | ~30% over 2 years (Carta 2026, up from prior ~17% trough) | When the founder treats Series A as automatic. It is not. |
@@ -119,7 +114,7 @@ Sessions in 2026 should anchor numerical "is this normal?" probes against the cu
 | AI-wrapper 90-day churn | ~65% (vs ~35% SaaS norm) | AP-17 wrapper-without-moat probing |
 | Talk-to-users floor | ≥5/week (unchanged P-02) | The vibe-coding era did not raise the build bar enough to lower this |
 
-Cite the source by name in-session ("Carta Q4 2025 seed median", "Sequoia AI Ascent 2026"), never as bare numbers; founders push back on bare numbers and accept named sources.
+Cite the source by name in-session ("Carta Q2 2026 seed median", "Sequoia AI Ascent 2026"), never as bare numbers; founders push back on bare numbers and accept named sources.
 
 ## 2026 Reading-List Anchors
 

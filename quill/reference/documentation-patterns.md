@@ -2,14 +2,6 @@
 
 Purpose: Read this when Quill needs annotation decisions, documentation quality checks, comment-quality rules, rot prevention, or README ordering guidance.
 
-Contents:
-- `JSDoc/TSDoc Annotation Decision Tree`: when each tag or comment style is required
-- `Documentation Quality Checklist`: completeness, accuracy, readability, maintainability checks
-- `Comment Quality Spectrum`: noise-vs-context grading
-- `Documentation Rot Prevention`: tactics that reduce drift
-- `Type Documentation Priority Matrix`: `any` replacement priority by scope
-- `README Section Ordering`: recommended section order by project type
-
 ## JSDoc/TSDoc Annotation Decision Tree
 
 ```
@@ -98,18 +90,7 @@ Function/Class/Interface
 | Version drift | Docs reference old API | Automated doc generation |
 | Dead link | 404 in markdown | `markdown-link-check` in CI |
 
-### Prevention Automation
-
-```json
-{
-  "scripts": {
-    "docs:lint": "markdownlint docs/**/*.md",
-    "docs:links": "markdown-link-check README.md docs/**/*.md",
-    "docs:coverage": "typedoc --emit none && node scripts/doc-audit.js",
-    "docs:stale": "git log --diff-filter=M --since='6 months ago' -- '*.md' | wc -l"
-  }
-}
-```
+Wire Markdown lint, link check, and the coverage audit into CI (`coverage-audit-tools.md`).
 
 ## Type Documentation Priority Matrix
 

@@ -97,14 +97,11 @@ Healthy program targets: +5 to +10 percentage points within 2-3 quarters; battle
 
 ## Anti-Patterns
 
-- Outdated cards in active circulation — anything past 90 days erodes rep trust. Auto-sunset stale cards rather than pretend currency.
-- Sales-only authoring — without product/CI input, claims drift into sales fiction and break in technical evaluations.
-- Marketing-only authoring — overweight branding language, underweight tactical objection handling.
+- Single-function authoring: sales-only drifts into fiction, marketing-only underweights objection handling. Require product/CI input.
 - No win-rate measurement — without `battle_card_used` tagging, the program cannot prove ROI and gets defunded.
 - "Everything is a differentiator" — listing 15 why-we-wins dilutes the top 3. Force a 5-bullet cap.
 - Refutation without proof — every objection reframe needs a source or it teaches reps to bluff.
 - No "why we lose" section — pretending the competitor has no strengths makes the card useless in honest conversations and trains reps to freeze when objections land.
-- One-time launch, no governance — battle cards are living artifacts, not deliverables. Without an owner and refresh cadence, they decay within a quarter.
 - Universal card per competitor — segment cards by deal-size or vertical when objections diverge significantly (SMB vs enterprise objections rarely overlap).
 
 ## Handoff

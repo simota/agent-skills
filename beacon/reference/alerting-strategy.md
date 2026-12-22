@@ -27,43 +27,9 @@ Alert hierarchy design, runbooks, and escalation policy reference.
 
 ### Symptom vs Cause Alerts
 
-```
-PREFER symptoms (user impact):
-  ✅ "API error rate > 1% for 5 minutes"
-  ✅ "Checkout latency p99 > 2s for 10 minutes"
+Page on the symptom (`Payment success rate < 99%`); attach the cause (`connection pool exhausted`) as context. Do not page on a cause alone.
 
-AVOID causes alone (noisy, miss novel failures):
-  ❌ "CPU > 90%" (might be fine during expected batch)
-  ❌ "Pod restarted" (might recover automatically)
-
-BEST: Symptom alert pages, cause alert adds context:
-  🎯 Page: "Payment success rate < 99%"
-  📎 Context: "Database connection pool exhausted"
-```
-
----
-
-## Alert Design Principles
-
-| Principle | Description |
-|-----------|-------------|
-| **Actionable** | Every alert has a clear response action |
-| **Relevant** | Alerts route to the team that can fix the issue |
-| **Timely** | Detection windows match urgency |
-| **Unique** | No redundant alerts for the same issue |
-| **Quiet** | Alert only when human action is needed |
-
-### Anti-Patterns
-
-| Anti-Pattern | Problem | Fix |
-|-------------|---------|-----|
-| **Alert fatigue** | Too many alerts, ignoring starts | Reduce to actionable only |
-| **Missing runbook** | Engineer doesn't know what to do | Attach runbook to every alert |
-| **Flapping** | Alert fires and resolves rapidly | Add hysteresis / for-duration |
-| **Cascade** | One failure triggers 20 alerts | Use alert grouping/inhibition |
-| **Stale alerts** | Alert for decommissioned service | Quarterly alert review |
-
-### Alert Quality KPIs
+## Alert Quality KPIs
 
 ```
 Signal-to-Noise Ratio:
@@ -83,9 +49,9 @@ Alert hygiene checklist (quarterly):
   [ ] Dynamic baselines for metrics with known patterns (e.g. daily CPU cycles)
 ```
 
-### Multi-Window Multi-Burn-Rate Alerting (2026 default)
+## Multi-Window Multi-Burn-Rate Alerting
 
-Google SRE's *Alerting on SLOs* recipe is the 2026 baseline for SLO-driven paging. Each rule pairs a **long window** that catches sustained burn with a **short window** that confirms the issue is current rather than historical residue. Four tiers cover the budget spectrum (canonical values per SKILL.md Core Contract; full table with Prometheus rule examples and Sloth CRD mapping in `reference/slo-sli-design.md` → "Burn Rate Alerts (Multi-Window)"):
+Google SRE's *Alerting on SLOs* recipe is the baseline for SLO-driven paging. Each rule pairs a **long window** that catches sustained burn with a **short window** that confirms the issue is current rather than historical residue. Four tiers cover the budget spectrum (canonical values per SKILL.md Core Contract; Sloth mapping in `reference/slo-sli-design.md` → "Burn Rate Alerts (Multi-Window)"):
 
 | Tier | Long window | Short window | Burn rate | Budget consumed | Action |
 |------|-------------|---------------|------------------|------------------|--------|
@@ -166,29 +132,12 @@ Level 4 (60+ min):    VP Engineering / CTO (for P1 only)
 
 ## Notification Routing
 
+Do not specify Opsgenie for new designs: Atlassian ended sales on 2025-06-04 and shuts access off on 2027-04-05 (successors: Jira Service Management, Compass).
+
 | Channel | Use For | Example Tools |
 |---------|---------|--------------|
-| **PagerDuty/OpsGenie** | P1/P2 pages | Phone call, SMS, push |
+| **PagerDuty / Jira Service Management** | P1/P2 pages | Phone call, SMS, push |
 | **Slack #incidents** | P1/P2 war room | Real-time coordination |
 | **Slack #alerts** | P3/P4 notifications | Awareness, triage |
 | **Email** | Weekly summary | Trend reports |
 | **Ticket system** | P3/P4 tracking | Jira, Linear |
-
-### Alert Routing Rules
-
-```yaml
-routes:
-  - match:
-      severity: critical
-      service: payments
-    receiver: payments-oncall-page
-    continue: false
-
-  - match:
-      severity: warning
-    receiver: team-slack-alerts
-    group_by: [alertname, service]
-    group_wait: 30s
-    group_interval: 5m
-    repeat_interval: 4h
-```

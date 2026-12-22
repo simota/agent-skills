@@ -11,20 +11,22 @@ Purpose: Use this file when you are designing guardrails, reviewing OWASP LLM ri
 
 # AI Safety And Guardrails
 
-## OWASP Top 10 For LLM Applications (2025)
+## OWASP Top 10 For LLM Applications ([2026](https://github.com/GenAI-Security-Project/GenAI-LLM-Top10))
+
+The 2026 edition renumbered the 2025 entries: write the year with every ID.
 
 | ID | Threat | Key mitigations |
 |----|--------|-----------------|
 | `LLM01` | Prompt Injection | instruction/data separation, input sanitization, pattern blocking |
 | `LLM02` | Sensitive Information Disclosure | input/output validation, PII masking |
-| `LLM03` | Supply Chain | verified sources, integrity checks, signed SBOM |
-| `LLM04` | Data Poisoning | provenance tracking, trusted-source validation |
-| `LLM05` | Improper Output Handling | output sanitization, context-aware encoding, sandboxing |
-| `LLM06` | Excessive Agency | least privilege, approval gates, action audit |
-| `LLM07` | System Prompt Leakage | keep secrets external, prompt isolation |
-| `LLM08` | Vector And Embedding Weaknesses | access controls, partitioning, source validation |
-| `LLM09` | Misinformation | verified-source grounding, cross-checks, human review |
-| `LLM10` | Unbounded Consumption | rate limits, timeouts, resource monitoring |
+| `LLM03` | Excessive Agency | least privilege, approval gates, action audit |
+| `LLM04` | Supply Chain | verified sources, integrity checks, signed SBOM |
+| `LLM05` | Data and Model Poisoning | provenance tracking, trusted-source validation |
+| `LLM06` | Unbounded Consumption | rate limits, timeouts, resource monitoring |
+| `LLM07` | Misinformation | verified-source grounding, cross-checks, human review |
+| `LLM08` | Hidden Context Exposure | keep secrets external, prompt isolation |
+| `LLM09` | Vector And Embedding Weaknesses | access controls, partitioning, source validation |
+| `LLM10` | Improper Output Handling | output sanitization, context-aware encoding, sandboxing |
 
 ## Defense In Depth
 

@@ -49,7 +49,7 @@ Purpose: Use this file when motion work may affect frame time, Core Web Vitals, 
 
 - Use only on elements about to animate.
 - Remove after the transition completes.
-- Keep active `will-change` usage to `<=10` elements on a page.
+- Keep active `will-change` usage to `<=2` elements on a page.
 
 ## Review Checklist
 
@@ -68,12 +68,4 @@ Purpose: Use this file when motion work may affect frame time, Core Web Vitals, 
 
 ### View Transitions Performance Notes
 
-```css
-/* Apply view-transition-name only to specific elements */
-.hero-image {
-  view-transition-name: hero-image;
-}
-
-/* NEVER do this — memory consumption explosion */
-/* * { view-transition-name: auto; } */
-```
+Set `view-transition-name` on the specific shared elements only. Never apply it with a universal selector; memory use grows with every named element.

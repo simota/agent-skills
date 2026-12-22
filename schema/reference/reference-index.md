@@ -10,12 +10,12 @@ name it, or when scanning what this skill can consult at all.
 
 | File | Read this when... |
 |------|-------------------|
-| `reference/index-strategies.md` | Choosing index type, column order, partial indexes, or monitoring queries. |
-| `reference/migration-patterns.md` | Safe migration sequencing, expand-contract, or framework migration commands. |
+| `reference/index-strategies.md` | Choosing column order, partial / covering indexes, pgvector index type, or monitoring queries. |
+| `reference/migration-patterns.md` | Safe migration sequencing, expand-contract, framework rollback limits, or online DDL tools. |
 | `reference/schema-examples.md` | Concrete schema, migration, ORM, or ER diagram examples. |
 | `reference/schema-design-anti-patterns.md` | Reviewing table structure, constraints, naming, or data-type choices. |
 | `reference/data-modeling-anti-patterns.md` | Evaluating EAV, polymorphic relations, denormalization, or temporal design. |
-| `reference/postgresql18-features.md` | On PostgreSQL 18 (GA 2025-09-25) and need UUIDv7, virtual generated columns (default), temporal `WITHOUT OVERLAPS` / `PERIOD`, `RETURNING OLD.*`/`NEW.*`, B-tree skip scan, async I/O, OAuth, or logical-replication schema maintenance. |
+| `reference/postgresql18-features.md` | On PostgreSQL 18 or 19 and need UUIDv7, virtual generated columns (default), temporal `WITHOUT OVERLAPS` / `PERIOD`, `RETURNING OLD.*`/`NEW.*`, B-tree skip scan, async I/O, OAuth, or logical-replication schema maintenance. |
 | `reference/postgresql17-features.md` | On PostgreSQL 17 and need SQL/JSON (`JSON_TABLE`, `JSON_VALUE`, `JSON_QUERY`, `JSON_EXISTS`), partition maintenance, logical-replication failover, or `pg_createsubscriber`. Legacy reference — see `postgresql18-features.md` for current release. |
 | `reference/multi-tenant-patterns.md` | Selecting tenant isolation; authorization, pooled connections, constraints, migration and isolation verification. |
 | `reference/tenant-migration.md` | Rebalancing tenants or upgrading isolation level with zero-downtime cutover and rollback. |

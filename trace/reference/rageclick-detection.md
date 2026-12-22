@@ -78,18 +78,9 @@ The two signals look similar in raw data but mean opposite things. Misclassifica
 
 A rage click on a working button usually means slow response; a rage click on a broken button means a wiring bug; a dead click on a heading that looks like a button means the visual language is lying to the user.
 
-## Session-Replay Tool Feature Comparison
+## Session-Replay Tool Selection
 
-| Tool | Rage click | Dead click | Error shake | U-turn | AI summary |
-|------|------------|------------|-------------|--------|------------|
-| Hotjar | Native | Native | No | Partial | Limited |
-| FullStory | Native (frustration signal) | Native | Native (thrash) | Native | Yes (Story) |
-| PostHog | Native (autocapture) | Manual via filters | No | Manual | Beta |
-| Microsoft Clarity | Native | Native | No | Partial | No |
-| Mixpanel Session Replay | Via integration | Limited | No | Via events | No |
-| Contentsquare | Native | Native | Native | Native | Yes (AI Summaries) |
-
-Pick by: (1) does it detect the signal natively, (2) does it expose the signal via API for pipeline aggregation, (3) does it support client-side PII redaction before transmission.
+Verify in the vendor's current documentation: (1) does it detect the signal natively, (2) does it expose the signal via API for pipeline aggregation, (3) does it support client-side PII redaction before transmission.
 
 ## Anti-Patterns
 

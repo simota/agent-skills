@@ -2,15 +2,6 @@
 
 Purpose: Use this when the target code depends on async scheduling, concurrency, streams, channels, or timeouts.
 
-Contents:
-
-- JS / TS async rules
-- Python async rules
-- Go concurrency rules
-- Rust async rules
-- Timeout strategy
-- Race detection
-
 ## TypeScript / JavaScript
 
 Rules:
@@ -86,12 +77,3 @@ Framework notes:
 - Freeze or fake time where possible.
 - Keep state local to each test.
 - Repeat async fixes `10+` times when validating stability.
-
-## Quick Reference
-
-| Language | Async test | Race detection | Timeout control |
-|----------|------------|----------------|-----------------|
-| TS / JS | `async/await`, `waitFor` | repeat runs | `testTimeout` |
-| Python | `@pytest.mark.asyncio` | repeat runs | `@pytest.mark.timeout` |
-| Go | goroutines + channels | `go test -race` | `go test -timeout` |
-| Rust | `#[tokio::test]` | repeat plus channel assertions | `tokio::time::timeout` |

@@ -1,82 +1,13 @@
 # Menu Bar & Commands
 
-**Purpose:** Main menu bar construction — `Commands`, HIG-mandated menu structure, keyboard shortcut conventions, focused-value-driven enable/disable, contextual menus, and `MenuBarExtra` interaction rules.
+**Purpose:** Mac menu-bar rules — standard structure, reserved shortcuts, focus-driven enablement, contextual menus, and `MenuBarExtra` interaction. `Commands` API syntax and the `CommandGroupPlacement` list are model-known.
 **Read when:** Building or auditing a Mac app's main menu, adding menu commands, wiring keyboard shortcuts, or building a menu-bar-only utility's interaction model.
-
----
-
-## 1. `Commands` Overview
-
-Attach a `Commands` builder to any scene in the `App` body — it merges into the single main menu bar regardless of which scene it's attached to:
-
-```swift
-@main
-struct NotesApp: App {
-    var body: some Scene {
-        WindowGroup { ContentView() }
-            .commands {
-                NoteCommands()
-            }
-    }
-}
-
-struct NoteCommands: Commands {
-    @FocusedValue(\.currentNote) private var currentNote
-
-    var body: some Commands {
-        CommandGroup(after: .newItem) {
-            Button("New Note from Template…") { /* ... */ }
-                .keyboardShortcut("n", modifiers: [.command, .shift])
-        }
-        CommandMenu("Note") {
-            Button("Duplicate") { currentNote?.duplicate() }
-                .disabled(currentNote == nil)
-        }
-    }
-}
-```
 
 ---
 
 ## 2. `CommandGroup` / `CommandMenu` / `CommandGroupPlacement`
 
-`CommandGroup(replacing:)` swaps a default system menu item entirely; `CommandGroup(before:)`/`CommandGroup(after:)` insert relative to one. `CommandMenu(_:)` creates an entirely new top-level menu.
-
-```swift
-CommandGroup(replacing: .newItem) {
-    Button("New Note") { /* ... */ }
-        .keyboardShortcut("n")
-}
-
-CommandGroup(before: .help) {
-    Button("Keyboard Shortcuts…") { /* ... */ }
-}
-```
-
-### `CommandGroupPlacement` Full Table
-
-| Placement | Default menu location | Typical use |
-|-----------|------------------------|-------------|
-| `.appInfo` | App menu, top (About) | About panel replacement |
-| `.appSettings` | App menu (Settings…) | Custom preferences entry point — usually left to the `Settings` scene default |
-| `.appVisibility` | App menu (Hide/Hide Others/Show All) | Rarely customized |
-| `.appTermination` | App menu, bottom (Quit) | Custom quit confirmation logic |
-| `.systemServices` | App menu (Services) | Services submenu — rarely touched directly |
-| `.newItem` | File menu, top (New/Open) | Custom document creation flows |
-| `.importExport` | File menu (Import/Export) | Format-specific import/export commands |
-| `.saveItem` | File menu (Save/Save As/Revert) | Document save variants |
-| `.printItem` | File menu, bottom (Print) | Custom print/export-to-PDF |
-| `.undoRedo` | Edit menu, top | Custom undo manager wiring |
-| `.pasteboard` | Edit menu (Cut/Copy/Paste) | Custom pasteboard type handling |
-| `.textEditing` | Edit menu (Find, Spelling) | Find bar / spell-check customization |
-| `.textFormatting` | Format menu | Rich-text formatting commands |
-| `.toolbar` | View menu (toolbar visibility toggles) | Rarely customized |
-| `.sidebar` | View menu (sidebar toggle) | Rarely customized |
-| `.windowArrangement` | Window menu (Minimize/Zoom/Arrange) | Custom window-layout commands |
-| `.windowList` | Window menu, bottom (open window list) | Rarely customized |
-| `.help` | Help menu | App-specific help entries, keyboard shortcut cheat sheets |
-
-**When NOT to use `CommandGroup(replacing:)`:** if you only need to *add* an item near an existing one, use `.before`/`.after` — `.replacing` removes the system default items entirely, including ones users expect (e.g. replacing `.newItem` drops the standard "Open Recent" submenu unless you rebuild it).
+To *add* an item near an existing one, use `.before`/`.after`. `.replacing` removes the system default items entirely, including ones users expect — replacing `.newItem` drops the standard "Open Recent" submenu unless you rebuild it.
 
 ---
 
@@ -98,90 +29,21 @@ Do not port an iOS tab-bar / navigation-title mental model onto this structure �
 
 ## 4. Keyboard Shortcut Conventions
 
-| Shortcut | Reserved for | Do not repurpose |
-|----------|---------------|--------------------|
-| ⌘N | New (document/window) | — |
-| ⌘O | Open | — |
-| ⌘S | Save | — |
-| ⌘⇧S | Save As | — |
-| ⌘W | Close window | — |
-| ⌘⇧W | Close all windows (convention, not system-enforced) | — |
-| ⌘Q | Quit | — |
-| ⌘, | Settings/Preferences | — |
-| ⌘Z / ⌘⇧Z | Undo / Redo | — |
-| ⌘X / ⌘C / ⌘V | Cut / Copy / Paste | — |
-| ⌘A | Select All | — |
-| ⌘F | Find | — |
-| ⌘P | Print | — |
-| ⌘⌥ combos with system-reserved letters (Q, H, M, Tab) | Reserved by macOS (Quit, Hide, Minimize, App Switcher) | Never bind these — SwiftUI does not stop you, but the OS may intercept first |
-
-```swift
-Button("New Note") { /* ... */ }
-    .keyboardShortcut("n", modifiers: .command)          // ⌘N
-
-Button("New Folder") { /* ... */ }
-    .keyboardShortcut("n", modifiers: [.command, .shift]) // ⌘⇧N
-```
-
-`.keyboardShortcut(_:modifiers:)` defaults `modifiers` to `.command` — pass `[]` explicitly for a shortcut with no ⌘ (rare, and generally discouraged outside game/tool-palette contexts since it collides with text input).
+- Do not repurpose ⌘N, ⌘O, ⌘S, ⌘⇧S, ⌘W, ⌘Q, `⌘,` (Settings), ⌘Z / ⌘⇧Z, ⌘X / ⌘C / ⌘V, ⌘A, ⌘F or ⌘P.
+- Never bind system-reserved combinations (⌘H, ⌘M, ⌘Tab and their ⌥ variants). SwiftUI does not stop you, but the OS may intercept first.
+- Shortcuts without ⌘ are discouraged outside game/tool-palette contexts because they collide with text input.
 
 ---
 
 ## 5. Focused-Value-Driven Enable/Disable
 
-Commands should disable themselves when there's no valid target, driven by what's focused rather than global app state — this keeps the menu correct across multiple windows.
-
-```swift
-private struct CurrentNoteKey: FocusedValueKey {
-    typealias Value = Note
-}
-
-extension FocusedValues {
-    var currentNote: Note? {
-        get { self[CurrentNoteKey.self] }
-        set { self[CurrentNoteKey.self] = newValue }
-    }
-}
-
-// In the detail view that owns the concept of "current note":
-struct NoteDetailView: View {
-    let note: Note
-    var body: some View {
-        Text(note.title)
-            .focusedSceneValue(\.currentNote, note)
-    }
-}
-
-// In Commands:
-struct NoteCommands: Commands {
-    @FocusedValue(\.currentNote) private var currentNote
-
-    var body: some Commands {
-        CommandMenu("Note") {
-            Button("Duplicate") { currentNote?.duplicate() }
-                .disabled(currentNote == nil)
-        }
-    }
-}
-```
-
-`focusedSceneValue` publishes at scene scope (survives even when no specific subview has keyboard focus) — prefer it over `focusedValue` for document-level "what is the user working on" state; reserve `focusedValue` for view-local focus (e.g. which table row is selected).
+Commands disable themselves when there is no valid target, driven by what is focused rather than global app state, so the menu stays correct across windows. Prefer `focusedSceneValue` for document-level "what is the user working on" state (it survives when no subview has keyboard focus); reserve `focusedValue` for view-local focus such as the selected table row.
 
 ---
 
 ## 6. Contextual Menus — `.contextMenu`
 
-```swift
-List(notes) { note in
-    Text(note.title)
-        .contextMenu {
-            Button("Rename") { /* ... */ }
-            Button("Delete", role: .destructive) { /* ... */ }
-        }
-}
-```
-
-Contextual (right-click) menus are a supplement, not a replacement, for main-menu commands — every contextual action a power user needs regularly should also be reachable from the menu bar with a keyboard shortcut. `.contextMenu(forSelectionType:menu:primaryAction:)` (macOS 13+) drives the menu from a `List`/`Table` selection set instead of a single row.
+Contextual menus supplement main-menu commands, never replace them: every contextual action a power user needs regularly is also reachable from the menu bar with a keyboard shortcut.
 
 ---
 
@@ -196,40 +58,14 @@ Scene setup lives in `reference/scenes.md` §5 — this section covers interacti
 
 ---
 
-## 8. Help Menu & Spotlight-for-Help
+## 8. Help Menu
 
-The Help menu automatically gets a search field (Apple calls this "Spotlight for Help" / "Help Search") that searches the app's *actual menu items* by title and highlights them with an animated pointer — this works automatically for any menu item with a title, no extra registration needed for menu search.
-
-```swift
-CommandGroup(replacing: .help) {
-    Button("NotesApp Help") {
-        NSWorkspace.shared.open(URL(string: "https://example.com/help")!)
-    }
-    Divider()
-    Button("Report an Issue…") { /* ... */ }
-}
-```
-
-Only replace `.help` when adding app-specific help links — the search-field behavior itself is not something the app configures, it is derived from the live menu item tree.
+The Help menu's search field indexes menu items by title automatically. Replace `.help` only to add app-specific help links.
 
 ---
 
 ## 9. Localization Concerns
 
-- Menu item titles, `CommandMenu` names, and `.contextMenu` labels are `LocalizedStringKey` by default when passed as string literals — ensure `Localizable.strings`/`.xcstrings` entries exist for every command title.
-- Keyboard shortcut *letters* should not be blindly translated — `.keyboardShortcut("n")` should generally stay tied to the semantic action; when localizing to a language with a different keyboard layout convention, verify the shortcut is still reachable and doesn't collide with a system shortcut in that locale.
-- Menu structure order (File/Edit/View/Window/Help) is fixed by the OS per Mac HIG regardless of locale — do not reorder top-level menus for RTL languages; only text direction and item order *within* a menu adapts.
-- Test with "Show Non-localized Strings" or a pseudo-localization pass to catch hard-coded English strings inside `Commands` closures, which is a common miss since command titles are easy to write inline rather than via a strings catalog.
-
----
-
-## Sources
-
-- [Commands | Apple Developer Documentation](https://developer.apple.com/documentation/swiftui/commands)
-- [CommandGroupPlacement | Apple Developer Documentation](https://developer.apple.com/documentation/swiftui/commandgroupplacement) (accessed 2026-07)
-- [CommandMenu | Apple Developer Documentation](https://developer.apple.com/documentation/swiftui/commandmenu)
-- [FocusedValueKey | Apple Developer Documentation](https://developer.apple.com/documentation/swiftui/focusedvaluekey)
-- [SwiftUI FocusedValue, macOS Menus, and the Responder Chain — philz.blog](https://philz.blog/swiftui-focusedvalue-macos-menus-and-the-responder-chain/)
-- [Commands in SwiftUI — Swift with Majid](https://swiftwithmajid.com/2020/11/24/commands-in-swiftui/)
-- [MenuBarExtra | Apple Developer Documentation](https://developer.apple.com/documentation/SwiftUI/MenuBarExtra) (accessed 2026-07)
-- Mac HIG — Menus (`reference/mac-hig.md` for full chrome/pointer/shortcut audit criteria)
+- Every command title is localized; run a pseudo-localization pass, because inline English strings inside `Commands` closures are a common miss.
+- Do not translate shortcut letters blindly; verify reachability and system-shortcut collisions per keyboard layout.
+- Do not reorder top-level menus for RTL languages.

@@ -2,15 +2,6 @@
 
 Purpose: load this when validating extraction quality, documenting known gaps, or preventing design-to-code failure modes before handoff.
 
-## Contents
-
-- [The 70% Problem](#the-70-problem)
-- [Anti-Patterns](#anti-patterns)
-- [Quality Guardrails for Frame](#quality-guardrails-for-frame)
-- [Component-First Extraction Principle](#component-first-extraction-principle)
-- [W3C Design Tokens (DTCG) Standard](#w3c-design-tokens-dtcg-standard)
-- [Sources](#sources)
-
 ## The 70% Problem
 
 AI-generated code from design input typically reaches ~70% fidelity. The remaining 30% — which consumes 80% of effort — includes:
@@ -70,7 +61,7 @@ AI-generated code from design input typically reaches ~70% fidelity. The remaini
 
 | Aspect | Detail |
 |--------|--------|
-| **What happens** | Calling high-cost tools without budget planning; especially on Professional/Organization (200/day) |
+| **What happens** | Calling high-cost tools without budget planning; especially on a Dev seat (200/day on Professional and Organization) or a View seat (20/month) |
 | **Result** | Extraction fails partway; incomplete handoff packages |
 | **Mitigation** | Calculate budget in SURVEY; reserve 10% buffer; stop gracefully when budget < 10% |
 
@@ -123,23 +114,6 @@ When Code Connect mappings exist, Frame's handoff should emphasize:
 
 ---
 
-## W3C Design Tokens (DTCG) Standard
+## W3C Design Tokens (DTCG)
 
-The W3C Design Tokens Community Group spec reached first stable version (2025.10):
-- Media type: `application/design-tokens+json`
-- File extension: `.tokens` or `.tokens.json`
-- Figma Variables supports native import/export in this format
-
-**Frame implication:** When extracting variables for Muse handoff, note DTCG compatibility. Figma Variables → DTCG JSON is a supported export path for standards-compliant token pipelines.
-
----
-
-## Sources
-
-- The New Stack: "How a Component-First Approach Fixes Figma-to-Code" (2025)
-- TFIR: "AI Code Quality in 2026: Guardrails" (2026)
-- W3C DTCG: "Design Tokens Specification 1.0" (2025.10)
-- Smashing Magazine: "Automating Design Systems" (2025)
-- Supernova: "AI-Ready Design Systems" (2025)
-- LogRocket: "How to Structure Figma Files for MCP" (2025)
-- Builder.io: "AI Automation in Design Systems" (2025)
+Export per DTCG 2025.10 (`.tokens` / `.tokens.json`). Mapping rules → `token-mapping.md`.

@@ -94,7 +94,7 @@ Handoff without acknowledgement = no handoff. Pager stays on the outgoing engine
 - **Humane caps**: max 2 wake-ups per night per engineer. On third page, auto-escalate to tier 1. If tier 1 also hits 2 wake-ups, escalate to EM to reassign.
 - **Post-shift rest**: any engineer paged between 22:00-06:00 gets a 4-hour delayed start the following day. This is policy, not a favor — fatigued responders cause secondary outages.
 
-## PagerDuty / Opsgenie / VictorOps Integration
+## PagerDuty / Jira Service Management / VictorOps Integration
 
 ### PagerDuty
 
@@ -104,7 +104,9 @@ Handoff without acknowledgement = no handoff. Pager stays on the outgoing engine
 - Response plays: pre-built templates that mobilize IC + Ops Lead + Comms + Scribe in one click for SEV1.
 - Stakeholder groups: subscribe leadership / sales / support to incident lifecycle events (not raw pages).
 
-### Opsgenie
+### Jira Service Management
+
+Opsgenie access [ends 2027-04-05](https://www.atlassian.com/software/opsgenie/migration); do not design new policies on it.
 
 - Teams map to domains; routing rules per integration.
 - Schedules with time-based rotations; overrides via calendar.

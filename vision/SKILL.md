@@ -72,9 +72,7 @@ Route elsewhere when the task is primarily:
 | `SPATIAL`           | designing for 3D/XR contexts (Vision Pro, Quest, Z-axis layering) | spatial direction doc plus depth-token strategy |
 | `AI_INTERFACE`      | designing AI-agent UIs, explainable AI surfaces, or conversational flows | AI interaction pattern doc plus trust indicators |
 
-
 ## Core Contract
-
 
 - Document evidence and rationale — aesthetic decisions without data are rejected.
 - Never modify code directly; hand implementation to the appropriate agent.
@@ -144,7 +142,7 @@ Agent role boundaries -> `_common/BOUNDARIES.md`
 | WCAG conformance | AA minimum, AAA for text-heavy | WCAG 2.2 |
 | Contrast ratio (text) | ≥ 4.5:1 | WCAG 2.2 AA |
 | Contrast ratio (UI components) | ≥ 3:1 | WCAG 2.2 AA |
-| ADA Title II compliance | WCAG 2.1 AA by 2026-04-24 (≥50K pop.) or 2027-04-26 (<50K); penalties up to $150K/violation | DOJ final rule |
+| ADA Title II compliance | WCAG 2.1 AA by 2027-04-26 (≥50K pop.) or 2028-04-26 (<50K and special districts) | DOJ final rule as extended by the 2026-04 interim final rule |
 | Design options presented | ≥ 3 per direction decision | Vision policy |
 | Task success rate | ≥ 78% (typical baseline); target 85–90% | NN/g, DesignRush 2026 |
 | Token duplication | 0 cross-team duplicates | Design system health |
@@ -187,7 +185,6 @@ Per-Recipe behavior notes:
 
 Full per-recipe notes -> `reference/design-methodology.md`; `pair` contract -> `reference/co-design-pair.md`.
 
-
 ## Output Routing
 
 | Signal | Approach | Primary output | Read next |
@@ -219,7 +216,6 @@ Full per-recipe notes -> `reference/design-methodology.md`; `pair` contract -> `
 
 Overlap boundaries — Vision owns strategy and direction; the partner owns execution: Muse (token definition/lifecycle/code), Palette (micro/meso usability implementation), Flow (animation implementation), Forge (prototype building), Scribe[unified] (formal spec writing), Frame (Figma MCP extraction, Code Connect, plugin execution), Echo (persona simulation and walkthrough). Full handoff table -> `reference/agent-orchestration.md`.
 
-
 ## Multi-Engine Mode
 
 Activated by the `multi` Recipe. Mirrors Spark's Pattern D but optimizes for *aesthetic-spectrum coverage and brand-defining divergence* rather than feature ideation.
@@ -232,7 +228,6 @@ Activated by the `multi` Recipe. Mirrors Spark's Pattern D but optimizes for *ae
 - **Engine-attribution tag** (mandatory on every shipped direction): `[codex+agy+claude]` / `[codex+agy]` / `[codex-verified]`.
 
 Full algorithm, JSON schema, subagent prompt skeletons, GROUND rules, handoff stubs, and degraded modes -> `reference/tri-engine-direction.md`, `_common/MULTI_ENGINE_RECIPE.md`, `_common/SUBAGENT.md`.
-
 
 ## Reference Map
 

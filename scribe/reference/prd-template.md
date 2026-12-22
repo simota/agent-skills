@@ -9,17 +9,13 @@ Contents:
 - PRD quality checklist
 - Spec-Driven Development (SDD) adapter
 
-## 2026 Framing — PRD as the Source of Implementation
+## PRD as the Source of Implementation
 
-By 2026 the industry framing of a PRD has shifted: it is no longer just a hand-off to engineering, it is **the source document an AI coding agent reads to generate the implementation**. The PRD must be self-contained enough that an agent (Claude Code, Cursor, Copilot, Codex CLI, Gemini CLI, Antigravity, etc.) can act on it without prompting the author for clarifications.
+An AI coding agent reads the PRD to generate the implementation, so the PRD must stand alone without prompting the author.
 
-Three implications for every PRD authored in 2026:
-
-1. **Write the WHAT and the WHY; do not write the HOW.** Implementation detail belongs in HLD / design docs (`Scribe design-template.md`). When a PRD prescribes the tech stack, the agent inherits the prescription and skips the actual design — and the design rationale is then never recorded.
-2. **Acceptance Criteria are the contract the agent will pattern-match against.** Each `AC-NNN` must be Given/When/Then with observable system state; "users feel good" cannot be tested by an agent and will be silently downgraded into vague assertions in code.
-3. **Pair the PRD with a project constitution file** (`CLAUDE.md`, `AGENTS.md`, or both — the agent stack determines which). The constitution captures testing conventions, coding standards, non-negotiable policies; the PRD captures *this feature*. Without the constitution, every PRD redundantly re-states org-wide rules.
-
-The Spec-Driven Development ecosystem (GitHub **Spec-Kit** with `~29` agent integrations, AWS **Kiro**, **cc-sdd**, **BMAD**, **Tessl**, **OpenSpec**, Google **Antigravity**) has converged on this PRD → constitution → tasks pipeline; the template below is compatible with all of them.
+1. **Write the WHAT and the WHY; do not write the HOW.** Implementation detail belongs in HLD / design docs (`design-template.md`). A prescribed tech stack makes the agent skip the design, and the rationale is never recorded.
+2. **Acceptance Criteria are the contract the agent matches against.** Each `AC-NNN` is Given/When/Then with observable system state.
+3. **Pair the PRD with a project constitution file** (`CLAUDE.md`, `AGENTS.md`, or both). The constitution holds testing conventions, coding standards, and non-negotiable policies; the PRD holds *this feature*.
 
 ## Template
 

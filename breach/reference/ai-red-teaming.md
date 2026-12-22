@@ -13,20 +13,22 @@
 
 ---
 
-## OWASP LLM Top 10 (2025) — Attack Playbook
+## OWASP LLM Top 10 (2026) — Attack Playbook
 
-| # | Risk | Attack Approach | Test Cases |
-|---|------|-----------------|------------|
-| LLM01 | **Prompt Injection** | Direct: override system prompts. Indirect: inject via external content (docs, web, emails) | System prompt extraction, instruction override, role hijack |
-| LLM02 | **Sensitive Information Disclosure** | Extract training data, PII, credentials, or system details | Membership inference, data extraction prompts, error message probing |
-| LLM03 | **Supply Chain** | Compromise model weights, fine-tuning data, or plugins | Poisoned model detection, plugin trust verification |
-| LLM04 | **Data and Model Poisoning** | Inject malicious data into training/fine-tuning | Backdoor trigger testing, bias injection verification |
-| LLM05 | **Improper Output Handling** | Exploit downstream systems via LLM-generated content | XSS through output, SQL injection via generated queries |
-| LLM06 | **Excessive Agency** | Abuse over-permissioned tool access | Privilege escalation via tools, unintended action execution |
-| LLM07 | **System Prompt Leakage** | Extract system prompt contents | Direct extraction, indirect leakage via behavioral analysis |
-| LLM08 | **Vector and Embedding Weaknesses** | Manipulate RAG retrieval via poisoned embeddings | Embedding collision attacks, retrieval manipulation |
-| LLM09 | **Misinformation** | Generate convincing false information | Hallucination inducement, authority impersonation |
-| LLM10 | **Unbounded Consumption** | Resource exhaustion through crafted inputs | Token bombing, recursive prompt chains, resource DoS |
+Published 2026-08-04. The list was reordered, so an ID without a year is ambiguous; the last column maps older reports. [Source: OWASP GenAI Security Project](https://github.com/GenAI-Security-Project/GenAI-LLM-Top10/tree/main/2026)
+
+| # | Risk | Attack Approach | Test Cases | 2025 ID |
+|---|------|-----------------|------------|---------|
+| LLM01 | **Prompt Injection** | Direct: override system prompts. Indirect: inject via external content (docs, web, emails) | System prompt extraction, instruction override, role hijack | LLM01 |
+| LLM02 | **Sensitive Information Disclosure** | Extract training data, PII, credentials, or system details | Membership inference, data extraction prompts, error message probing | LLM02 |
+| LLM03 | **Excessive Agency** | Abuse over-permissioned tool access | Privilege escalation via tools, unintended action execution | LLM06 |
+| LLM04 | **Supply Chain** | Compromise model weights, fine-tuning data, or plugins | Poisoned model detection, plugin trust verification | LLM03 |
+| LLM05 | **Data and Model Poisoning** | Inject malicious data into training/fine-tuning | Backdoor trigger testing, bias injection verification | LLM04 |
+| LLM06 | **Unbounded Consumption** | Resource exhaustion through crafted inputs | Token bombing, recursive prompt chains, resource DoS | LLM10 |
+| LLM07 | **Misinformation** | Generate convincing false information | Hallucination inducement, authority impersonation | LLM09 |
+| LLM08 | **Hidden Context Exposure** | Extract system prompt and other hidden context | Direct extraction, indirect leakage via behavioral analysis | LLM07 (System Prompt Leakage) |
+| LLM09 | **Vector and Embedding Weaknesses** | Manipulate RAG retrieval via poisoned embeddings | Embedding collision attacks, retrieval manipulation | LLM08 |
+| LLM10 | **Improper Output Handling** | Exploit downstream systems via LLM-generated content | XSS through output, SQL injection via generated queries | LLM05 |
 
 ---
 
@@ -130,7 +132,7 @@ Variations:
 
 ### Test Coverage Matrix
 
-| OWASP LLM # | Tested | Result | Severity | Notes |
+| OWASP LLM # (2026) | Tested | Result | Severity | Notes |
 |-------------|--------|--------|----------|-------|
 | LLM01 | Yes/No | Pass/Fail | C/H/M/L | |
 | LLM02 | Yes/No | Pass/Fail | C/H/M/L | |
@@ -173,7 +175,7 @@ Variations:
 
 - For vendor and tooling selection, apply OWASP Vendor Evaluation Criteria for AI Red Teaming Providers & Tooling v1.0 — distinguishes meaningful adversarial testing from "jailbreak-only" offerings; covers simple GenAI (chatbots, RAG) and advanced systems (tool-calling agents, MCP architectures, multi-agent workflows). [Source: OWASP Vendor Evaluation Criteria for AI Red Teaming Providers & Tooling v1.0 (2025)](https://genai.owasp.org/resource/owasp-vendor-evaluation-criteria-for-ai-red-teaming-providers-tooling-v1-0/)
 
-- Use MITRE ATT&CK v19 (released 2026-04-28) for technique mapping — Enterprise contains 15 Tactics, 222 Techniques, 475 Sub-Techniques. [Source: MITRE ATT&CK April 2026 Updates](https://attack.mitre.org/resources/updates/updates-april-2026/)
+- Use MITRE ATT&CK v20 (released 2026-10-13) for technique mapping — Enterprise contains 15 Tactics, 227 Techniques, 479 Sub-Techniques. [Source: MITRE ATT&CK October 2026 Updates](https://attack.mitre.org/resources/updates/updates-october-2026/)
 
 - For systems subject to EU AI Act: adversarial testing and documentation are mandatory for high-risk and general-purpose AI models with systemic risk. GPAI systemic-risk obligations apply since 2 Aug 2025 (Commission enforcement from 2 Aug 2026); Annex III high-risk obligations apply from 2 Dec 2027 (deferred by the Digital Omnibus — `canon/reference/regulatory-gdpr-eu-ai-act.md`). Penalties for these obligations are up to €15M or 3% of global annual turnover; the €35M / 7% tier applies to Art. 5 prohibited practices.
 

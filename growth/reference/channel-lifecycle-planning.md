@@ -9,12 +9,6 @@ customer lifecycle* — the layer above on-page SEO/CRO tactics. Three complemen
 Use this when a team is spreading thin across channels, has no channel-test discipline, or
 needs a lifecycle-wide plan rather than point optimizations.
 
-## Contents
-- Bullseye (channel selection)
-- See-Think-Do-Care (intent mapping)
-- RACE (planning loop)
-- How they compose
-
 ## Bullseye Framework (Gabriel Weinberg, *Traction*)
 
 Most startups die from a *channel* problem, not a *product* problem. Bullseye finds the one

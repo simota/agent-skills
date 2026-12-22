@@ -95,7 +95,7 @@ Noisy or expensive rules kill sensor throughput. Profile before deploying.
 | Tool | Output | Action threshold |
 |------|--------|------------------|
 | `suricata --engine-analysis` | Per-rule inspection cost estimate | Flag rules without `fast_pattern` anchor |
-| `suricata -k none --rule-perf` | Per-rule micro-benchmark (ticks, checks, matches) | Refactor if avg ticks > 500 on production traffic sample |
+| Suricata built with `--enable-profiling` (or `--enable-profiling-rules`) → `rule_perf.log` | Per-rule micro-benchmark (ticks, checks, matches); run on a test sensor, not production | Refactor if avg ticks > 500 on production traffic sample |
 | Snort 3 `profiler` module | Module/rule timing breakdown | Drop rules in top 1% of cost unless TP-critical |
 | Suricata stats.log | `detect.alert`, `decoder.drop`, `flow.memuse` | Investigate drops > 0.1% — blind spots |
 

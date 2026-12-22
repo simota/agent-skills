@@ -129,29 +129,6 @@ slo:
 
 ---
 
-## Error Budget Calculation
-
-```
-Error Budget = 1 - SLO Target
-
-Example (99.9% SLO over 30 days):
-  Budget = 1 - 0.999 = 0.001 = 0.1%
-  Time budget = 30 days x 24h x 60m x 0.001 = 43.2 minutes
-  Request budget = 1,000,000 requests x 0.001 = 1,000 failed requests allowed
-
-Burn Rate:
-  burn_rate = actual_error_rate / allowed_error_rate
-  burn_rate 1.0 = budget exhausted in exactly the SLO window
-  burn_rate 14.4 = budget exhausted in ~2 days (Critical)
-
-Remaining budget:
-  consumed = actual_bad_events / total_events
-  remaining = error_budget - consumed
-  remaining_pct = remaining / error_budget x 100
-```
-
----
-
 ## Burn Rate Alerts (Multi-Window)
 
 Canonical tier table (matches SKILL.md Core Contract — `alerting-strategy.md` points here for full detail):
@@ -162,38 +139,6 @@ Canonical tier table (matches SKILL.md Core Contract — `alerting-strategy.md` 
 | **Medium burn (page)** | 6x | 6h | 30min | ~5% in 6h |
 | **Slow burn (ticket)** | 1x | 3d | 6h | ~10% in 3d |
 | **Baseline (trend)** | 1x | 30d | — | 100% at SLO window end |
-
-```yaml
-# Prometheus alerting rules
-groups:
-  - name: slo-burn-rate
-    rules:
-      - alert: HighBurnRate_Critical
-        expr: |
-          (
-            sum(rate(http_errors_total[1h])) / sum(rate(http_requests_total[1h]))
-          ) > (14.4 * 0.001)
-          AND
-          (
-            sum(rate(http_errors_total[5m])) / sum(rate(http_requests_total[5m]))
-          ) > (14.4 * 0.001)
-        labels:
-          severity: critical
-        annotations:
-          summary: "High burn rate: 2% budget consumed in 1 hour"
-
-      - alert: HighBurnRate_Warning
-        expr: |
-          (
-            sum(rate(http_errors_total[6h])) / sum(rate(http_requests_total[6h]))
-          ) > (6 * 0.001)
-          AND
-          (
-            sum(rate(http_errors_total[30m])) / sum(rate(http_requests_total[30m]))
-          ) > (6 * 0.001)
-        labels:
-          severity: warning
-```
 
 ---
 
@@ -333,94 +278,7 @@ Unchecked metric creation increases noise, buries signal, and inflates costs. Co
 
 ## SLO-as-Code
 
-### OpenSLO Specification
-
-[OpenSLO](https://openslo.com/) is an open specification for defining SLOs as declarative YAML, enabling GitOps-driven SLO management.
-
-```yaml
-# openslo/payment-service.yaml
-apiVersion: openslo/v1
-kind: SLO
-metadata:
-  name: payment-availability
-  displayName: "Payment Service Availability"
-spec:
-  service: payment-service
-  description: "Proportion of successful payment requests"
-  indicator:
-    metadata:
-      name: payment-success-rate
-    spec:
-      ratioMetric:
-        counter: true
-        good:
-          metricSource:
-            type: Prometheus
-            spec:
-              query: |
-                sum(rate(http_requests_total{
-                  job="payment-service",
-                  status!~"5.."
-                }[{{window}}]))
-        total:
-          metricSource:
-            type: Prometheus
-            spec:
-              query: |
-                sum(rate(http_requests_total{
-                  job="payment-service"
-                }[{{window}}]))
-  objectives:
-    - displayName: "Monthly availability"
-      target: 0.999
-      timeWindow:
-        - duration: 1M
-          isRolling: false
-  alertPolicies:
-    - payment-burn-rate-critical
-    - payment-burn-rate-warning
-```
-
-### Sloth — SLO-as-Code Generator
-
-[Sloth](https://sloth.dev/) generates Multi-Window Multi-Burn (MWMB) Prometheus alert rules from SLO definitions.
-
-#### CRD Mode (Kubernetes)
-
-```yaml
-# sloth-slo.yaml — applied via kubectl / ArgoCD
-apiVersion: sloth.slok.dev/v1
-kind: PrometheusServiceLevel
-metadata:
-  name: payment-service-slos
-  namespace: monitoring
-spec:
-  service: payment-service
-  slos:
-    - name: availability
-      objective: 99.9
-      description: "Payment service availability SLO"
-      sli:
-        events:
-          error_query: |
-            sum(rate(http_requests_total{
-              job="payment-service", status=~"5.."
-            }[{{window}}]))
-          total_query: |
-            sum(rate(http_requests_total{
-              job="payment-service"
-            }[{{window}}]))
-      alerting:
-        name: PaymentServiceAvailability
-        page_alert:
-          labels:
-            severity: critical
-            team: payments
-        ticket_alert:
-          labels:
-            severity: warning
-            team: payments
-```
+Define SLOs as versioned YAML with [OpenSLO](https://openslo.com/) (`apiVersion: openslo/v1`, `kind: SLO`) or, on Prometheus, with [Sloth](https://sloth.dev/) (`apiVersion: sloth.slok.dev/v1`, `kind: PrometheusServiceLevel`), which generates the burn-rate rules.
 
 Sloth auto-generates two MWMB alert rules per SLO (`page_alert`, `ticket_alert`), each evaluating multiple window pairs:
 
@@ -431,18 +289,6 @@ Sloth auto-generates two MWMB alert rules per SLO (`page_alert`, `ticket_alert`)
 | Ticket (warning) | 3d + 6h | 1× | 10% budget consumed in 3d |
 
 Sloth's ticket rule also evaluates a 3× (1d + 2h) pair by default.
-
-#### CLI Mode (CI validation)
-
-```bash
-# Validate and generate rules during CI
-sloth validate --input slos/
-sloth generate --input slos/ --output prometheus-rules/
-
-# Run in Docker for portability
-docker run -v $(pwd):/data ghcr.io/slok/sloth:latest \
-  generate --input /data/slos/ --output /data/rules/
-```
 
 ### GitOps Workflow for SLOs
 
@@ -457,23 +303,4 @@ docker run -v $(pwd):/data ghcr.io/slok/sloth:latest \
 5. Sloth controller generates Prometheus recording/alert rules
 6. Alertmanager picks up new rules
 7. Grafana SLO dashboard auto-refreshes (if using dynamic variables)
-```
-
-### Kubernetes SLO Operator Configuration
-
-```yaml
-# Sloth controller deployment (helm values)
-sloth:
-  controller:
-    workers: 5
-    resyncPeriod: 30s
-  # Inject common labels into all generated rules
-  commonLabels:
-    team: "{{ .Metadata.Labels.team }}"
-    environment: production
-  # Disable default Sloth dashboards (use custom ones)
-  disableDefaultDashboards: false
-  grafana:
-    dashboardsEnabled: true
-    datasource: Prometheus
 ```

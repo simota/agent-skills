@@ -2,21 +2,6 @@
 
 Purpose: Use this file when you need OWASP ZAP defaults for baseline web scanning, API scanning, authentication testing, or ZAP daemon/API usage.
 
-> **Currency note (2026-05)**:
-> - **ZAP 2.17.0** (released 2025-12-15, `zaproxy.org/blog/2025-12-15-zap-2-17-0/`) is the current GA (v2.16.0, released 2025-01-10, was the previous GA and the **first full release under the "ZAP by Checkmarx" brand** — Checkmarx hired Simon Bennetts, Rick Mitchell, and Ricardo Pereira in 2024-09 and now funds development). Baseline Java requirement is now **JDK 17+**.
-> - **Client Spider** was promoted to **Beta** with full Automation Framework support and an updated `spiderClient` job. The traditional spider also received a refactor.
-> - ZAP remains Apache 2.0; the PTK add-on continues to combine DAST + IAST + SAST + SCA in one authenticated browser session (Chrome / Edge / Firefox) with client-side alert coverage.
-> - Burp Suite Professional (PortSwigger) shipped **Burp AI** (announced 2025-03-31) with AI-driven login-sequence recording, automated issue validation via AI-generated PoCs, and AI insights inside Repeater. Every Pro user receives 10,000 AI credits. When evaluating tooling, treat Burp AI as the closest paid equivalent for authenticated scans / API DAST.
-
-## Contents
-
-- Scan track selection
-- CLI commands
-- Baseline defaults
-- API scan defaults
-- Authentication checks
-- ZAP API example
-
 ## Choose The Right Track
 
 | Track | Use when | Default rule |
@@ -32,14 +17,13 @@ Purpose: Use this file when you need OWASP ZAP defaults for baseline web scannin
 - Never use destructive payloads as the first step.
 - Keep proof safe and reversible.
 
-## CLI Commands
+## Running ZAP
 
-```bash
-zap.sh -daemon -port 8080
-zap-cli --zap-url http://127.0.0.1 --zap-port 8080 spider https://target.example
-zap-cli --zap-url http://127.0.0.1 --zap-port 8080 active-scan https://target.example
-zap-cli --zap-url http://127.0.0.1 --zap-port 8080 report -o zap-report.html -f html
-```
+- ZAP 2.17+ needs Java 17 or later. The third-party `zap-cli` wrapper is unmaintained; use the packaged scans or the Automation Framework.
+- PR baseline: `zap-baseline.py -t <url>` from the official `zaproxy/zap-stable` image (spider plus passive scan).
+- API: `zap-api-scan.py -t <schema-url> -f openapi`.
+- Repeatable or authenticated scans: `zap.sh -cmd -autorun plan.yaml`. Use `spiderClient` for JavaScript-heavy front ends.
+- When ZAP runs as a daemon, set an API key and bind it to localhost.
 
 ## Baseline Scan Defaults
 
@@ -75,22 +59,6 @@ Probe these scenarios whenever auth matters:
 - Reuse of expired or rotated tokens
 - Privilege switching after role change
 
-## Minimal ZAP API Example
-
-```python
-from zapv2 import ZAPv2
-
-zap = ZAPv2(apikey="", proxies={
-    "http": "http://127.0.0.1:8080",
-    "https": "http://127.0.0.1:8080",
-})
-
-target = "https://target.example"
-zap.urlopen(target)
-zap.spider.scan(target)
-zap.ascan.scan(target)
-```
-
 ## Output Expectations
 
 For each ZAP run, capture:
@@ -101,4 +69,4 @@ For each ZAP run, capture:
 - Rules emphasized or disabled
 - Confirmed findings vs noisy signals
 - Exported artifacts such as HTML, JSON, or SARIF-convertible results
-- ZAP version (e.g. `2.17.0`) and the active Automation Framework job set (`spiderClient`, `activeScan`, `passiveScan-wait`, etc.) — needed for reproducibility once Checkmarx promotes new Beta jobs to GA
+- ZAP version and the active Automation Framework job set (`spiderClient`, `activeScan`, `passiveScan-wait`), for reproducibility

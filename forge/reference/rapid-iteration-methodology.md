@@ -2,14 +2,6 @@
 
 > Purpose: keep Forge cycles short, demoable, and decision-oriented.
 
-## Contents
-
-- Stage timing
-- Speed tactics
-- Progressive build pattern
-- Feedback cadence
-- Pivot rules
-
 ## Stage Timing
 
 | Prototype type | `SCAFFOLD` | `STRIKE` | `COOL` | `PRESENT` | Total |

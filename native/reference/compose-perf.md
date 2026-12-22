@@ -6,9 +6,9 @@ Apply `_common/builder/reference/implementation-policy.md` when Kotlin or Compos
 
 - [`bolt/reference/profiling-tools.md`](../../bolt/reference/profiling-tools.md) — workload/JVM benchmark controls; actual Compose runtime mechanics remain here
 - [`reference/modern-stack.md`](modern-stack.md) § Stable Types & Strong Skipping Mode — the 2026 stability/Strong-Skipping policy this file assumes as baseline
-- [`reference/patterns.md`](patterns.md) § Android — controlling Compose recomposition — code-pattern examples this file does not re-show
+- [`reference/patterns.md`](patterns.md) § Android — controlling Compose recomposition — the short rule list the VERIFY gate uses
 - [`reference/android-material3.md`](android-material3.md) — M3 Expressive component API surface (`LoadingIndicator`/`Carousel`/spring motion have render-cost implications noted here)
-- [`reference/adb-cli.md`](adb-cli.md) §9 — full `adb shell perfetto` / `dumpsys gfxinfo` command reference; this file only points at the commands relevant to a given symptom
+- [`reference/adb-cli.md`](adb-cli.md) §3 and §9 — `dumpsys gfxinfo` / `adb shell perfetto` commands; this file only points at the commands relevant to a given symptom
 
 The role of this reference: **what to measure before touching code, which recomposition/startup/frame/memory patterns cause the regressions Native ships, and how to wire perf budgets into field telemetry and CI.**
 

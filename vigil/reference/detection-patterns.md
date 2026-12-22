@@ -41,161 +41,20 @@ tags:
   - "attack.[technique_id]"
 ```
 
-### Sigma Modifiers
-
-| Modifier | Purpose | Example |
-|----------|---------|---------|
-| `contains` | Substring match | `CommandLine\|contains: '-enc'` |
-| `startswith` | Prefix match | `Image\|startswith: 'C:\Temp'` |
-| `endswith` | Suffix match | `Image\|endswith: '\powershell.exe'` |
-| `re` | Regex match | `CommandLine\|re: '.*[A-Za-z0-9+/]{50,}.*'` |
-| `base64` | Base64 decode match | `CommandLine\|base64: 'Invoke-'` |
-| `all` | All values must match | `selection\|all:` |
-
 ---
 
-## Priority Detection Patterns by ATT&CK Tactic
+## Priority Techniques by Tactic
 
-### Initial Access (TA0001)
+Cover these first; the rule bodies are model-known. The last column is the filter or trap that decides whether the rule survives production.
 
-**T1190 — Exploit Public-Facing Application**
-```yaml
-title: Web Shell Detection via Process Creation
-logsource:
-  product: windows
-  category: process_creation
-detection:
-  selection:
-    ParentImage|endswith:
-      - '\w3wp.exe'
-      - '\httpd.exe'
-      - '\nginx.exe'
-    Image|endswith:
-      - '\cmd.exe'
-      - '\powershell.exe'
-      - '\bash.exe'
-  condition: selection
-level: high
-tags:
-  - attack.initial_access
-  - attack.t1190
-```
-
-### Execution (TA0002)
-
-**T1059.001 — PowerShell**
-```yaml
-title: Suspicious PowerShell Download Cradle
-logsource:
-  product: windows
-  category: process_creation
-detection:
-  selection:
-    Image|endswith: '\powershell.exe'
-    CommandLine|contains:
-      - 'IEX'
-      - 'Invoke-Expression'
-      - 'Net.WebClient'
-      - 'DownloadString'
-      - 'DownloadFile'
-  condition: selection
-level: high
-tags:
-  - attack.execution
-  - attack.t1059.001
-```
-
-### Persistence (TA0003)
-
-**T1053.005 — Scheduled Task**
-```yaml
-title: Suspicious Scheduled Task Creation
-logsource:
-  product: windows
-  service: security
-  category: process_creation
-detection:
-  selection:
-    Image|endswith: '\schtasks.exe'
-    CommandLine|contains:
-      - '/create'
-    CommandLine|contains:
-      - '\AppData\'
-      - '\Temp\'
-      - 'powershell'
-      - 'cmd /c'
-  condition: selection
-level: medium
-tags:
-  - attack.persistence
-  - attack.t1053.005
-```
-
-### Privilege Escalation (TA0004)
-
-**T1548.002 — UAC Bypass**
-```yaml
-title: UAC Bypass via Event Viewer
-logsource:
-  product: windows
-  category: process_creation
-detection:
-  selection:
-    ParentImage|endswith: '\eventvwr.exe'
-    Image|endswith:
-      - '\powershell.exe'
-      - '\cmd.exe'
-  filter:
-    Image|endswith: '\mmc.exe'
-  condition: selection and not filter
-level: high
-tags:
-  - attack.privilege_escalation
-  - attack.t1548.002
-```
-
-### Lateral Movement (TA0008)
-
-**T1021.002 — SMB/Windows Admin Shares**
-```yaml
-title: Remote Service via Admin Share
-logsource:
-  product: windows
-  service: security
-detection:
-  selection:
-    EventID: 5140
-    ShareName|contains:
-      - 'ADMIN$'
-      - 'C$'
-      - 'IPC$'
-  filter:
-    SubjectUserName|endswith: '$'
-  condition: selection and not filter
-level: medium
-tags:
-  - attack.lateral_movement
-  - attack.t1021.002
-```
-
-### Exfiltration (TA0010)
-
-**T1048 — Exfiltration Over Alternative Protocol**
-```yaml
-title: Large DNS TXT Query (Potential DNS Tunneling)
-logsource:
-  product: zeek
-  service: dns
-detection:
-  selection:
-    query_type: 'TXT'
-    query|re: '.*[a-z0-9]{30,}\..*'
-  condition: selection
-level: medium
-tags:
-  - attack.exfiltration
-  - attack.t1048
-```
+| Tactic | Technique | Signal | Default level | Trap |
+|--------|-----------|--------|---------------|------|
+| Initial Access (TA0001) | T1190 | Web-server process (`w3wp`, `httpd`, `nginx`) spawning a shell | high | Admin consoles that shell out |
+| Execution (TA0002) | T1059.001 | PowerShell download cradle or encoded command | high | `powershell.exe` only misses `pwsh.exe` and renamed binaries (`OriginalFileName`) |
+| Persistence (TA0003) | T1053.005 | `schtasks /create` pointing at `AppData`, `Temp`, or a shell | medium | Repeating the same field key twice in one selection keeps only the last list; use `contains\|all` or separate selections |
+| Privilege Escalation (TA0004) | T1548.002 | `eventvwr.exe` spawning anything other than `mmc.exe` | high | |
+| Lateral Movement (TA0008) | T1021.002 | Event 5140 on `ADMIN$` / `C$` | medium | Exclude machine accounts (`$` suffix); `IPC$` alone is noise |
+| Exfiltration (TA0010) | T1048 | Long, high-entropy DNS TXT labels | medium | CDN and mail-authentication records |
 
 ---
 
@@ -223,14 +82,9 @@ rule [RuleName] : [tags]
 }
 ```
 
-### Authoring Engine: YARA-X is the 2026 Default
+### Authoring Engine: YARA-X
 
-Default new YARA rules against **YARA-X 1.0.0+** (Rust rewrite, stable since 2025-06, ~`99%` rule compatibility with classic YARA). Classic YARA 4.x is in **maintenance mode** — only critical bug fixes land there; all new features ship to YARA-X exclusively. Practical implications when authoring:
-
-- Heavy rules (large regex, deep loops) run measurably faster on YARA-X — the same rule that took seconds on YARA 4 finishes in milliseconds.
-- Memory-safety is no longer a foot-gun; the Rust core eliminates the parser-side memory bugs that historically plagued YARA in long-running scanners.
-- The parser and scanner are decoupled — easier to embed in DaC pipelines and to extend with custom modules.
-- VirusTotal's Livehunt / Retrohunt pipelines have run at billions-of-files scale on YARA-X since 2025, so production readiness is no longer a question.
+Default new YARA rules against **YARA-X 1.x** (Rust rewrite, stable since 2025-06, ~`99%` rule compatibility with classic YARA). Classic YARA 4.x is in **maintenance mode**.
 
 Migration rule: if the rule does not use one of the rare `~1%` of features YARA-X does not yet support, port it to YARA-X first and keep the original as a compatibility fallback only.
 
@@ -312,7 +166,7 @@ DETECTION_RULE:
 
 Write the actual detection rule in the selected format.
 
-**Sigma v2.0+ example:**
+**Sigma example:**
 ```yaml
 title: Suspicious PowerShell Encoded Command
 id: det-001
@@ -338,20 +192,19 @@ tags:
   - attack.t1059.001
 ```
 
-**Sigma v2.0+ correlation types** — `event_count` (threshold on count), `value_count` (threshold on distinct field values), `temporal` (multiple rules co-occur within a timespan, any order), `temporal_ordered` (rules occur in a specific sequence within a timespan). Choose the type that matches the attack narrative; most brute-force-then-lateral chains need `temporal_ordered`, not just `event_count`.
+**Sigma correlation types (v2.1)** — `event_count` (threshold on count), `value_count` (threshold on distinct field values), `temporal` (multiple rules co-occur within a timespan, any order), `temporal_ordered` (rules occur in a specific sequence within a timespan), and `value_sum` / `value_avg` / `value_percentile` (threshold on an aggregated numeric field). Choose the type that matches the attack narrative; most brute-force-then-lateral chains need `temporal_ordered`, not just `event_count`.
 
 ```yaml
 title: Brute Force Login Followed by Lateral Movement
-name: brute_force_lateral
-type: event_count
-rules:
-  - failed_login_rule
-group-by:
-  - SourceIP
-timespan: 10m
-condition:
-  gte: 10
-action: correlation
+correlation:
+  type: temporal_ordered
+  rules:
+    - failed_login_burst      # an event_count correlation: gte 10 in 10m
+    - admin_share_access
+  group-by:
+    - SourceIP
+  timespan: 30m
+level: high
 ```
 
 **Sigma Filter example (centralized FP exclusion, v2.1+):**
@@ -361,6 +214,8 @@ logsource:
   product: windows
   category: process_creation
 filter:
+  rules:
+    - det-001
   selection:
     User|contains:
       - 'svc_deploy'
@@ -377,7 +232,7 @@ Validate rules against sample data before deployment.
 
 | Test Type | Purpose | Method |
 |-----------|---------|--------|
-| Syntax validation | Rule parses correctly | sigma-cli check (pySigma), YARA compile |
+| Syntax validation | Rule parses correctly | `sigma check` (pySigma), `yr compile` |
 | True positive test | Rule fires on attack data | Replay known-bad logs |
 | False positive test | Rule does not fire on benign data | Replay production sample |
 | Performance test | Rule executes within time limits | Benchmark against log volume |
@@ -469,8 +324,8 @@ questions:
         description: "Detect attacker footholds: scheduled tasks, valid accounts, elevation"
       - label: "Lateral Movement + Exfiltration"
         description: "Detect spread and theft: remote services, data staging, C2 channels"
-      - label: "Defense Evasion"
-        description: "Detect stealth: log tampering, obfuscation, indicator removal"
+      - label: "Stealth + Defense Impairment"
+        description: "Former Defense Evasion: obfuscation and hiding (TA0005), log or EDR tampering (TA0112)"
     multiSelect: true
 ```
 

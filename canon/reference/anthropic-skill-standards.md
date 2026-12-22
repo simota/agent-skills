@@ -115,7 +115,7 @@ In the ASSESS phase, evaluate skill compliance against the following 6 categorie
 
 | Aspect | Canon | Gauge |
 |--------|-------|-------|
-| **Target standard** | Anthropic official skill specification + industry standards | Ecosystem's internal 16-item normalization checklist |
+| **Target standard** | Anthropic official skill specification + industry standards | Ecosystem's internal 21-item normalization checklist |
 | **Evaluation perspective** | Compliance with external standards | Conformance with internal templates |
 | **Output** | Compliance report with citations | PASS/PARTIAL/FAIL with fix snippets |
 | **Collaboration** | Canon detects official-standard violations → Gauge performs detailed verification against the internal checklist | Gauge detects structural issues → Canon cross-checks against official standards |

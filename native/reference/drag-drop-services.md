@@ -260,7 +260,7 @@ final class PreviewProvider: QLPreviewProvider, QLPreviewingController {
 }
 ```
 
-Register the extension's supported `UTType`s (matching § 1 of `reference/documents.md`) in the extension target's Info.plist under `QLSupportedContentTypes`. Full preview-rendering pipeline design (custom drawing vs delegating to `fileURL`) is out of scope here — this is the wiring, not the rendering.
+Register the extension's supported `UTType`s (matching § 2 of `reference/documents.md`) in the extension target's Info.plist under `QLSupportedContentTypes`. Full preview-rendering pipeline design (custom drawing vs delegating to `fileURL`) is out of scope here — this is the wiring, not the rendering.
 
 ---
 

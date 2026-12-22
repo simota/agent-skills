@@ -230,24 +230,23 @@ A complete deliverable carries the following — a ceiling, not a floor. Emit on
 
 Playwright MCP operates on **structured accessibility snapshots**, giving deterministic element refs that survive layout shifts and CSS class changes. **Snapshot mode** (default) handles ~95% of web automation; **vision mode** is the coordinate-based fallback for elements absent from the accessibility tree.
 
-**Shadow DOM limitation** — modern design systems nest elements inside shadow roots invisible to snapshots. When clicks hit nothing, switch to vision mode or pierce shadow roots with `playwright_evaluate`.
+**Shadow DOM limitation** — modern design systems nest elements inside shadow roots invisible to snapshots. When clicks hit nothing, switch to vision mode or pierce shadow roots with `browser_evaluate`.
 
 **Session lifecycle** — sessions are running or gone; there is no stopped state. Browser profiles are **persistent by default**, preserving login state and cookies. Use `--no-persistent` for a clean slate, and **always** for tasks involving sensitive data, to prevent credential persistence.
 
 Full rationale, token measurements, and profile paths -> `reference/playwright-cdp.md`.
 
-
 **Selector priority:** `getByRole` / `getByLabel` > `data-testid` > CSS selectors. Role-based selectors survive layout shifts and class renames because they rely on the accessibility tree, not DOM structure.
 
 ### CDP (Chrome DevTools Protocol)
 
-Console monitoring, network interception, performance metrics, coverage analysis via CDP. See `reference/playwright-cdp.md` for full method reference, connection patterns, and code examples.
+Console monitoring, network interception, performance metrics, coverage analysis via CDP. CDP use cases and limits: `reference/playwright-cdp.md`.
 
 ---
 
 ## Video Recording
 
-Record when the output is evidence someone else must watch — bug reproduction, multi-step flows, before/after form state, performance timing. Screenshots suffice for simple extraction and repeated operations. Situation table, recording code, and configuration -> `reference/video-recording.md`.
+Record when the output is evidence someone else must watch — bug reproduction, multi-step flows, before/after form state, performance timing. Screenshots suffice for simple extraction and repeated operations. Settings and file rules -> `reference/video-recording.md`.
 
 ---
 
@@ -267,11 +266,11 @@ Record when the output is evidence someone else must watch — bug reproduction,
 | Reference | Read this when |
 |-----------|----------------|
 | `reference/execution-templates.md` | You need execution phase templates, code examples, or RECON/PLAN/EXECUTE/COLLECT/REPORT details. |
-| `reference/playwright-cdp.md` | You need connection patterns, CDP methods, fallback implementation, or code examples. |
-| `reference/video-recording.md` | You need recording code examples, configuration, or best practices. |
-| `reference/data-extraction.md` | You need full extraction/form code patterns, validation, or authentication examples. |
+| `reference/playwright-cdp.md` | You need MCP tool names, CDP use cases, the MCP vs CLI decision, or session lifecycle rules. |
+| `reference/video-recording.md` | You need recording settings, file naming, or retention rules. |
+| `reference/data-extraction.md` | You need extraction validation, form-submission safeguards, authentication rules, or error classification. |
 | `reference/stealth-mode.md` | You need TLS/JA3/JA4 fingerprint awareness, behavioral humanization, residential proxy rotation, Cloudflare/Akamai/PerimeterX handling, or ToS-compliance gating. |
-| `reference/mobile-emulation.md` | You need device descriptors, viewport+UA+touch+geolocation, network throttling profiles, iOS/Android divergence, or touch-target validation. |
+| `reference/mobile-emulation.md` | You need device descriptors, viewport+UA+touch+geolocation, network throttling, iOS/Android divergence, or touch-target validation. |
 | `reference/parallel-sessions.md` | You need BrowserContext isolation, worker pool sizing, shared auth state, queue management, throughput vs detection trade-off, or batch >100 patterns. |
 | `reference/computer-use-optimization.md` | The active path is Vision Mode (screenshot-driven) or the official computer use tool |
 | `_common/OPUS_5_AUTHORING.md` | You are sizing the execution report, choosing CLI vs MCP by step count, or front-loading target/auth/scope at RECON. Critical for Vector: P3, P6. |
@@ -298,4 +297,3 @@ See `_common/AUTORUN.md` for the protocol (`_AGENT_CONTEXT` input, mode semantic
 ## Nexus Hub Mode
 
 When input contains `## NEXUS_ROUTING`, return via `## NEXUS_HANDOFF` (canonical schema in `_common/HANDOFF.md`).
-

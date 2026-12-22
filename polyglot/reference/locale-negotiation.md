@@ -13,26 +13,7 @@ If the ask is "how do we detect or persist the user's locale?" → `locale`. If 
 
 ## BCP 47 Language Tag Structure
 
-A BCP 47 tag has up to five subtags, ordered from broad to narrow:
-
-```
-zh - Hant - HK - x-custom
-│    │      │    │
-│    │      │    └─ Private-use (rarely used)
-│    │      └────── Region (ISO 3166-1 or UN M.49)
-│    └───────────── Script (ISO 15924, 4-letter, title case)
-└────────────────── Language (ISO 639-1 / 639-3, 2-3 letter, lowercase)
-```
-
-| Example | Meaning |
-|---------|---------|
-| `en` | Language only — matches any English region |
-| `en-US` | English, United States |
-| `en-GB` | English, United Kingdom |
-| `zh-Hans` | Chinese, Simplified script |
-| `zh-Hant-HK` | Chinese, Traditional script, Hong Kong |
-| `pt-BR` / `pt-PT` | Portuguese (Brazil) / (Portugal) — significant vocabulary differences |
-| `sr-Latn` / `sr-Cyrl` | Serbian (Latin) / (Cyrillic) — same language, different scripts |
+Order subtags language – script – region (`zh-Hant-HK`, `sr-Latn`, `pt-BR`). Canonicalize every tag with `new Intl.Locale(tag).toString()` before matching.
 
 Rules:
 - Language is lowercase; script is title case; region is uppercase. Case is informational — matchers should be case-insensitive.
@@ -54,50 +35,9 @@ Rules:
 - **Region boundary is soft**: `pt-BR` → `pt` → `en` is fine when there is only one `pt` file; but if the product ships distinct `pt-BR` and `pt-PT`, never silently substitute across regions.
 - **Always terminate at the app's default** (usually `en` or the project's source language). Never fall back to an empty string — render the default with a flag, not nothing.
 
-### Implementation
-
-```ts
-function buildChain(tag: string, defaultLocale = 'en'): string[] {
-  const parts = tag.split('-');
-  const chain: string[] = [];
-  for (let i = parts.length; i > 0; i--) {
-    chain.push(parts.slice(0, i).join('-'));
-  }
-  if (!chain.includes(defaultLocale)) chain.push(defaultLocale);
-  return chain;
-}
-
-buildChain('zh-Hant-HK'); // → ['zh-Hant-HK', 'zh-Hant', 'zh', 'en']
-buildChain('pt-BR');      // → ['pt-BR', 'pt', 'en']
-```
-
 ## Accept-Language Negotiation
 
 Browsers send ordered, weighted preferences. Parse, sort by `q`, match against supported set using fallback chain, and return the app's default on no match.
-
-```
-Accept-Language: fr-CH, fr;q=0.9, en;q=0.8, de;q=0.7, *;q=0.5
-```
-
-```ts
-function negotiate(header: string, supported: string[], fallback = 'en'): string {
-  const requested = header.split(',').map(p => {
-    const [tag, qPart] = p.trim().split(';');
-    const q = qPart ? parseFloat(qPart.split('=')[1]) : 1.0;
-    return { tag: tag.toLowerCase(), q };
-  }).sort((a, b) => b.q - a.q);
-  const supportedLower = supported.map(s => s.toLowerCase());
-  for (const { tag } of requested) {
-    for (const candidate of buildChain(tag, fallback)) {
-      const idx = supportedLower.indexOf(candidate.toLowerCase());
-      if (idx >= 0) return supported[idx];
-    }
-  }
-  return fallback;
-}
-```
-
-Use `Intl.Locale` (ES2020+) for canonicalization: `new Intl.Locale('zh-hant-hk').toString()` → `zh-Hant-HK`.
 
 ## Resolution Priority
 
@@ -125,13 +65,6 @@ When the user picks a locale from a picker:
 2. For authenticated users, write to the user record (`users.locale_preference`).
 3. Redirect to the new locale URL (`/en/...` → `/de/...`) — do not just swap content under the same URL; it breaks shareability and crawlers.
 4. On subsequent requests, the cookie/user record takes precedence over `Accept-Language`.
-
-```ts
-// on locale picker change
-await fetch('/api/locale', { method: 'POST', body: JSON.stringify({ locale: 'de' }) });
-document.cookie = `NEXT_LOCALE=de; Max-Age=31536000; Path=/; SameSite=Lax`;
-window.location.href = `/de${window.location.pathname.replace(/^\/[a-z-]+/, '')}`;
-```
 
 ## Geolocation-Inferred Defaults
 
@@ -161,7 +94,7 @@ Always expose a visible locale picker so the inference is correctable. Never use
 ## Handoff
 
 **To Artisan:**
-- Framework integration points: Next.js `middleware.ts`, Vue Router guards, React Server Component `headers()` access.
+- Framework integration points: Next.js `proxy.ts` (`middleware.ts` before 16), Vue Router guards, React Server Component `headers()` access.
 - Client vs server locale source of truth — prefer server-resolved locale passed as prop to client components (RSC pattern).
 
 **To Prose:**
@@ -176,7 +109,7 @@ Always expose a visible locale picker so the inference is correctable. Never use
 **To Radar:**
 - Locale negotiation tests: `Accept-Language` variants, cookie override, geolocation-override paths, malformed tags, empty header.
 
-**Escape hatches / follow-ups:**
-- `#TODO(agent): add Vary: Accept-Language header` when the response is cached.
-- `#TODO(agent): expose locale picker on every page` when inference is the only signal.
-- `#TODO(agent): canonicalize BCP 47 tags` when matching is case-sensitive and misses cases.
+**Report as follow-ups:**
+- Missing `Vary: Accept-Language` when the response is cached.
+- No locale picker when inference is the only signal.
+- Case-sensitive tag matching that skips canonicalization.

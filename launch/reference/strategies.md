@@ -1,60 +1,15 @@
 # Launch Release Strategies
 
-Purpose: Use this file when you need versioning rules, CHANGELOG and release-note structure, rollback options, rollout defaults, hotfix flow, or release-window guidance.
-
-## Contents
-
-1. Versioning strategies
-2. CHANGELOG rules
-3. Release notes
-4. Rollback options
-5. Feature flag strategy
-6. Release checklist and Go/No-Go
-7. Hotfix workflow
-8. Release windows and cadence
-9. Git and GitHub commands
+Purpose: Use this file when you need versioning rules, CHANGELOG mapping, rollback options, rollout defaults, Go/No-Go gates, or release-window guidance.
 
 ## 1. Versioning Strategies
 
-### Semantic Versioning
-
-`MAJOR.MINOR.PATCH`
-
-- `MAJOR`: breaking changes
-- `MINOR`: backwards-compatible features
-- `PATCH`: backwards-compatible fixes
-
-| Change type | Version bump | Example |
-|-------------|--------------|---------|
-| Breaking API change | `MAJOR` | `1.4.2 -> 2.0.0` |
-| New feature | `MINOR` | `1.4.2 -> 1.5.0` |
-| Bug fix | `PATCH` | `1.4.2 -> 1.4.3` |
-| Security fix | `PATCH` | `1.4.2 -> 1.4.3` |
-| Dependency update | `PATCH` or `MINOR` | depends on impact |
-| Documentation only | none | no release bump required |
-
-### Pre-release labels
-
-| Label | Use for |
-|-------|---------|
-| `alpha` | early development |
-| `beta` | feature complete, test-heavy |
-| `rc` | release candidate |
+SemVer bump rules are model-known. Security fixes bump `PATCH`, dependency updates `PATCH` or `MINOR` by impact, documentation-only changes need no release.
 
 Guardrails:
 
 - Keep `rc` windows under `2 weeks`.
 - If `alpha` or `beta` exceeds `1 month`, recommend stabilizing or canceling the channel.
-
-### CalVer
-
-Use `CalVer` when time-based releases or continuous delivery make strict SemVer noisy.
-
-Examples:
-
-- `YYYY.MM.DD` -> `2026.03.06`
-- `YYYY.MM.MICRO` -> `2026.03.3`
-- `YY.MM` -> `26.03`
 
 Recommended fit:
 
@@ -67,17 +22,6 @@ Recommended fit:
 | Public API | URI/API version + SemVer |
 
 ## 2. CHANGELOG Rules
-
-Use Keep a Changelog categories:
-
-| Category | Use for |
-|----------|---------|
-| `Added` | new features |
-| `Changed` | behavior changes |
-| `Deprecated` | soon-to-be removed features |
-| `Removed` | removed behavior |
-| `Fixed` | bug fixes |
-| `Security` | security work |
 
 Commit mapping:
 
@@ -98,13 +42,6 @@ Commit mapping:
 ## 3. Release Notes
 
 Release notes are user-facing. CHANGELOG is developer-facing.
-
-| Aspect | Release notes | CHANGELOG |
-|--------|---------------|-----------|
-| Audience | end users / stakeholders | developers |
-| Tone | plain language | technical |
-| Focus | benefits and impact | exact change list |
-| Timing | per release | continuous record |
 
 Minimum release notes content:
 
@@ -139,15 +76,6 @@ Post-rollback actions:
 
 ## 5. Feature Flag Strategy
 
-### Flag types
-
-| Type | Purpose | Example |
-|------|---------|---------|
-| `Release Flag` | hide incomplete features | `enable-new-checkout` |
-| `Ops Flag` | emergency switch / circuit breaker | `disable-cache-v2` |
-| `Experiment Flag` | controlled test | `pricing-v3-experiment` |
-| `Permission Flag` | user segmentation | `beta-users-only` |
-
 ### Rollout default
 
 `5% -> 25% -> 50% -> 100%`
@@ -159,15 +87,7 @@ Minimum rollout requirements:
 - explicit success criteria
 - explicit rollback conditions
 
-### Flag lifecycle
-
-| Phase | Required fields |
-|-------|-----------------|
-| `CREATE` | owner, purpose, type, expiry, fallback, cleanup ticket |
-| `ROLLOUT` | stages, success criteria, rollback trigger |
-| `STABLE` | 100% reached, side effects checked, metrics stable |
-| `CLEANUP` | code removal PR created, tests updated |
-| `REMOVED` | code and flag-service cleanup complete |
+Flag types, lifecycle fields and cleanup thresholds → `reference/feature-flag-pitfalls.md`.
 
 ## 6. Release Checklist And Go/No-Go
 
@@ -193,18 +113,7 @@ Go/No-Go logic:
 
 Use a hotfix when production impact is critical and waiting for the next planned release is unacceptable.
 
-Typical flow:
-
-1. Create a hotfix branch from the affected release tag.
-2. Apply the smallest possible fix.
-3. Get expedited review.
-4. Deploy with reduced ceremony but not without rollback.
-5. Tag the hotfix.
-6. Cherry-pick or merge the fix back to the mainline.
-
-Suggested branch naming:
-
-- `hotfix/v1.2.1`
+Playbook, SLA and backport steps → `reference/hotfix-workflow.md`.
 
 ## 8. Release Windows And Cadence
 
@@ -222,33 +131,6 @@ Avoid:
 Cadence rule:
 
 - Prefer at least one release per week to avoid oversized batches.
-
-## 9. Git And GitHub Commands
-
-### Release branch
-
-```bash
-git checkout -b release/v1.2.0 main
-```
-
-### Hotfix from tag
-
-```bash
-git checkout -b hotfix/v1.2.1 v1.2.0
-```
-
-### CHANGELOG input
-
-```bash
-git log v1.1.0..HEAD --oneline --no-merges
-```
-
-### Release creation
-
-```bash
-gh release create v1.2.0 --notes-file releases/v1.2.0.md
-```
-
 
 ---
 

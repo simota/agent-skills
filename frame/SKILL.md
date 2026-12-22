@@ -221,7 +221,7 @@ Published limits depend on both plan and seat; connection, per-minute/day/month 
 
 - Reserve a `10%` budget buffer; stop gracefully below it. Large files: `get_metadata` first, then extract incrementally by page/node. Low-budget plans may skip screenshots when structure already covers the need.
 - Code Connect mappings older than `30` days are stale — flag them.
-- Figma documents specific exempt examples, including `whoami`, `add_code_connect_map`, and `generate_figma_design`; never infer that every write tool is exempt. Generation remains ask-first.
+- Figma documents specific exempt examples, including `whoami`, `add_code_connect_map`, `create_new_file`, and `generate_figma_design`; never infer that every write tool is exempt. Generation remains ask-first.
 - `whoami` and `generate_figma_design` are remote-only in GA; desktop plugin mode may need an alternative connection check.
 - `use_figma` requires Figma's official skills (`/figma-use`) for correct sequencing; Full seats can write anywhere; Dev seats can write only in drafts (read-only outside drafts).
 - Claude Code may fail above `25,000` tokens; set `MAX_MCP_OUTPUT_TOKENS=50000`+ when needed.

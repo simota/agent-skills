@@ -50,7 +50,6 @@
 | `general-purpose` | full toolset | implementation, tests, bug fixes, refactoring | default for writable work |
 | `Explore` | read-only | investigation, impact analysis, research | never assign implementation |
 | `Plan` | read-only | design, architecture review, planning | never assign implementation |
-| `Bash` | shell only | builds, tests, script execution | keep scope command-only |
 
 ## Model Guide
 
@@ -67,22 +66,15 @@
 3. Use `opus` only when the task truly needs it.
 4. Investigation work often succeeds with `haiku` or `Explore`.
 
-## `isolation` Guide
+## Teammate or Worktree Subagent
 
-Use `isolation: "worktree"` on the `Agent` tool to run a teammate in an independent git worktree.
+| Scenario | Use |
+|----------|-----|
+| Separate files per worker, findings must be shared or challenged mid-run | Teammates (`Agent` with `name`) |
+| Potential overlap in writable files, or PR-style review per branch | Subagents with `isolation: "worktree"` |
+| Lightweight investigation or read-only work | Plain subagents |
 
-| Scenario | Use worktree? |
-|----------|---------------|
-| Teammates edit completely separate files | No (default) |
-| Potential overlap in writable files | Yes |
-| Need clean merge workflow with PR-style review | Yes |
-| Lightweight investigation or read-only work | No |
-
-When worktree isolation is active, the teammate works on a separate branch. If changes are made, Rally receives the worktree path and branch name for merge.
-
-## `auto` Mode
-
-The `auto` mode provides automatic permission handling. Use it when you want teammates to proceed without manual approval but still respect system-level safety checks. It is the most hands-off mode after `bypassPermissions`.
+Passing `isolation` makes the call a subagent, not a teammate. A worktree subagent that changes files returns its worktree path and branch for merge.
 
 ## Evaluator + Memory Hooks (Managed Agents alignment)
 

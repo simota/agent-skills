@@ -16,112 +16,15 @@
 
 ---
 
-## 2. Staged Migration Patterns
+## 2. Outside-In Migration
 
-```
-Outside-In (Strangler Fig for Frontend):
+1. **Shell** — routing/navigation in the new framework, old and new switched by a reverse proxy.
+2. **Pages** — low-risk pages first (settings, dashboard); old and new run in parallel; compare performance.
+3. **Components** — modern components embedded in legacy pages through Web Components / iframe with CSS/JS isolated.
 
-  Step 1: Build a modern application shell
-    → Handle routing/navigation in the new framework
-    → Transparently switch old and new via a reverse proxy
-    → The migration is invisible to users
+Micro frontends fit only when several teams need independent deployment per domain.
 
-  Step 2: Replace pages incrementally
-    → Start with low-risk pages (settings screen, dashboard, etc.)
-    → Old and new run in parallel
-    → Prove the effect via performance comparison
-
-  Step 3: Integrate at the component level
-    → Embed modern components into legacy pages via Web Components / iframe
-    → Isolate CSS/JS contamination
-    → Start with non-critical UI elements
-
-  Track record:
-    → BackboneJS → ReactJS migration: 30-40% performance improvement
-    → Development speed: 55.8% improvement over legacy
-    → Build time: 40-60% reduction with Vite/Rspack
-
-Micro Frontend Architecture:
-
-  When it applies:
-    → Large-scale applications (multiple teams)
-    → Independent deployment needed per domain
-    → Staged integration of different frameworks
-
-  Implementation means:
-    → Module Federation (Webpack 5)
-    → Inter-module communication via a custom event bus
-    → Independently deployable, domain-specific modules
-
-  Track record:
-    → Hybrid React/Vue platform: 45% revenue increase
-```
-
----
-
-## 3. Challenges Unique to Legacy Frontends
-
-```
-Why it's harder than the backend:
-
-  1. Direct user impact:
-     → Frontend changes are immediately visible to users
-     → Button/layout breakage directly damages UX
-     → The backend can change internally as long as the API contract holds
-
-  2. Tightly coupled components:
-     → Business logic embedded in UI controllers
-     → Global CSS/shared state make separation difficult
-     → Dependence on EOL frameworks like jQuery/AngularJS
-
-  3. Lack of test infrastructure:
-     → Legacy frontends tend to have low test coverage
-     → Migration from Selenium to Playwright is needed
-     → Cost of introducing visual regression tests
-
-  4. Immediate impact on performance metrics:
-     → Core Web Vitals (INP ≤200ms, LCP ≤2.5s, CLS ≤0.1)
-     → Degradation directly lowers SEO ranking + conversion
-     → Performance monitoring during migration is essential
-
-  Risks of EOL frameworks:
-    → AngularJS: EOL December 2021
-    → IE11: EOL June 2022
-    → Security vulnerabilities, shrinking pool of skilled engineers
-```
-
----
-
-## 4. Organizational Factors for Success
-
-```
-4 elements of successful modernization:
-
-  1. Stakeholder alignment:
-     → Translate technical issues into business impact
-     → Not "refactoring" but "cost reduction, AI readiness, talent retention"
-     → Prove value with a 3-4 week sandbox PoC
-
-  2. Team composition:
-     → Hire developers experienced with the modern framework
-     → Fill skill gaps with AI tools (GitHub Copilot)
-     → A hybrid team of legacy + modern engineers
-
-  3. Governance:
-     → Automated rules instead of manual review boards
-     → Enforcement via ESLint rules and code mods
-     → Auto-monitor Core Web Vitals via fitness functions
-
-  4. Staged verification:
-     → Early release to a small user segment via feature flags
-     → Legacy vs. modern performance comparison
-     → Immediate rollback if problems occur
-
-  KPIs:
-    Performance: INP ≤200ms, LCP ≤2.5s, CLS ≤0.1
-    Dev efficiency: 40-60% reduction in build time (Vite/Rspack)
-    Business: 10-15% increase in conversion
-```
+Track INP ≤200ms, LCP ≤2.5s, CLS ≤0.1 throughout the migration; degradation blocks the next page. Prove value with a 3-4 week sandbox PoC before committing to the full plan.
 
 ---
 
@@ -142,5 +45,3 @@ Quality gates:
   - Backend only → require a parallel frontend plan (prevents FM-06)
   - No rollback mechanism → feature flags required (prevents FM-07)
 ```
-
-**Source:** [AlterSquare: Why Legacy Frontends Are Harder to Modernize](https://altersquare.io/legacy-frontends-harder-modernize-than-backends/) · [madewithlove: Legacy Code Modernization Without Rewrites](https://madewithlove.com/legacy-code/) · [Swimm: Best Legacy Code Modernization Tools (2025)](https://swimm.io/learn/legacy-code/best-legacy-code-modernization-tools-top-5-options-in-2025)

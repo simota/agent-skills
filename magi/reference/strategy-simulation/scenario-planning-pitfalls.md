@@ -1,8 +1,7 @@
-Purpose: Use this checklist to prevent low-quality scenario work. It preserves the practical traps, the bias layer, and the quality gate Magi should apply before trusting scenarios.
+Purpose: Use this checklist to prevent low-quality scenario work. It preserves the practical traps and the quality gate Magi should apply before trusting scenarios.
 
 ## Contents
 - `SCN-01..SCN-10`
-- Bias impact
 - Scenario quality checklist
 - Magi quality gate
 
@@ -22,17 +21,6 @@ Purpose: Use this checklist to prevent low-quality scenario work. It preserves t
 | `SCN-08` | Missing “So what?” | Scenario creation stops before strategic implications | Spend equal time on action implications |
 | `SCN-09` | One-off exercise | Scenarios are published and forgotten | Build early-warning indicators and review cadence |
 | `SCN-10` | Ignoring emotional impact | Stakeholders resist because threatening futures are emotionally unmanaged | Normalize discomfort and make implications explicit |
-
-## Bias Layer
-
-| Bias | Distortion | Mitigation |
-|---|---|---|
-| Confirmation bias | Preferred scenario appears “most likely” | Assign a devil’s advocate |
-| Anchoring | First scenario dominates evaluation | Start from multiple anchors |
-| Overconfidence | Ranges are too narrow | Run a pre-mortem |
-| Availability heuristic | Recent events dominate scenario salience | Review historical analogs |
-| Framing | Wording shifts scenario evaluation | Reframe the same scenario from multiple angles |
-| Groupthink | Agreement pressure reduces diversity | Use anonymous voting / Delphi-style input |
 
 ## Scenario Quality Checklist
 
@@ -81,7 +69,7 @@ Use these rules with:
 
 ## 2026 Generative-AI Scenario-Building Guardrails
 
-GenAI now generates scenarios at near-zero marginal cost (per `wargaming-simulation.md`'s GenWar / CSIS-Futures-Lab notes and the *Scaling Intelligent Agents in Combat Simulations* line of work). Three failure modes are now standard checks:
+GenAI generates scenarios at near-zero marginal cost. Three failure modes are now standard checks:
 
 | Failure | Signal | Mitigation |
 |---|---|---|

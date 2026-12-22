@@ -1,6 +1,6 @@
 # CCPA / CPRA Compliance Reference
 
-Purpose: Implementation guidance for the California Consumer Privacy Act (CCPA, 2018) as amended by the California Privacy Rights Act (CPRA, 2020, fully effective Jan 2023) and the 2026 ADMT/risk-assessment regulations. Covers consumer rights automation, opt-out signal handling (GPC), Sensitive Personal Information (SPI) limitation, and the service-provider/contractor/third-party distinction that determines contractual obligations and disclosure thresholds.
+Purpose: Implementation guidance for the California Consumer Privacy Act (CCPA, 2018) as amended by the California Privacy Rights Act (CPRA) and the ADMT / risk-assessment / cybersecurity-audit regulations. Covers consumer rights automation, opt-out signal handling (GPC), Sensitive Personal Information (SPI) limitation, and the service-provider/contractor/third-party distinction that determines contractual obligations and disclosure thresholds.
 
 ## Scope Boundary
 
@@ -46,7 +46,7 @@ VERIFY    →  45-day SLA timers, authorized-agent flow, minor opt-in (<16),
 | Opt-out of Sale or Sharing | §1798.120, §1798.135 | Single click; GPC signal | Effective immediately; 15 days to propagate | "Sharing" = cross-context behavioral advertising |
 | Limit Use of Sensitive PI | §1798.121 | SPI processed beyond §7027 narrow purposes | Effective immediately | Required link if SPI used for inferences |
 | Non-discrimination | §1798.125 | Any rights exercise | — | Financial incentives allowed if disclosed and reasonably related to value |
-| Opt-out of ADMT | 2026 Regs §7220 | Significant decisions, profiling | Pre-use notice + opt-out + appeal | Effective Jan 1 2026 |
+| Opt-out of ADMT | 2026 Regs §7220 | Significant decisions, profiling | Pre-use notice + opt-out + appeal | Applies from Jan 1 2027 |
 | Data portability | §1798.100(d) | Subset of right-to-know | 45 days | Machine-readable, structured |
 
 ## Sensitive Personal Information (SPI)
@@ -83,21 +83,21 @@ VERIFY    →  45-day SLA timers, authorized-agent flow, minor opt-in (<16),
 | Detection | Read `Sec-GPC: 1` HTTP request header on every page load |
 | Honor scope | Treat as opt-out of sale/sharing AND opt-out of cross-context behavioral advertising |
 | Propagation | Apply to known-user identity if logged in; persist across sessions |
-| Visible confirmation (2026 CA Regs) | Display "Opt-Out Request Honored" or equivalent when GPC processed |
+| Visible confirmation (CA regulations) | Display "Opt-Out Request Honored" or equivalent when GPC processed |
 | Conflict with cookie banner | GPC overrides ambiguous banner state; never re-prompt |
-| Browser support (2027) | AB 566 — all CA-distributed browsers must include GPC by Jan 1 2027 |
+| Browser support | AB 566 — browsers must include a built-in opt-out preference signal from Jan 1 2027 |
 
-Twelve states require GPC honoring by Jan 1 2026 (CA, CO, CT, DE, NJ, NH, OR, MN, MT, TX implicit, others). Cloak's `ccpa` recipe assumes CA semantics by default; widen scope when other states apply.
+Other states also require universal opt-out signals, and Louisiana joins them on Jan 1 2027; build the state matrix from the statutes. Cloak's `ccpa` recipe assumes CA semantics by default; widen scope when other states apply.
 
-## 2026 Regulations — ADMT, Risk Assessment, Cybersecurity Audit
+## ADMT, Risk Assessment, Cybersecurity Audit
 
 | Obligation | Trigger | Deliverable |
 |------------|---------|-------------|
 | ADMT pre-use notice | Significant decision use | Plain-language description, logic, opt-out link |
 | ADMT opt-out | Same | Functional channel — appeal to human review |
 | ADMT access | Same | Decision-specific output, key reasons, role of input data |
-| Risk Assessment | Selling/sharing PI, SPI processing, ADMT, biometric processing, training AI on PI | Documented benefits/risks; submit abbreviated version to CPPA |
-| Cybersecurity Audit | Threshold business + high-risk processing | Annual independent audit; certified to CPPA |
+| Risk Assessment (since Jan 1 2026; pre-2026 processing documented by Dec 31 2027) | Selling/sharing PI, SPI processing, ADMT, biometric processing, training AI on PI | Documented benefits/risks; submit abbreviated version to CPPA |
+| Cybersecurity Audit | Threshold business + high-risk processing | Annual independent audit; certified to CPPA. First report by revenue: over $100M Apr 1 2028; $50-100M Apr 1 2029; under $50M Apr 1 2030 |
 | DROP — DELETE Request and Opt-out Platform | Data brokers | Single-channel deletion via centralized platform |
 
 ## Enforcement Snapshot
@@ -108,7 +108,9 @@ Twelve states require GPC honoring by Jan 1 2026 (CA, CO, CT, DE, NJ, NH, OR, MN
 | Per intentional or minor-related violation | $7,988 |
 | Statutory damages (data breach, private right) | $107–$799 per consumer per incident |
 
-Notable actions: Sephora $1.2M (2022, sale without opt-out), DoorDash $375K (2024, sale to ad cooperative), Tractor Supply $1.35M (2024, GPC failure), Honda $632K (2024, dark patterns + opt-out friction).
+Penalty and threshold amounts are CPI-adjusted in January of odd-numbered years; re-check them from January 2027.
+
+Notable actions: Sephora $1.2M (2022, sale without opt-out), DoorDash $375K (2024, sale to ad cooperative), Honda $632.5K (2025-03, opt-out friction), Tractor Supply $1.35M (2025-09, opt-out and GPC handling), General Motors $12.75M (2026-05).
 
 ## Anti-Patterns
 

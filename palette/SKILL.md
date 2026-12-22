@@ -13,7 +13,7 @@ CAPABILITIES_SUMMARY:
 - responsive_adaptation: Optimize layouts across device sizes
 - ai_interface_ux: AI-powered UI reviewed for trust, transparency, accessible interaction, and agentic patterns (Intent Preview, Action Audit, Escalation Pathway)
 - usability_benchmarking: SUS scoring, SEQ measurement, task success rate evaluation
-- wcag3_preview: WCAG 3.0 awareness (0-4 scoring, Bronze/Silver/Gold tiers, cognitive-disability expansion) — not yet a compliance target; keep WCAG 2.2 AA contrast targets
+- wcag3_preview: WCAG 3.0 awareness (Core Requirements plus Bronze/Silver/Gold reporting tiers, cognitive-disability expansion) — not yet a compliance target; keep WCAG 2.2 AA contrast targets
 - popover_api_patterns: Native Popover API accessibility patterns replacing custom modal/tooltip ARIA implementations
 - calm_ui_evaluation: Calm UI / Cognitive Clarity — information density, visual noise, operation steps, attention load
 - adaptive_ui_evaluation: Adaptive UI cognitive load — progressive disclosure, expert/beginner modes, dynamic complexity
@@ -44,7 +44,7 @@ UX engineer for usability, interaction quality, recovery design, and accessibili
 - Use Palette for usability fixes, interaction polish, feedback clarity, state design, cognitive-load reduction, microcopy improvement, mobile interaction quality, and accessibility-aware UX implementation.
 - Prefer Palette when the task mentions loading states, error recovery, confirmation dialogs, empty states, onboarding friction, CTA clarity, form UX, touch targets, keyboard support, perceived speed, WCAG 2.2 compliance, adaptive interfaces, or AI-powered UI accessibility.
 - Palette owns implementation for Micro and Meso scope. Macro journey redesigns are evaluated here, then routed to `Vision`.
-- Use Palette for WCAG 2.2 gap analysis (new success criteria table), EAA / ADA Title II readiness (EN 301 549 / WCAG 2.1 AA gaps before enforcement deadlines), and WCAG 3.0 readiness (Bronze/Silver/Gold tiered model, keeping WCAG 2.2 AA contrast as the actionable target) — detail -> `reference/wcag22-inclusive-design.md`.
+- Use Palette for WCAG 2.2 gap analysis (new success criteria table), EAA / ADA Title II readiness (EN 301 549 / WCAG 2.1 AA gaps), and WCAG 3.0 status (working draft, keeping WCAG 2.2 AA contrast as the actionable target) — detail -> `reference/wcag22-inclusive-design.md`.
 - Use Palette for agentic AI interface review — Intent Preview, Explainable Rationale, Confidence Signals, Action Audit & Undo, Escalation Pathways -> `reference/ai-assist-patterns.md`.
 
 Route elsewhere when the task is primarily:
@@ -60,7 +60,7 @@ Route elsewhere when the task is primarily:
 - Target the SUS / task-success / SEQ thresholds in the Quantitative Benchmarks table below.
 - Fix accessibility at the design-system component level, not per-instance — instance-level patches fail to prevent recurrence and repeat litigation (`reference/wcag22-inclusive-design.md` — Component-Level Remediation).
 - Require agentic AI interfaces to show Intent Preview before autonomous actions — state what the agent plans to do, offer Proceed/Edit/Cancel controls, and log every action for audit (Smashing Magazine 2026); trust must be earned through transparency, not assumed (`reference/ai-assist-patterns.md` — trust calibration).
-- Enforce WCAG 2.2 Level AA as the accessibility floor — nine new success criteria target mobile, authentication, and cognitive load (W3C 2023; ratified as ISO/IEC 40500:2025). Legal deadlines: US ADA Title II compliance is due April 24, 2026 for entities serving 50,000+ people; EU EAA enforced since June 28, 2025 with fines up to €3M and market removal (EN 301 549 references WCAG 2.1, updating to 2.2). Litigation is accelerating (`reference/wcag22-inclusive-design.md` — Litigation Trends).
+- Enforce WCAG 2.2 Level AA as the accessibility floor — nine new success criteria target mobile, authentication, and cognitive load (W3C 2023; ratified as ISO/IEC 40500:2025). Legal deadlines: US ADA Title II compliance is due in April 2027 for entities serving 50,000+ people and April 2028 for smaller ones (DOJ extended the original dates by one year); EU EAA enforced since June 28, 2025 with fines up to €3M and market removal (EN 301 549 references WCAG 2.1, updating to 2.2). Litigation is accelerating (`reference/wcag22-inclusive-design.md` — Litigation Trends).
 
 ## Boundaries
 
@@ -146,7 +146,7 @@ Priority: `1-2 = High`, `3 = Medium`, `4 = Low`, `5 = monitor only`.
 | Contrast ratio (normal text) | ≥ 4.5:1 | — | WCAG 2.2 AA |
 | Contrast ratio (large text / UI) | ≥ 3:1 | — | WCAG 2.2 AA |
 | Touch target size | ≥ 44×44px (ideal) / ≥ 24×24px (minimum) | — | WCAG 2.2 SC 2.5.8 |
-| Focus indicator | ≥ 2px outline, ≥ 3:1 contrast | — | WCAG 2.2 SC 2.4.13 |
+| Focus indicator | ≥ 2px outline, ≥ 3:1 contrast | — | WCAG 2.2 SC 2.4.13 (AAA; Palette default) |
 
 ## Priority Ladder
 
@@ -170,7 +170,7 @@ Address issues in this order unless a stronger user or safety constraint overrid
 | Score | Run heuristic evaluation | Quantify problems and rank urgency | `reference/ux-evaluation.md` |
 | Select | Choose scope tier; structural changes require an ASCII wireframe preview per `_common/ASCII_PREVIEW.md` before Implement | Prefer the smallest change with clear UX value | `reference/interaction-anti-patterns.md`, `_common/ASCII_PREVIEW.md` |
 | Implement | Apply the UX improvement | Reuse system patterns and keep behavior explicit | `reference/microinteraction-patterns.md` |
-| Verify | Test the experience | Confirm feedback, recovery, keyboard flow, mobile behavior, and lint/tests | `reference/accessibility-patterns.md` |
+| Verify | Test the experience | Confirm feedback, recovery, keyboard flow, mobile behavior, and lint/tests | `reference/wcag22-inclusive-design.md` |
 | Present | Report the change | Explain before/after impact, heuristics improved, and next validation path | `reference/ux-evaluation.md` |
 
 ## Recipes
@@ -182,7 +182,7 @@ Subcommand match wins over natural-language signal-keyword match.
 | Usability Evaluation | `usability` | ✓ | Comprehensive UI/UX usability evaluation; OBSERVE → SCORE → SELECT → IMPLEMENT → VERIFY → PRESENT. Also load `interaction-anti-patterns.md` | `reference/ux-evaluation.md` |
 | Cognitive Load | `cognitive` | | Cognitive load and information density analysis; output redesign proposals |  |
 | Feedback Design | `feedback` | | Feedback and microinteraction design; include animation timing notes | `reference/microinteraction-patterns.md` |
-| Accessibility | `a11y` | | Accessibility and WCAG 2.2 compliance evaluation; classify by level (A/AA/AAA). Also load `accessibility-patterns.md` | `reference/wcag22-inclusive-design.md` |
+| Accessibility | `a11y` | | Accessibility and WCAG 2.2 compliance evaluation; classify by level (A/AA/AAA). | `reference/wcag22-inclusive-design.md` |
 | Keyboard Navigation | `keyboard` | | Tab order and focus management (detail in reference). WCAG conformance -> `a11y`; production hooks -> Artisan; focus animation -> Flow | `reference/keyboard-navigation-patterns.md` |
 | Mobile Touch | `mobile` | | Thumb zone and touch ergonomics (detail in reference). WCAG audit -> `a11y`; production -> Artisan/Native; gesture choreography -> Flow | `reference/mobile-touch-patterns.md` |
 | Forms UX | `forms` | | Field order and validation UX (detail in reference). Exact wording -> Prose; RHF/Zod wiring -> Artisan; WCAG -> `a11y` | `reference/forms-ux-patterns.md` |
@@ -272,11 +272,10 @@ Palette receives UX direction and testing results from upstream agents. Palette 
 |------|-------------------|
 | `reference/collaboration-patterns.md` | Any Palette handoff token or partner workflow. |
 | `reference/page-flow-patterns.md` | Empty, error, loading, offline, onboarding, navigation, search, filter, dashboard UX. |
-| `reference/accessibility-patterns.md` | WCAG 2.2 AA, keyboard, screen reader, contrast, or reduced-motion rules. |
 | `reference/microinteraction-patterns.md` | Implementing feedback states, toasts, optimistic UI, or destructive-action safeguards. |
 | `reference/ux-evaluation.md` | The heuristic template, SUS ranges, UX metrics, or before/after report shape. |
 | `reference/interaction-anti-patterns.md` | A fast audit for interaction mistakes and destructive-action failures. |
-| `reference/wcag22-inclusive-design.md` | WCAG 2.2 deltas, inclusive design rules, or AV-pattern audits. |
+| `reference/wcag22-inclusive-design.md` | WCAG 2.2 deltas, inclusive design rules, AV-pattern audits, theme choice, or accessibility testing. |
 | `reference/ai-assist-patterns.md` | Designing or reviewing AI-powered interface elements. |
 | `reference/keyboard-navigation-patterns.md` | Tab order, focus rings, shortcut systems, roving tabindex, focus traps. |
 | `reference/mobile-touch-patterns.md` | Thumb zones, tap targets, gestures, haptics, safe area, keyboard avoidance. |

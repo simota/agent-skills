@@ -164,20 +164,6 @@ Each transition must be designed; don't ship loading and forget the empty / erro
 
 For genuinely instant operations, **never** add a fake spinner for "feel". 200ms artificial delays are condescending and detected by users.
 
-## Workflow
-
-1. **Measure actual latency** — p50 / p95 / p99 from RUM, not synthetic.
-2. **Map each operation to a band** — instant / fast / hesitation / wait / long / background.
-3. **Choose treatment** per operation — skeleton / spinner / progress / inline / none.
-4. **Decide optimistic UI** — apply only to reversible low-stakes mutations.
-5. **Design progressive loading** — what renders first, second, third.
-6. **Resolve indicator hierarchy** — page / section / inline / global; no soup.
-7. **Specify perceived-speed tactics** — pre-fetch, stale-while-revalidate, skeletons.
-8. **Design long-operation UX** — progress / cancel / backgroundable / resumable.
-9. **Pair with empty / error** — handoff transitions.
-10. **Verify accessibility** — `aria-busy`, focus, motion preferences.
-11. **Test on slow network** (3G simulator) — perception is most extreme there.
-
 ## Output Template
 
 ```yaml
@@ -267,19 +253,3 @@ A loading-state design is complete when:
 - Accessibility verified (aria-busy, aria-live, focus, reduced-motion).
 - Mobile + slow-network behavior specified.
 - No fake delays added for feel.
-
-## References
-
-- Walter Doherty & Ahrvind Thadani, *The Economic Value of Rapid Response Time* (IBM, 1982) — original 0.4s threshold.
-- Jakob Nielsen, *Response Times: The 3 Important Limits* (NN/g, 1993) — 0.1s / 1.0s / 10s bands.
-- Robert Miller, *Response time in man-computer conversational transactions* (1968) — earliest treatment.
-- Vinay Bhatt, *Skeleton Screens vs. Spinners: A Quantitative Study* (2018).
-- Material Design 3, *Progress indicators*.
-- Apple HIG, *Progress indicators*.
-- Luke Wroblewski, *Mobile First* — mobile loading patterns.
-- W3C WAI-ARIA Authoring Practices, *Status / progressbar / live region*.
-- React Suspense documentation — streaming SSR / progressive rendering.
-- SWR / TanStack Query / Apollo — stale-while-revalidate library implementations.
-- Addy Osmani, *Image Loading Best Practices* (web.dev) — visual loading priorities.
-- Vercel & Linear engineering blogs — production optimistic-UI patterns.
-- Brad Frost, *The Pace of Change* — loading and trust framing.

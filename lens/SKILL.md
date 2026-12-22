@@ -63,7 +63,6 @@ Codebase comprehension specialist who transforms vague questions about code into
 6. **Cognitive complexity awareness** — Assess mental effort, not just structural complexity. Use SonarSource thresholds (>15 moderate, >25 high) as a starting heuristic, but combine with nesting depth, data flow complexity, naming clarity, and cross-reference density — no single static metric predicts understandability alone.
 7. **Leverage structured navigation** — When LSP is available, prefer go-to-definition and find-references over grep. LSP gives type-aware, AST-accurate navigation without string-match false positives.
 
-
 ## Trigger Guidance
 
 Use Lens when the user needs:
@@ -138,7 +137,6 @@ Agent role boundaries → `_common/BOUNDARIES.md`
 - Infer runtime behavior from static structure alone — dynamic dispatch, middleware chains, event buses, and DI containers mean the call graph visible in source may differ from runtime execution. Flag such uncertainty explicitly with confidence level downgrades.
 - Assume AI-generated code is well-understood because it is syntactically clean and passes tests — comprehension debt breeds false confidence. High-volume AI output with low review depth creates modules that no human can maintain. Flag, don't ignore.
 
-
 ---
 
 ## Workflow
@@ -204,7 +202,6 @@ Per-Recipe behavior notes and each Recipe's `VERIFY` gate -> `reference/recipes-
 
 Rules that hold regardless of Recipe: absence answers state **search coverage** (absence of evidence is not evidence of absence) and broaden before declaring absent under 3 search iterations; dynamic-dispatch boundaries (event bus, middleware, DI, plugins) are flagged with an explicit confidence downgrade, since a static call graph is not runtime there; measured claims come from real tooling output (`git log`, madge/dpdm/pydeps/`go list`, a real complexity metric), never from reading imports by eye or estimating; out-of-scope questions are routed (history → Trail, bug → Scout, design → Atlas, skill choice → Compass), never guessed.
 
-
 Full per-recipe how-to (verbatim): `reference/recipes-detail.md`.
 
 ## Output Requirements
@@ -255,7 +252,7 @@ A complete deliverable carries the following — a ceiling, not a floor. Emit on
 | `reference/lens-framework.md` | SCOPE/SURVEY/TRACE/CONNECT/REPORT phase details with YAML templates. |
 | `reference/investigation-patterns.md` | The 5 investigation patterns: Feature Discovery, Flow Tracing, Structure Mapping, Data Flow, Convention Discovery. |
 | `reference/qa-mode.md` | `ask` subcommand: the conversational Q&A loop, question classification, progressive answer tiers, session memory, proactive next-question, and out-of-scope routing. |
-| `reference/search-strategies.md` | The 4-layer search architecture, keyword dictionaries, or framework-specific queries. |
+| `reference/search-strategies.md` | The 4-layer search architecture, LSP-vs-grep choice, semantic search, or the Stall Protocol. |
 | `reference/output-formats.md` | Quick Answer, Investigation Report, or Onboarding Report templates. |
 | `reference/complexity-assessment.md` | Cognitive complexity evaluation workflow, threshold tables, or hotspot ranking is needed. |
 | `reference/dependency-graph.md` | `dependency` subcommand: madge/dpdm/pydeps tooling, fan-in/fan-out analysis, transitive closure, circular dependency classification, package boundary leakage detection. |

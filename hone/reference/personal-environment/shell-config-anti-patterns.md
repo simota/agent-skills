@@ -2,14 +2,6 @@
 
 Purpose: Read this when auditing shell startup performance, module structure, plugin-management risk, or shell regressions. Keep the `SH-*` and `PM-*` identifiers intact in findings and handoffs.
 
-## Contents
-
-- [Startup-performance anti-patterns](#startup-performance-anti-patterns)
-- [Structure anti-patterns](#structure-anti-patterns)
-- [Plugin-management anti-patterns](#plugin-management-anti-patterns)
-- [Measurement and targets](#measurement-and-targets)
-- [How Builder uses this reference](#how-builder-uses-this-reference)
-
 ## Startup-Performance Anti-Patterns
 
 | Code | Anti-pattern | Risk | Signal | Countermeasure |
@@ -78,23 +70,7 @@ Wall-clock:
 - `.zshrc` over `500` lines is an anti-pattern, not just a style issue.
 - Keep `compinit` to one call after `$fpath` is final.
 
-## How Builder Uses This Reference
-
-```text
-SCAN:
-  Screen for SH-01..07 startup regressions
-
-PLAN:
-  Check module structure, XDG layout, and plugin strategy
-
-CRAFT:
-  Design fixes for PM-01..04 and source-order issues
-
-VERIFY:
-  Run timing, profiling, and target comparison
-```
-
-### Required Gates
+## Required Gates
 
 - Detect `eval "$(tool init)"` and recommend cache-based replacement.
 - Detect full `oh-my-zsh` usage and recommend lighter alternatives.

@@ -5,10 +5,10 @@ Purpose: Choose the correct feedback state, loading pattern, notification, and d
 ## Contents
 
 - Button feedback
-- Validation feedback
-- Loading states
 - Notifications
 - Destructive actions
+- View transitions
+- Haptic feedback
 - Coding standards
 
 ## Button Feedback
@@ -19,24 +19,7 @@ Standard state progression:
 
 Use it for any async action that changes visible state.
 
-## Validation Feedback
-
-| Pattern | Use it for |
-|---------|------------|
-| Real-time | format validation |
-| On-blur | most text entry |
-| Submit-time | cross-field validation |
-
-Always reflect invalid state with semantic attributes.
-
-## Loading States
-
-| Pattern | Use it when |
-|---------|-------------|
-| Skeleton | content structure is known |
-| Spinner | short action-level waits |
-| Progressive loading | large lists or staged content |
-| Optimistic update | the failure rate is very low and rollback is natural |
+Validation timing -> `forms-ux-patterns.md`. Loading treatment by latency band -> `loading-states.md`.
 
 ## Notifications
 
@@ -66,33 +49,6 @@ Use the View Transitions API for same-document and cross-document page transitio
 | Same-document | SPA route changes, tab switches, list-to-detail | wrap state update in `document.startViewTransition()` |
 | Cross-document | MPA navigation, full page loads | add `@view-transition { navigation: auto; }` in CSS |
 
-Same-document transition:
-
-```javascript
-if (!document.startViewTransition) {
-  updateDOM(); // fallback for unsupported browsers
-  return;
-}
-
-document.startViewTransition(() => {
-  updateDOM();
-});
-```
-
-Named element transitions (for shared-element effect):
-
-```css
-.card-thumbnail {
-  view-transition-name: card-thumbnail;
-}
-
-::view-transition-old(card-thumbnail),
-::view-transition-new(card-thumbnail) {
-  animation-duration: 300ms;
-  animation-timing-function: ease-in-out;
-}
-```
-
 Rules:
 
 - always provide a non-transition fallback for unsupported browsers
@@ -103,23 +59,6 @@ Rules:
 ## Haptic Feedback (Web Vibration API)
 
 Use haptic feedback to reinforce physical interaction on supported mobile devices.
-
-```typescript
-function vibrate(pattern: number | number[]): void {
-  if ('vibrate' in navigator) {
-    navigator.vibrate(pattern);
-  }
-}
-
-// Single tap confirmation
-vibrate(10);
-
-// Error pattern
-vibrate([50, 30, 50]);
-
-// Success pattern
-vibrate([20, 10, 20, 10, 40]);
-```
 
 | Interaction | Pattern | Duration |
 |-------------|---------|----------|

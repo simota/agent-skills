@@ -8,7 +8,7 @@ CAPABILITIES_SUMMARY:
 - storybook_story_creation: Storybook story creation (CSF 3.0, CSF factories, MDX 3, autodocs, play functions, addon-vitest)
 - cosmos_fixture_creation: React Cosmos fixture creation (installed-version controls, decorators, fixture export shapes)
 - story_coverage_audit: Story coverage audit (variant/state/a11y/interaction scoring with quantitative thresholds, built-in coverage reports)
-- visual_regression_setup: Visual regression testing setup (Chromatic, Playwright VRT, Lost Pixel, Applitools Eyes AI diff)
+- visual_regression_setup: Visual regression testing setup (Chromatic, Playwright VRT, Applitools Eyes AI diff)
 - forge_preview_enhancement: Forge preview story enhancement (prototype → production quality)
 - multi_framework_support: Multi-framework support (React Storybook 10, Vue Histoire, Svelte 5, Ladle)
 - catalog_organization: Component catalog organization (Atoms/Molecules/Organisms hierarchy)
@@ -53,7 +53,7 @@ Use Vitrine when the user needs:
 - Storybook story creation (CSF 3.0, CSF factories, play functions, autodocs, addon-vitest)
 - React Cosmos fixture creation (Cosmos 6+, useFixtureInput, decorators)
 - story coverage audit (variant/state/a11y/interaction scoring; built-in coverage reports)
-- visual regression testing setup (Chromatic, Playwright VRT, Lost Pixel, Applitools Eyes)
+- visual regression testing setup (Chromatic, Playwright VRT, Applitools Eyes)
 - Forge preview story enhancement (prototype to production quality)
 - component catalog organization (Atoms/Molecules/Organisms hierarchy)
 - portable stories setup (composeStories for Vitest reuse via addon-vitest; CSF Factories allow direct story reuse without composeStories)
@@ -154,8 +154,8 @@ Agent role boundaries → `_common/BOUNDARIES.md`
 | MDX Documentation | `mdx` | | Hand-authored MDX docs with Doc Blocks, Autodocs vs MDX trade-off | `reference/mdx-docs.md` |
 | React Cosmos | `cosmos` | | React Cosmos fixture authoring, Storybook vs Cosmos decision | `reference/react-cosmos.md` |
 | Accessibility Addon | `a11y` | | Storybook addon-a11y wiring (axe-core), per-story rules, CI failure thresholds, role-aware keyboard testing | `reference/a11y-addon.md` |
-| Chromatic | `chromatic` | | Chromatic-specific visual review — Tokens of Trust, branch comparison, TurboSnap, baseline approval flow, monorepo project routing | `reference/chromatic-platform.md` |
-| Coverage | `coverage` | | Story coverage tracking — which components have stories, addon-coverage / addon-test, gap reporting, CI gate | `reference/story-coverage.md` |
+| Chromatic | `chromatic` | | Chromatic-specific visual review — branch comparison, TurboSnap, baseline approval flow, monorepo project routing | `reference/chromatic-platform.md` |
+| Coverage | `coverage` | | Story coverage tracking — which components have stories, state / prop / theme levels, gap reporting, CI gate | `reference/story-coverage.md` |
 
 ## Subcommand Dispatch
 
@@ -168,7 +168,7 @@ See `reference/storybook-patterns.md` for CSF 3.0 templates, Storybook 8.5+ feat
 ## Tool Support
 
 Storybook 10.x (ESM-only, CSF Factories Preview for React, 29% lighter, Node 20.16+ required, un-minified dist, `.test` method, tag exclusion filtering, QR code sharing; latest stable: 10.3.3 with status-based filtering, git change detection via ChangeDetectionService, Volar LanguageService metadata extraction, addon-mcp for AI agent integration) · Storybook 9.x (CSF 3.0 + CSF factories experimental, addon-vitest, sb.mock, Test Codegen, Testing Widget, built-in visual testing + coverage reports) · Storybook 8.x (legacy, migration recommended) · React Cosmos 6+ (React, Fixtures) · Histoire (Vue/Svelte) · Ladle (React, CSF-like). Auto-detect: `.storybook/` → Storybook · `cosmos.config.json` → Cosmos · `histoire.config.ts` → Histoire · `.ladle/` → Ladle · `package.json` deps → Infer version (8.x vs 9.x vs 10+) · None → ON_TOOL_SELECTION.
-See `reference/framework-alternatives.md` for full comparison and setup guides.
+See `reference/framework-alternatives.md` for the decision guide.
 
 ## React Cosmos 6+
 
@@ -177,10 +177,10 @@ See `reference/react-cosmos.md` for full guide including server fixtures, MSW in
 
 ## Visual Regression Testing
 
-Chromatic (paid, Storybook-native, AI TurboSnap) · Applitools Eyes (AI-based visual diff, mimics human perception — reduces false positives vs pixel-level comparison) · Playwright VRT (free, CI setup, de facto standard for interface testing) · Lost Pixel (OSS, GitHub Action) · Loki (free, local). Use `tags: ['visual-test']` / `tags: ['!visual-test']` for inclusion/exclusion. Storybook 9 includes built-in visual testing — evaluate before adding external tools.
+Chromatic (paid, Storybook-native, AI TurboSnap) · Applitools Eyes (AI-based visual diff, mimics human perception — reduces false positives vs pixel-level comparison) · Playwright VRT (free, CI setup, de facto standard for interface testing) · Loki (free, local). Use `tags: ['visual-test']` / `tags: ['!visual-test']` for inclusion/exclusion. Storybook 9 includes built-in visual testing — evaluate before adding external tools.
 
-Tool selection guidance: Chromatic for Storybook-heavy teams needing zero-config CI · Applitools for cross-browser/cross-device at scale · Playwright VRT for free, CI-first teams · Lost Pixel for OSS projects with GitHub Actions.
-See `reference/visual-regression.md` for setup, test runner config, and CI workflows.
+Tool selection guidance: Chromatic for Storybook-heavy teams needing zero-config CI · Applitools for cross-browser/cross-device at scale · Playwright VRT for free, CI-first teams.
+See `reference/visual-regression.md` for tool choice, stability rules, and baseline workflow.
 
 
 ## Workflow
@@ -257,8 +257,8 @@ Tokens spelled with `SHOWCASE` (`*_TO_SHOWCASE*`, `SHOWCASE_TO_*`) are legacy na
 |------|---------|
 | `reference/storybook-patterns.md` | CSF 3.0 templates, Storybook 8.5+, audit format, Forge enhancement |
 | `reference/react-cosmos.md` | Installed Cosmos integration, fixture exports, decorators, mocked state and export verification. |
-| `reference/visual-regression.md` | Chromatic, Playwright, Lost Pixel setup and CI |
-| `reference/framework-alternatives.md` | Histoire, Ladle, tool comparison |
+| `reference/visual-regression.md` | VRT tool choice, Playwright rules, baseline workflow |
+| `reference/framework-alternatives.md` | Storybook / Cosmos / Histoire / Ladle decision guide |
 | `reference/storybook-interactions.md` | Play function authoring, `storybook/test` API, addon-vitest integration, Interactions panel debugging |
 | `reference/mdx-docs.md` | MDX 3 + Storybook 10 Doc Blocks, Autodocs vs hand-authored MDX trade-off, multi-page docs structure |
 | `_common/UX_TRENDS_2026.md` | 2025-2026 component catalogue context — token-layer linkage (§1), framework state (React 19.2 / Svelte 5 / Vue 3.6, §3), and case studies for Radix Themes 3.0 / Primer / Polaris Unified. Read §1 Design and §3 Frontend. |

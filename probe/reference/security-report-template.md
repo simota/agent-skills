@@ -2,13 +2,6 @@
 
 Purpose: Use this file when preparing the final Probe report. It defines the minimum structure, severity summary, and per-finding schema.
 
-## Contents
-
-- Report skeleton
-- Findings summary table
-- Finding entry template
-- Status labels
-
 ## Minimum Report Structure
 
 Use this structure unless the caller provides a stricter schema.

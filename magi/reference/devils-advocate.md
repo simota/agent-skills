@@ -1,6 +1,6 @@
 # Devil's Advocate Reference
 
-Purpose: Formal opposition protocol that assigns a rotating role to argue against the prevailing view, stress-testing high-stakes proposals before commitment. Originating in the Catholic canonization process (advocatus diaboli, 1587-1983) and refined by RAND Corporation strategic planning, the protocol institutionalizes dissent so unanimity is earned, not assumed. Counters groupthink without depending on a naturally contrarian member.
+Purpose: Magi's formal opposition protocol — role charter, invocation triggers, scoring, and handoffs for stress-testing a proposal before commitment.
 
 ## Scope Boundary
 
@@ -42,24 +42,17 @@ DECIDE   →  unaddressed objections become explicit risks in the risk register
 | Termination | Role ends at session close; no carry-over of position to subsequent decisions |
 | Anonymization | Optional: present DA findings without attribution to preserve psychological safety |
 
-## RAND Tradition (Method of Multiple Hypotheses)
+## Preparation Rules
 
-| Element | Practice |
-|---------|----------|
-| Independence | DA prepares without seeing proponents' confidence or conclusions |
-| Equal evidence | DA gets identical source material — no cherry-picked weak version |
-| Best-faith opposition | DA must construct the strongest possible attack, not a token one |
-| Documentation | DA's attack list is preserved in the audit trail regardless of outcome |
-| Multiple DAs | For irreversible decisions, run 2 DAs in parallel; if both find the same flaw, weight it heavily |
+- DA prepares without seeing proponents' confidence or conclusions, from identical source material and the full proposal rather than a "find what's wrong" brief.
+- DA's attack list is preserved in the audit trail regardless of outcome.
+- For irreversible decisions, run 2 DAs in parallel; if both find the same flaw, weight it heavily.
 
 ## Intellectual Honesty Rules
 
-- **No strawmanning**: DA must engage the proposal as proponents actually argue it.
-- **No ad hominem**: attack the argument, not the person; institutional DA roles forbid personality contests.
-- **No tactical opposition**: DA must believe the objection is genuinely strong, not raise weak ones to fill time.
-- **Disclose weak objections**: DA explicitly labels low-confidence objections so they're not weighted equally.
-- **Concede when bested**: if proponents convincingly rebut, DA acknowledges. The role is to test, not to win.
-- **Single-issue depth over breadth**: 3 strong objections beat 10 weak ones; weak objections dilute the signal.
+- Engage the proposal as proponents actually argue it; attack the argument, not the person.
+- Label low-confidence objections so they are not weighted equally; 3 strong objections beat 10 weak ones.
+- Concede when convincingly rebutted.
 
 ## When to Invoke
 
@@ -93,16 +86,11 @@ DECIDE   →  unaddressed objections become explicit risks in the risk register
 - DA is not a fourth vote — it's a stress test feeding the three votes. Running DA + 3-perspective vote yields stronger calibration than 4 independent voters.
 - For 3-0 verdicts: post-DA, if confidence drops below 70, downgrade to "approve with reservations" and elevate unaddressed objections to risk register.
 
-## Anti-Patterns
+## Limits
 
-- Same person plays DA repeatedly — rotates identity-based dismissal into structural one. Rotate; track rotation log.
-- DA briefed only on weaknesses ("find what's wrong") — produces tactical opposition. Brief on the full proposal and let DA find the strongest flaws.
-- Skipping the rebut phase — DA's objections sit unanswered, decisions ship with hidden risks. Always force concrete rebuttal per objection.
-- Treating DA as veto — DA's role is to test, not to block. Unaddressed objections become risks, not stop signs (unless severity warrants).
-- Running DA only when convenient — DA on easy decisions and skipping on hard ones inverts the value. Triggers should be threshold-based, not mood-based.
-- Over-running DA on reversible low-stakes — overhead destroys throughput; reserve for irreversibility, high-stakes, or unanimity.
-- Conflating DA with Black Hat — Black Hat is a 3-5 min mode within Six Hats; DA is a 30-60 min role-charter protocol with independent prep, presentation, rebuttal, and audit trail.
-- Authoring proposal and playing DA — the same mind cannot honestly attack its own work; assign DA to someone else, full stop.
+- DA tests, it does not veto: unaddressed objections become risks, not stop signs, unless severity warrants.
+- Triggers are threshold-based (table above), not chosen by convenience.
+- DA is not Black Hat: Black Hat is a 3-5 min mode within Six Hats; DA is a 30-60 min protocol with independent prep, rebuttal, and audit trail.
 
 ## Handoff
 

@@ -16,10 +16,10 @@ If the test needs real layout or pointer semantics on a single component → `co
 
 | Framework | Pick when | Skip when |
 |-----------|-----------|-----------|
-| **Playwright Component Testing** | Team already runs Playwright E2E; want a unified runner; need cross-browser (Chromium + WebKit + Firefox) per component | Project is Cypress-first |
+| **Playwright Component Testing** (story gallery, 1.62+) | Team already runs Playwright E2E; want a unified runner; need cross-browser (Chromium + WebKit + Firefox) per component | Project is Cypress-first |
 | **Cypress Component Testing** | Project already uses Cypress; Vite/webpack dev server is configured; team prefers Cypress's time-travel debugger | No Cypress elsewhere — introducing it just for CT is overhead |
 | **Storybook Interactions** (`play` + `@storybook/test`) | Stories are the source of truth for UI; Vitrine already maintains them; want tests colocated with documentation | No Storybook adoption |
-| **Vitest Browser Mode** | Already on Vitest; want the unit-test ergonomics with real-browser fidelity | Need cross-browser matrix (Chromium-only by default via Playwright provider) |
+| **Vitest Browser Mode** | Already on Vitest; want the unit-test ergonomics with real-browser fidelity | Need cross-browser matrix (each browser is a configured instance) |
 
 Default: **If stories exist → run tests over stories** (Storybook test runner or Playwright + Storybook). Otherwise **Playwright Component Testing** for Playwright shops, **Cypress CT** for Cypress shops.
 
@@ -44,21 +44,28 @@ SCALE      → shard by component directory
            → combine with `visual` recipe for screenshot coverage of key states
 ```
 
-## Mount Pattern (Playwright CT + Storybook)
+## Mount Pattern (Playwright Story Gallery)
+
+Playwright 1.62 replaced the `@playwright/experimental-ct-*` packages, which are no longer published. Tests now import plain `@playwright/test`. The `mount` fixture opens a **gallery** page served by the project's own dev server and renders a story by its ID.
 
 ```ts
-// Button.ct.spec.tsx
-import { test, expect } from '@playwright/experimental-ct-react';
-import { Primary } from './Button.stories';  // reuse the story
+// tests/components/button.spec.ts
+import { test, expect } from '@playwright/test';
 
 test('primary button reaches focus ring on Tab', async ({ mount, page }) => {
-  const component = await mount(<Primary />);
+  const component = await mount('components/Button/Primary');
   await page.keyboard.press('Tab');
-  await expect(component).toBeFocused();
-  // Real layout — can assert computed styles
-  await expect(component).toHaveCSS('outline-style', 'solid');
+  const button = component.getByRole('button');
+  await expect(button).toBeFocused();
+  await expect(button).toHaveCSS('outline-style', 'solid');
 });
 ```
+
+- Stories are `*.story.*` files next to the component; each named export is one scenario with its props, mock data, and providers. JSX and spies do not cross from the test into the browser: record effects into the DOM and assert there.
+- Point the project's `baseURL` at the gallery and set `serviceWorkers: 'block'`.
+- Create the gallery with `npx playwright init-skills` and the `playwright-component-testing` skill, or by hand.
+- A project that still uses the experimental packages stays on Playwright 1.62, ports spec by spec, then drops them (`https://playwright.dev/docs/test-components`).
+- If the project has Storybook, run tests over the Storybook stories instead of maintaining a second set.
 
 Testing the story — not a parallel mount — keeps Vitrine as the single source of truth.
 

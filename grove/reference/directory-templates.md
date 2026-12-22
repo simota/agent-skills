@@ -5,17 +5,17 @@ Purpose: Use this reference when you need a default repository layout for a dete
 ## Contents
 
 - Universal base structure
-- Single-repo templates by language
-- Monorepo templates by language
+- Single-repo conventions by language
+- Monorepo conventions by language
 - Detection rules
 
-Language-specific directory structure templates and conventions.
+Framework-native trees are model-known; follow the detected framework's official layout and apply the conventions below.
 
 ---
 
 ## Universal Base Structure
 
-Every project, regardless of language, should have this base:
+Default base when it matches the language and framework (Go uses `cmd/` and `internal/` instead of `src/`):
 
 ```
 {project}/
@@ -38,27 +38,6 @@ Every project, regardless of language, should have this base:
 
 ## TypeScript / JavaScript
 
-### Standard Project
-
-```
-src/
-├── features/               # Feature modules
-│   ├── auth/
-│   │   ├── auth.service.ts
-│   │   ├── auth.controller.ts
-│   │   ├── auth.types.ts
-│   │   └── index.ts        # Barrel export
-│   └── user/
-│       ├── user.service.ts
-│       ├── user.repository.ts
-│       ├── user.types.ts
-│       └── index.ts
-├── shared/                 # Shared utilities
-│   ├── utils/
-│   ├── types/
-...
-```
-
 ### Key Conventions
 
 - Barrel exports (`index.ts`) per feature module
@@ -66,51 +45,9 @@ src/
 - Co-located types within feature modules
 - Test directory mirrors `src/` structure
 
-### React / Next.js Frontend
-
-```
-src/
-├── app/                    # Next.js App Router (or pages/)
-│   ├── (auth)/
-│   │   ├── login/
-│   │   └── register/
-│   ├── dashboard/
-│   └── layout.tsx
-├── components/             # UI Components
-│   ├── ui/                 # Primitive components (Button, Input)
-│   ├── features/           # Feature-specific components
-│   └── layouts/            # Layout components
-├── hooks/                  # Custom React hooks
-├── lib/                    # Utility functions
-├── services/               # API client / external services
-├── stores/                 # State management (Zustand, Jotai)
-...
-```
-
 ---
 
 ## Python
-
-### Standard Project
-
-```
-src/
-└── {package_name}/         # Top-level package
-    ├── __init__.py
-    ├── main.py             # Entry point
-    ├── features/
-    │   ├── __init__.py
-    │   ├── auth/
-    │   │   ├── __init__.py
-    │   │   ├── service.py
-    │   │   ├── models.py
-    │   │   └── schemas.py
-    │   └── user/
-    │       ├── __init__.py
-    │       ├── service.py
-    │       ├── models.py
-...
-```
 
 ### Key Conventions
 
@@ -119,51 +56,9 @@ src/
 - `conftest.py` at test root for shared fixtures
 - Type hints throughout, validated by mypy/pyright
 
-### FastAPI / Django Variant
-
-```
-# FastAPI
-src/{package}/
-├── api/
-│   ├── v1/
-│   │   ├── endpoints/
-│   │   └── router.py
-│   └── deps.py
-├── core/
-│   ├── config.py
-│   └── security.py
-├── models/
-├── schemas/
-└── services/
-
-# Django
-...
-```
-
 ---
 
 ## Go
-
-### Standard Project
-
-```
-cmd/                        # Entry points
-├── server/
-│   └── main.go
-└── cli/
-    └── main.go
-
-internal/                   # Private packages (not importable)
-├── auth/
-│   ├── handler.go
-│   ├── service.go
-│   ├── repository.go
-│   └── auth_test.go        # Co-located tests
-├── user/
-│   ├── handler.go
-│   ├── service.go
-...
-```
 
 ### Key Conventions
 
@@ -177,46 +72,6 @@ internal/                   # Private packages (not importable)
 
 ## Rust
 
-### Standard Project (Binary)
-
-```
-src/
-├── main.rs                 # Entry point
-├── lib.rs                  # Library root (optional)
-├── features/
-│   ├── mod.rs
-│   ├── auth/
-│   │   ├── mod.rs
-│   │   ├── service.rs
-│   │   └── models.rs
-│   └── user/
-│       ├── mod.rs
-│       └── service.rs
-├── shared/
-│   ├── mod.rs
-│   ├── config.rs
-...
-```
-
-### Workspace (Multi-crate)
-
-```
-Cargo.toml                  # Workspace definition
-crates/
-├── core/
-│   ├── Cargo.toml
-│   └── src/
-├── api/
-│   ├── Cargo.toml
-│   └── src/
-├── cli/
-│   ├── Cargo.toml
-│   └── src/
-└── shared/
-    ├── Cargo.toml
-    └── src/
-```
-
 ### Key Conventions
 
 - Unit tests inline with `#[cfg(test)] mod tests`
@@ -227,48 +82,6 @@ crates/
 ---
 
 ## Monorepo
-
-### Turborepo / pnpm Workspace
-
-```
-apps/                       # Deployable applications
-├── web/                    # Frontend app
-│   ├── src/
-│   ├── package.json
-│   └── tsconfig.json
-├── api/                    # Backend app
-│   ├── src/
-│   ├── package.json
-│   └── tsconfig.json
-└── admin/                  # Admin panel
-    └── ...
-
-packages/                   # Shared packages
-├── ui/                     # Shared UI components
-│   ├── src/
-...
-```
-
-### Nx Workspace
-
-```
-apps/
-├── web/
-└── api/
-
-libs/                       # Shared libraries (Nx convention)
-├── shared/
-│   ├── ui/
-│   ├── utils/
-│   └── types/
-├── feature/
-│   ├── auth/
-│   └── user/
-└── data-access/
-    ├── api-client/
-    └── database/
-...
-```
 
 ### Key Conventions (JS/TS Monorepo)
 
@@ -282,80 +95,17 @@ libs/                       # Shared libraries (Nx convention)
 
 ## Python Monorepo
 
-### uv Workspace
-
-```
-packages/                   # Python packages
-├── core/
-│   ├── src/
-│   │   └── core/
-│   │       ├── __init__.py
-│   │       └── models.py
-│   ├── tests/
-│   └── pyproject.toml
-├── api/
-│   ├── src/
-│   │   └── api/
-│   │       ├── __init__.py
-│   │       └── app.py
-│   ├── tests/
-│   └── pyproject.toml
-...
-```
-
-### Pants / Bazel Build System
-
-```
-src/
-├── python/
-│   ├── core/
-│   │   ├── BUILD               # Pants/Bazel build target
-│   │   ├── models.py
-│   │   └── tests/
-│   │       ├── BUILD
-│   │       └── test_models.py
-│   ├── api/
-│   │   ├── BUILD
-│   │   ├── app.py
-│   │   └── tests/
-│   └── cli/
-│       ├── BUILD
-│       └── main.py
-...
-```
-
 ### Key Conventions (Python Monorepo)
 
 - uv workspace: define members in `pyproject.toml` under `[tool.uv.workspace]`
 - Pants/Bazel: declare dependencies explicitly in `BUILD` files
 - Give each package its own `pyproject.toml`
 - Use one shared lock file (`uv.lock`) to keep versions aligned
-- Reference sibling packages through `workspace:` or path dependencies
+- Reference sibling packages through `[tool.uv.sources]` with `workspace = true`
 
 ---
 
 ## Go Monorepo
-
-### Go Multi-Module Workspace
-
-```
-services/                   # Individual Go modules
-├── api/
-│   ├── cmd/
-│   │   └── server/
-│   │       └── main.go
-│   ├── internal/
-│   │   ├── handler/
-│   │   └── service/
-│   ├── go.mod              # Module: example.com/services/api
-│   └── go.sum
-├── worker/
-│   ├── cmd/
-│   │   └── worker/
-│   │       └── main.go
-│   ├── internal/
-...
-```
 
 ### Key Conventions (Go Monorepo)
 
@@ -369,48 +119,6 @@ services/                   # Individual Go modules
 ---
 
 ## Java / Kotlin Monorepo
-
-### Gradle Multi-Module
-
-```
-app/                        # Application module
-├── src/
-│   ├── main/
-│   │   ├── java/           # or kotlin/
-│   │   │   └── com/example/app/
-│   │   └── resources/
-│   └── test/
-│       └── java/
-│           └── com/example/app/
-└── build.gradle.kts
-
-core/                       # Core business logic
-├── src/
-│   ├── main/
-│   │   └── java/
-...
-```
-
-### Maven Multi-Module
-
-```
-app/
-├── src/
-│   ├── main/java/
-│   └── test/java/
-└── pom.xml                 # Child POM
-
-core/
-├── src/
-└── pom.xml
-
-shared/
-├── src/
-└── pom.xml
-
-docs/
-...
-```
 
 ### Key Conventions (Java/Kotlin Monorepo)
 
@@ -433,7 +141,8 @@ docs/
 | `go.work` | Go | Go Workspace |
 | `pyproject.toml` with `[tool.uv.workspace]` | Python | uv |
 | `pants.toml` | Python/Multi | Pants |
-| `WORKSPACE` or `WORKSPACE.bazel` | Multi | Bazel |
+| `MODULE.bazel` | Multi | Bazel |
+| `WORKSPACE` or `WORKSPACE.bazel` | Multi | Bazel 8 or earlier (support removed in Bazel 9; migrate to Bzlmod) |
 | `settings.gradle.kts` with `include` | JVM | Gradle |
 | Parent `pom.xml` with `<modules>` | JVM | Maven |
 | `Cargo.toml` with `[workspace]` | Rust | Cargo |

@@ -46,43 +46,6 @@ REVIEW      →  ≤20 tasks per diagram (split by section if over)
 
 ## Mermaid Gantt Patterns
 
-### Sprint View (2-week scope)
-
-```mermaid
-gantt
-    title Sprint 42 — Checkout Rewrite
-    dateFormat  YYYY-MM-DD
-    axisFormat  %m/%d
-    section Frontend
-    Cart refactor        :active, cart, 2026-04-20, 5d
-    Payment form         :pay, after cart, 4d
-    section Backend
-    Orders API           :crit, api, 2026-04-20, 7d
-    Webhook handler      :hook, after api, 3d
-    section Milestones
-    Feature flag on      :milestone, flag, 2026-05-01, 0d
-```
-
-### Quarterly Roadmap
-
-```mermaid
-gantt
-    title 2026 Product Roadmap
-    dateFormat  YYYY-MM-DD
-    axisFormat  %b
-    section Q1 — Foundation
-    Auth rewrite             :auth, 2026-01-06, 8w
-    Observability backbone   :obs, 2026-02-03, 6w
-    section Q2 — Growth
-    Self-serve onboarding    :crit, onb, after auth, 10w
-    Billing v2               :bill, 2026-05-01, 9w
-    section Q3 — Scale
-    Multi-region rollout     :crit, mr, 2026-07-01, 12w
-    section Milestones
-    GA release               :milestone, ga, 2026-06-30, 0d
-    SOC2 audit close         :milestone, soc2, 2026-09-15, 0d
-```
-
 ### Release Timeline with Dependencies + Critical Path
 
 ```mermaid

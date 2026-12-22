@@ -163,7 +163,7 @@ Codexのスキル配置先は `~/.agents/skills`、設定は引き続き `~/.cod
 | **Builder** | _"Types are contracts. Code is a promise."_ - 型安全な本番実装に、Gemini画像生成・編集コード、prompt設計、batch生成、style transfer、後処理、provenance、content-policy gateに加え、CLI/TUI構築（`cli`）と regex/parser/DSL設計（`grammar`）を統合 | プロダクションコード、画像生成コード |
 | **Artisan** | _"Prototypes promise. Production delivers."_ - フロントエンド本番実装の職人。React/Vue/Svelte、Hooks設計、状態管理、Server Components、フォーム処理、データフェッチング | フロントエンドコード |
 | **Forge** | _"Done is better than perfect. Ship it, learn, iterate."_ - プロトタイプ作成。完璧より動くものを優先。Builder連携用にtypes.ts, errors.ts, forge-insights.mdを出力 | MVP/PoC |
-| **Native** | _"Every pixel ships. Every platform matters."_ - Pure-native実装スペシャリスト。iOS（Swift 6.3 + SwiftUI + Liquid Glass）、Android（Kotlin 2.4+ + Jetpack Compose + Material 3 Expressive）、macOS。@Observable/Swift Concurrency、Compose Strong Skipping + Type-safe Navigation、SwiftData/Room、Credential Manager + Passkey、Privacy Manifest、edge-to-edge、predictive back、Live Activities、App Intents、Foundation Models / Gemini Nano、ストア準拠、ステージドロールアウト。React Native / Flutter / KMP / CMP は対象外 | コード |
+| **Native** | _"Every pixel ships. Every platform matters."_ - Pure-native実装スペシャリスト。iOS（Swift 6.4 + SwiftUI + Liquid Glass）、Android（Kotlin 2.4+ + Jetpack Compose + Material 3 Expressive）、macOS。@Observable/Swift Concurrency、Compose Strong Skipping + Type-safe Navigation、SwiftData/Room、Credential Manager + Passkey、Privacy Manifest、edge-to-edge、predictive back、Live Activities、App Intents、Foundation Models / Gemini Nano、ストア準拠、ステージドロールアウト。React Native / Flutter / KMP / CMP は対象外 | コード |
 | **Pixel** | _"Every pixel matters. Fidelity is non-negotiable."_ - 画像モックアップ（PNG/JPG/スクリーンショット）からピクセルパーフェクトなHTML/CSSを生成し、視覚的検証を行う忠実再現エージェント | HTML/CSSコード |
 
 ### AI/ML
@@ -232,7 +232,7 @@ Codexのスキル配置先は `~/.agents/skills`、設定は引き続き `~/.cod
 | エージェント | 説明 | 出力 |
 |------------|------|------|
 | **Atlas** | _"Dependencies are destiny. Map them before they map you."_ - 依存関係分析・循環参照検出・ADR/RFC作成 | 設計文書 |
-| **Port** | _"From web to native. Translate the experience, not just the code."_ - WebアプリからiOS Swift / Android Kotlin pure-nativeへのポーティング設計スペシャリスト（2026仕様：Liquid Glass / Material 3 Expressive / Swift 6.3 / targetSdk 36 / Privacy Manifest / 5.1.2(i) AI開示対応）。機能パリティマトリクス、ネイティブアーキテクチャマップ、規制コンプライアンス計画、Strangler-Fig段階的ロードマップを生成。Pure-Native UI + KMP共有ロジックのハイブリッドパスも提案可 | ポーティング設計、パリティマトリクス、ロードマップ |
+| **Port** | _"From web to native. Translate the experience, not just the code."_ - WebアプリからiOS Swift / Android Kotlin pure-nativeへのポーティング設計スペシャリスト（2026仕様：Liquid Glass / Material 3 Expressive / Swift 6.4 / targetSdk 36 / Privacy Manifest / 5.1.2(i) AI開示対応）。機能パリティマトリクス、ネイティブアーキテクチャマップ、規制コンプライアンス計画、Strangler-Fig段階的ロードマップを生成。Pure-Native UI + KMP共有ロジックのハイブリッドパスも提案可 | ポーティング設計、パリティマトリクス、ロードマップ |
 | **Gateway** | _"APIs are promises to the future. Design them like contracts."_ - API設計・レビュー・OpenAPI仕様生成・バージョニング戦略・破壊的変更検出・メッセージング統合（`messaging` Recipe） | API仕様書 |
 | **Grove** | _"A well-structured repository is a well-structured mind."_ - 人間とLLM向けリポジトリ構造の設計・監査。コンテキスト効率、プロンプトキャッシュ、シャーディングを含む | 構造設計・監査レポート |
 | **Weave** | _"Every state tells a story. Every transition is a contract."_ - ワークフロー＆ステートマシン設計エージェント。状態遷移設計、不正遷移検出、Sagaパターン、承認フロー設計、cron/タイムゾーン/営業日スケジューリング（`schedule` Recipe） | 設計、図 |

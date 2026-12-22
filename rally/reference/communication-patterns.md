@@ -1,39 +1,29 @@
 # Communication Patterns
 
-> Purpose: Read this when sending teammate messages, choosing DM vs `broadcast`, or standardizing teammate reports.
+> Purpose: Read this when sending teammate messages, choosing direct vs team-wide messages, or standardizing teammate reports.
 
 ## Table of Contents
 
 1. Message Type Guide
 2. Rally -> Teammate Templates
 3. Teammate -> Rally Templates
-4. Broadcast Templates
-5. `plan_approval_response`
+4. Team-Wide Notice Templates
+5. Plan Review
+6. Peer Messages
 
 ## Message Type Guide
 
-| Type | `SendMessage.type` | Use for | Cost | Default |
-|------|--------------------|---------|------|---------|
-| Direct message | `message` | instructions, questions, blocker updates, progress checks | Low | Yes |
-| Broadcast | `broadcast` | emergency or team-wide state change only | High (`N x`) | No |
-| Shutdown request | `shutdown_request` | teammate termination | Low | Once per teammate |
-| Plan approval | `plan_approval_response` | respond to a teammate in `plan` mode | Low | Only when requested |
-| Shutdown response | `shutdown_response` | teammate confirms or rejects shutdown | Low | Only when requested |
+| Kind | `SendMessage` form | Use for | Default |
+|------|--------------------|---------|---------|
+| Direct message | `to` + plain-text `message` | instructions, questions, blocker updates, progress checks | Yes |
+| Team-wide notice | one direct message per teammate (`N x` cost) | emergency or team-wide state change only | No |
+| Shutdown request | `message: {type: "shutdown_request", reason}` | teammate termination | Once per teammate |
+| Shutdown response | `message: {type: "shutdown_response", request_id, approve}` | teammate confirms or rejects shutdown | Only when requested |
+| Plan approval | `message: {type: "plan_approval_response", request_id, approve, feedback}` | respond to a teammate's plan approval request | Only when requested |
 
-### Message content rules
-
-- `summary` is **required** for `message` and `broadcast` types (5-10 word preview).
-- Do not send structured JSON status messages (e.g., `{"type":"idle",...}`). Use natural language in `content`.
-
-### DM vs `broadcast`
-
-| Situation | Choice |
-|-----------|--------|
-| One teammate is affected | DM |
-| Several teammates are affected differently | separate DMs |
-| Everyone must react immediately | `broadcast` |
-
-Use `broadcast` only for shared-file updates, emergency stop instructions, or a true team-wide policy change.
+- The first line of `message` is the recipient's preview: make it a self-contained sentence.
+- Do not send other structured JSON status messages. Use natural language.
+- When several teammates are affected differently, write separate messages, not one shared text.
 
 ## Rally -> Teammate Templates
 
@@ -41,9 +31,8 @@ Use `broadcast` only for shared-file updates, emergency stop instructions, or a 
 
 ```yaml
 SendMessage:
-  type: "message"
-  recipient: "[teammate_name]"
-  content: |
+  to: "[teammate_name]"
+  message: |
     ## Task Start Instruction
 
     Please begin work on task "[task_name]".
@@ -70,9 +59,8 @@ SendMessage:
 
 ```yaml
 SendMessage:
-  type: "message"
-  recipient: "[teammate_name]"
-  content: |
+  to: "[teammate_name]"
+  message: |
     Blockers for task "[task_name]" have been resolved.
 
     Prerequisite task results:
@@ -87,9 +75,8 @@ SendMessage:
 
 ```yaml
 SendMessage:
-  type: "message"
-  recipient: "[teammate_name]"
-  content: |
+  to: "[teammate_name]"
+  message: |
     Sharing additional information.
 
     [Additional context content]
@@ -102,9 +89,8 @@ SendMessage:
 
 ```yaml
 SendMessage:
-  type: "message"
-  recipient: "[teammate_name]"
-  content: |
+  to: "[teammate_name]"
+  message: |
     Please report progress on task "[task_name]".
     Share your current status and remaining estimate.
   summary: "Progress check request"
@@ -168,14 +154,14 @@ B: [Option B]
 [If any]
 ```
 
-## Broadcast Templates
+## Team-Wide Notice Templates
 
 ### Shared File Update
 
 ```yaml
 SendMessage:
-  type: "broadcast"
-  content: |
+  to: "[each teammate_name in turn]"
+  message: |
     [SHARED FILE UPDATE]
 
     The following shared files have been updated:
@@ -190,8 +176,8 @@ SendMessage:
 
 ```yaml
 SendMessage:
-  type: "broadcast"
-  content: |
+  to: "[each teammate_name in turn]"
+  message: |
     [EMERGENCY STOP]
 
     Due to [reason], please temporarily halt all work.
@@ -199,54 +185,27 @@ SendMessage:
   summary: "Emergency stop instruction"
 ```
 
-## `plan_approval_response`
+## Plan Review
 
-Use this only when a teammate was spawned with `mode: "plan"`.
+Claude Code auto-approves the plan of a teammate that was spawned while the lead was in plan mode. To make Rally the reviewer, tell the teammate in its prompt to send the plan and wait for a reply before editing. Reply with approval, or with numbered fix points and a request to resubmit.
 
-### Approve
-
-```yaml
-SendMessage:
-  type: "plan_approval_response"
-  request_id: "[request ID]"
-  recipient: "[teammate_name]"
-  approve: true
-```
-
-### Reject
+If a `plan_approval_request` arrives, echo its `request_id`:
 
 ```yaml
 SendMessage:
-  type: "plan_approval_response"
-  request_id: "[request ID]"
-  recipient: "[teammate_name]"
-  approve: false
-  content: |
-    Please address the following:
-    1. [Fix point 1]
-    2. [Fix point 2]
-
-    Please resubmit your plan after corrections.
+  to: "[teammate_name]"
+  message:
+    type: "plan_approval_response"
+    request_id: "[request ID]"
+    approve: false
+    feedback: "1. [Fix point 1] 2. [Fix point 2]"
 ```
 
-## Peer DM (teammate-to-teammate)
+## Peer Messages (teammate-to-teammate)
 
-The API allows teammates to send direct messages to each other. DM summaries are included in idle notifications visible to Rally.
+Teammates should not initiate peer messages unless explicitly instructed. If they are enabled for a specific workflow:
 
-Rally's recommended practice is hub-spoke: teammates should not initiate peer DMs unless explicitly instructed. If peer DM is enabled for a specific workflow:
-
-- Rally retains visibility through idle notification summaries.
-- Instruct teammates to CC Rally on important decisions.
-- Monitor for coordination drift during `MONITOR` phase.
-
-## Shutdown Response
-
-```yaml
-SendMessage:
-  type: "shutdown_response"
-  request_id: "[request ID from shutdown_request]"
-  approve: true
-  content: "All tasks complete, ready to shut down."
-```
+- Instruct teammates to copy Rally on important decisions.
+- Monitor for coordination drift during `MONITOR`.
 
 Cross-agent handoff headers such as `## SHERPA_TO_RALLY_HANDOFF` and `## RALLY_TO_NEXUS_HANDOFF` live in `reference/integration-patterns.md`.

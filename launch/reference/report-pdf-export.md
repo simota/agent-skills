@@ -23,10 +23,7 @@ Use this order unless the request explicitly requires another tool:
 | 5 | `marp --pdf` (Marp CLI) | Slide-shaped report from Markdown front-matter (`marp.app`) |
 | 6 | ASCII + browser print | Mermaid or CSS compatibility is poor and a safe fallback is needed |
 
-Pandoc 3.x notes (`pandoc.org/releases.html`):
-- 3.8.3 added `asciidoc`, `pptx`, `xlsx` as input formats and `bbcode` as output.
-- 3.9 added WASM-targeted builds for in-browser conversion.
-- `--pdf-engine` accepts `groff`, `lualatex`, `xelatex`, `wkhtmltopdf`, `weasyprint`, `typst`. For Japanese reports, `lualatex` or `xelatex` with system CJK fonts remains the most reliable path; `typst` is a fast modern alternative when LaTeX is unavailable.
+For Japanese reports through Pandoc, `--pdf-engine=lualatex` or `xelatex` with system CJK fonts is the most reliable path; `typst` is the alternative when LaTeX is unavailable.
 
 ## Repo Scripts And Assets
 
@@ -55,20 +52,6 @@ Notes:
 - Default timeout is `60s`.
 - Supported methods: `chrome`, `wkhtmltopdf`, `puppeteer`.
 - The script checks the PDF header and end-of-file marker, then publishes the result atomically. Small valid PDFs are allowed; these envelope checks do not replace a full PDF parser.
-
-### Direct Markdown -> PDF
-
-```bash
-md-to-pdf client-report-YYYY-MM-DD.md --stylesheet styles/report-style.css
-```
-
-### Pandoc
-
-```bash
-pandoc client-report-YYYY-MM-DD.md -o report.pdf \
-  --pdf-engine=lualatex \
-  -V geometry:margin=20mm
-```
 
 ## Mermaid Handling
 

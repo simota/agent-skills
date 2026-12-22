@@ -28,9 +28,9 @@ ALERT → Triage Gate
 
 Severity is a function of **blast radius × confidence × reversibility**, not alert rule severity alone. Low-confidence SEV-1 indicators (e.g., `T1486 Data Encrypted for Impact` on one endpoint) still page — reversibility is near-zero.
 
-## AI SOC Co-pilot Integration (2026)
+## AI SOC Co-pilot Integration
 
-By 2026 the SOC tooling stack (Wiz Green Agent, Microsoft Security Copilot, CrowdStrike Charlotte AI, Google SecOps Duet AI, autonomous-investigation agents inside Splunk / Sentinel / Datadog / Sumo) drafts a first-pass investigation per alert: enrichment, IoC pivot, similar-incident lookup, candidate root cause with confidence. Playbook authors must wire the co-pilot in *under the same rules that govern Mend remediation*:
+SOC platforms with an investigation agent draft a first-pass investigation per alert: enrichment, IoC pivot, similar-incident lookup, candidate root cause with confidence. Playbook authors must wire the co-pilot in *under the same rules that govern Mend remediation*:
 
 - **The co-pilot proposes; the human IR lead disposes.** Containment, eradication, and recovery steps that change state remain gated by the safety tiers in `mend/reference/safety-model.md`. SEV-1 / SEV-2 actions are not auto-executed even when the agent is high-confidence.
 - **Enrichment is the high-ROI co-pilot step.** Reserve agent autonomy for the *enrichment* phase — pull IP reputation, sandbox detonate, query VT, correlate to known incidents — and keep response steps under human approval.
@@ -41,10 +41,10 @@ By 2026 the SOC tooling stack (Wiz Green Agent, Microsoft Security Copilot, Crow
 
 | Incident Class | ATT&CK Entry | D3FEND Defensive Actions | Key Containment |
 |----------------|--------------|--------------------------|-----------------|
-| Phishing (credential harvest) | T1566.002, T1566.001 | D3-UA (User Account Locking), D3-URL (URL Analysis) | Revoke sessions, reset password, block sender |
+| Phishing (credential harvest) | T1566.002, T1566.001 | D3-AL (Account Locking), D3-UA (URL Analysis) | Revoke sessions, reset password, block sender |
 | Credential Compromise | T1078, T1110, T1621 | D3-MFA (Multi-factor Authentication), D3-AL (Account Locking) | Rotate creds, revoke tokens, force MFA re-enroll, audit recent access |
-| Ransomware | T1486, T1490, T1489 | D3-PSA (Process Self-modification Analysis), D3-SFA (System File Analysis), D3-HD (Host Disconnect) | Isolate host, snapshot memory, block C2, restore from immutable backup |
-| BEC (Business Email Compromise) | T1534, T1114.003, T1098.002 | D3-IAA (Inbound Authentication Analysis), D3-MH (Mailbox Hardening) | Disable forwarding rules, audit OAuth app grants, reset credentials, notify finance |
+| Ransomware | T1486, T1490, T1489 | D3-PSMD (Process Self-Modification Detection), D3-SFA (System File Analysis), D3-NI (Network Isolation) | Isolate host, snapshot memory, block C2, restore from immutable backup |
+| BEC (Business Email Compromise) | T1534, T1114.003, T1098.002 | D3-SRA (Sender Reputation Analysis), D3-CE (Credential Eviction) | Disable forwarding rules, audit OAuth app grants, reset credentials, notify finance |
 
 ### Runbook skeleton (Phishing credential harvest)
 
@@ -53,7 +53,7 @@ playbook_id: PB-PHISH-001
 incident_class: Phishing Credential Harvest
 trigger_rules: [DET-SIGMA-042, DET-SNORT-2000123]
 attack_techniques: [T1566.002, T1556.006]
-d3fend_actions: [D3-UA, D3-URL, D3-SRA]
+d3fend_actions: [D3-ANCI, D3-UA, D3-SRA]
 severity_default: SEV-2
 
 steps:
@@ -104,7 +104,7 @@ steps:
 | Tines | Low-code story-builder, fast iteration | Harder audit trail on story changes; pin versions in git |
 | Cortex XSOAR (Palo Alto) | Mature playbook library, War Room timeline | Heavy licensing; playbook complexity creeps into Python tasks |
 | Splunk SOAR (Phantom) | Tight Splunk ES integration, custom apps | Version-upgrade friction; some actions deprecated silently |
-| Chronicle SOAR (Google) | Native Chronicle enrichment, Gemini assist | Smaller connector marketplace vs Cortex |
+| Google SecOps SOAR | Native SecOps SIEM enrichment, Gemini assist | Smaller connector marketplace vs Cortex |
 | Shuffle (OSS) | Self-hosted, zero licensing | You own the uptime; careful with credential storage |
 
 **Automation safety rules** — adopt these on every platform:
@@ -117,7 +117,7 @@ steps:
 
 ## D3FEND Defensive Action Mapping
 
-Every playbook step should cite at least one D3FEND technique so defensive coverage can be measured symmetrically to ATT&CK offensive coverage:
+IDs below were checked against the [D3FEND technique list](https://d3fend.mitre.org/api/technique/all.json); look up any other ID there instead of deriving it from the name. Every playbook step should cite at least one D3FEND technique so defensive coverage can be measured symmetrically to ATT&CK offensive coverage:
 
 - **Harden**: D3-AH (Application Hardening), D3-CH (Credential Hardening), D3-PH (Platform Hardening)
 - **Detect**: D3-NTA (Network Traffic Analysis), D3-PA (Process Analysis), D3-UBA (User Behavior Analysis)

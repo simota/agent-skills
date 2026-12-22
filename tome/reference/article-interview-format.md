@@ -42,16 +42,9 @@ The interviewee must read the published version and feel "yes, that's me, just s
 4. Reorder sentences within an answer for clarity, but don't fuse two unrelated answers into one.
 5. Send a draft to the interviewee for fact-check + voice-check before publish. Allow 3–5 line edits, not full rewrites.
 
-### Question Re-Writing
+### Questions
 
-Spoken questions are often messy. Rewrite for the page:
-
-| Spoken | Written |
-|--------|---------|
-| "So, like, I wanted to ask you, um, you know, about, like, the migration, like, what was the hardest part?" | "What was the hardest part of the migration?" |
-| "Cool, cool, so, before we wrap up, just one more, what would you tell someone starting out today?" | "What would you tell someone starting out today?" |
-
-Keep the question short, specific, and free of compound clauses. A good written question fits one breath.
+Rewrite spoken questions for the page: short, specific, no compound clauses, one breath long.
 
 ### Answer Trimming
 
@@ -204,15 +197,3 @@ An interview article is complete when:
 - Pre-publish review completed and edits applied.
 - Consent confirmed for real name, employer, photo, and contact links.
 - Atomic-asset hand-off plan (see `article-content-repurposing.md`) drafted.
-
-## References
-
-- Errol Morris, *A Wilderness of Error* — methodology for interview-driven longform.
-- Claudia Dreifus, *Talk: Conversations with the World's Most Interesting Writers* — Q&A interview craft.
-- John Brockman, Edge.org interviews — structural conventions for expert-Q&A.
-- The Paris Review *Art of Fiction* / *Art of Non-Fiction* series — gold standard for narrative-with-quotes.
-- Niemen Storyboard — annotated journalism interview articles.
-- Sarah Koenig, *Serial* — sequencing interview material as narrative arc.
-- AP Stylebook, *Quotations* chapter — voice preservation and consent norms.
-- IRE (Investigative Reporters & Editors) — fact-checking and source-protection guidelines.
-- Reuters *Handbook of Journalism* — pre-publish review and accuracy standards.

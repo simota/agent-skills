@@ -5,12 +5,10 @@ Purpose: load this when Sigil generates, updates, or reconciles project guidance
 ## Contents
 
 1. Maturity model
-2. What to include
-3. What to exclude
-4. RFC 2119 wording
-5. `@path` imports
-6. Hierarchical precedence
-7. Skeleton template
+2. What to exclude
+3. RFC 2119 wording
+4. `@path` imports
+5. Hierarchical precedence
 
 ## Maturity Model (`L0-L6`)
 
@@ -39,36 +37,9 @@ Split with `@path` imports when multiple teams own different sections. Avoid spl
 > reduce startup context, move the content to a `paths:`-scoped rule, a skill's on-demand
 > reference, or a hook.
 
-## What to Include
-
-### High-Value Content
-
-| Category | Why it belongs |
-|----------|----------------|
-| coding conventions | consistency baseline |
-| testing policy | quality baseline |
-| commit / PR policy | history quality |
-| architecture rules | structural consistency |
-| explicit prohibitions | error prevention |
-| error-handling policy | robustness |
-
-### Medium-Value Content
-
-| Category | When useful |
-|----------|-------------|
-| dependency policy | library or version control matters |
-| security rules | secrets and input validation need explicit rules |
-| performance rules | projects have known bottlenecks or budgets |
-| documentation rules | public APIs or regulated docs matter |
-
-### Low-Value Content
-
-Avoid unless the project explicitly needs them:
-- long project descriptions
-- change logs
-- team org charts
-
 ## What to Exclude
+
+Leave out project descriptions, change logs, org charts, and anything Claude can read from the code.
 
 ### Anti-Patterns
 
@@ -101,17 +72,7 @@ Sigil should use stronger terms only when the project already treats the rule as
 
 ## `@path` imports
 
-### Basic Syntax
-
-```markdown
-# CLAUDE.md
-
-@./docs/coding-standards.md
-@./docs/testing-policy.md
-@./docs/security-rules.md
-```
-
-The directive is a **bare `@path`**. `@import <path>` is not Claude Code syntax — it is silently
+The directive is a **bare `@path`** (`@./docs/testing-policy.md`). `@import <path>` is not Claude Code syntax — it is silently
 treated as prose, and the file never loads.
 
 ### Split Criteria
@@ -134,21 +95,3 @@ project/packages/api/CLAUDE.md
 ```
 
 More specific files override broader ones. Sigil must avoid creating skill guidance that contradicts a more specific local rule.
-
-## Skeleton Template
-
-```markdown
-# Project Rules
-
-## Language & Style
-
-## Architecture
-
-## Testing
-
-## Security
-
-## Git & PR
-
-## Do NOT
-```

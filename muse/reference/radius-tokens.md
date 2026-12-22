@@ -90,7 +90,7 @@ Use logical properties (`border-start-start-radius`) so RTL flips automatically.
 ```jsonc
 {
   "radius": {
-    "md": { "$value": "8px", "$type": "dimension" },
+    "md": { "$value": { "value": 8, "unit": "px" }, "$type": "dimension" },
     "component": {
       "button": { "$value": "{radius.md}", "$type": "dimension" }
     }

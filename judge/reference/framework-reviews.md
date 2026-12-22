@@ -18,18 +18,6 @@ codex review --base main "Focus on React patterns: hook dependencies, key props,
 | State update after unmount | HIGH | Async operations without cleanup |
 | Prop drilling | INFO | Pass to Zen for refactoring |
 
-```typescript
-// BAD: Missing dependency
-useEffect(() => {
-  fetchUser(userId);  // userId not in deps
-}, []);
-
-// GOOD: Complete dependencies
-useEffect(() => {
-  fetchUser(userId);
-}, [userId]);
-```
-
 ---
 
 ## Next.js Review Focus
@@ -46,22 +34,6 @@ codex review --base main "Focus on Next.js: Server/Client boundaries, use client
 | Missing error.tsx | MEDIUM | Route without error boundary |
 | Hardcoded revalidate | LOW | Magic numbers for cache times |
 
-```typescript
-// BAD: Hook in Server Component
-// app/page.tsx (Server Component by default)
-import { useState } from 'react';
-export default function Page() {
-  const [count, setCount] = useState(0); // Error: useState in Server Component
-}
-
-// GOOD: Properly marked Client Component
-'use client';
-import { useState } from 'react';
-export default function Counter() {
-  const [count, setCount] = useState(0);
-}
-```
-
 ---
 
 ## Express/Node.js Review Focus
@@ -77,24 +49,6 @@ codex review --base main "Focus on Express: middleware order, error handling, as
 | Middleware order wrong | MEDIUM | Auth after route handler |
 | No input validation | HIGH | req.body used directly |
 | Response after send | MEDIUM | Code after res.send() |
-
-```typescript
-// BAD: Async without error handling
-app.get('/users', async (req, res) => {
-  const users = await db.getUsers(); // Unhandled rejection
-  res.json(users);
-});
-
-// GOOD: Proper async error handling
-app.get('/users', async (req, res, next) => {
-  try {
-    const users = await db.getUsers();
-    res.json(users);
-  } catch (error) {
-    next(error);
-  }
-});
-```
 
 ---
 

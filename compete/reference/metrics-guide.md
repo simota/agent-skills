@@ -1,6 +1,6 @@
 # Metrics Guide
 
-**Purpose:** Channel-specific KPI definitions, Brand Health Score calculation, and platform algorithm insights.
+**Purpose:** Channel-specific KPI definitions and Brand Health Score calculation.
 **Read when:** AUDIT or MEASURE mode — user needs brand health diagnosis or performance tracking.
 
 ---
@@ -127,49 +127,9 @@ BHS = Σ (Channel_Score × Channel_Weight) / Σ Channel_Weight
 
 ---
 
-## Platform Algorithm Insights
+## Platform Algorithm Signals
 
-### X (Twitter) — Signal Weights (2026)
-
-| Signal | Relative Weight | Actionable Insight |
-|--------|----------------|-------------------|
-| Reply | 27× like value | Reply to others' content actively |
-| Conversation (multi-reply) | 150× like value | Engage in technical discussions |
-| Bookmark | 5× like value | Create save-worthy reference content |
-| External link (technical articles) | Boosted (2026 shift) | Links to dev.to, Substack, personal blogs now algorithmically promoted — combine with thread summary for best reach |
-| Hashtags | 1-2 niche: +21% / 3+: −40% | Minimal use; algorithm relies on semantic embeddings |
-| Initial velocity | Critical (30-60 min) | Post when audience is active |
-| Premium account | ~4× reach boost vs free | Consider Premium for consistent developer content |
-
-> Note: X reversed its external link suppression policy in early 2026 specifically for article/blog links. Non-Premium accounts still see weaker median engagement on linked posts. [Source: Sprout Social — Twitter Algorithm 2026](https://sproutsocial.com/insights/twitter-algorithm/)
-
-### YouTube — Ranking Factors
-
-| Factor | Weight (2025-2026) | Actionable Insight |
-|--------|-------------------|-------------------|
-| Viewer satisfaction | High | Optimize for watch-through, not clicks |
-| Long-term retention | High | Build returning viewers |
-| Click-through rate | Medium | Thumbnail + title optimization |
-| Watch time | Medium | 8-15 min sweet spot for tutorials |
-| Shorts views | Growing | 700B+ daily views; use for discovery |
-
-### TikTok — Key Metrics
-
-| Metric | Priority | Target |
-|--------|----------|--------|
-| Watch time (% completion) | #1 | > 70% completion |
-| First 3 seconds retention | Critical | Hook immediately |
-| Engagement rate | Benchmark | > 3.15% (platform average) |
-| Share rate | High value | Create shareable moments |
-
-### Instagram — Algorithm (2025-2026)
-
-| Signal | Impact | Strategy |
-|--------|--------|----------|
-| DM shares | #1 ranking signal | Create content people want to send |
-| Saves | High | Carousel tutorials get saved |
-| Reels reach | Primary discovery | 2-4 Reels per week |
-| SEO keywords | Growing (Google index) | Keywords in captions + screen text |
+Ranking weights change without notice. Fetch the platform's own statement or a dated analysis before citing a multiplier, reach penalty, or link/hashtag effect, and cite it with its date.
 
 ---
 
@@ -208,12 +168,6 @@ BHS = Σ (Channel_Score × Channel_Weight) / Σ Channel_Weight
 
 ## Vanity Metrics vs Impact Metrics
 
-| Vanity Metric | Why It Misleads | Impact Alternative |
-|--------------|----------------|-------------------|
-| GitHub stars | Can be gamed, no usage indicator | Downloads, dependent repos, contributor count |
-| Twitter followers | Bots, inactive accounts | Engagement rate, reply quality, DM conversations |
-| Page views | Empty traffic | Time on page, scroll depth, return visits |
-| LinkedIn connections | Mass connecting | Profile views from target audience, inbound messages |
-| YouTube subscribers | Inactive subscribers | Average view %, returning viewers, comments |
+Impact alternatives: GitHub stars → downloads, dependents, contributors · followers → engagement rate, inbound conversations · page views → read time, return visits · LinkedIn connections → profile views from the target audience, inbound messages · YouTube subscribers → average view %, returning viewers.
 
 **Rule:** Always pair a vanity metric with an impact metric. AP-2 (Vanity Metrics) applies when only vanity metrics are cited.

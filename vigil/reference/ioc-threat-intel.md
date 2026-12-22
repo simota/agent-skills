@@ -135,7 +135,7 @@ Normalize before hashing: lowercase domains, strip `http(s)://` from URLs for ce
 **Allowlist / FP scrub** — every indicator ingested runs against:
 
 1. **Organization allowlist** (owned domains, outbound SaaS FQDNs, corporate IP ranges).
-2. **Alexa / Tranco Top 1M** for domains (high-reputation domain as "malicious" is almost always a feed bug).
+2. **Tranco Top 1M** for domains (high-reputation domain as "malicious" is almost always a feed bug).
 3. **Public DNS resolver IPs, CDN ranges, CGNAT** — common FP sources.
 4. **Previous FP history** — if this value was dispositioned FP in the last 90 days, require re-validation.
 

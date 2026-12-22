@@ -5,7 +5,7 @@ Purpose: Use this reference when choosing a source tree shape, diagnosing codeba
 ## Contents
 
 - Codebase anti-pattern catalog
-- Pattern comparison
+- Pattern constraints
 - Structure selection rules
 - Scalability checkpoints
 - Naming rules
@@ -25,62 +25,11 @@ Folder-organization failure modes, layer-vs-feature traps, and scaling risks.
 | **CO-06** | **Cyclic Module Dependency** | Modules depend on each other bidirectionally. | Independent testing or deployment becomes impossible; impact analysis is unreliable. | Restore one-way dependencies, extract interfaces, or split shared contracts. |
 | **CO-07** | **Test-Source Divorce** | The source tree and test tree stop matching. | Test placement is inconsistent, coverage is hard to measure, CI config grows complex. | Standardize on either co-location or centralized tests per language. |
 
-## 2. Pattern Comparison
+## 2. Pattern Constraints
 
-### Type-Based
-
-```text
-src/
-  components/
-  hooks/
-  services/
-  utils/
-  styles/
-```
-
-- Best only for very small codebases with low domain complexity.
-- Degrades quickly because related behavior is split across many directories.
-- Encourages wide change amplification and weak ownership boundaries.
-
-### Feature-Based
-
-```text
-src/
-  features/
-    auth/
-      components/
-      hooks/
-      services/
-      index.ts
-    user/
-      components/
-      hooks/
-      services/
-      index.ts
-  shared/
-    ui/
-    utils/
-```
-
-- Higher cohesion because one feature lives in one subtree.
-- Lower coupling when other modules access the feature only through its public API.
-- Works well for most application-scale repositories.
-
-### Feature-Sliced Design
-
-```text
-src/
-  app/
-  pages/
-  widgets/
-  features/
-  entities/
-  shared/
-```
-
-- Use when the product spans multiple domains and long-lived teams.
-- Enforce dependency direction: `app -> pages -> widgets -> features -> entities -> shared`.
-- Avoid for small prototypes and marketing sites.
+- Type-based layout fits only very small codebases with low domain complexity.
+- Feature-based: other modules access a feature only through its public API.
+- Feature-Sliced Design: use when the product spans multiple domains and long-lived teams; enforce `app -> pages -> widgets -> features -> entities -> shared`. Avoid for small prototypes and marketing sites.
 
 ## 3. Structure Selection Rules
 

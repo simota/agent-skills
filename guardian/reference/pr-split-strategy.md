@@ -1,6 +1,6 @@
 # PR Split Strategy Reference
 
-Purpose: Decompose an M+ sized branch (200+ LoC, 11+ files) into a **stacked PR** series where each PR is independently reviewable in 10–15 minutes. Produces a dependency DAG, file-partition proposal, per-PR review-time estimate, and tool selection (Graphite / ghstack / git-town / jj / native `--update-refs`).
+Purpose: Decompose an M+ sized branch (200+ LoC, 11+ files) into a **stacked PR** series where each PR is independently reviewable in 10–15 minutes. Produces a dependency DAG, file-partition proposal, per-PR review-time estimate, and tool selection (`gh stack` / Graphite / jj / native `--update-refs`).
 
 ## Contents
 
@@ -147,22 +147,18 @@ Best for: migrations, refactors of load-bearing code.
 
 ## Stacked PR Tooling
 
-| Tool | Model | Strength | Weakness |
-|------|-------|----------|----------|
-| **Graphite** | SaaS CLI + web | Best UX, merge queue, CODEOWNERS-aware | Paid for teams, vendor lock-in |
-| **ghstack** (Meta) | GitHub PR chains | Free, used at scale internally at Meta | No web UI, PR rebase friction |
-| **git-town** | Git wrapper | Scriptable, opinionated workflows | Learning curve |
-| **spr** (Google) | Phabricator-style | Single-commit-per-PR mental model | Less GitHub-native |
-| **stack-pr** (Modular) | GitHub-native | Lightweight, Python-based | Younger ecosystem |
-| **Aviator** | SaaS merge queue + stacks | Integrated merge queue, enterprise | Paid, heavier |
-| **Jujutsu (jj)** | Git-compatible VCS | Native stacking via changeset model | New paradigm, repo-wide adoption needed |
-| **git-branchless** | Monorepo-scale | High performance, dag manipulation | CLI complexity |
-| **Native `git --update-refs`** | Git 2.38+ | Zero dependency | Manual conflict resolution per rebase |
+[GitHub stacked PRs](https://docs.github.com/en/pull-requests/get-started/about-stacked-prs) are generally available on github.com: the `gh stack` extension (GitHub CLI 2.90.0+, Git 2.36+) handles local stacks, and GitHub rebases and retargets the remaining PRs after a merge.
+
+Constraints that affect the plan:
+- Merge order is bottom up; merging a PR merges every PR below it. `gh stack merge` is all-or-nothing.
+- Every branch must live in the same repository — no cross-fork stacks.
+- The bottom PR's base branch sets the merge requirements for the whole stack, and they cannot be bypassed.
+- On GitHub Enterprise Server, confirm the feature exists in the installed version first.
 
 Selection heuristic:
 - Team already uses a tool → keep using it (switching cost > tool optimality)
-- Free-tier solo / small team → `ghstack` or native `--update-refs`
-- Monorepo with strict merge queue → Graphite or Aviator
+- GitHub.com, no existing tool → `gh stack`
+- Fork-based contribution or a non-GitHub host → native `--update-refs`
 - Adopting Jujutsu → `jj` native stacking
 - One-off split, no tool investment → native `--update-refs`
 
@@ -230,19 +226,18 @@ git cherry-pick <sha4> <sha5> <sha6>
 git checkout -B feat/user-auth-03-api feat/user-auth-02-data
 git cherry-pick <sha7> <sha8> <sha9> <sha10>
 
-# Push with --update-refs (keeps stack in sync on rebase)
-git push --update-refs origin feat/user-auth-01-types feat/user-auth-02-data feat/user-auth-03-api
+# After editing a lower branch, rebase the top branch once; every branch ref in the stack moves with it
+git checkout feat/user-auth-03-api
+git rebase --update-refs "origin/$BASE"
+# Rewritten branches need a non-fast-forward push: present it to the user, never run it unasked
 ```
 
-### Graphite equivalent
+### `gh stack` equivalent
 
 ```bash
-gt stack create --name feat/user-auth
-gt branch create feat/user-auth-01-types
-# ... commits ...
-gt branch create feat/user-auth-02-data
-# ... commits ...
-gt submit --stack
+gh extension install github/gh-stack
+gh stack init -b "$BASE" feat/user-auth-01-types feat/user-auth-02-data feat/user-auth-03-api   # bottom to top; adopts existing branches
+gh stack submit --auto    # pushes and opens draft PRs; run only after the user confirms
 ```
 
 ## Output Template
@@ -253,7 +248,7 @@ gt submit --stack
 **Source**: `feat/user-auth` (17 commits, 42 files, +1,240 / -380) — size **L**
 **Strategy**: Layer-based + Risk-sorted (tests inline per layer)
 **Stack depth**: 4 PRs
-**Tool**: Graphite (team standard)
+**Tool**: `gh stack`
 
 ### Stack Structure
 
@@ -278,9 +273,7 @@ Remaining 280 lines are test files, inlined into PR#2-#4 per layer.
 
 ### Execution Script
 
-\```bash
-# ... see command recipes above ...
-\```
+[commands from Command Recipes, filled in for this stack]
 
 ### Review Order
 

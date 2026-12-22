@@ -2,27 +2,7 @@
 
 Purpose: Use this file when chaos work needs observability design, CI maturity guidance, Game Day practice rules, or anti-pattern checks.
 
-## Contents
-
-- Observability pillars in chaos experiments
-- Monitoring vs observability
-- CI/CD maturity levels
-- Game Day practices
-- Chaos anti-patterns
-
-## Observability Pillars for Chaos
-
-| Pillar | Role in chaos experiments | Data to collect |
-| --- | --- | --- |
-| Metrics | define steady-state baselines and quantify impact | latency, throughput, error rate, CPU, memory, queue depth |
-| Logs | explain failure context and fallback behavior | affected service, error messages, retry/failover events |
-| Traces | reveal propagation paths and bottlenecks | cross-service dependencies and request-path damage |
-
-## Monitoring vs Observability
-
-- Monitoring tells you what broke.
-- Observability helps explain why it broke.
-- Chaos experiments need both, but observability is the deciding capability when failure paths are unknown.
+Metrics define the steady state, logs explain failure context, and traces reveal propagation paths. Capture all three before injecting; an experiment without them is `CA-01`.
 
 ## CI/CD Integration Maturity
 
@@ -34,24 +14,7 @@ Purpose: Use this file when chaos work needs observability design, CI maturity g
 | `L4` | continuous chaos | fully automated | canary + production |
 | `L5` | adaptive chaos | autonomous | multiple environments |
 
-### `L3` Example
-
-```yaml
-resilience-gate:
-  runs-on: ubuntu-latest
-  needs: [unit-tests, integration-tests]
-  steps:
-    - name: Deploy to test environment
-      run: kubectl apply -f k8s/test/
-    - name: Wait for healthy state
-      run: kubectl wait --for=condition=ready pod -l app=myapp --timeout=120s
-    - name: Capture baseline metrics
-      run: ./scripts/capture-metrics.sh --duration 300 --output baseline.json
-    - name: Inject fault
-      run: kubectl delete pod -l app=myapp --wait=false
-    - name: Verify recovery
-      run: ./scripts/verify-steady-state.sh --baseline baseline.json --tolerance 10%
-```
+An `L3` gate runs: deploy to test → wait for healthy → capture baseline (5 min) → inject one fault → verify recovery against the baseline within 10% tolerance.
 
 ## Game Day Practice Rules
 

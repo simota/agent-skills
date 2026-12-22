@@ -12,7 +12,7 @@ Full event-store schema (events table, snapshots, projections, optimistic concur
 
 ## pgvector / AI Schema Extensions
 
-> **2026-05 baseline:** pgvector 0.8.0 (released October 2024) is the current widely-deployed line; available on Amazon Aurora PostgreSQL, Neon, Tiger Data, Nile, and self-hosted Postgres 18. Key new capability: iterative index scans for filtered queries.
+> Minimum pgvector version: **0.8.7**. It fixes two memory-safety bugs in earlier releases: CVE-2026-3172 in parallel HNSW builds (fixed in 0.8.2) and a buffer overflow in IVFFlat builds (fixed in 0.8.7). Iterative scans need 0.8.0+. pgvector 1.0.0 (2026-12-08) turns iterative scans on by default for HNSW, defaults IVFFlat probes to `sqrt(lists)`, and drops PostgreSQL 13 and 14. Source: [changelog](https://github.com/pgvector/pgvector/blob/master/CHANGELOG.md).
 
 ### Document Embeddings Table
 
@@ -26,7 +26,7 @@ CREATE TABLE document_embeddings (
   source_type     TEXT        NOT NULL,  -- 'article', 'product', 'support_ticket'
   chunk_index     INT         NOT NULL DEFAULT 0,
   content         TEXT        NOT NULL,
-  embedding       halfvec(1536),         -- pgvector 0.8 halfvec — 50% the storage of vector
+  embedding       halfvec(1536),         -- float16, 50% the storage of vector
   embedding_model TEXT        NOT NULL,
   created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
   metadata        JSONB       NOT NULL DEFAULT '{}'
@@ -70,7 +70,7 @@ LIMIT 20;
 2. Use `chunk_index` to track position within a document when chunking long text; consider `document_id + chunk_index` UNIQUE for idempotent re-ingest.
 3. Match the operator class and query parameter type to the indexed column: `halfvec_cosine_ops` and `::halfvec(1536)` for this `halfvec` example; `vector_cosine_ops` and `::vector` for `vector` columns. Choose cosine, L2, or inner-product distance according to the embedding model's retrieval metric. Source: [pgvector operator-class definitions](https://github.com/pgvector/pgvector/blob/master/sql/vector.sql), verified 2026-09-13.
 4. Add a GIN index on `metadata` if filtering by metadata fields is frequent.
-5. **pgvector 0.8.0 iterative scans** (released Oct 2024): set `hnsw.iterative_scan = relaxed_order` (or `strict_order` when exact distance ordering matters) at the session/role level for WHERE-filtered KNN queries. Bound the work with `hnsw.max_scan_tuples` and tune `hnsw.scan_mem_multiplier` for highly-selective prefilters. Before 0.8, post-filter under-fetch was the #1 RAG quality bug.
+5. **pgvector 0.8.0 iterative scans** : set `hnsw.iterative_scan = relaxed_order` (or `strict_order` when exact distance ordering matters) at the session/role level for WHERE-filtered KNN queries. Bound the work with `hnsw.max_scan_tuples` and tune `hnsw.scan_mem_multiplier` for highly-selective prefilters. Before 0.8, post-filter under-fetch was the #1 RAG quality bug.
 6. **halfvec** reduces value storage to float16; measure recall for the workload. Its HNSW index supports up to 4 000 dimensions versus 2 000 for `vector`, so a 4 096-dimensional embedding still needs dimensionality reduction or another supported indexing strategy. Source: [pgvector supported types](https://github.com/pgvector/pgvector#supported-types), verified 2026-09-13.
 7. Combine with structured prefilters (`tenant_id`, `language`, `source_type`) for order-of-magnitude latency gains over pure KNN; pgvector 0.8's improved planner statistics now make `WHERE tenant_id = $1 ORDER BY embedding <=> $2 LIMIT 20` plan correctly without query hints in most cases.
 
@@ -82,7 +82,7 @@ Bitemporal tables track two time axes independently:
 - **Valid time** (`valid_from` / `valid_to`): when the fact was true in the real world.
 - **Transaction time** (`recorded_at` / `invalidated_at`): when the database recorded the fact.
 
-### Employee Contracts (Bitemporal) — PostgreSQL 18
+### Employee Contracts (Bitemporal) — PostgreSQL 18+
 
 ```sql
 CREATE EXTENSION IF NOT EXISTS btree_gist;
@@ -133,11 +133,11 @@ Apply bitemporal design when any of the following are true:
 - Regulatory or audit requirements demand knowing what the database believed at a given time.
 - Temporal queries like "what did the system show on 2023-06-01 for events in Q1 2023?" are required.
 
-
 ---
 
 ## pgvector Tuning and Replicated-Schema Maintenance
 
-- For vector/AI workloads, prefer pgvector within PostgreSQL for ACID compliance and hybrid search (benchmarked at 50 M+ vectors with pgvectorscale). Use HNSW index (`m=16`, `ef_construction=64`; raise `ef_construction` to 256 for recall-critical workloads) for recall-performance balance; use IVFFlat only when index build time is the bottleneck. Use `halfvec` (float16) to halve memory with near-identical accuracy. Combine vector KNN with structured prefilters (e.g., `tenant_id`, `language`) for order-of-magnitude speedups over vector-only scans. On pgvector 0.8+, enable `SET hnsw.iterative_scan = relaxed_order` for filtered queries to prevent under-fetching when prefilters are selective — this iteratively widens the search until enough post-filter results are found. Tune `hnsw.scan_mem_multiplier` (multiple of `work_mem`) to improve recall on high-selectivity filtered queries by allowing larger in-memory candidate sets. Monitor P99 search latency; alert on > 2× baseline.
+- Prefer pgvector within PostgreSQL for ACID compliance and hybrid search. HNSW default `m=16`, `ef_construction=64`; raise `ef_construction` to 256 for recall-critical workloads. IVFFlat only when index build time is the bottleneck.
+- Monitor P99 search latency; alert on > 2× baseline. Tune `hnsw.scan_mem_multiplier` (multiple of `work_mem`) for high-selectivity filtered queries.
 
-- PostgreSQL 18 logical replication does not propagate DDL. Coordinate schema migrations on every subscriber and the publisher; apply compatible additive changes to subscribers first. Details and official source: `reference/postgresql18-features.md`.
+- PostgreSQL logical replication does not propagate DDL. Coordinate schema migrations on every subscriber and the publisher; apply compatible additive changes to subscribers first. Details and official source: `reference/postgresql18-features.md`.

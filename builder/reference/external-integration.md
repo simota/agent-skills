@@ -15,26 +15,9 @@ Before writing any integration code:
 
 ## Stage 1: Sandbox Prototype
 
-All integration work starts in sandbox. Never test against production keys.
-
-```ts
-// config.ts
-const config = {
-  STRIPE_API_KEY: requireEnv('STRIPE_API_KEY'), // sk_test_* in sandbox
-  STRIPE_WEBHOOK_SECRET: requireEnv('STRIPE_WEBHOOK_SECRET'),
-  STRIPE_BASE_URL: process.env.STRIPE_BASE_URL ?? 'https://api.stripe.com',
-};
-```
-
-Sandbox key prefix conventions (confirm in docs):
-- Stripe: `sk_test_*`, `sk_live_*`
-- Twilio: separate sub-account
-- GitHub: separate OAuth app
-- AWS: separate account or least-privilege IAM role
+All integration work starts in sandbox. Never test against production keys. Reject a live-mode key at startup outside production where the vendor marks it (Stripe `sk_live_*`); otherwise use a separate sub-account, OAuth app, or cloud account.
 
 ## Stage 2: Retry / Backoff
-
-### Vendor-aware retry matrix
 
 | Status | Retry? | Strategy |
 |--------|--------|----------|
@@ -45,104 +28,19 @@ Sandbox key prefix conventions (confirm in docs):
 | 500, 502, 503, 504 | yes | exponential backoff + jitter, max 5 retries |
 | Network error | yes | exponential backoff + jitter, max 5 retries |
 
-```ts
-async function call(req: Request, opts: RetryOpts = {}): Promise<Response> {
-  const max = opts.maxRetries ?? 5;
-  let attempt = 0;
-  while (true) {
-    try {
-      const res = await fetch(req, { signal: AbortSignal.timeout(opts.timeoutMs ?? 30_000) });
-      if (res.status >= 200 && res.status < 300) return res;
+Defaults: 30 s request timeout, base 1 s doubling to a 30 s cap, 0-25% jitter. Retry a mutation only with an idempotency key.
 
-      if (res.status === 429 || (res.status >= 500 && res.status < 600)) {
-        if (attempt >= max) throw new RetryExhausted(res);
-        const retryAfter = parseRetryAfter(res.headers.get('retry-after'));
-        const delay = retryAfter ?? expBackoff(attempt);
-        await sleep(delay);
-        attempt++;
-        continue;
-      }
-
-      // 4xx non-retryable
-      throw new ClientError(res);
-    } catch (e) {
-      if (isNetworkError(e) && attempt < max) {
-        await sleep(expBackoff(attempt));
-        attempt++;
-        continue;
-      }
-      throw e;
-    }
-  }
-}
-
-function expBackoff(attempt: number): number {
-  const base = Math.min(1000 * 2 ** attempt, 30_000);
-  return base + Math.random() * base * 0.25; // 0-25% jitter
-}
-```
-
-### Idempotency keys (for mutations)
-
-```ts
-await stripe.charges.create(
-  { amount: 1000, currency: 'usd' },
-  { idempotencyKey: `charge-${orderId}-${attempt}` }
-);
-```
-
-Always use a stable key derived from the business operation (not a random UUID generated each call).
+Derive the idempotency key from the business operation (`charge-<orderId>`). It stays the same across retries: a key that contains the attempt number or a fresh UUID per call charges twice.
 
 ## Stage 3: Webhook Verification
 
-Vendors send webhooks signed with HMAC or similar. Verifying signatures is **mandatory** for security.
+Verifying signatures is **mandatory**.
 
-### Stripe
-
-```ts
-import Stripe from 'stripe';
-const stripe = new Stripe(config.STRIPE_API_KEY);
-
-app.post('/webhooks/stripe', express.raw({ type: 'application/json' }), (req, res) => {
-  const sig = req.headers['stripe-signature'];
-  let event: Stripe.Event;
-  try {
-    event = stripe.webhooks.constructEvent(req.body, sig, config.STRIPE_WEBHOOK_SECRET);
-  } catch (err) {
-    return res.status(400).send(`Webhook Error: ${err.message}`);
-  }
-  // dispatch event
-  handleStripeEvent(event);
-  res.json({ received: true });
-});
-```
-
-### GitHub
-
-```ts
-import crypto from 'crypto';
-function verifyGithubSignature(payload: Buffer, signature: string): boolean {
-  const expected = 'sha256=' + crypto
-    .createHmac('sha256', config.GITHUB_WEBHOOK_SECRET)
-    .update(payload)
-    .digest('hex');
-  return crypto.timingSafeEqual(Buffer.from(signature), Buffer.from(expected));
-}
-```
-
-**Use `timingSafeEqual`**, never `===` — prevents timing attack.
-
-### Idempotency on receive side
-
-Webhooks can be redelivered. Dedupe via event ID:
-
-```ts
-async function handleStripeEvent(event: Stripe.Event) {
-  if (await seenEvent(event.id)) return; // idempotent
-  await markSeen(event.id);
-  // process
-}
-```
+- Verify against the raw request body, before any JSON parser runs.
+- Compare with a constant-time function, never `===`. `timingSafeEqual` throws on unequal lengths, so check the length first.
+- Reject timestamps outside the vendor's tolerance window.
+- Deduplicate by event ID with an atomic insert. A read-then-write check lets two concurrent deliveries both pass.
+- Acknowledge fast and process asynchronously when handling is slow.
 
 ## Stage 4: Failure-Mode Tests
 
@@ -167,33 +65,20 @@ Every integration must emit:
 - Retry count per operation
 - Circuit breaker state (if used)
 
-Log shape (PII-safe):
-```json
-{
-  "vendor": "stripe",
-  "endpoint": "POST /v1/charges",
-  "status": 200,
-  "latency_ms": 340,
-  "retries": 1,
-  "idempotency_key": "charge-order-42-attempt-1",
-  "request_id": "req_xyz123"
-}
-```
-
-Never log full request/response bodies without PII scrubbing.
+Log fields (PII-safe): `vendor`, `endpoint`, `status`, `latency_ms`, `retries`, `idempotency_key`, `request_id`. Never log full request/response bodies without PII scrubbing.
 
 ## Vendor-Specific Gotchas
 
 | Vendor | Quirk |
 |--------|-------|
-| Stripe | idempotency keys expire after 24h; webhook timestamp tolerance 5 min |
+| Stripe | v1 idempotency keys are removed once they are at least 24h old; reuse with different parameters is an error; webhook timestamp tolerance 5 min |
 | Twilio | messages have segments (SMS > 160 chars); cost varies |
 | GitHub | rate limit tied to auth method (unauth 60/h, app-installation up to 15k/h) |
-| Slack | rate limits per-workspace, per-method; `retry_after` in JSON body, not header |
+| Slack | rate limits per-workspace, per-method; wait time is in the `Retry-After` header |
 | OpenAI | RPM + TPM (tokens-per-minute) limits; 429 can mean either |
 | AWS | exponential backoff w/ jitter built into SDKs; still cap at max attempts |
 | Google (OAuth) | refresh token rotation; handle `invalid_grant` re-auth flow |
-| Shopify | 40 req/s across all shop APIs; leaky bucket |
+| Shopify | GraphQL Admin limits by query cost per plan. REST Admin is legacy: leaky bucket of 40 requests per app per store, refilled at 2/s (400 and 20/s on Plus) |
 
 ## Handoff
 

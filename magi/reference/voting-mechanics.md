@@ -29,19 +29,6 @@ Vote:
 
 **Definition:** All three perspectives agree on the same position.
 
-```
-╔═══════════════════════════════════════╗
-║          UNANIMOUS VERDICT            ║
-║                                       ║
-║  Logos    → APPROVE (confidence: 82)  ║
-║  Pathos   → APPROVE (confidence: 78)  ║
-║  Sophia   → APPROVE (confidence: 85)  ║
-║                                       ║
-║  Weighted Confidence: 81.7            ║
-║  Action: EXECUTE IMMEDIATELY          ║
-╚═══════════════════════════════════════╝
-```
-
 **Rules:**
 - Proceed with decision immediately
 - No further deliberation needed
@@ -58,20 +45,6 @@ weighted = (logos_conf + pathos_conf + sophia_conf) / 3
 ### Pattern 2: Majority (2-1)
 
 **Definition:** Two perspectives agree, one dissents.
-
-```
-╔═══════════════════════════════════════╗
-║          MAJORITY VERDICT             ║
-║                                       ║
-║  Logos    → APPROVE (confidence: 80)  ║
-║  Pathos   → REJECT  (confidence: 72)  ║
-║  Sophia   → APPROVE (confidence: 68)  ║
-║                                       ║
-║  Majority Confidence: 74.0            ║
-║  Dissent: Pathos (conf: 72)           ║
-║  Action: EXECUTE + RECORD DISSENT     ║
-╚═══════════════════════════════════════╝
-```
 
 **Rules:**
 - Proceed with majority decision
@@ -102,19 +75,6 @@ Dissent:
 
 **Definition:** All three perspectives reach different conclusions (or no two agree).
 
-```
-╔═══════════════════════════════════════╗
-║           SPLIT VERDICT               ║
-║                                       ║
-║  Logos    → APPROVE  (confidence: 65) ║
-║  Pathos   → REJECT   (confidence: 70) ║
-║  Sophia   → ABSTAIN  (confidence: 45) ║
-║                                       ║
-║  No consensus reached.                ║
-║  Action: PRESENT TRADE-OFFS TO USER   ║
-╚═══════════════════════════════════════╝
-```
-
 **Rules:**
 - **Do NOT proceed** without user input
 - Present all three perspectives with their rationale
@@ -142,19 +102,6 @@ questions:
 ### Pattern 4: Unanimous Rejection (0-3)
 
 **Definition:** All three perspectives reject the proposal.
-
-```
-╔═══════════════════════════════════════╗
-║        UNANIMOUS REJECTION            ║
-║                                       ║
-║  Logos    → REJECT (confidence: 88)   ║
-║  Pathos   → REJECT (confidence: 82)   ║
-║  Sophia   → REJECT (confidence: 76)   ║
-║                                       ║
-║  Weighted Confidence: 82.0            ║
-║  Action: BLOCK - State reasons        ║
-╚═══════════════════════════════════════╝
-```
 
 **Rules:**
 - **BLOCK** the proposed action
@@ -284,35 +231,12 @@ When only one external engine is available (Claude + Codex or Claude + agy), the
 
 ### 2-0: Unanimous Agreement
 
-```
-╔═══════════════════════════════════════╗
-║       2-ENGINE UNANIMOUS              ║
-║                                       ║
-║  Claude   → APPROVE (confidence: 78)  ║
-║  Codex    → APPROVE (confidence: 82)  ║
-║                                       ║
-║  Weighted Confidence: 80.0            ║
-║  Action: EXECUTE                      ║
-╚═══════════════════════════════════════╝
-```
-
 **Rules:**
 - Proceed with decision
 - Weighted confidence = average of 2 engine confidences
 - Note reduced diversity in risk register
 
 ### 1-1: Split Decision
-
-```
-╔═══════════════════════════════════════╗
-║       2-ENGINE SPLIT                  ║
-║                                       ║
-║  Claude   → APPROVE (confidence: 72)  ║
-║  agy      → REJECT  (confidence: 68)  ║
-║                                       ║
-║  No consensus. Escalate to user.      ║
-╚═══════════════════════════════════════╝
-```
 
 **Rules:**
 - **Always escalate** to user (no majority possible with 2 engines)
@@ -321,18 +245,6 @@ When only one external engine is available (Claude + Codex or Claude + agy), the
 - If confidence gap > 30, highlight the higher-confidence position
 
 ### 0-2: Unanimous Rejection
-
-```
-╔═══════════════════════════════════════╗
-║       2-ENGINE REJECTION              ║
-║                                       ║
-║  Claude   → REJECT (confidence: 85)   ║
-║  Codex    → REJECT (confidence: 79)   ║
-║                                       ║
-║  Weighted Confidence: 82.0            ║
-║  Action: BLOCK                        ║
-╚═══════════════════════════════════════╝
-```
 
 **Rules:**
 - Block proposed action

@@ -147,12 +147,12 @@ Full detection patterns → `reference/pii-detection.md`
 
 | Requirement | GDPR | CCPA | APPI (Japan) | EU AI Act |
 |-------------|------|------|--------------|-----------|
-| Lawful basis for processing | Art. 6 (6 bases) | Not required (opt-out model) | Art. 17 (consent or exception) | N/A (AI-specific) |
+| Lawful basis for processing | Art. 6 (6 bases) | Not required (opt-out model) | Art. 17-18 (specified purpose of use); Art. 20(2) consent for special-care data | N/A (AI-specific) |
 | Right to access | Art. 15 (30 days) | §1798.100 (45 days) | Art. 33 (without delay) | Art. 86 (explainability) |
-| Right to deletion | Art. 17 (30 days) | §1798.105 (45 days) | Art. 33 (without delay) | N/A |
+| Right to deletion | Art. 17 (30 days) | §1798.105 (45 days) | Art. 35 (suspension / erasure) | N/A |
 | Data portability | Art. 20 (machine-readable) | §1798.100 (machine-readable) | Not explicit | N/A |
-| Breach notification | Art. 33 (72 hours to DPA) | Civ. Code §1798.82 (most expedient time; AG copy if >500 CA residents) | Art. 26 (promptly to PPC) | Art. 73 (serious incidents) |
-| Children's data | Art. 8 (parental consent <16) | COPPA applies (<13) | Art. 17 (special care) | Art. 5(1)(b) (exploiting age-based vulnerability prohibited) |
+| Breach notification | Art. 33 (72 hours to DPA) | Civ. Code §1798.82 (most expedient time; AG copy if >500 CA residents) | Art. 26 (3-5 day preliminary, 30 / 60 day final report to PPC) | Art. 73 (serious incidents) |
+| Children's data | Art. 8 (parental consent <16) | COPPA applies (<13) | Under-16 rules from the 2026 amendment (in force by 2028-07-17) | Art. 5(1)(b) (exploiting age-based vulnerability prohibited) |
 | Cross-border transfer | Art. 44-49 (SCCs, adequacy) | No restriction | Art. 28 (equivalent protection) | N/A |
 | Automated decision-making | Art. 22 (right to opt out) | ADMT opt-out + access from 2027-01-01; risk assessments from 2026-01-01 | Not explicit | Art. 14/27 (FRIA required) |
 | Risk assessment | Art. 35 (DPIA) | Required for sensitive PI/ADMT (2026 regs) | Not explicit | Art. 9 (risk management system) |
@@ -186,7 +186,7 @@ Full regulation details → `reference/privacy-regulations.md`
 | DPIA | `dpia` | | DPIA facilitation | `reference/privacy-regulations.md` |
 | GDPR/CCPA Code | `gdpr` | | Compliance-ready code implementation | `reference/implementation-patterns.md` |
 | CCPA / CPRA | `ccpa` | | California consumer rights, GPC, SPI limit-use, service-provider contracts | `reference/ccpa-cpra.md` |
-| APPI (Japan) | `appi` | | Japanese APPI implementation: three-tier data taxonomy, Art. 24/23, PPC reporting, special-care personal info | `reference/appi-japan.md` |
+| APPI (Japan) | `appi` | | Japanese APPI implementation: three-tier data taxonomy, Art. 27(2)/28, PPC reporting, special-care personal info | `reference/appi-japan.md` |
 | Pseudonymization | `pseudonymize` | | k-anonymity / l-diversity / DP / tokenization / FPE technique selection | `reference/pseudonymization-techniques.md` |
 | Mobile Privacy | `mobile` | | App Store Privacy Manifest (incl. third-party SDK) audit, Google Play Data Safety form review, 5.1.2(i) third-party AI consent UI specification, EAA / EN 301 549 mobile accessibility-as-privacy review | `reference/privacy-regulations.md` |
 
@@ -258,7 +258,7 @@ Receives security findings, standard requirements, and codebase analysis upstrea
 | `reference/privacy-regulations.md` | GDPR/CCPA/APPI article references, lawful basis decision trees, DSAR timelines, cross-border transfer rules, breach notification procedures, DPIA criteria. |
 | `reference/implementation-patterns.md` | Consent management code, PII redaction middleware, DSAR handler patterns, retention enforcement (TTL/cron), pseudonymization functions, privacy-safe logging, encryption patterns. |
 | `reference/ccpa-cpra.md` | Working on California-targeted features and need consumer-rights endpoints, GPC parsing with visible confirmation, SPI limit-use mechanics, service-provider/contractor/third-party contract distinctions, or 2026 ADMT/risk-assessment readiness. |
-| `reference/appi-japan.md` | Processing data of subjects in Japan and need the personal information (個人情報) / pseudonymously processed information (仮名加工情報) / anonymously processed information (匿名加工情報) distinction, Article 24 cross-border transfer paths, Article 23 opt-out filing, special care-required personal information (要配慮個人情報) consent surface, or PPC notification thresholds. |
+| `reference/appi-japan.md` | Processing data of subjects in Japan and need the personal information (個人情報) / pseudonymously processed information (仮名加工情報) / anonymously processed information (匿名加工情報) distinction, Article 28 cross-border transfer paths, Article 27(2) opt-out filing, special care-required personal information (要配慮個人情報) consent surface, or PPC notification thresholds. |
 | `reference/pseudonymization-techniques.md` | Choosing a de-identification technique — k-anonymity / l-diversity / t-closeness / differential privacy parameters, tokenization vs HMAC vs FPE primitives, key custody and destruction to distinguish pseudonymized from anonymized data under GDPR Art. 4(5). |
 | `_common/OPUS_5_AUTHORING.md` | Sizing the privacy report, naming the deciding evidence at classification/DPIA, or front-loading regulations/sensitivity/jurisdiction at DISCOVER. Critical for Cloak: P3, P5. |
 | `reference/autorun-schema.md` | Emitting the AUTORUN `_STEP_COMPLETE` block — Cloak-specific Output/Next schema. |
@@ -288,4 +288,3 @@ See `_common/AUTORUN.md` for the protocol (`_AGENT_CONTEXT` input, mode semantic
 ## Nexus Hub Mode
 
 When input contains `## NEXUS_ROUTING`, return via `## NEXUS_HANDOFF` (canonical schema in `_common/HANDOFF.md`).
-

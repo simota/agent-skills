@@ -7,7 +7,7 @@ Purpose: Wire an experiment's assignment, exposure, and ramp through a feature-f
 - **Experiment `ff`**: flag mechanics FOR MEASUREMENT — assignment consistency, exposure logging, ramp schedule, kill switch, decommission after the experiment concludes. Intent = learn.
 - **Launch (elsewhere)**: flag mechanics FOR RELEASE — release planning, CHANGELOG, versioning, rollback plans. Intent = ship.
 
-Overlap: both use the same flag platforms and often the same flag. Divide on intent. Cross-link: `Experiment → Launch` handoff (`EXPERIMENT_TO_LAUNCH`) hands over a flag that has finished its measurement role and now enters release tracking. See `reference/feature-flag-patterns.md` for platform comparison details; this file focuses on the experiment-specific design.
+Overlap: both use the same flag platforms and often the same flag. Divide on intent. Cross-link: `Experiment → Launch` handoff (`EXPERIMENT_TO_LAUNCH`) hands over a flag that has finished its measurement role and now enters release tracking.
 
 ## Platform Selection
 
@@ -15,14 +15,25 @@ Overlap: both use the same flag platforms and often the same flag. Divide on int
 |----------|-----------|-----------|
 | LaunchDarkly | Enterprise, mature targeting rules, SOC2 required; dual Frequentist/Bayesian engine, CUPED, sequential testing, MAB support GA | Cost-sensitive, need warehouse-native |
 | Flagsmith | Self-hosting required, open-source core, cost-sensitive | Need built-in experimentation stats |
-| Unleash | Self-hosted + open-source + GitOps-friendly; v7 GA 2025 with refreshed gradual-rollout / instant-rollback / experimentation tooling and deprecated-endpoint cleanup | Need tight experimentation analytics integration |
-| Statsig | Now part of OpenAI (acquired 2025-09-02, $1.1B all-stock; CEO Vijaye Raji became OpenAI CTO of Applications). Continues to operate independently under Fidji Simo's Applications org. Dual-mode (cloud + warehouse-native), built-in experimentation stats, CUPED, corrected-alpha (CAA) always-valid p-values | Wary of OpenAI-affiliated dependency for sensitive PII data flows |
-| GrowthBook | Warehouse-native first, open-source, SQL-defined metrics; v3.6 (2025-05-01) adds **Safe Rollouts** with one-sided sequential testing on guardrails + per-metric time-series view | Need hosted all-in-one with low setup effort |
-| Eppo by Datadog | Warehouse-native, CUPED++ (uses assignment-time covariates so it works on new-user / onboarding tests with no pre-period data), GAVI sequential (Howard et al. 2021), observability guardrails. Acquired by Datadog 2025-05-05 (~$220M); rebranded "Eppo by Datadog" | Early-stage product, low scale |
+| Unleash | Self-hosted + open-source + GitOps-friendly | Need tight experimentation analytics integration |
+| Statsig | Dual-mode (cloud + warehouse-native), built-in experimentation stats, CUPED, corrected-alpha (CAA) always-valid p-values, and you are already a customer | New program: Amplitude has taken over the brand and customers while the original team stays at OpenAI ([announcement](https://www.amplitude.com/blog/amplitude-and-statsig-partnership)). Confirm roadmap and data-processing terms first |
+| GrowthBook | Warehouse-native first, open-source, SQL-defined metrics, **Safe Rollouts** with one-sided sequential testing on guardrails | Need hosted all-in-one with low setup effort |
+| Eppo by Datadog | Warehouse-native, CUPED++ (uses assignment-time covariates so it works on new-user / onboarding tests with no pre-period data), GAVI sequential (Howard et al. 2021), observability guardrails | Early-stage product, low scale |
 | Datadog Experiments | Eppo-powered analytics fused with Datadog RUM/APM/logs for first-class observability guardrails | Standalone experimentation without need for Datadog stack |
-| PostHog Experiments | OSS + cloud product analytics with new experimentation engine — running-time calculator, percentile-based Winsorization at metric level, choice of Bayesian (default) or Frequentist engine, 50-exposure minimum gate per variant | Need enterprise SOC2 + targeting rules at LaunchDarkly's depth |
+| PostHog Experiments | OSS + cloud product analytics — running-time calculator, percentile-based Winsorization at metric level, choice of Bayesian (default) or Frequentist engine, 50-exposure minimum gate per variant | Need enterprise SOC2 + targeting rules at LaunchDarkly's depth |
 
-Default for new experimentation program: **GrowthBook** (OSS, warehouse-native) or **Eppo by Datadog** (managed, warehouse-native, CUPED++) — experimentation-native, not flag-first-experiment-second. Use **Statsig** when you already operate inside the OpenAI applications stack; use **LaunchDarkly** when feature-flag governance and enterprise targeting dominate the requirement set.
+Default for new experimentation program: **GrowthBook** (OSS, warehouse-native) or **Eppo by Datadog** (managed, warehouse-native, CUPED++) — experimentation-native, not flag-first-experiment-second. Use **LaunchDarkly** when feature-flag governance and enterprise targeting dominate the requirement set.
+
+Check PII-sensitive workloads against the vendor's current data-processing addendum. For a small team that only needs toggles, a deterministic hash of `user_id + flag_key` into 100 buckets is enough; no platform is required.
+
+## Flag Types
+
+| Type | Lifecycle | Example |
+|------|-----------|---------|
+| Release | Short (days-weeks) | New checkout flow |
+| Experiment | Medium (weeks) | A/B test variant |
+| Ops | Permanent | Kill switch, rate limit |
+| Permission | Permanent | Premium features |
 
 ## Flag ≠ Experiment
 
@@ -71,6 +82,8 @@ Every experiment flag must have a **kill switch** with an SLA-bounded activation
 - **Salt per experiment**: same user should get independent variants across concurrent non-interacting experiments. Salt = experiment_key.
 - **Exposure logging**: log assignment at the point of *exposure* (when the treated surface is rendered), not at the point of assignment — prevents overcounting users who never saw the treatment.
 
+- **Exposure table contract** (warehouse-native): one row per `(experiment_name, user_id)` holding the first exposure (`variant`, `exposed_at`). Count only outcomes after `exposed_at`, and give the outcome window the same length for every user.
+
 ## Decommission Plan
 
 Flags that outlive their experiment become technical debt and bias future experiments through residual traffic targeting. Pre-register decommission:
@@ -81,6 +94,8 @@ Flags that outlive their experiment become technical debt and bias future experi
 | Discard | Flag → 0 %, archive, remove code path. | 2 weeks post-decision |
 | Iterate | Roll into next experiment with new flag key. Old flag decommissioned. | 2 weeks post-decision |
 | Inconclusive | Extend with pre-registered plan, or decommission and mark as learning. | 2 weeks post-decision |
+
+Cleanup covers: flag evaluation code, losing variant code, the flag record in the platform, and documentation.
 
 Handoff to `Launch` via `EXPERIMENT_TO_LAUNCH` carries: flag key, final state, code-removal ticket, rollback expiration date.
 

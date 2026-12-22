@@ -2,14 +2,6 @@
 
 Purpose: Use this file when `L3` scenarios are vague, too technical, or not agreed across teams.
 
-## Contents
-
-- `BDD-01..12`
-- Three Amigos
-- Quality checklist
-- Good and bad examples
-- Scribe quality gates
-
 ## BDD Pitfalls
 
 | ID | Pitfall | Failure mode | Guardrail |
@@ -54,20 +46,6 @@ Suggested session flow (Example Mapping):
 - domain language is used instead of UI selectors
 - happy path and edge case coverage both exist
 - every `AC` links back to at least one `REQ`
-
-## Bad Examples
-
-```gherkin
-Given the user is logged in
-When they search
-Then results are displayed correctly
-```
-
-```gherkin
-Given the user is on /login
-When they click #submit-btn
-Then .dashboard-container is visible
-```
 
 ## Good Examples
 

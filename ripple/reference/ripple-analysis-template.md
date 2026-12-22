@@ -325,7 +325,7 @@ Risk Score = (X×0.30) + (Y×0.25) + (Z×0.20) + (W×0.15) + (V×0.10)
 ```bash
 # Dependency analysis
 grep -rl "from.*target-module" src --include="*.ts"
-npx madge --depends-on src/target.ts src/
+npx madge --extensions ts,tsx --depends target.ts src/
 
 # Pattern analysis
 grep -E "pattern" src/**/*.ts

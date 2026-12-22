@@ -71,48 +71,11 @@ Gold standard, expensive. Annotator pool of one (κ < 0.4) means the judgments t
 
 Cheap, acceptable if agreement κ ≥ 0.6 against 20-50 expert-labeled calibration pairs.
 
-```python
-JUDGE_PROMPT = """
-Rate the relevance of the following document to the query.
-
-Query: {query}
-Document: {document}
-
-Rate on a scale of 0-2:
-0 = Not relevant
-1 = Partially relevant
-2 = Highly relevant
-
-Respond with only the number.
-"""
-
-async def llm_judge(query: str, document: str) -> int:
-    response = await llm.generate(
-        JUDGE_PROMPT.format(query=query, document=document)
-    )
-    return int(response.strip())
-```
+Ask for a grade on the same scale the annotators use, and return the grade only.
 
 ### Click-Derived Pseudo-Labels
 
 Weak signal — always pass through a click model (next section) for debiasing before treating as relevance.
-
-```sql
--- Click-through rate as weak relevance signal (debias with click model before use)
-SELECT
-  query,
-  result_id,
-  clicks::float / impressions AS ctr,
-  avg_position,
-  CASE
-    WHEN clicks::float / impressions > 0.1 THEN 2
-    WHEN clicks::float / impressions > 0.03 THEN 1
-    ELSE 0
-  END AS estimated_relevance
-FROM search_analytics
-WHERE impressions > 10
-GROUP BY query, result_id;
-```
 
 ### Golden Query File Format
 
@@ -153,31 +116,6 @@ Offline metrics miss novelty, diversity, and actual user satisfaction. Track onl
 
 ---
 
-## Offline Evaluation Pipeline
-
-```python
-class SearchEvaluator:
-    def __init__(self, judgment_set: dict, search_fn):
-        self.judgments = judgment_set
-        self.search = search_fn
-
-    def evaluate(self, k: int = 10) -> dict:
-        metrics = {"ndcg": [], "mrr": [], "precision": [], "recall": []}
-
-        for query, expected in self.judgments.items():
-            results = self.search(query, top_k=k)
-            result_ids = [r.id for r in results]
-
-            metrics["ndcg"].append(self._ndcg(result_ids, expected, k))
-            metrics["mrr"].append(self._mrr(result_ids, expected))
-            metrics["precision"].append(self._precision(result_ids, expected, k))
-            metrics["recall"].append(self._recall(result_ids, expected, k))
-
-        return {name: sum(vals)/len(vals) for name, vals in metrics.items()}
-```
-
----
-
 ## A/B Test Design for Ranking
 
 Ranking changes are harder to A/B than feature changes. Patterns:
@@ -188,17 +126,6 @@ Ranking changes are harder to A/B than feature changes. Patterns:
 - **Shadow mode**: score both rankers, serve ranker A, log ranker B's top-K. Catches catastrophic regressions pre-launch.
 
 Delegate power analysis, sample-size calculation, SRM detection, and variance-reduction to `Experiment`. Seek `eval` supplies the metric (interleaving win-rate or Δ-CTR with position correction) and the click model.
-
-### Interleaving Example
-
-```
-Control results:   [A, B, C, D, E]
-Treatment results: [C, F, A, G, B]
-Interleaved:       [A, C, B, F, D, G, E]
-                    ↑C ↑T ↑C ↑T ↑C ↑T ↑C
-
-User clicks on C (position 2, from Treatment) → Treatment wins this impression
-```
 
 ### Standard A/B Design Spec
 

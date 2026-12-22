@@ -22,7 +22,7 @@ Layer 2: OBSERVABILITY PLATFORM
   ├── Prometheus + Thanos / Grafana Mimir (metrics)
   ├── Grafana Tempo / Jaeger (traces)
   ├── Loki / OpenSearch (logs)
-  └── Alertmanager → PagerDuty / Opsgenie
+  └── Alertmanager → PagerDuty / Jira Service Management
 
 Layer 1: GOLDEN PATH INSTRUMENTATION
   ├── OTel SDK auto-instrumentation (via init containers or sidecars)
@@ -75,22 +75,6 @@ spec:
   lifecycle: production
   owner: team-payments
 ```
-
-### Backstage SLO Plugin Integration
-
-```typescript
-// SLO data provider for Backstage plugin
-export const sloDataProvider: SLODataProvider = {
-  async getSLOStatus(entityRef: string): Promise<SLOStatus[]> {
-    const response = await fetch(
-      `${config.backendUrl}/api/slos/${entityRef}`
-    );
-    return response.json();
-  },
-};
-```
-
----
 
 ## 3. Service Catalog → SLO Auto-generation
 
@@ -162,63 +146,6 @@ A Golden Path provides a complete, pre-configured observability setup for new se
 | **Runbook template** | Pre-filled runbook with standard investigation steps |
 | **Alert template** | Standard alert rules wired to runbook |
 
-### Golden Path OTel Init Container (Kubernetes)
-
-```yaml
-# Helm chart snippet — auto-inject OTel agent
-initContainers:
-  - name: otel-agent-init
-    image: ghcr.io/platform/otel-agent-init:latest
-    env:
-      - name: OTEL_SERVICE_NAME
-        valueFrom:
-          fieldRef:
-            fieldPath: metadata.labels['app.kubernetes.io/name']
-      - name: OTEL_EXPORTER_OTLP_ENDPOINT
-        value: "http://otel-collector.observability.svc:4317"
-    volumeMounts:
-      - name: otel-agent
-        mountPath: /otel-agent
-```
-
-### Standard SLO Configuration Template
-
-```yaml
-# templates/slo.yaml — included in Golden Path
-apiVersion: sloth.slok.dev/v1
-kind: PrometheusServiceLevel
-metadata:
-  name: {{ .Values.serviceName }}-slos
-  namespace: {{ .Release.Namespace }}
-spec:
-  service: {{ .Values.serviceName }}
-  slos:
-    - name: availability
-      objective: {{ .Values.slo.availability | default 99.5 }}
-      description: "{{ .Values.serviceName }} availability SLO"
-      sli:
-        events:
-          error_query: |
-            sum(rate(http_requests_total{
-              job="{{ .Values.serviceName }}",
-              status=~"5.."
-            }[{{"{{"}}window{{"}}"}}]))
-          total_query: |
-            sum(rate(http_requests_total{
-              job="{{ .Values.serviceName }}"
-            }[{{"{{"}}window{{"}}"}}]))
-      alerting:
-        name: {{ .Values.serviceName | title }}AvailabilitySLO
-        page_alert:
-          labels:
-            severity: critical
-        ticket_alert:
-          labels:
-            severity: warning
-```
-
----
-
 ## 5. Developer Experience Metrics
 
 Track the health of the platform itself through DX (Developer Experience) metrics.
@@ -236,21 +163,7 @@ Track the health of the platform itself through DX (Developer Experience) metric
 | **Platform NPS** | Developer satisfaction score (quarterly survey) | > 30 |
 | **MTTR for IDP incidents** | Mean time to restore IDP services | < 1 hour |
 
-### DORA Metrics Integration
-
-The platform should surface DORA metrics per team/service:
-
-```promql
-# Deployment frequency (deploys/day per team)
-increase(deployments_total[1d])
-
-# Change failure rate
-sum(rate(deployments_total{status="failed"}[7d]))
-/ sum(rate(deployments_total[7d]))
-
-# Mean time to restore (MTTR)
-avg_over_time(incident_duration_seconds[30d])
-```
+Surface DORA metrics (deployment frequency, change failure rate, time to restore) per team/service.
 
 ---
 

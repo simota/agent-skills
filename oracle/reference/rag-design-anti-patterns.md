@@ -1,7 +1,7 @@
 Purpose: Use this file when you are choosing a RAG architecture, defining retrieval quality gates, or auditing RAG anti-patterns.
 
 ## Contents
-- Architecture taxonomy
+- Architecture decision
 - Hybrid Search default
 - Chunking and index choices
 - RAG anti-patterns
@@ -10,26 +10,14 @@ Purpose: Use this file when you are choosing a RAG architecture, defining retrie
 
 # RAG Design And Anti-Patterns
 
-## Architecture Taxonomy
+## Architecture Decision
 
-| Architecture | Best for | Complexity |
-|--------------|----------|------------|
-| Vanilla RAG | simple FAQ and Q&A | Low |
-| Hybrid RAG | production default | Medium |
-| Self-RAG | high factuality with self-checks | Medium |
-| Corrective RAG | reliability-critical retrieval recovery | Medium |
-| GraphRAG | multi-hop reasoning and global summaries | High |
-| Agentic RAG | dynamic multi-step retrieval; brings irrelevant-chunk rate from ~`40%` down to `<8%` on multi-hop benchmarks (2026 surveys) | High |
-| Multi-Agent RAG | enterprise multi-domain knowledge | Very high |
-
-Decision flow (2026):
+Decision flow:
 - simple single-corpus Q&A -> Hybrid RAG
 - multi-hop reasoning or global summarization -> GraphRAG (Microsoft GraphRAG: entity / relationship graph + multi-level community summaries)
 - dynamic strategy adaptation -> Agentic RAG
 - self-correction and factuality priority -> Self-RAG or Corrective RAG
 - entity-rich relational data -> GraphRAG; question routing across heterogeneous sources -> Agentic RAG
-
-> The 2026 industry consensus narrows production choices to three dominant shapes: **Naive (Vanilla / Hybrid) RAG**, **Agentic RAG**, and **GraphRAG**. Treat anything else as research or a specialisation of one of these three.
 
 ## Hybrid Search Default
 
@@ -53,7 +41,7 @@ Single highest-ROI improvement: reranking.
 | Paragraph | structured docs | `200-500` tokens |
 | AST-based | source code | function / class level |
 | Hierarchical | complex docs | parent summary + child chunks |
-| **Late chunking** (2026 default for context-sensitive corpora) | long docs where chunks must retain full-document context | embed the whole document; pool token-level attention into chunk embeddings; pair with a ColBERT-style late-interaction reranker for highest fidelity |
+| **Late chunking** (default for context-sensitive corpora) | long docs where chunks must retain full-document context | embed the whole document; pool token-level attention into chunk embeddings; pair with a ColBERT-style late-interaction reranker for highest fidelity |
 
 Rules:
 - avoid naive fixed `512`-token splitting without heading preservation;
@@ -61,21 +49,9 @@ Rules:
 - separate indexes by domain when content differs materially;
 - if pronouns, definitions, or cross-references span chunk boundaries, prefer late chunking + late interaction over more aggressive overlap.
 
-### Embedding And Vector DB Selection (2026-05 snapshot)
+### Embedding And Vector DB Selection
 
-- cost-sensitive simple queries -> `text-embedding-3-small`
-- long documents -> `voyage-3` (or `voyage-3-lite` for cost-bounded)
-- multilingual -> `Cohere embed-v3` or `BGE-M3`
-- highest quality -> `text-embedding-3-large`
-- self-hosted -> `BGE-M3`
-- **Matryoshka-trained embeddings** -> store at full dimension (e.g., `3072`) for retrieval-critical paths and truncate to `512` / `768` / `1024` for latency- or cost-bounded paths without re-embedding. Default to Matryoshka-compatible models when the system needs both a "premium" and "cheap" retrieval tier.
-- **Late-interaction retrievers** (ColBERT v2 family, ColPali for visual docs) -> pair with dense retrieval when reranker budget is tight; they are reranker-grade quality at retrieval-grade latency.
-
-- `<10k` docs or prototype -> `ChromaDB`
-- existing PostgreSQL -> `pgvector` (HNSW + half-precision is the default production knob)
-- managed production -> `Pinecone`
-- self-hosted production -> `Qdrant` or `Weaviate`
-- Hybrid Search native fit -> `Weaviate`
+Embedding model, dimension, and index choice: `reference/embedding-strategy.md`. Vector store defaults: existing PostgreSQL -> `pgvector`; `<10k` docs or prototype -> an embedded store; otherwise compare managed and self-hosted stores on hybrid-search support, tenant isolation, and operating cost.
 
 ## RAG Anti-Patterns
 

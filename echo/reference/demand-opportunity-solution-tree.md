@@ -120,33 +120,11 @@ OPPORTUNITY_NODE:
 
 Each experiment must answer: **what is the smallest test that would reduce the largest risk?**
 
-| Element | Bad | Good |
-|---------|-----|------|
-| Hypothesis | "S1 will help users" | "If we auto-resume sessions, retention day-2 rises ≥3pp, because users currently churn from re-orientation cost" |
-| Riskiest assumption | not stated | "Users notice and trust the auto-resume" |
-| Test | "Build and ship" | "Clickable prototype + 5 unmoderated user tests" |
-| Leading indicator | "Retention" (lagging) | "Time-to-first-meaningful-action in test, ≤30s" |
-| Decision rule | not stated | "If <3/5 testers reach the resumed state without help, kill branch" |
-
 Bad experiments are large, late, and lack a kill rule. Good experiments are small, early, and have explicit failure criteria.
-
-## Weekly Cadence (Continuous Discovery Habits)
-
-Torres' habits are weekly, not quarterly:
-- **Weekly interviews**: at least 1 customer interview per week (Field).
-- **Weekly tree update**: add new opportunities, deprecate stale ones, mark experiments closed.
-- **Weekly experiment**: at least one experiment running.
-- **Weekly opportunity selection**: pick the next opportunity to invest in based on evidence and impact.
-
-The tree is a living artifact. A static OST is a roadmap by another name and defeats the purpose.
 
 ## Anti-Patterns
 
-- **Solution-first thinking**: starting with a solution and reverse-engineering an opportunity to justify it. Build top-down.
-- **Output framing**: anchoring the tree on "ship X" instead of a behavioral outcome.
 - **OKR confusion**: using a quarterly business KPI as the outcome (too lagging, too far from user behavior). Use a *user-behavior* outcome that drives the OKR.
-- **Single solution per opportunity**: indicates anchoring; force at least 2 candidates.
-- **No kill rule on experiments**: without decision rules, every branch lives forever — defeats pruning.
 - **Tree as one-time artifact**: built once, never revisited. OST only works as a continuous habit.
 - **Mixing real and synthetic evidence without tags**: synthetic opportunities that look real cause over-confident prioritization. Always tag `synthetic: true` and a per-node `calibration` on Echo[demand]-generated nodes.
 - **Skipping the prune step**: a 50-node tree without pruning is a wishlist, not a discovery artifact.

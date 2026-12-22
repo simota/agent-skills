@@ -13,7 +13,7 @@ name it, or when scanning what this skill can consult at all.
 | `reference/intelligence-gathering.md` | Public sources, price intel, reviews, stack data, SEO signals |
 | `reference/playbooks.md` | Battle cards, alert responses, structured competitive response plans |
 | `reference/intelligence-calibration.md` | Prediction validation, source reliability, `EVOLUTION_SIGNAL` |
-| `reference/ai-powered-ci-platforms.md` | CI maturity, tooling, automation, real-time monitoring |
+| `reference/ai-powered-ci-platforms.md` | CI maturity, tool selection, monitoring cadence, automation |
 | `reference/modern-win-loss-analysis.md` | Why deals were won or lost, feeding back into strategy |
 | `reference/competitive-moats-category-design.md` | Moats, category design, PLG, pricing posture, DX advantage |
 | `reference/deep-osint-signals.md` | Strategic intent from jobs, patents, SEC, GitHub, app reviews |

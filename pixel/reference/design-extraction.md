@@ -32,8 +32,6 @@ This multi-pass approach significantly improves extraction quality vs. a single 
 
 ### Key Prompt Engineering Principles
 
-Based on screenshot-to-code best practices (abi/screenshot-to-code, 71k+ GitHub stars):
-
 - **Provide viewport context**: Always specify the image's viewport width (e.g., "This image is a 1440px desktop view"). This drastically improves pixel value estimation.
 - **Apply design system constraints**: Tell the model to snap to a 4px/8px grid, or provide a color palette to match against.
 - **Process component-by-component**: Crop and process individual sections rather than the full page for better accuracy.
@@ -97,7 +95,7 @@ When analyzing colors with Claude Vision:
 
 ### Color Grouping
 
-Group extracted colors into semantic roles. As of 2026-05, `oklch()` and `color-mix(in oklch, …)` are Baseline Widely Available, so use them by default for perceptually uniform derived colors. Reserve hard-coded HEX hover/active variants for cases where the mockup actually pins those values:
+Group extracted colors into semantic roles. Use `oklch()` and `color-mix(in oklch, …)` by default for perceptually uniform derived colors. Reserve hard-coded HEX hover/active variants for cases where the mockup actually pins those values:
 
 ```css
 :root {
@@ -195,34 +193,6 @@ This role detection enables automatic dark mode mapping and design token alignme
 font-family: 'Inter', system-ui, -apple-system, sans-serif;
 ```
 
-### Font Loading Strategy
-
-When generating code, include proper font loading for performance:
-
-```html
-<!-- Preload critical font (hero headline weight) -->
-<link rel="preload" href="/fonts/heading.woff2" as="font" type="font/woff2" crossorigin>
-
-<!-- Use font-display: optional for zero-CLS font loading -->
-<style>
-@font-face {
-  font-family: 'HeadingFont';
-  src: url('/fonts/heading.woff2') format('woff2');
-  font-display: optional; /* Prevents CLS; fallback to system font on slow networks */
-}
-
-/* Fallback font metrics adjustment to minimize layout shift */
-@font-face {
-  font-family: 'HeadingFallback';
-  src: local('Arial');
-  size-adjust: 105%;
-  ascent-override: 95%;
-}
-</style>
-```
-
----
-
 ## Spacing Extraction
 
 ### Strategy
@@ -298,8 +268,8 @@ Round extracted values to the nearest 8px multiple for consistency:
 | 4 items in a row | 4-column or 2x2 | Check if wrapping at mobile |
 | 6 items | 3x2 grid | `grid-template-columns: repeat(3, 1fr)` |
 | Uneven layout | Asymmetric | `grid-template-columns: 2fr 1fr` or similar |
-| Aligned card content across rows (title row, CTA row, etc.) | Subgrid (Baseline 2026-03) | Parent `grid-template-rows: ...`; child `grid-template-rows: subgrid` |
-| Staggered "Pinterest" layout | Treat as JS Masonry until native Masonry is Baseline | See `responsive-design.md` — do NOT emit `grid-template-rows: masonry` without a fallback |
+| Aligned card content across rows (title row, CTA row, etc.) | Subgrid | Parent `grid-template-rows: ...`; child `grid-template-rows: subgrid` |
+| Staggered "Pinterest" layout | Multi-column or JS masonry | `display: grid-lanes` is not Baseline — see `modern-css-baseline.md`; never emit it without a fallback |
 
 ### Detect Subgrid Opportunities Early
 

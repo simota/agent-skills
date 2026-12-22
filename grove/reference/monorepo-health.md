@@ -5,7 +5,7 @@ Purpose: Use this reference when the repository is already a monorepo and you ne
 ## Contents
 
 - Monorepo Health Score
-- Diagnostic commands by ecosystem
+- Diagnostic evidence rule
 - Proposal framework
 - Baseline and alert handling
 
@@ -41,151 +41,7 @@ In addition to the standard Health Score (AP-001 through AP-010), monorepo-speci
 
 ## Health Check Commands
 
-### JS/TS (Turborepo)
-
-```bash
-# 1. Visualize dependency graph
-npx turbo run build --dry-run --graph
-
-# 2. Detect circular dependencies
-npx madge --circular --extensions ts packages/
-
-# 3. Detect undeclared dependencies (per package)
-for pkg in packages/*/; do
-  echo "=== $(basename $pkg) ==="
-  npx depcheck "$pkg" --ignores="@types/*"
-done
-
-# 4. Detect version mismatches
-npx syncpack list-mismatches
-
-# ...
-```
-
-### JS/TS (Nx)
-
-```bash
-# 1. Dependency graph (browser)
-npx nx graph
-
-# 2. Affected analysis
-npx nx affected --target=build --base=main
-
-# 3. Module boundary rule violations
-npx nx lint --all
-
-# 4. Project dependencies (JSON)
-npx nx graph --file=output.json
-
-# 5. Detect circular dependencies
-npx nx graph --file=dep-graph.json
-# Parse dep-graph.json to detect cycles
-```
-
-### Python (uv)
-
-```bash
-# 1. List workspace members
-uv workspace list
-
-# 2. Dependency consistency check
-uv lock --check
-
-# 3. Detect unused dependencies (per package)
-for pkg in packages/*/; do
-  echo "=== $(basename $pkg) ==="
-  cd "$pkg" && pip-audit 2>/dev/null || echo "pip-audit not installed"
-  cd -
-done
-
-# 4. Visualize import graph
-pipdeptree --graph-output png > deps.png
-```
-
-### Python (Pants)
-
-```bash
-# 1. Dependency graph
-pants dependencies --transitive src/python/core::
-
-# 2. Detect unused dependencies
-pants lint src/python/::
-
-# 3. Affected analysis
-pants --changed-since=main dependees --transitive
-
-# 4. Circular dependencies
-pants paths --from=src/python/core --to=src/python/api
-```
-
-### Go (Workspace)
-
-```bash
-# 1. Check workspace members
-cat go.work
-
-# 2. Dependencies per module
-for mod in services/*/; do
-  echo "=== $(basename $mod) ==="
-  cd "$mod" && go mod graph | head -20
-  cd -
-done
-
-# 3. Detect circular dependencies
-go vet ./...
-
-# 4. Unused dependencies
-for mod in services/*/; do
-# ...
-```
-
-### Java/Kotlin (Gradle)
-
-```bash
-# 1. Project structure
-./gradlew projects
-
-# 2. Dependency tree
-./gradlew dependencies --configuration compileClasspath
-
-# 3. Inter-module dependencies
-./gradlew dependencyInsight --dependency :core --configuration compileClasspath
-
-# 4. Detect unused dependencies
-./gradlew buildHealth  # requires dependency-analysis plugin
-```
-
-### Java/Kotlin (Maven)
-
-```bash
-# 1. Module structure
-mvn help:effective-pom | grep "<module>"
-
-# 2. Dependency tree
-mvn dependency:tree
-
-# 3. Detect unused dependencies
-mvn dependency:analyze
-
-# 4. Circular dependencies
-mvn validate -pl :module-a -am  # verify via reactor order
-```
-
-### Rust (Cargo Workspace)
-
-```bash
-# 1. Workspace members
-cargo metadata --format-version 1 | jq '.workspace_members'
-
-# 2. Dependency graph
-cargo tree --workspace
-
-# 3. Unused dependencies
-cargo +nightly udeps --workspace
-
-# 4. Circular dependencies (auto-detected at build time)
-cargo check --workspace
-```
+Use the workspace tool's own graph, affected, and lint commands for cycles and boundaries, plus an undeclared/unused-dependency checker and a version-mismatch checker for the ecosystem. Record the command and output as evidence for each finding.
 
 ---
 
@@ -195,24 +51,7 @@ Standard procedure when Grove audits a monorepo.
 
 ### Step 1: Monorepo Type Detection
 
-```yaml
-DETECTION_RULES:
-  - file: "turbo.json"
-    type: "turborepo"
-    workspace_file: "pnpm-workspace.yaml | package.json.workspaces"
-  - file: "nx.json"
-    type: "nx"
-    workspace_file: "nx.json"
-  - file: "lerna.json"
-    type: "lerna"
-    workspace_file: "lerna.json"
-  - file: "go.work"
-    type: "go-workspace"
-    workspace_file: "go.work"
-  - file: "pyproject.toml"
-    match: "[tool.uv.workspace]"
-# ...
-```
+Apply the Monorepo Detection Rules in `directory-templates.md`.
 
 ### Step 2: Package Inventory
 
@@ -235,26 +74,7 @@ PACKAGE_INVENTORY:
 
 ### Step 3: Anti-Pattern Scan
 
-Apply AP-011 through AP-016 in addition to standard AP-001 through AP-010:
-
-```yaml
-MONOREPO_SCAN_CHECKLIST:
-  - id: "AP-011"
-    check: "Circular Package Dependencies"
-    method: "Detect cycles in dependency graph"
-    severity: "Critical"
-
-  - id: "AP-012"
-    check: "Package Boundary Violation"
-    method: "Import paths directly reference another package's src/internal/"
-    severity: "High"
-
-  - id: "AP-013"
-    check: "Shared Config Drift"
-    method: "Compare config files across packages (target, strict, rules)"
-    severity: "Medium"
-# ...
-```
+Apply AP-011 through AP-016 in addition to AP-001 through AP-010 (`anti-patterns.md`).
 
 ### Step 4: Score Calculation
 
@@ -274,7 +94,6 @@ Package_Boundaries (25pt):
 
 Dependency_Health (25pt):
   - AP-011 detected: -15pt per cycle
-...
 ```
 
 ---
@@ -301,7 +120,7 @@ Grove auto-generates improvement proposals based on health check results.
 
 ### Recommended Actions
 
-...
+1. {action}
 ```
 
 ### Common Proposals by Issue
@@ -318,9 +137,6 @@ Proposal:
 3. Change each package's config to use extends
 4. Add config drift detection to CI
 
-Expected effect:
-- Config changes only need to be made in one place
-- New packages automatically inherit unified settings
 ```
 
 #### PROPOSAL: Dependency Boundary Enforcement
@@ -336,9 +152,6 @@ Proposal:
 4. [Rust] Restrict visibility with pub(crate)
 5. Add import path validation to CI
 
-Expected effect:
-- Invalid internal references become build errors
-- Package independence is guaranteed
 ```
 
 #### PROPOSAL: Circular Dependency Resolution
@@ -351,17 +164,6 @@ Proposal:
 2. Extract common interfaces to shared package
 3. Fix dependency direction to be unidirectional
 4. Update dependency diagram
-
-Resolution patterns:
-  Pattern A: Interface Extraction
-    Before: auth → user → auth (cycle)
-    After:  auth → shared ← user (extract interface to shared)
-
-  Pattern B: Event-Based Decoupling
-    Before: order → inventory → order (cycle)
-    After:  order → event-bus ← inventory (indirect communication via events)
-
-...
 ```
 
 #### PROPOSAL: Orphan Package Cleanup
@@ -394,16 +196,13 @@ Proposal:
    - org.gradle.caching=true
 4. Configure CI pipeline parallelization
 
-Expected effect:
-- 70-90% build time reduction on cache hit
-- CI time per PR limited to affected packages only
 ```
 
 ---
 
 ## Monorepo Migration Proposals
 
-Proposals for converting to monorepo or migrating between monorepo tools.
+Proposals for converting to a monorepo. Migration steps: `monorepo-structure.md`.
 
 ### Polyrepo → Monorepo Migration
 
@@ -421,56 +220,7 @@ MIGRATION_ASSESSMENT:
     jvm: "Gradle multi-module"
     rust: "Cargo workspace"
     multi_language: "Pants or Bazel"
-
-  migration_steps:
-# ...
 ```
-
-### Monorepo Tool Migration
-
-#### Lerna → Turborepo
-
-```yaml
-MIGRATION_STEPS:
-  1:
-    action: "Create pnpm-workspace.yaml"
-    detail: "Port packages array from lerna.json"
-  2:
-    action: "Create turbo.json"
-    detail: "Pipeline configuration (build, test, lint)"
-  3:
-    action: "Update package.json scripts"
-    detail: "Change lerna run → turbo run"
-  4:
-    action: "Delete lerna.json"
-    detail: "Also remove related devDependencies (lerna)"
-  5:
-    action: "Update CI configuration"
-# ...
-```
-
-#### Nx → Turborepo (or vice versa)
-
-```yaml
-COMPARISON:
-  nx:
-    strengths:
-      - Powerful dependency graph
-      - module-boundaries ESLint rule
-      - Code generation (generators)
-      - Plugin ecosystem
-    best_for: "Large teams, strict architecture management"
-
-  turborepo:
-    strengths:
-      - Simple configuration
-      - pnpm/npm/yarn native
-      - Remote cache (Vercel)
-      - Low learning curve
-# ...
-```
-
----
 
 ## Baseline Comparison
 
@@ -534,7 +284,7 @@ Alert:    (none — no score drop >5)
 
 ## Health Check Report Template
 
-```markdown
+````markdown
 ## Monorepo Health Report
 
 **Repository:** {name}
@@ -550,16 +300,13 @@ Alert:    (none — no score drop >5)
 |----------|-------|-----|--------|
 | Package Boundaries | {n} | 25 | {summary} |
 | Dependency Health | {n} | 25 | {summary} |
-...
-```mermaid
-graph LR
-  app-web --> ui
-  app-web --> utils
-  app-api --> core
-  app-api --> utils
-  ui --> types
-  core --> types
-```
+| Config Consistency | {n} | 20 | {summary} |
+| Build Efficiency | {n} | 15 | {summary} |
+| Package Hygiene | {n} | 15 | {summary} |
+
+### Dependency Graph
+
+{mermaid graph of apps, libraries, and their edges}
 
 ### Improvement Proposals
 
@@ -571,69 +318,4 @@ graph LR
 
 - [ ] {action 1} (→ {agent handoff})
 - [ ] {action 2} (→ {agent handoff})
-```
-
----
-
-## New Package Scaffold Template
-
-Templates for adding new packages to a monorepo.
-
-### JS/TS Package
-
-```
-packages/{name}/
-├── src/
-│   └── index.ts            # Public API (barrel export)
-├── tests/
-│   └── index.test.ts
-├── package.json             # name: "@{scope}/{name}"
-├── tsconfig.json            # extends: "@{scope}/config/tsconfig.base.json"
-└── README.md                # Package description, usage, API
-```
-
-### Python Package
-
-```
-packages/{name}/
-├── src/
-│   └── {name}/
-│       ├── __init__.py      # Public API (__all__)
-│       └── core.py
-├── tests/
-│   ├── conftest.py
-│   └── test_core.py
-├── pyproject.toml           # workspace member
-└── README.md
-```
-
-### Go Module
-
-```
-services/{name}/
-├── cmd/
-│   └── {name}/
-│       └── main.go          # Entry point (if deployable)
-├── internal/
-│   └── handler.go
-├── {name}.go                # Public API
-├── {name}_test.go
-├── go.mod                   # module: example.com/services/{name}
-└── README.md
-```
-
-### JVM Module
-
-```
-{name}/
-├── src/
-│   ├── main/
-│   │   ├── kotlin/          # or java/
-│   │   │   └── com/example/{name}/
-│   │   └── resources/
-│   └── test/
-│       └── kotlin/
-│           └── com/example/{name}/
-├── build.gradle.kts         # plugins from buildSrc conventions
-└── README.md
-```
+````

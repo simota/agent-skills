@@ -1,6 +1,6 @@
 # Scroll-Triggered Animation Reference
 
-Purpose: Implement entrance and reveal animations that fire when content crosses a scroll threshold. Distinguishes time-based triggers (animation plays at its own pace once activated) from scroll-driven scrubbing (progress tied to scroll position). Covers IntersectionObserver, CSS `animation-trigger` (Chrome 145+), and parallax-aware reveal coordination.
+Purpose: Implement entrance and reveal animations that fire when content crosses a scroll threshold. Distinguishes time-based triggers (animation plays at its own pace once activated) from scroll-driven scrubbing (progress tied to scroll position). Covers IntersectionObserver, CSS `animation-trigger` (Chrome 146+), and parallax-aware reveal coordination.
 
 ## Scope Boundary
 
@@ -16,10 +16,10 @@ Purpose: Implement entrance and reveal animations that fire when content crosses
 
 ```
 SURVEY   → confirm: fire-once vs fire-each-time, threshold (px or %), root margin
-         → confirm framework, support targets (Chrome 145+ for animation-trigger?)
+         → confirm framework, support targets (Chrome 146+ for animation-trigger?)
 
-PLAN     → choose mechanism: IntersectionObserver (universal), animation-trigger (Chrome 145+),
-           or scroll-driven view() timeline (Chrome 115+/Safari 26+)
+PLAN     → choose mechanism: IntersectionObserver (universal), animation-trigger (Chrome 146+),
+           or scroll-driven view() timeline (Chrome 115+/Safari 26+/Firefox 159+)
          → define stagger interval if multiple children
          → reduced-motion fallback: instant visibility, no animation
 
@@ -35,8 +35,8 @@ PRESENT  → deliver observer + animation code + cleanup + reduced-motion branch
 | Mechanism | Browser support | When to use | Read |
 |-----------|----------------|-------------|------|
 | IntersectionObserver + class toggle | Universal (Baseline 2019) | Production-safe default; fire-once reveals | MDN IntersectionObserver |
-| CSS `animation-trigger` | Chrome 145+ | Time-based animation triggered at scroll offset, no JS | reference/modern-css-animations.md |
-| CSS `animation-timeline: view()` | Chrome 115+, Safari 26+ | Progress-tied scroll scrubbing (different model) | reference/modern-css-animations.md |
+| CSS `timeline-trigger` + `animation-trigger` | Chrome 146+ | Time-based animation triggered at scroll offset, no JS | reference/modern-css-animations.md |
+| CSS `animation-timeline: view()` | Chrome 115+, Safari 26+, Firefox 159+ | Progress-tied scroll scrubbing (different model) | reference/modern-css-animations.md |
 | Motion v12 `whileInView` | React/Vue | Declarative API wrapping IntersectionObserver | reference/framework-patterns.md |
 | GSAP ScrollTrigger | All frameworks | Complex timelines, pin/scrub, callbacks | reference/framework-patterns.md |
 
@@ -46,7 +46,7 @@ PRESENT  → deliver observer + animation code + cleanup + reduced-motion branch
 |---------|---------|
 | IntersectionObserver fire-once | `new IntersectionObserver((es) => es.forEach(e => e.isIntersecting && (e.target.classList.add('in'), io.unobserve(e.target))), { rootMargin: '0px 0px -10% 0px', threshold: 0.15 })` |
 | Motion v12 viewport reveal | `<motion.div initial={{ opacity: 0, y: 24 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-10%" }} transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }} />` |
-| CSS animation-trigger (Chrome 145+) | `animation: reveal 600ms cubic-bezier(.16,1,.3,1) both; animation-trigger: view() contain 0% cover 30%;` |
+| CSS animation-trigger (Chrome 146+) | `timeline-trigger: --t view() contain; animation: reveal 600ms cubic-bezier(.16,1,.3,1) both; animation-trigger: --t play-once;` |
 | GSAP ScrollTrigger | `gsap.from('.reveal', { y: 24, opacity: 0, duration: 0.6, scrollTrigger: { trigger: '.reveal', start: 'top 85%', toggleActions: 'play none none none' } })` |
 | Stagger via stagger interval | Motion: `transition={{ staggerChildren: 0.08 }}`; GSAP: `stagger: 0.08` |
 

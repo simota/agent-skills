@@ -2,10 +2,10 @@
 
 Purpose: Design LP-context forms that maximize completion without eroding lead quality. Every field is a conversion tax — quantify it, justify it, or cut it. This reference covers field minimization, progressive disclosure, autofill/password-manager cooperation, real-time validation, error-prevention patterns, and submit-button friction specifically for LPs (lead gen, signup, download, trial).
 
-> **2026 traffic mix: passkey + AI agent flows are baseline.** Two shifts to factor into form design:
+> **Passkey and AI-agent flows are baseline.**
 >
-> 1. **Passkey-first signup** is now table-stakes for consumer LPs. Offer "Sign in with passkey" alongside email + password, prefer it for first-time creation when the platform supports it (`navigator.credentials` WebAuthn). Email-only fallback remains for cross-device portability. FIDO Alliance's Passkey Index (2025) reports a 30% conversion lift and 93% login success vs 63% for passwords; average auth time drops from 31.2s (password) to 8.5s (passkey). Use WebAuthn Conditional UI ("passkey autofill") to surface passkeys without interrupting form flow. Source: [FIDO Alliance Passkey Index](https://idtechwire.com/fido-alliance-launches-passkey-index-proving-30-conversion-lift-over-passwords/).
-> 2. **AI shopping / agent-driven flows** convert at higher rates than non-branded organic (ChatGPT referrals `~31%` higher in 2025–2026 retail data). Forms reached by an AI agent on the user's behalf must auto-fill cleanly from structured data the agent already has — that means the same machine-readable `autocomplete` + ARIA discipline as in the autofill section below, applied as a hard requirement rather than a nice-to-have.
+> 1. **Passkey-first signup** on consumer LPs. Offer "Sign in with passkey" alongside email + password, prefer it for first-time creation when the platform supports it (`navigator.credentials` WebAuthn). Email-only fallback remains for cross-device portability. FIDO Alliance's Passkey Index (2025) reports a 30% conversion lift and 93% login success vs 63% for passwords; average auth time drops from 31.2s (password) to 8.5s (passkey). Use WebAuthn Conditional UI ("passkey autofill") to surface passkeys without interrupting form flow. Source: [FIDO Alliance Passkey Index](https://idtechwire.com/fido-alliance-launches-passkey-index-proving-30-conversion-lift-over-passwords/).
+> 2. **AI shopping / agent-driven flows**: forms reached by an AI agent on the user's behalf must auto-fill cleanly from structured data the agent already has — that means the same machine-readable `autocomplete` + ARIA discipline as in the autofill section below, applied as a hard requirement rather than a nice-to-have.
 
 ## Scope Boundary
 
@@ -66,19 +66,7 @@ LP forms must be machine-readable. Browsers and password managers complete forms
 
 **Required attributes:**
 
-| Field | `autocomplete` | `inputmode` | `type` |
-|-------|---------------|-------------|--------|
-| Email | `email` | `email` | `email` |
-| First name | `given-name` | `text` | `text` |
-| Last name | `family-name` | `text` | `text` |
-| Full name | `name` | `text` | `text` |
-| Company | `organization` | `text` | `text` |
-| Job title | `organization-title` | `text` | `text` |
-| Phone | `tel` | `tel` | `tel` |
-| Country | `country-name` | `text` | `text` |
-| Postal code | `postal-code` | `numeric` | `text` |
-| New password (signup) | `new-password` | — | `password` |
-| Current password (login) | `current-password` | — | `password` |
+Give every field the matching HTML `autocomplete` token, `type`, and `inputmode`. Business-form tokens that are often missed: company `organization`, job title `organization-title`, postal code `postal-code` with `inputmode="numeric"` on `type="text"`, signup password `new-password`, login password `current-password`.
 
 **Password-manager cooperation:**
 

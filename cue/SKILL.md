@@ -258,7 +258,7 @@ Production recipes continue with `SCRIPT -> STAGE -> SHOOT -> DELIVER` after the
 | `reference/demo-scenario-guidelines.md` | You are designing a demo story, audience pacing, hook, duration, or output route. |
 | `reference/demo-storytelling-archetypes.md` | You are selecting a 30s / 60s / 90s / chaptered demo archetype. |
 | `reference/demo-playwright-config.md` | You are configuring Playwright recording, aspect/device presets, formats, CI, or troubleshooting. |
-| `reference/demo-implementation-patterns.md` | You need concrete screencast, overlay, auth, Vision-stream, comparison, or persona-aware code patterns. |
+| `reference/demo-implementation-patterns.md` | You need screencast API usage, hook, Vision-stream, multi-aspect, B-roll, comparison, or persona-timing patterns. |
 | `reference/demo-quality-metrics.md` | You are deciding ship vs reshoot with VMAF, PSNR, SSIM, or LUFS evidence. |
 | `reference/demo-checklist.md` | You are staging or delivering a recording and need readiness, security, accessibility, and quality gates. |
 | `reference/demo-geo-packaging.md` | You are packaging transcripts, chapters, and VideoObject JSON-LD. |

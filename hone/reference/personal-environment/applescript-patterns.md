@@ -1,35 +1,27 @@
 # AppleScript Core Patterns
 
-Foundational idioms and per-app recipes. Prefer dictionary terms over UI scripting always.
+Permission, safety, and dictionary rules for AppleScript automation. Prefer dictionary terms over UI scripting always.
 
 ## Reading an app's dictionary (sdef)
 
 Before scripting an unfamiliar app, inspect its scripting dictionary:
 
 ```bash
-# Dump the scripting definition to inspect supported terms
 sdef /System/Applications/Mail.app | less
-# Or open the dictionary in Script Editor: File > Open Dictionary…
-osascript -e 'tell application "System Events" to get name of every application process'
+# Or: Script Editor > File > Open Dictionary…
 ```
 
 If `sdef` returns little or nothing, the app is non- or partially-scriptable → see `ui-scripting.md`.
 
-## Structure: tell blocks
-
-```applescript
-tell application "Finder"
-    set selectedItems to selection as alias list
-    repeat with anItem in selectedItems
-        set name of anItem to "renamed-" & (name of anItem)
-    end repeat
-end tell
-```
+## Structure and consent
 
 - Keep one `tell application "X"` per app. Nesting `tell` to a *second* app inside the first triggers a separate TCC consent — scope deliberately.
 - Use `tell application "System Events"` only for UI scripting or process/OS-level queries.
+- `display notification` needs Notifications enabled for the running app (Terminal / Script Editor) in System Settings > Notifications, or it silently no-ops.
 
 ## Error handling
+
+Handle the automation-permission error explicitly and re-raise everything else:
 
 ```applescript
 try
@@ -42,24 +34,10 @@ on error errMsg number errNum
 end try
 ```
 
-## Per-app recipes
+## Destructive actions
 
-### Finder
-```applescript
-tell application "Finder"
-    set deskItems to count of items of desktop
-    set frontPath to (target of front Finder window) as alias
-end tell
-```
+Compose first, act only after confirmation or in a dry-run:
 
-### Safari (front-tab URL)
-```applescript
-tell application "Safari" to set u to URL of front document
--- JXA equivalent: Application('Safari').windows[0].currentTab.url()
--- ('URL' in the dictionary bridges to url() in JXA — JXA lowercases all-caps acronyms)
-```
-
-### Mail (compose, do not auto-send unless confirmed)
 ```applescript
 tell application "Mail"
     set m to make new outgoing message with properties {subject:"Hi", content:"Body", visible:true}
@@ -68,40 +46,12 @@ tell application "Mail"
 end tell
 ```
 
-### Notes
-```applescript
-tell application "Notes"
-    tell account "iCloud"
-        make new note at folder "Notes" with properties {name:"Title", body:"<div>HTML body</div>"}
-    end tell
-end tell
-```
+Apply the same gate to deleting Finder items, Notes, Calendar events, and messages.
 
-### Calendar
-```applescript
-tell application "Calendar"
-    tell calendar "Home"
-        make new event with properties {summary:"Standup", start date:(current date), end date:(current date) + 30 * minutes}
-    end tell
-end tell
-```
+## App-specific traps
 
-### Music
-```applescript
-tell application "Music"
-    set currentTrack to name of current track
-    playpause
-end tell
-```
-
-### System / clipboard / notifications
-```applescript
-set the clipboard to "copied text"
-display notification "Done" with title "Builder" sound name "Glass"
--- display notification needs Notifications enabled for the running app
--- (Terminal / Script Editor) in System Settings > Notifications, or it silently no-ops
-do shell script "echo hello"   -- StandardAdditions, runs in-process
-```
+- Notes: address the account and folder (`tell account "iCloud"` … `at folder "Notes"`); the body is HTML.
+- Safari: `URL of front document` in AppleScript; JXA lowercases all-caps acronyms, so it is `Application('Safari').windows[0].currentTab.url()`.
 
 ## Hub-app glue (multi-app workflow)
 

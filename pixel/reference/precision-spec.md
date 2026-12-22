@@ -455,67 +455,6 @@ VERIFYフェーズで、Design Spec Sheet の各値が実装に正しく反映�
 例: "hero headline の font-weight を 700 → 800 に変更"
 ```
 
-### Automated Check Script
-
-```javascript
-// verify-design-spec.js
-// Design Spec Sheet の値と実装CSSを自動比較
-
-const { chromium } = require('playwright');
-
-async function verifyDesignSpec(htmlPath, designSpec) {
-  const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
-  await page.goto(`file://${require('path').resolve(htmlPath)}`);
-  await page.waitForLoadState('networkidle');
-
-  const results = [];
-
-  // CSS変数の実際の計算値を取得
-  const computedVars = await page.evaluate(() => {
-    const style = getComputedStyle(document.documentElement);
-    return {
-      colors: {
-        'bg-base': style.getPropertyValue('--color-bg-base').trim(),
-        'text-heading': style.getPropertyValue('--color-text-heading').trim(),
-        'text-body': style.getPropertyValue('--color-text-body').trim(),
-        'accent-primary': style.getPropertyValue('--color-accent-primary').trim(),
-      }
-    };
-  });
-
-  // 特定要素の計算済みスタイルを取得
-  for (const selector of ['h1', 'h2', 'p', '.cta-button', '.nav__link']) {
-    const computed = await page.evaluate((sel) => {
-      const el = document.querySelector(sel);
-      if (!el) return null;
-      const cs = getComputedStyle(el);
-      return {
-        selector: sel,
-        fontSize: cs.fontSize,
-        fontWeight: cs.fontWeight,
-        color: cs.color,
-        lineHeight: cs.lineHeight,
-        letterSpacing: cs.letterSpacing,
-        marginTop: cs.marginTop,
-        marginBottom: cs.marginBottom,
-        paddingTop: cs.paddingTop,
-        paddingBottom: cs.paddingBottom,
-        paddingLeft: cs.paddingLeft,
-        paddingRight: cs.paddingRight,
-      };
-    }, selector);
-
-    if (computed) results.push(computed);
-  }
-
-  await browser.close();
-  return results;
-}
-```
-
----
-
 ## Auto-Correction Loop
 
 VERIFYで差異が検出された場合、Design Spec Sheet を参照して自動修正する。
@@ -585,17 +524,3 @@ EXTRACT完了時に以下を必ず生成:
 1. **Design Spec Sheet** (YAML形式)
 2. **CSS Variables file** (`:root { ... }`)
 3. **Extraction confidence summary** (HIGH: N個, MEDIUM: N個, LOW: N個)
-
-
----
-
-## System Summary (SKILL.md excerpt)
-
-Read `reference/precision-spec.md` for the complete system. Core concept:
-
-1. **Design Spec Sheet**: YAML catalog of every extracted value (colors, typography, spacing, borders, shadows, layout)
-2. **7 Properties per element**: font-size, font-weight, color, line-height, margin, padding, background
-3. **CSS Variable System**: All values become CSS custom properties (primitive → semantic → component layers) — zero magic numbers in code
-4. **Per-Property Verification**: Each value is individually checked against mockup during VERIFY
-5. **Variable-Only Fixes**: REFINE phase modifies `:root` variables only — one fix propagates everywhere
-

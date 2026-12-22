@@ -37,79 +37,13 @@ Types:
 
 ## Given/When/Then Structure
 
-### Given
-
-- Establish the starting state.
-- Include roles, data state, or system configuration when relevant.
-- Prefer concrete examples over abstract placeholders.
-
-```gherkin
-Given a registered user with email "user@example.com" and role "admin"
-```
-
-### When
-
-- One primary action per scenario.
-- Include the relevant input values.
-- Describe the business action, not incidental UI clicks.
-
-```gherkin
-When the user submits the login form with correct credentials
-```
-
-### Then
-
-- Use observable, verifiable outcomes.
-- Include concrete status codes, values, or state changes when possible.
-- Add secondary `And` clauses only when they describe required outcomes.
-
-```gherkin
-Then the HTTP response status is 200
-And the user is redirected to "/dashboard"
-```
+- `Given`: concrete starting state (roles, data, configuration), no abstract placeholders.
+- `When`: one business action per scenario with its input values, not UI clicks.
+- `Then`: observable outcomes with concrete values; add `And` only for required outcomes.
 
 ## Scenario Templates by Category
 
-### Happy Path
-
-```gherkin
-@happy-path @{criterion_id}
-Scenario: {Business rule succeeds}
-  Given {valid preconditions}
-  When {the primary action with valid inputs}
-  Then {the successful outcome}
-```
-
-### Negative Path
-
-```gherkin
-@negative @{criterion_id}
-Scenario: {Business rule rejects invalid input}
-  Given {preconditions}
-  When {the action with invalid or unauthorized input}
-  Then {the expected rejection}
-  And {state remains unchanged if required}
-```
-
-### Boundary Probe
-
-```gherkin
-@boundary @{criterion_id}
-Scenario: {Boundary value handling}
-  Given {boundary preconditions}
-  When {the action with boundary input}
-  Then {the expected boundary behavior}
-```
-
-### Edge / Error Path
-
-```gherkin
-@edge-case @{criterion_id}
-Scenario: {Unusual but valid situation}
-  Given {edge-condition preconditions}
-  When {the action under edge conditions}
-  Then {the graceful outcome}
-```
+Tag every scenario with its type and criterion: `@happy-path`, `@negative`, `@boundary`, or `@edge-case`, plus `@{criterion_id}`. A negative scenario also asserts that state remains unchanged where required.
 
 ### Must-Keep Example
 
@@ -201,7 +135,6 @@ BDD_SCENARIOS:
 - [ ] Negative and boundary coverage is present where required
 - [ ] Scenario count satisfies priority-based minimums
 
-
 ## Scenario Quality Validation (SKILL.md excerpt)
 
 Before finalizing generated scenarios, validate each against these attributes:
@@ -218,4 +151,3 @@ Before finalizing generated scenarios, validate each against these attributes:
 | Grounded | Every asserted behavior traces to explicit spec content. LLM-generated scenarios hallucinate at ~5% rate; flag as `SCENARIO_DEFECT:grounded` |
 
 Flag violations as `SCENARIO_DEFECT:{attribute}`. Rewrite before including in deliverable. Source citations in `reference/modern-tooling.md`.
-

@@ -38,61 +38,11 @@ interface AnalyticsEvent {
 }
 ```
 
-## Common Event Examples
-
-```typescript
-// User Signup
-{
-  event_name: "user_signed_up",
-  properties: {
-    signup_method: "email" | "google" | "apple",
-    referral_source: string,
-    plan_type: "free" | "pro" | "enterprise"
-  }
-}
-
-// Purchase Completed
-{
-  event_name: "purchase_completed",
-  properties: {
-    order_id: string,
-    total_amount: number,
-    currency: "JPY" | "USD",
-    item_count: number,
-    payment_method: string,
-    coupon_code?: string
-  }
-}
-
-// Feature Used
-{
-  event_name: "feature_used",
-  properties: {
-    feature_name: string,
-    feature_version: string,
-    duration_seconds?: number,
-    success: boolean
-  }
-}
-
-// Content Viewed
-{
-  event_name: "content_viewed",
-  properties: {
-    content_id: string,
-    content_type: "article" | "video" | "product",
-    content_title: string,
-    view_duration_seconds: number,
-    scroll_depth_percent: number
-  }
-}
-```
-
-## Tracking Plan as Code (2026)
+## Tracking Plan as Code
 
 For multi-platform stacks, do not maintain the tracking plan in a wiki — keep it versioned and machine-readable:
 
-| Tool | Role | 2025-2026 status |
+| Tool | Role | Note |
 |------|------|------------------|
 | **Avo** | Tracking-plan repo with type generation, branch workflow, publishes to GA4/Amplitude/Mixpanel/Segment | Active; "Publish to Amplitude Data" integration ([Avo docs](https://www.avo.app/docs/publishing/publishing/amplitude-data)) |
 | **Amplitude Data** | Amplitude's own tracking-plan product — formerly **Iteratively**, acquired 2021; Avo publishes into it | Active inside Amplitude |

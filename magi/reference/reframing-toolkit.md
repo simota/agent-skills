@@ -1,6 +1,6 @@
-# Reframing Toolkit (absorbed from Refract)
+# Reframing Toolkit
 
-3-axis perspective rotation methodology for enriching Magi deliberations. Previously a standalone agent (Refract), now integrated as a Magi pre-deliberation tool.
+3-axis perspective rotation applied before Magi deliberation.
 
 ---
 
@@ -33,21 +33,6 @@ Use before Magi deliberation when:
 
 ### Step 2: ROTATE — Apply at least one transform per axis
 
-**Field rotation examples:**
-- Zoom Out: "How does this look at the organization level?"
-- Zoom In: "What happens to one specific user?"
-- Cross-Domain: "How does [unrelated industry] solve similar problems?"
-
-**Standpoint rotation examples:**
-- Role Shift: "How does the intern / CEO / customer see this?"
-- Adversarial: "If I were the competitor, how would I exploit this?"
-- Timeline: "How would we judge this decision in 5 years?"
-
-**Lens rotation examples:**
-- Systems: "What feedback loops exist? Where are leverage points?"
-- Inversion: "What if we do the exact opposite?"
-- First Principles: "Strip away assumptions — what remains?"
-
 ### Step 3: ILLUMINATE — Surface what was hidden
 - Per rotation: "What's newly visible?" + "What was hiding?"
 - Flag any cognitive biases detected
@@ -55,21 +40,6 @@ Use before Magi deliberation when:
 ### Step 4: Feed into Magi Deliberation
 - Provide reframed perspectives as additional input to Logos/Pathos/Sophia
 - Each perspective considers the blind spots identified
-
----
-
-## Integration with Magi Deliberation
-
-```
-Problem → Reframing (this toolkit) → Enriched problem statement
-                                           ↓
-                                    Magi Deliberation
-                                    ├── Logos (+ blind spots)
-                                    ├── Pathos (+ stakeholder views)
-                                    └── Sophia (+ strategic reframes)
-                                           ↓
-                                    Verdict (better informed)
-```
 
 ---
 

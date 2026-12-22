@@ -2,13 +2,6 @@
 
 Purpose: Use this reference when the main risk is wrong tool choice, hidden loss, unsupported source features, or false assumptions about conversion fidelity.
 
-## Contents
-
-- Anti-pattern catalog
-- LaTeX and Markdown pitfalls
-- PDF engine selection
-- Scribe review checklist
-
 ## Anti-Pattern Catalog
 
 | ID | Anti-pattern | Signal | Correction |
