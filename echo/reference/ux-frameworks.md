@@ -223,17 +223,17 @@ When using **Accessibility User** persona, run this WCAG 2.1 simplified checklis
 
 ---
 
-## WCAG 3.0 Tier Simulation
+## Accessibility Persona Depth
 
-When evaluating accessibility, supplement WCAG 2.2 pass/fail with WCAG 3.0 tier scoring:
+Supplement WCAG 2.2 AA pass/fail with persona walkthroughs at the depth the task calls for:
 
-| Tier | Scope | Echo Action |
-|------|-------|-------------|
-| **Bronze** | Core barriers (≈ AA) | Run Accessibility User persona — flag score 0-1 items |
-| **Silver** | + cognitive barriers, usability testing | Run Senior, Low Vision, Cognitive Load personas — flag score 0-2 items |
-| **Gold** | + comprehensive user testing | Run all personas including cultural context variations — flag score 0-3 items |
+| Depth | Scope | Echo Action |
+|-------|-------|-------------|
+| **Core** | WCAG 2.2 AA barriers | Run Accessibility User persona |
+| **Cognitive** | + cognitive barriers | Run Senior, Low Vision, Cognitive Load personas |
+| **Full** | + cultural context | Run all personas including cultural context variations |
 
-Report format: append `WCAG 3.0 Tier Estimate: Bronze/Silver/Gold` to accessibility findings.
+Report the depth that was run with the accessibility findings.
 
 ## Multi-Modal Input Evaluation
 

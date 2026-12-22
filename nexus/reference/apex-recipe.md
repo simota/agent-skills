@@ -204,7 +204,7 @@ Phase 0 failure modes (no candidates, all-ICE-below-threshold, split tie-break, 
 | `flow` | Animation / motion specification | Conditional: motion in scope |
 | `frame` | Figma MCP extraction + Code Connect | Conditional: Figma in workflow |
 | `forge` | Rapid prototype (working slice) | Yes |
-| `echo` | Cognitive walkthrough + WCAG 3.0 simulation + dark pattern audit | Yes |
+| `echo` | Cognitive walkthrough + WCAG 2.2 AA check + dark pattern audit | Yes |
 | `polyglot` | i18n string extraction strategy | Conditional: multi-locale |
 | `pixel` | Mockup-to-code | Conditional: mockup supplied |
 
@@ -216,7 +216,7 @@ UX Track internal pipeline: `vision → muse → [palette ‖ prose ‖ flow] �
 |-------|------|----------------|
 | `omen` | FMEA + RPN + Mitigation 3-layer (Detection / Prevention / Recovery) | High RPN residuals = 0, or Mitigation defined; AP-class A items require all three layers filled |
 | `ripple` | Vertical + horizontal impact + blast radius | Go or Conditional-Go (No-Go blocks); on Conditional-Go, omen Mitigations must address the conditions before forwarding to orbit |
-| `echo` | UX friction signals fed into gate | Emotion Valence ≥ median, dark pattern = 0, WCAG 3.0 Bronze ≥ 3.5, cognitive load within target range |
+| `echo` | UX friction signals fed into gate | Emotion Valence ≥ median, dark pattern = 0, WCAG 2.2 AA failures = 0, cognitive load within target range |
 
 Echo[demand] ↔ Echo loop closure: if echo's actual walkthrough reaction diverges fatally from echo[demand]'s predicted demand, send back to Phase 4 (scribe[unified]) for spec refinement — do not proceed even if all three axes nominally pass.
 
@@ -420,7 +420,7 @@ Consolidated view of what apex's gates and phases guard against, merging the ope
 | Phase 4 traceability < threshold | scribe[unified] | Re-run scribe[unified] with scope downgrade or refine inputs |
 | Hidden architecture / blast-radius risk | A migration or contract change breaks neighbors post-merge | Phase 5 Risk Gate: omen FMEA (High-RPN residuals = 0) + ripple blast-radius (No-Go blocks) |
 | Risk Gate No-Go | omen / ripple / echo | Return to originating phase |
-| UX friction / dark patterns shipped | Brand-visible flow frustrates users, a11y regressions | Phase 5 echo gate (Emotion Valence ≥ median, 0 dark patterns, WCAG3 Bronze ≥ 3.5, cognitive load in range) + Echo[demand]-Echo divergence check |
+| UX friction / dark patterns shipped | Brand-visible flow frustrates users, a11y regressions | Phase 5 echo gate (Emotion Valence ≥ median, 0 dark patterns, WCAG 2.2 AA failures = 0, cognitive load in range) + Echo[demand]-Echo divergence check |
 | Echo[demand]-Echo divergence | echo | Return to Phase 4 (scribe[unified] re-spec) |
 | Convergence mistaken for correctness | Loop passes its own tests but doesn't satisfy the spec | Acceptance Verification gate: independent attest conformance ≥ threshold ∧ 0 unmet must-haves (Claude-side, no shared context with builder) |
 | Orbit stuck loop | orbit (convergence_detection) | Triage handoff |

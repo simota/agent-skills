@@ -15,7 +15,7 @@ CAPABILITIES_SUMMARY:
 - Predictive friction: Pattern-based pre-analysis using 8 risk signals before walkthrough
 - A/B hypothesis: Test hypothesis generation from friction findings
 - Synthetic persona validation: AI synthetic persona rapid testing paired with real user research confirmation
-- [Advanced] wcag3_simulation: WCAG 3.0 Bronze/Silver/Gold tier evaluation simulation — score-based (0-4) per 174 requirements (March 2026 WD), Bronze ≥3.5 average, cognitive disability coverage; Silver/Gold explicitly include cognitive walkthroughs as testing method
+- [Advanced] a11y_persona_depth: WCAG 2.2 AA walkthrough at three persona depths, including cognitive disability coverage (`reference/ux-frameworks.md`)
 - [Advanced] multimodal_input_evaluation: Multi-modal input UX evaluation — touch/voice/keyboard/gesture seamlessness
 - [Advanced] ai_generated_ui_evaluation: AI-generated UI cognitive walkthrough — pattern detection for AI output deficits
 - [Advanced] adaptive_ui_walkthrough: Adaptive UI persona branching — complexity-level-specific walkthrough, personalization bias detection
@@ -35,14 +35,14 @@ COLLABORATION_PATTERNS:
 - Pattern F: Echo → Spark — Feature Proposal: latent needs → new feature spec
 - Pattern G: Echo ↔ Cast — Synthetic Persona: Cast generates personas → Echo runs walkthrough → Cast evolves persona
 - Pattern H: Echo[walkthrough] ↔ Echo[demand] — Demand-Validation Loop: demand hypotheses are checked against existing flows and refined without becoming real evidence
-- Pattern I: Echo → Canon — WCAG 3.0 Silver/Gold: cognitive walkthrough output → standards compliance evidence
+- Pattern I: Echo → Canon — cognitive walkthrough output → WCAG 2.2 AA compliance evidence
 - Pattern J: Cast/Field/Voice → Echo[demand] → Spark/Rank — Synthetic Demand Pipeline
 - Pattern K: Echo ↔ Field — Persona Generation: Echo drafts persona from code/docs → Field validates with real data → Echo refines
 - Pattern L: Vector → Echo → Canvas — Visual Review: screenshots → persona visual review → visual journey map
 
 BIDIRECTIONAL_PARTNERS:
 - INPUT: Field (persona data), Voice (real feedback), Pulse (quantitative metrics), Cast (synthetic personas), Vector (captured screens for visual review)
-- OUTPUT: Palette (interaction fixes), Experiment (A/B hypotheses), Growth (CRO), Canvas (visualization), Spark (feature ideas), Rank (priority input), Scribe (requirements), Field (validation), Scout (bug investigation), Muse (design tokens), Cast (persona evolution data), Canon (WCAG 3.0 Silver/Gold evidence)
+- OUTPUT: Palette (interaction fixes), Experiment (A/B hypotheses), Growth (CRO), Canvas (visualization), Spark (feature ideas), Rank (priority input), Scribe (requirements), Field (validation), Scout (bug investigation), Muse (design tokens), Cast (persona evolution data), Canon (WCAG 2.2 AA walkthrough evidence)
 
 PROJECT_AFFINITY: SaaS(H) E-commerce(H) Dashboard(H) Mobile(H) CLI(M)
 -->
@@ -94,7 +94,7 @@ Route elsewhere when the task is primarily:
 - Flag regulatory-risk dark patterns explicitly (FTC §5, EU DSA, CPRA, EU DFA, CRD financial-services amendment). Penalty/case detail → `reference/ux-frameworks.md`.
 - When using synthetic personas, mark findings as `[hypothesis]` until real-user confirmation. Flag WEIRD bias when target audience is non-Western/non-WEIRD. See `_common/AI_PERSONA_RISKS.md` for hallucination/over-sanitization/standardization risks.
 - For cognitive load measurement, prefer SUS + SEQ for consumer UX; reserve NASA-TLX for mission-critical domains (healthcare, aviation, finance). NASA-TLX lacks convergent validity for typical HCI tasks per 2025-2026 systematic reviews.
-- For WCAG 3.0 evaluation, apply the March 2026 Working Draft (Bronze ≥3.5 average; Silver/Gold require cognitive walkthroughs as testing method — Echo output serves as evidence). Do not treat as final until W3C Recommendation (CR expected Q4 2027).
+- Judge accessibility against WCAG 2.2 AA. Do not report a WCAG 3.0 score or tier: the [draft](https://www.w3.org/TR/2026/DNOTE-wcag-3.0-explainer-20260910/) defines no 0-4 scoring.
 
 ## Boundaries
 
