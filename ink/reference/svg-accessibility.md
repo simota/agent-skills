@@ -2,13 +2,12 @@
 
 Purpose: Annotate SVG assets so assistive technology exposes the right amount of information — and hides the rest. Distinguish decorative from informative icons, pick the correct ARIA pattern, and verify with real screen readers before handoff.
 
-## Standards Baseline (2026-05)
+## Standards Baseline
 
-- **WCAG 2.2** — W3C Recommendation since **2023-10-05**. Adds 9 new success criteria (focus appearance, dragging movements, target size 2.4.11, consistent help, redundant entry, accessible authentication). Note: **SC 4.1.1 Parsing is obsolete in WCAG 2.2** (modern browsers no longer require valid HTML for AT). Meeting 2.2 AA also satisfies 2.1 AA.
-- **WAI-ARIA 1.2** — W3C Recommendation since **2023-06-06**; current stable target.
-- **WAI-ARIA 1.3** — First Public Working Draft **2024-01-23**, still in Working Draft. New: `aria-description`, `aria-braillelabel`, `aria-brailleroledescription`, `suggestion` / `comment` / `mark` roles, multi-IDref `aria-details`. Do not depend on 1.3-only features in production until Candidate Recommendation.
-- **SC 1.4.11 Non-text Contrast** — meaningful icons require ≥ 3:1 against adjacent colors.
-- **SC 2.5.8 Target Size (Minimum)** — interactive icon targets ≥ 24×24 CSS px (AA); 44×44 (AAA, SC 2.5.5).
+- Target WCAG 2.2 AA. SC 4.1.1 Parsing is obsolete in 2.2; do not report it.
+- Contrast for meaningful icons is SC 1.4.11 (≥ 3:1). Target size is SC 2.5.8 (≥ 24×24 CSS px, AA) and SC 2.5.5 (44×44, AAA).
+- Focus criteria are easy to confuse: SC 2.4.7 Focus Visible (AA), SC 2.4.11 Focus Not Obscured (AA), SC 2.4.13 Focus Appearance (AAA).
+- Target WAI-ARIA 1.2. Do not depend on ARIA 1.3-only attributes without checking its W3C status and screen-reader support.
 
 ## Scope Boundary
 
@@ -40,32 +39,6 @@ Default every new icon to **decorative**. Only elevate to informative when no ot
 5. **Interactive SVG** (rare) → use `role="button"`, `tabindex="0"`, keyboard handlers, visible focus ring.
 6. **Verify** with at least one screen reader (NVDA, VoiceOver, or Orca).
 
-## Decorative Pattern
-
-```xml
-<!-- Icon next to visible text — icon is decorative -->
-<button>
-  <svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16">
-    <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2"/>
-  </svg>
-  Add item
-</button>
-```
-
-Screen reader announces: "Add item, button." The icon is silent — correct.
-
-## Informative Standalone Pattern
-
-```xml
-<!-- No adjacent text, no wrapping control — icon must carry meaning -->
-<svg role="img" aria-labelledby="warning-title" viewBox="0 0 24 24">
-  <title id="warning-title">Warning: payment overdue</title>
-  <path d="M12 2l10 18H2z" fill="currentColor"/>
-</svg>
-```
-
-Screen reader announces: "Warning: payment overdue, image." Exposing status correctly.
-
 ## `<title>` vs `aria-label` vs `aria-labelledby`
 
 | Technique | Support | Notes |
@@ -81,40 +54,9 @@ Recommended default for informative SVG: `role="img"` + `<title id="x">` + `aria
 - `<title>` — short accessible name (equivalent to alt text). One per element, first child. Keep ≤ 80 chars.
 - `<desc>` — longer description (equivalent to `aria-describedby`). Use only for charts, diagrams, or complex illustrations.
 
-```xml
-<svg role="img" aria-labelledby="chart-title" aria-describedby="chart-desc">
-  <title id="chart-title">Q3 revenue by region</title>
-  <desc id="chart-desc">Bar chart. North: 42M, EU: 38M, APAC: 29M. Trend up vs Q2.</desc>
-  <!-- bars -->
-</svg>
-```
-
-## Icon-Only Button (Very Common)
-
-```xml
-<!-- WRONG: labeling the icon, not the control -->
-<button>
-  <svg role="img" aria-label="Close"><path .../></svg>
-</button>
-
-<!-- RIGHT: label the control, hide the icon -->
-<button aria-label="Close dialog" type="button">
-  <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18L18 6"/></svg>
-</button>
-```
-
-Rule: when a focusable element wraps an icon, **label the focusable element**. The icon is then decorative.
-
 ## Interactive SVG Controls
 
 Avoid this pattern when a native `<button>` will do. If an SVG element itself must be interactive:
-
-```xml
-<g role="button" tabindex="0" aria-label="Select node"
-   onclick="..." onkeydown="if(event.key==='Enter'||event.key===' '){...}">
-  <circle cx="50" cy="50" r="20"/>
-</g>
-```
 
 Requirements: `role="button"`, `tabindex="0"`, accessible name, keyboard activation on Enter and Space, visible focus indicator (`:focus-visible { outline: 2px solid ... }`), pointer-cursor style.
 
@@ -148,6 +90,6 @@ Minimum before handoff: **NVDA + Firefox** and **VoiceOver + Safari**. Confirm t
 ## Handoff
 
 **To Prose:** the set of label strings per icon, in all supported locales.
-**To Artisan:** which ARIA attributes belong on the SVG vs on the wrapping component, keyboard activation contract for interactive SVG, WCAG 2.2 target-size (SC 2.5.8 ≥ 24×24 CSS px) and focus-appearance (SC 2.4.11) compliance.
+**To Artisan:** which ARIA attributes belong on the SVG vs on the wrapping component, keyboard activation contract for interactive SVG, WCAG 2.2 target-size (SC 2.5.8 ≥ 24×24 CSS px) and focus-visible (SC 2.4.7) / focus-not-obscured (SC 2.4.11) compliance.
 **To Palette:** a11y audit checklist — announced names, focus order, keyboard operability, contrast for meaningful icons (≥ 3:1 WCAG 1.4.11), target-size (WCAG 2.5.8).
 **To Vitrine:** accessibility story per icon (decorative vs informative variants) plus axe-core snapshot for visual regression.

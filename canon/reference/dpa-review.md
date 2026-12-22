@@ -71,7 +71,7 @@ Required for all models: flow-down clause requiring sub-processor to accept term
 | Destination | Primary mechanism | Notes |
 |-------------|-------------------|-------|
 | EEA / EFTA | None required | Free movement under GDPR |
-| Adequacy-decision country (UK, JP, KR, CH, IL, AR, CA-commercial, NZ, US-DPF certified) | Adequacy decision | Verify DPF certification status if US destination |
+| Adequacy-decision country (for example UK, JP, KR, CH, BR, US organizations certified under the DPF) | Adequacy decision | Check the [Commission list](https://commission.europa.eu/law/law-topic/data-protection/international-dimension-data-protection/adequacy-decisions_en) at review time; verify DPF certification status if US destination |
 | Third country (general) | EU SCCs (2021/914) modules 1-4 | Pick correct module by role pairing |
 | Intra-group | BCRs (Binding Corporate Rules) | Approved BCRs only — verify on EDPB list |
 | Specific situations | Art. 49 derogations | Last resort; not for systematic transfers |
@@ -83,12 +83,10 @@ Schrems II (CJEU C-311/18) requires Transfer Impact Assessment for any non-adequ
 - **Treating Art. 28(3) chapeau as boilerplate** — vague subject-matter, duration, or "all personal data needed for the service" fails the specificity requirement. Regulators read Art. 28(3) literally; generic language equals missing clause.
 - **"Industry standard security measures" without an annex** — Art. 28(3)(c) requires reference to Art. 32 controls. Attach a concrete security annex (encryption, access control, logging, BCP) or the clause is unenforceable in audit.
 - **Generic sub-processor consent without a list and objection right** — "Customer agrees processor may use sub-processors" is invalid. The controller must know the chain or be able to know on request, and have an objection mechanism.
-- **Citing pre-2021 SCCs** — Decision 2010/87/EU (old SCCs) is repealed; Commission Decision 2021/914 (new modular SCCs) is the only valid set. Old SCC references signal a stale template.
 - **Skipping the Schrems II TIA for US transfers** — relying solely on SCCs without supplementary measures is the exact pattern struck down. TIA + measures is mandatory; processors that say "SCCs are sufficient" are wrong post-July 2020.
 - **Audit rights so restrictive they're unusable** — "annual, 180-day notice, on-site only, processor staff escort, no documents leave premises" defeats Art. 28(3)(h). Either grant SOC2/ISO27001 report acceptance as an alternative, or accept reasonable on-site terms (≥30 days notice, NDA, business hours).
 - **Breach SLA = "without undue delay"** — quoting the GDPR text back is not an SLA. Specify hours (24-48h is market). The controller has 72h from awareness; the processor must give the controller buffer to investigate.
 - **Silent on deletion or default to retention** — Art. 28(3)(g) requires a choice (delete vs return) at controller's discretion at end of services. Default-keep clauses are non-compliant.
-- **No flow-down to sub-processors** — Art. 28(4) requires the same data-protection obligations to bind the sub-processor. Without flow-down, the processor breaches Art. 28 the moment it onboards a sub-processor.
 
 ## Handoff
 

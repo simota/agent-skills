@@ -22,7 +22,7 @@ Purpose: Radar defaults that remain after removing model-known AAA, naming, and 
 
 ## Version-Sensitive Notes
 
-- Vitest 4.x requires Vite 6+ and Node 20+; confirm the installed version before using `coverage.changed` or tags.
+- Vitest 4.x requires Vite 6+ and Node 20+; Vitest 5 requires Vite 6.4+ and Node 22.12+. Confirm the installed version before using `coverage.changed` or tags.
 - Jest 30 changed supported Node/TypeScript/jsdom baselines; use the local lockfile and official docs rather than this file for exact compatibility.
 
 ## Verification

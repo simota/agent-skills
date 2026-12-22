@@ -53,7 +53,7 @@ description: What it does and when to use it. Include specific trigger phrases.
 | Field | Constraint | Purpose |
 |-------|-----------|---------|
 | `license` | e.g. `MIT`, `Apache-2.0` | Open-source distribution |
-| `allowed-tools` | e.g. `"Bash(python:*) WebFetch"` | Tool access restriction |
+| `allowed-tools` | e.g. `"Bash(python:*) WebFetch"` | Tools pre-approved while the skill runs (not a restriction) |
 | `compatibility` | 1-500 characters | Environment requirements |
 | `metadata` | Any YAML key-value | `author`, `version`, `mcp-server`, `category`, `tags` etc. |
 
@@ -315,7 +315,6 @@ description: Advanced data analysis for CSV files. Use for statistical modeling,
 - [ ] Collect user feedback
 - [ ] Iterate on description and instructions
 
-
 ---
 
 # Core Contract — Rationale and Measured Rates
@@ -337,4 +336,3 @@ Canonical home for the numbers and citations behind the Core Contract in `SKILL.
 - Set `disable-model-invocation: true` only for skills that must be explicitly invoked by the user (e.g., destructive operations, one-off migrations).
 - Use ATTUNE data to improve future discovery and ranking; adopt evolutionary self-modification — compare child skill performance against parent baseline before archiving improvements (HyperAgents pattern).
 - Apply `_common/OPUS_5_AUTHORING.md` for portable authoring; resolve runtime facts only through `_common/CLI_COMPATIBILITY.md`.
-

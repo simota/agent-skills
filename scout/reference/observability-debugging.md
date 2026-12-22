@@ -13,27 +13,11 @@
 
 ## The Four Signals
 
-| Signal | Role | Example Tools |
-|--------|------|---------------|
-| Metrics | time-series resource and health data | Prometheus, Grafana |
-| Traces | distributed request path | Jaeger, Tempo, Zipkin |
-| Logs | event details | Loki, Elasticsearch |
-| Profiles | CPU and memory hotspots | Pyroscope, pprof |
-
 Correlation path:
 
 `metrics -> traces -> logs -> profiles`
 
 ## Distributed Tracing
-
-| Term | Meaning |
-|------|---------|
-| Trace | full request path across services |
-| Span | one operation within that path |
-| `trace_id` | request-wide identifier |
-| `span_id` | per-operation identifier |
-| `parent_span_id` | link to the parent operation |
-| baggage | cross-service metadata |
 
 Rules:
 
@@ -74,12 +58,7 @@ Rules:
 | async-profiler | `~2%` | Java |
 | eBPF agent | `~1%` | code-change-free sampling |
 
-Common JS leak patterns:
-
-- uncleared timers or intervals
-- detached DOM node references
-- retained closures
-- unremoved event listeners
+Leak classification and retainer analysis: `reference/memory-investigation.md`.
 
 ## Production-Safe Debugging
 

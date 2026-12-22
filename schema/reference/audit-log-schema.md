@@ -54,7 +54,7 @@ CREATE TYPE audit_actor_type AS ENUM ('user', 'service', 'system', 'anonymous');
 CREATE TYPE audit_result    AS ENUM ('success', 'failure', 'denied');
 
 CREATE TABLE audit_log (
-  audit_id        UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  audit_id        UUID NOT NULL DEFAULT uuidv7(),  -- PG 18+
   occurred_at     TIMESTAMPTZ NOT NULL DEFAULT now(),
   actor_type      audit_actor_type NOT NULL,
   actor_id        TEXT,
@@ -73,7 +73,8 @@ CREATE TABLE audit_log (
   tenant_id       TEXT,
   metadata        JSONB,
   prev_hash       BYTEA,
-  row_hash        BYTEA
+  row_hash        BYTEA,
+  PRIMARY KEY (audit_id, occurred_at)  -- must include the partition key
 )
 PARTITION BY RANGE (occurred_at);
 
@@ -123,7 +124,7 @@ Read WAL → topic → audit consumer → audit table.
 
 System-period temporal tables (SQL:2011-style) automatically maintain history.
 
-- **PostgreSQL 18 status (2026-05)**: built-in `PRIMARY KEY ... WITHOUT OVERLAPS` and `FOREIGN KEY ... PERIOD` cover **application-time / valid-time**. **System-time / transaction-time** (`FOR SYSTEM_TIME AS OF`) is **not yet built in** — community proposals are in review for PG 19. Today, approximate with a `recorded_at` / `invalidated_at` pair plus an append-only audit table.
+- PostgreSQL 18+ `PRIMARY KEY ... WITHOUT OVERLAPS` and `FOREIGN KEY ... PERIOD` cover **application-time / valid-time** only. **System-time / transaction-time** (`FOR SYSTEM_TIME AS OF`) is not built in; approximate it with a `recorded_at` / `invalidated_at` pair plus an append-only audit table.
 - **Pros**: standards-aligned; valid-time uniqueness no longer needs `EXCLUDE USING gist`.
 - **Cons**: less explicit actor context; transaction-time half still DIY.
 
@@ -156,7 +157,7 @@ WORM (Write-Once-Read-Many) options:
 
 ## Tamper Evidence (Hash Chain / Merkle Tree)
 
-For high-trust contexts (financial, healthcare, government, KYC) the 2026 baseline is:
+For high-trust contexts (financial, healthcare, government, KYC) add tamper evidence:
 
 ### Linear HMAC chain (simplest)
 
@@ -170,7 +171,7 @@ prev_hash_n = HMAC(secret, row_hash_{n-1})
 - Pros: cheap to compute, append-only friendly.
 - Cons: O(N) verification; one-row corruption forces full re-verify.
 
-### Merkle tree per partition (current best practice for high-volume audit logs)
+### Merkle tree per partition (high-volume audit logs)
 
 Bucket rows by partition (daily / hourly), compute a Merkle root per bucket, store the root in a separate immutable `audit_merkle_roots` table.
 
@@ -186,7 +187,7 @@ CREATE TABLE audit_merkle_roots (
 
 - O(log N) verification for any single row.
 - A corrupted row invalidates only the affected leaf path, not the whole log.
-- Common pattern in 2025–2026 fintech / KYC stacks; aligns with how AWS QLDB (deprecated 2024-07; AWS recommends Aurora PostgreSQL with verifiable hash chains as the replacement) modelled the journal.
+- AWS QLDB, which modelled its journal this way, reached end of support on 2025-07-31; AWS points to Aurora PostgreSQL. Migrate any design that still names it.
 
 ### External anchoring (independent third party)
 
@@ -202,43 +203,6 @@ Audit logs often contain PII (names, emails, IP). Coordinate with Cloak:
 - Pseudonymize where possible (hashed user_id).
 - For GDPR right-to-erasure: replace PII with placeholder, keep audit row + reference; do NOT delete audit rows.
 - Region-pinning: keep EU subjects' audit data in EU region.
-
-## Workflow
-
-```
-INVENTORY     →  list mutating actions to audit (CRUD on critical entities)
-              →  classify: PII / financial / config / auth / admin
-
-CHOOSE        →  capture strategy (app / trigger / CDC / temporal)
-              →  partitioning (monthly default for high-volume)
-
-DESIGN        →  fields per row (use core 20 fields above + per-domain extensions)
-              →  before/after image granularity (full row / changed-cols only / event-shaped)
-
-GUARD         →  REVOKE UPDATE/DELETE
-              →  WORM / immutable storage
-              →  hash chain if regulatory or tamper concern
-
-INDEX         →  by actor / target / correlation / tenant + time-DESC
-              →  partition pruning verified
-
-RETAIN        →  partition rotation + cold archive
-              →  legal-hold mechanism
-
-CLOAK         →  PII tagging + GDPR erasure pathway
-              →  region pinning for sovereignty
-
-VERIFY        →  inject synthetic audit events; verify capture
-              →  retention policy applies
-              →  attempt UPDATE/DELETE → must fail
-
-HANDOFF       →  Canon[regulatory]: regulatory mapping
-              →  Cloak: PII rules
-              →  Beacon: operational log separation
-              →  Vigil: detection rules over audit
-              →  Stream: CDC pipeline if chosen
-              →  Builder: middleware / triggers
-```
 
 ## Output Template
 
@@ -322,16 +286,3 @@ When `audit-log` completes, emit:
 - **Index + partitioning** strategy.
 - **Verification plan**.
 - **Handoffs**: Canon[regulatory], Cloak, Beacon, Vigil, Stream, Builder.
-
-## References
-
-- SQL:2011 — System-Period Temporal Tables
-- PostgreSQL — pg_audit extension, temporal_tables extension
-- AWS S3 Object Lock — Compliance mode (WORM)
-- NIST SP 800-92 — Guide to Computer Security Log Management
-- ISO/IEC 27037 — Identification, collection, acquisition of digital evidence
-- RFC 3161 — Time-Stamp Protocol (TSP)
-- Debezium — CDC connector documentation
-- Martin Fowler — *Audit Log* pattern
-- O'Reilly — *Designing Data-Intensive Applications* (audit + change-data chapters)
-- SOC2 CC7.2, HIPAA §164.312(b), PCI-DSS Requirement 10

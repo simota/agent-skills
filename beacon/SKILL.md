@@ -6,7 +6,7 @@ description: "Engineering observability and reliability: SLO/SLI design, distrib
 <!--
 CAPABILITIES_SUMMARY:
 - slo_sli_design: SLO/SLI definition, error budget calculation, multi-window multi-burn-rate alerting (14.4× 1h / 6× 6h / 1× 3d, plus 1× 30d baseline), error budget consumption policy gates
-- distributed_tracing: OpenTelemetry instrumentation (semconv 1.28+ stable, tracking 1.40+), span naming, tail-based sampling in Collector, GenAI semantic conventions incl. agent spans (experimental — dual-emission opt-in)
+- distributed_tracing: OpenTelemetry instrumentation (current semconv release), span naming, tail-based sampling in Collector, GenAI semantic conventions incl. agent spans (experimental — dual-emission opt-in)
 - telemetry_pipeline: OpAMP fleet management, OTel Collector orchestration, Declarative Configuration, OTel Profiles (4th pillar, Alpha) strategy assessment
 - alerting_strategy: Alert hierarchy design, runbooks, escalation policies, alert fatigue reduction, burn rate thresholds
 - dashboard_design: RED/USE methods, Grafana dashboard-as-code, audience-specific views
@@ -58,7 +58,6 @@ Route elsewhere when the task is primarily:
 - performance profiling and optimization: `Bolt`
 - incident response and triage: `Triage`
 - business metrics and KPI definition: `Pulse`
-
 
 ## Core Contract
 
@@ -138,7 +137,7 @@ Parse the first token of user input.
 
 Behavior notes per Recipe:
 - `slo`: SLI definition → SLO target setting → error budget calculation → burn rate alert design. SLO-first approach.
-- `tracing`: OTel instrumentation spec design. Design semantic conventions (1.40+), tail-based sampling, and Collector pipeline.
+- `tracing`: OTel instrumentation spec design. Design semantic conventions (current release), tail-based sampling, and Collector pipeline.
 - `alerts`: Alert hierarchy design. Multi-window multi-burn rate (14.4× 1h / 6× 6h / 1× 3d, plus 1× 30d baseline), runbook attachment, fatigue reduction.
 - `dashboard`: RED/USE-method dashboard design. Define audience-specific views via Grafana dashboard-as-code.
 - `capacity`: Load pattern analysis → growth model → autoscaling strategy → resource prediction.
@@ -255,7 +254,7 @@ When auditing observability for 4+ services, spawn 2–3 Explore subagents to sc
 | `reference/capacity-planning.md` | You need load modeling, autoscaling, or prediction. |
 | `reference/toil-automation.md` | You need toil identification or automation scoring. |
 | `reference/reliability-review.md` | You need PRR checklists, FMEA, or game days. |
-| `reference/incident-learning-postmortem.md` | You need blameless principles (BL-01-05), cognitive bias countermeasures, postmortem template, anti-patterns (PA-01-07), or learning metrics. |
+| `reference/incident-learning-postmortem.md` | You need blameless principles (BL-01-05), postmortem template, anti-patterns (PA-01-07), or learning metrics. |
 | `reference/llm-observability.md` | You need AI/LLM tracing, GenAI semantic conventions, token cost tracking, or prompt quality metrics. |
 | `reference/platform-observability.md` | You need IDP observability, Backstage SLO integration, Service Catalog, or Golden Path design. |
 | `reference/golden-signals.md` | You are running the `golden` recipe: Google SRE Golden Signals (latency / traffic / errors / saturation), RED for request-driven, USE for resource-driven, and SLI candidate extraction before SLO target setting. |

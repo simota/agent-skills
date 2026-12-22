@@ -21,7 +21,7 @@ HNDL sensitivity ranking:
 3. Short-lived signatures (JWT 1-hour, session cookies) — lowest urgency; migrate with the signature-refresh cycle.
 4. Data-at-rest under symmetric AES-256 — **no migration needed**; AES-256 is PQ-safe (Grover halves effective strength to 128-bit, still acceptable).
 
-## NIST PQC Standards (2026-05 snapshot)
+## NIST PQC Standards
 
 | Standard | Algorithm | Role | Replaces |
 |----------|-----------|------|----------|
@@ -37,7 +37,7 @@ Parameter sets in practice:
 - ML-DSA-65 → Category 3 default; ML-DSA-87 for Category 5.
 - SLH-DSA-SHA2-128s → smallest SLH-DSA, when stateless hash-based is required (firmware signing).
 
-### Library / Platform Availability (2026-05)
+### Library / Platform Availability
 
 | Surface | PQC status |
 |---------|-------------|
@@ -48,15 +48,13 @@ Parameter sets in practice:
 | **Signal Protocol** | `PQXDH` (Level 2) — `ML-KEM` at session initialisation only. |
 | **HashiCorp Vault** | `ML-KEM` / `ML-DSA` available behind feature flags; `transit/encrypt` hybrid envelope (X25519+ML-KEM) is the migration target. |
 
-Apple + Signal together put PQC on **roughly 2 billion endpoints** today — the migration ecosystem has graduated from "proof of concept" to "your users already have PQ in their pocket".
-
 ## Migration Timelines
 
 Match whichever applies and design to the earliest binding deadline:
 
 | Regime | Deadline | Source |
 |--------|----------|--------|
-| NIST general | Deprecate quantum-vulnerable by 2030; disallow by 2035 | NIST IR 8547 (draft) |
+| NIST general | Quantum-vulnerable public-key algorithms deprecated after 2030, disallowed after 2035 | [NIST IR 8547](https://nvlpubs.nist.gov/nistpubs/ir/2026/NIST.IR.8547.pdf) (final, Oct 2026) |
 | NSA CNSA 2.0 (US NSS) | New equipment quantum-safe by **Jan 2027** | CNSA 2.0 (2022, updated 2024) |
 | NSA CNSA 2.0 (applications) | Migrated by 2030 | CNSA 2.0 |
 | NSA CNSA 2.0 (infra) | Migrated by 2035 | CNSA 2.0 |
@@ -64,7 +62,7 @@ Match whichever applies and design to the earliest binding deadline:
 | **Google infrastructure** (public commitment, Mar 2026) | Full PQ migration by **2029** | Google PQC roadmap announcement |
 | **Cloudflare** (public commitment) | Full PQ migration by **2029** | Cloudflare PQ roadmap |
 
-The Google + Cloudflare 2029 commitments are the de-facto industry coordination point in 2026 — smaller vendors are pacing themselves against it. When a project has no explicit regulatory deadline, anchor the migration plan on **2029** rather than the looser NIST 2035 disallow date.
+The Google + Cloudflare 2029 commitments are the de-facto industry coordination point. When a project has no explicit regulatory deadline, anchor the migration plan on **2029** rather than the looser NIST 2035 disallow date.
 
 CNSA 2.0 mandates ML-KEM and ML-DSA (does not include SLH-DSA). For non-NSS workloads, SLH-DSA is allowed and recommended where hash-based assurance is preferred (firmware, long-term archive).
 
@@ -73,11 +71,11 @@ CNSA 2.0 mandates ML-KEM and ML-DSA (does not include SLH-DSA). For non-NSS work
 During the transition window, combine classical + PQC so the composite is at least as strong as the stronger component. This hedges against both classical advances and PQ algorithm breaks.
 
 Key exchange (TLS 1.3, IKEv2, SSH): concatenate shared secrets.
-- **X25519MLKEM768** (RFC-registered IANA code point `0x11EC`) — preferred hybrid group; shipped in Chrome, Firefox, Cloudflare, AWS, Google as of 2024-2026.
-- SecP256r1MLKEM768, SecP384r1MLKEM1024 — IETF alternatives for ECDSA-anchored stacks.
+- **X25519MLKEM768** (IANA code point `0x11EC`, [RFC 10024](https://www.rfc-editor.org/info/rfc10024/)) — preferred hybrid group; shipped in Chrome, Firefox, Cloudflare, AWS, Google.
+- SecP256r1MLKEM768, SecP384r1MLKEM1024 — RFC 10024 alternatives for ECDSA-anchored stacks.
 
 Signatures (CMS, X.509, code signing): composite or parallel.
-- Composite-Sigs (IETF draft, LAMPS WG): single X.509 SubjectPublicKeyInfo carrying ML-DSA + classical; verifier requires both valid.
+- Composite signatures ([RFC 10073](https://www.rfc-editor.org/rfc/rfc10073.html)): single X.509 SubjectPublicKeyInfo carrying ML-DSA + classical; verifier requires both valid.
 - Parallel / dual signatures: two independent certificates; flexible but doubles storage.
 
 When to drop the classical half: only after the ecosystem confirms interoperability and no regulatory mandate requires the hedge. CNSA 2.0 expects pure PQC (no hybrid) post-2033 for NSS.
@@ -122,7 +120,7 @@ Deliver:
 - Hybrid scheme selection (X25519MLKEM768 for TLS, composite-sig for X.509).
 - Per-protocol rollout order with success metrics (handshake latency budget, signature-size budget).
 - Crypto-agility refactor list (hardcoded `RSA-2048` → config + version-tagged storage).
-- Library selection: OpenSSL 3.4+ (ML-KEM/ML-DSA native), liboqs (provider), BoringSSL, AWS-LC.
+- Library selection: OpenSSL 3.5+ (ML-KEM/ML-DSA native), liboqs (provider), BoringSSL, AWS-LC.
 - Rollback plan per phase.
 
 Canon[regulatory] maps deadlines to business regulatory obligations; Scaffold provisions upgraded KMS/HSM firmware; Builder implements the refactor; Sentinel audits that no quantum-vulnerable algorithm remains after sunset.

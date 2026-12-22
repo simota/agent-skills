@@ -1,51 +1,16 @@
 # Dashboard Design Reference
 
-RED/USE methods and Grafana dashboard-as-code reference.
+Dashboard hierarchy, audience types, panel limits, and sprawl prevention. Provision dashboards as code from shared templates.
 
 ---
 
 ## Dashboard Frameworks
 
-### RED Method (Request-driven services)
+RED for request-driven services, USE for resources, Golden Signals as the frame: signal selection rules live in `golden-signals.md`.
 
-| Signal | Metric | Query Example |
-|--------|--------|--------------|
-| **Rate** | Requests per second | `sum(rate(http_requests_total[5m]))` |
-| **Errors** | Error rate (%) | `sum(rate(http_errors_total[5m])) / sum(rate(http_requests_total[5m]))` |
-| **Duration** | Latency percentiles | `histogram_quantile(0.99, rate(http_duration_seconds_bucket[5m]))` |
+### Profiles Panel
 
-### USE Method (Resource-oriented)
-
-| Signal | Resource | Metric |
-|--------|----------|--------|
-| **Utilization** | CPU | `rate(process_cpu_seconds_total[5m])` |
-| **Utilization** | Memory | `process_resident_memory_bytes / machine_memory_bytes` |
-| **Saturation** | CPU | `rate(node_cpu_seconds_total{mode="iowait"}[5m])` |
-| **Saturation** | Memory | `node_memory_SwapFree_bytes < 0.1 * node_memory_SwapTotal_bytes` |
-| **Errors** | Disk | `rate(node_disk_io_errors_total[5m])` |
-
-### Four Golden Signals (Google SRE)
-
-| Signal | What | Why |
-|--------|------|-----|
-| **Latency** | Request duration | User experience |
-| **Traffic** | Request volume | Capacity planning |
-| **Errors** | Failure rate | Correctness |
-| **Saturation** | Resource fullness | Headroom |
-
-### Profiles — The Fourth OpenTelemetry Signal (2026)
-
-OpenTelemetry **Profiles** reached Alpha in March 2026, joining logs, metrics, and traces as a first-class signal. Dashboards in 2026 should reserve a panel for **continuous CPU / allocation profiles** anchored to the same time window as the RED panels above — the profile answers "*where* did the latency or saturation come from in code", which traces and metrics together cannot.
-
-Recommended wiring:
-
-| Layer | Tool | What it produces |
-|-------|------|--------------------|
-| eBPF agent | **OpenTelemetry eBPF Profiler** (OBI) | system-wide stack samples, zero code change required |
-| Ingest / storage | **Grafana Pyroscope 2.0** (rearchitected May 2026) | OTLP-compatible profile store with reduced storage cost and faster query at scale |
-| Correlation | OTel Collector with profile-trace exemplars | join a span to the profile sample taken at the same instant |
-
-A "Service Detail" dashboard should hand the on-call engineer a **flame graph that auto-scopes to the failing span** when they click an outlier on the latency panel. Without that integration, profiling exists but does not change incident response time.
+Reserve a panel for continuous CPU / allocation profiles anchored to the same time window as the RED panels. A Service Detail dashboard hands the on-call engineer a **flame graph that auto-scopes to the failing span** when they click an outlier on the latency panel; without that link, profiling does not change incident response time. Signal status and tool choice: `opentelemetry-best-practices.md` → "Fleet, Zero-Code, and Profiling Rules".
 
 ---
 
@@ -70,62 +35,6 @@ Level 1: Executive Overview (SLO status, budget remaining)
 
 ---
 
-## Grafana Dashboard-as-Code
-
-### Jsonnet Pattern
-
-```jsonnet
-local grafana = import 'grafonnet/grafana.libsonnet';
-local dashboard = grafana.dashboard;
-local row = grafana.row;
-local prometheus = grafana.prometheus;
-local graphPanel = grafana.graphPanel;
-
-local serviceDashboard(service) =
-  dashboard.new(
-    title='%s Service Overview' % service,
-    tags=['generated', 'service'],
-    refresh='30s',
-    time_from='now-1h',
-  )
-  .addRow(
-    row.new(title='RED Metrics')
-    .addPanel(
-      graphPanel.new(
-        title='Request Rate',
-        datasource='Prometheus',
-      ).addTarget(
-        prometheus.target(
-          'sum(rate(http_requests_total{service="%s"}[5m]))' % service,
-          legendFormat='{{method}} {{status_code}}',
-        )
-      )
-    )
-  );
-
-{
-  'payment-service.json': serviceDashboard('payment-service'),
-  'user-service.json': serviceDashboard('user-service'),
-}
-```
-
-### Terraform Provisioning
-
-```hcl
-resource "grafana_dashboard" "service_overview" {
-  for_each = toset(var.services)
-
-  config_json = templatefile("${path.module}/templates/service-dashboard.json.tpl", {
-    service_name = each.key
-    slo_target   = var.slo_targets[each.key]
-  })
-
-  folder = grafana_folder.services.id
-}
-```
-
----
-
 ## Panel Design Guidelines
 
 | Guideline | Reason |
@@ -136,19 +45,6 @@ resource "grafana_dashboard" "service_overview" {
 | **SLO threshold lines** | Visual reference for targets |
 | **Time range: 1h default** | Recent context without noise |
 | **Max 4 panels per row** | Readability on standard screens |
-
-### Common Panel Patterns
-
-| Pattern | Visualization | Use |
-|---------|--------------|-----|
-| **Current value** | Stat / Gauge | SLO %, error rate |
-| **Trend over time** | Time series | Request rate, latency |
-| **Distribution** | Heatmap | Latency distribution |
-| **Comparison** | Bar chart | Per-endpoint breakdown |
-| **Status** | Status map | Service dependency health |
-| **Threshold** | Time series + threshold | SLO target line |
-
----
 
 ## Dashboard Sprawl Prevention
 

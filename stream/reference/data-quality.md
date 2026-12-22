@@ -54,7 +54,7 @@ OPTIMIZE  →  baseline thresholds from historical data, not guesses — avoid c
              = noise, not coverage
           →  circuit-breaker: blocking errors on Tier 1 freshness; warn-only on distribution drift
 
-WIRE      →  alert routing: Slack / PagerDuty / Opsgenie by severity
+WIRE      →  alert routing: Slack / PagerDuty / Jira Service Management by severity
           →  runbook link on every alert — hands off to Mend / Triage
           →  dashboard: per-asset check-pass rate, MTTR of fired checks
           →  scheduled check cadence ≥ 2× the freshness SLA of the asset being checked
@@ -99,16 +99,14 @@ alert:
 
 Every check event should emit an OpenLineage `RunEvent` (or `DatasetEvent`) so that lineage graphs show not only "table A depends on table B" but "check X on table A was passing / failing at run Y". This turns lineage into an incident-debugging tool: when a Gold asset goes bad, you traverse upstream to the first failing check.
 
-OpenLineage is now at **1.40.x** (2025-2026). Notable additions: static ("design-time") lineage, batch API endpoint for multi-event ingestion, `JobDependenciesRunFacet` for job-to-job dependency tracking, and ordinal position in `SchemaDatasetFacet`. Source: [openlineage.io/docs](https://openlineage.io/docs/)
-
 - Airflow: `openlineage-airflow` provider — automatic lineage for most operators.
 - dbt: `openlineage-dbt` wrapper / Elementary's OpenLineage adapter.
 - Flink / Spark: `openlineage-flink` / `openlineage-spark` listeners.
 - Custom Python: emit events manually via `openlineage-python` client at check boundaries.
 
-## Data Contract Standard (2025-2026)
+## Data Contract Standard
 
-The industry is converging on the **Open Data Contract Standard (ODCS) v3.1** as the primary format. The original `datacontract-specification` (datacontract-specification.com) is being deprecated in favor of ODCS; support in `datacontract-cli` and tooling continues through end-of-2026. If starting a new data contract initiative, use ODCS v3 — it covers infrastructure, schemas, quality rules, SLA agreements, team ownership, and access control in one document. Source: [datacontract-specification.com](https://datacontract-specification.com/) and [datacontract.com](https://datacontract.com/)
+Use the **Open Data Contract Standard (ODCS) v3** for new data contracts; it covers infrastructure, schemas, quality rules, SLAs, team ownership, and access control in one document. The older `datacontract-specification` is deprecated and its support in Data Contract CLI ends with 2026: migrate existing contracts. Source: [datacontract-specification](https://github.com/datacontract/datacontract-specification)
 
 ## Anti-Patterns
 

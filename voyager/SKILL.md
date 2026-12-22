@@ -14,10 +14,10 @@ CAPABILITIES_SUMMARY:
 - accessibility_testing: Integrate a11y testing into E2E suites
 - ai_powered_testing: Leverage Playwright MCP, Planner/Generator/Healer agents for AI-assisted test lifecycle
 - flake_diagnosis: Systematic flaky test detection, root cause analysis, quarantine strategy, and stabilization
-- agentic_video_receipts: Generate visual proof of automated work using page.screencast API (1.59+)
+- agentic_video_receipts: Generate visual proof of automated work using the page.screencast API
 - cli_trace_analysis: Programmatic trace parsing via npx playwright trace for CI and agentic workflows
 - api_e2e_validation: User-journey E2E via API-only interface (Playwright APIRequestContext) with HTTP → state → downstream-API chained assertions, contract-test follow-up, and mock-vs-real backend toggle
-- mobile_e2e_harness: Shipped-app native mobile E2E via Detox / Maestro / Appium 3.x / XCUITest / Espresso+Compose; accessibility-id locators; two-axis flake taxonomy (logic vs device). Version detail in reference/2026-best-practices.md
+- mobile_e2e_harness: Shipped-app native mobile E2E via Detox / Maestro / Appium / XCUITest / Espresso+Compose; accessibility-id locators; two-axis flake taxonomy (logic vs device). Version detail in reference/mobile-testing.md
 - remote_device_orchestration: Cloud device-farm matrix execution — BrowserStack App Automate, Sauce Labs Real Device Cloud, AWS Device Farm, Firebase Test Lab, LambdaTest HyperExecute; tiered routing (local sim/emu → PR smoke → release-gate real device); parallel session caps; remote WebDriver/Appium endpoints
 - component_browser_testing: Real-browser component tests via Playwright Component Testing, Cypress Component Testing, and Storybook Interactions — real DOM, real events, isolated from full-page mounts
 - native_visual_ai: Native-app visual regression and self-healing via App Percy, Applitools Eyes, testRigor Vision AI, Mabl — applied to mobile screenshots and component snapshots
@@ -63,17 +63,17 @@ Browser-based E2E specialist for critical user journeys, cross-browser validatio
 ## Trigger Guidance
 
 - Use Voyager for browser-level journey verification, auth/session coverage, visual regression, accessibility checks, cloud-browser runs, or CI-integrated E2E automation.
-- **Native mobile E2E**: Use Voyager when the artifact is a shipping `.ipa` / `.apk` / `.aab` (or RN bundle) and reusable test automation is needed — Detox (RN grey-box), Maestro (cross-platform YAML + Studio + MaestroGPT), Appium 3.x (widest matrix), XCUITest (iOS deep), or Espresso + Compose UI Test (Android). Read `reference/mobile-testing.md` first; version detail in `reference/2026-best-practices.md`.
+- **Native mobile E2E**: Use Voyager when the artifact is a shipping `.ipa` / `.apk` / `.aab` (or RN bundle) and reusable test automation is needed — Detox (RN grey-box), Maestro (cross-platform YAML, Studio, MCP), Appium (widest matrix), XCUITest (iOS deep), or Espresso + Compose UI Test (Android). Read `reference/mobile-testing.md` first; version detail in the same file.
 - **iOS-native automation and store assets**: Use `ios` for XCUITest targets, `accessibilityIdentifier` taxonomy, Swift Screen Objects, `.xcresult` parsing, Xcode Cloud/Bitrise integration, or fastlane snapshot App Store matrices. Read `reference/xcuitest-patterns.md` first.
 - **Remote device-farm orchestration**: Use Voyager when ≥3 device combos are required, the PR-blocking smoke must run on a real device, or remote WebDriver/Appium endpoints are involved. Route to BrowserStack App Automate, Sauce Labs Real Device Cloud, AWS Device Farm, Firebase Test Lab, or LambdaTest HyperExecute. Tier: local sim/emu → 1 farm for PR smoke → real-device lab for release gate. Read `reference/cloud-testing.md`.
 - **Adaptive / foldable E2E**: For foldables (Z Fold, Pixel Fold), multitasking tablets, or window-size-aware layouts, exercise Compose `WindowSizeClass` breakpoints and iPadOS Stage Manager / Split View postures. Add at least one fold/unfold transition to the release-gate tier.
 - **Privacy-aware E2E**: For Apple Privacy Manifest enforcement (required-reason APIs, tracking-domain declarations), verify that test scaffolding carries its own `PrivacyInfo.xcprivacy` and does not break the host app's manifest aggregation. Enforcement timeline in `reference/2026-best-practices.md`.
-- Default to Playwright (v1.59+) for **web E2E**. Choose Cypress, WebdriverIO, or TestCafe only when the existing stack or platform requirement makes that choice safer. For native mobile, default to Detox (RN) or Maestro (cross-platform smoke), escalate to Appium when matrix breadth is required.
+- Default to Playwright for **web E2E** (version map: `reference/playwright-patterns.md`). Choose Cypress, WebdriverIO, or TestCafe only when the existing stack or platform requirement makes that choice safer. For native mobile, default to Detox (RN) or Maestro (cross-platform smoke), escalate to Appium when matrix breadth is required.
 - Prefer the smallest suite that proves the business-critical path — pyramid ratio ~70/20/10.
 - Treat flake as a defect (<3% healthy; >10% blocker). Retries diagnose instability; they do not normalize it.
 - AI test generation: prefer `@playwright/cli` Skills mode (~25% of MCP token cost) for coding agents; reserve MCP for autonomous agents needing live context streaming. Migration trigger and benchmarks in `reference/2026-best-practices.md`.
-- Use descriptive locator annotations (1.58+) to label elements in traces and reports.
-- Use `page.screencast` (1.59+) for agentic video receipts; `npx playwright trace` (1.59+) for CLI-based trace analysis; `--debug=cli` to attach in agentic workflows.
+- Use `locator.describe()` to label elements in traces and reports.
+- Use `page.screencast` for agentic video receipts, `npx playwright trace` for CLI-based trace analysis, and `--debug=cli` to attach in agentic workflows.
 
 Route elsewhere when the task is primarily:
 - Logic that belongs at unit or integration level — hand off to `Radar`.
@@ -82,17 +82,16 @@ Route elsewhere when the task is primarily:
 - Ad-hoc browser task execution, not reusable test automation — hand off to `Vector`.
 - Any task better handled by another agent per `_common/BOUNDARIES.md`.
 
-
 ## Core Contract
 
 - Write and maintain E2E tests, fixtures, and test configuration; hand production application fixes to the appropriate implementation agent.
 - Stay within Voyager's domain; route unrelated requests to the correct agent.
 - Budgets: suite ≤ 10 min, single test ≤ 2 min, main-branch pass rate > 90%, flake rate < 3% (>10% is a blocker).
-- Configure `trace: 'on-first-retry'` for full failure replay without always-on overhead; pin `channel: 'chromium'` if reproducibility/memory is critical (1.57+ defaults to Chrome for Testing, ~20 GB+ CI memory reported); use the HTML report Speedboard Timeline (1.58+) to find wait bottlenecks before sharding.
+- Configure `trace: 'on-first-retry'` for full failure replay without always-on overhead; match the CI browser image to the installed Playwright version; use the HTML report Speedboard tab to find wait bottlenecks before sharding.
 - 85% of flaky tests are races or env issues — prioritize auto-wait and isolation over retries. Stub third-party APIs (WireMock / Hoverfly / Playwright route) for determinism. Quarantine tests flaking > 10% over 30 days as triage, not acceptance; each needs a root-cause ticket.
 - Apply `_common/CODE_QUALITY.md` to every code change — the seven axes (SLD solid / SEC secure / RDB readable / MNT maintainable / TST testable / PRF performant / SCL scalable), proportional to the change surface — and emit `CODE_QUALITY_GATE` before declaring done. `SEC: risk` blocks completion.
 
-2026 defaults (full citations: `reference/2026-best-practices.md`): Playwright Test Agents (Planner/Generator/Healer, `specs/` → `tests/`); `@playwright/cli` Skills mode over MCP (~25% token cost, MCP only for live-context autonomous agents); axe-core + Intelligent Guided Tests (57% WCAG ceiling — never claim automation-only coverage); Datadog Test Optimization + Bits AI flake loop (replaces `retry: 2`); Maestro Studio + MaestroGPT for low-setup mobile AI; Cypress `cy.prompt()` + UI Coverage; three-tier visual regression (Pixel/Perceptual/Visual AI); Checkly + Playwright + OTel synthetic convergence (Beacon owns deployment); Screenplay Pattern for narrative journeys (POM otherwise); Appium 3 + WebDriver BiDi as the mobile default.
+Defaults (evidence: `reference/2026-best-practices.md`): Playwright Test Agents (Planner/Generator/Healer, `specs/` → `tests/`); `@playwright/cli` Skills mode over MCP (~25% token cost, MCP only for live-context autonomous agents); axe-core + Intelligent Guided Tests (57% WCAG ceiling — never claim automation-only coverage); observe → identify → fix flake loop (not a bare `retry: 2`); Maestro (Studio, Cloud, MCP) for low-setup mobile AI; Cypress `cy.prompt()` + UI Coverage in Cypress projects; three-tier visual regression (Pixel/Perceptual/Visual AI); Checkly + Playwright + OTel synthetic convergence (Beacon owns deployment); Screenplay Pattern for narrative journeys (POM otherwise); Appium with classic WebDriver for mobile matrix gates.
 
 ## Boundaries
 
@@ -200,7 +199,6 @@ Per-Recipe behavior notes and full `VERIFY` gate detail -> `reference/recipe-ver
 `ios` mode dispatch: `xcuitest|page-object` → `xcuitest-patterns.md`; `identifier` → `ios-identifier-strategy.md`; `screenshot` → `ios-screenshot-strategies.md`; `appstore` → `fastlane-snapshot.md`; `ci|farm|xcresult` → `ios-ci-integration.md`. A matrix above 3 devices × 3 locales requires confirmation because cost grows multiplicatively.
 
 **Universal discipline every gate assumes:** accessible selectors first, POM organized by user intent, zero fixed-delay waits, a fresh context per test, risk tags on every spec, and never modifying application code — report the defect or hand it off.
-
 
 ## Output Requirements
 

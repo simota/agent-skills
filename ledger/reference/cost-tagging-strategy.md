@@ -59,10 +59,7 @@ Rule: every mandatory tag must have an enforced allowed-value list. Free-text ta
 | Char constraints | 128/256, Unicode | 63/63 lowercase + `_` `-` | 512/256 |
 | Case sensitivity | Yes | No (lowercase only) | Yes (preserved, case-insensitive lookup) |
 | Max tags / resource | 50 | 64 | 50 |
-| Enforcement primitive | SCP, Tag Policy, Config Rule | Org Policy (`constraints/resourcemanager.allowedExportDestinations`-style), Asset Inventory | Azure Policy (deny / modify / append) |
 | Cost report integration | Cost Explorer, CUR, Cost Categories | BigQuery billing export, Looker | Cost Management, exports |
-| Auto-remediation | EventBridge -> Lambda | Asset feed -> Cloud Function | Policy `modify` effect |
-| Untagged-resource report | CUR `bill_payer_account_id` + tag columns | BigQuery `labels` STRUCT | Cost Management `Tags` filter |
 
 Cross-cloud rule: pick a single canonical case (lowercase recommended) and a single separator (`-` recommended). Do NOT mix `costCenter`, `cost_center`, `cost-center` across clouds.
 
@@ -96,14 +93,11 @@ Shared-cost split rules:
 ## Anti-Patterns
 
 - Designing > 10 mandatory tags — operators game the system, IaC modules fragment, and only 3-4 actually get used. Cap at 5-7 mandatory; everything else optional.
-- Free-text values on `Team` / `Service` / `CostCenter` — produces 200+ variants of the same team name across regions and accounts. Always enforce an allowed-value enum.
-- Mixed case and separator across clouds (`costCenter` in AWS, `cost_center` in GCP) — joins in the data warehouse silently drop rows. Standardize on lowercase + dash before any tagging campaign.
 - Enforcement before discovery — flipping SCP `deny` at < 80% coverage breaks deployments and triggers blanket exemptions that never expire. Soft-warn -> alert -> deny, not the reverse.
 - Treating untagged resources as a security finding only — they are a financial finding too. Untagged = unowned = no rightsizing, no anomaly escalation, no chargeback.
 - Tagging the resource but not the children (EBS volumes, snapshots, ENIs, S3 objects) — child resources represent 30-50% of spend in storage-heavy workloads and inherit nothing by default. Use `default_tags` (Terraform AWS) and explicit propagation.
 - Using cost tags for security / compliance / oncall — overloaded tag sets become inconsistent because each owner edits independently. Keep cost-allocation tags separate; cross-reference via stable IDs.
 - Ignoring shared-cost allocation — leaving control-plane / network / observability as "Other" hides 15-25% of spend and undermines unit economics. Define split rules at design time.
-- Skipping the IaC default-tags layer — manual per-resource tagging always drifts. Tag at the provider/project/subscription level so omission is the exception.
 
 ## Handoff
 

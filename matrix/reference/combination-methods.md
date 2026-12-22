@@ -127,35 +127,15 @@ Escalate when:
 | Highly configurable system, 3-way+ required at scale | ScalableCA / CCAG solver (ISSTA 2024) |
 | AI/ML input space coverage | Combinatorial frequency coverage (NIST 2025) |
 
-## Tool Landscape (2025–2026)
+## Tools
 
-| Tool | Maintainer | Key capability | Notes |
-|---|---|---|---|
-| ACTS (Advanced Combinatorial Testing System) | NIST | t-way CA generation, constraints, variable strength | Java; free; email acts@nist.gov. Received ICST 2023 Most Influential Paper award. Dataworks 2025 short course available. |
-| PICT (Pairwise Independent Combinatorial Tool) | Microsoft | Pairwise + constraint, CLI | Open source (GitHub microsoft/pict); CI/CD friendly via command-line |
-| Hexawise | Hexawise Inc. | GUI, n-wise, Gherkin export | 2025 AI Guidance feature (Sembi iQ): auto-generates parameter/value model from spec docs |
-| CODEX | NIST | Coverage measurement, (p,t)-completeness | Sep 2024 release; companion to ACTS for coverage gap analysis |
-| Combination Frequency Difference tool | NIST | AI/ML dataset skew detection | Sep 2024 release; measures training data frequency coverage imbalance |
-| ScalableCA | Academic (ISSTA 2024) | Scalable 3-wise CCAG | 38.9% smaller arrays than SOTA; 1–2 OOM faster; open research artifact |
+| Tool | Use for |
+|---|---|
+| PICT (Microsoft, CLI) | Pairwise with constraints in CI; [source](https://github.com/microsoft/pict) |
+| ACTS (NIST, Java) | `t-way` generation, constraints, variable strength; [source](https://csrc.nist.gov/projects/automated-combinatorial-testing-for-software) |
+| CODEX (NIST) | Coverage measurement and (p,t)-completeness after execution |
+| ScalableCA (research artifact) | 3-way arrays for highly configurable systems |
 
-Sources:
-- NIST ACTS: https://csrc.nist.gov/projects/automated-combinatorial-testing-for-software
-- NIST CT for AI: https://csrc.nist.gov/projects/combinatorial-testing-for-ai-enabled-systems
-- PICT GitHub: https://github.com/microsoft/pict
-- Hexawise AI Guidance: https://app.hexawise.com/recent_updates
-- ScalableCA (ISSTA 2024): https://dl.acm.org/doi/10.1145/3650212.3680309
+## CI Gate
 
-## CI/CD Integration Pattern (2025 Best Practice)
-
-PICT (CLI) and ACTS (CLI / API) integrate directly into GitHub Actions / CI pipelines:
-
-```yaml
-# Example: PICT in GitHub Actions
-- name: Generate pairwise test matrix
-  run: pict model.txt /o:3 > test-cases.txt
-- name: Run test cases
-  run: ./run-tests.sh test-cases.txt
-```
-
-Recommended CI gate: fail the build if 2-way coverage drops below 100% after constraint application. Use CODEX tool to verify coverage post-execution.
-Source: https://github.com/microsoft/pict
+Generate the set in CI from the versioned model (`pict model.txt` is 2-way; add `/o:3` for 3-way) instead of committing a hand-edited list. Fail the build if 2-way coverage drops below 100% after constraint application, and verify coverage with CODEX post-execution.

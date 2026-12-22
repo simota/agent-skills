@@ -50,16 +50,6 @@ Horizontal bands cut across tasks. Each slice is a shippable increment.
 - **Slice 2 — Delightful minimum**: enough quality to sustain user interest.
 - **Slice 3+ — Enrichment**: features that deepen engagement, edge cases, secondary paths.
 
-## Why Story Maps Beat Flat Backlogs
-
-| Problem with flat backlog | How map addresses it |
-|---------------------------|----------------------|
-| Linear priority hides dependencies | Map shows which tasks belong to the same activity |
-| Users don't feel the journey | Backbone = narrative arc |
-| No "shippable slice" discipline | Horizontal slices force end-to-end thinking |
-| Stakeholders argue priority in isolation | Visual map aligns around shared mental model |
-| Scope creep within a feature | Bottom-of-map stories = deferrable |
-
 ## Workflow
 
 ```
@@ -102,11 +92,8 @@ The thinnest end-to-end slice. Must touch every backbone activity with the minim
 
 If "no" → you have a deep vertical prototype, not a walking skeleton. Add stories horizontally until yes.
 
-### What walking skeleton is NOT
-
-- Not a prototype (it's production code).
-- Not a minimum viable product (MVP is slice 1 + slice 2 usually).
-- Not every feature at 10% — it's the thinnest *complete path*.
+- Slice 1 is production code, not a prototype; the MVP is usually slice 1 + slice 2.
+- Consolidate a backbone of more than 10 activities, phrase activities as goals instead of features, and keep each task under one activity.
 
 ## Slicing Strategies
 
@@ -120,18 +107,7 @@ If "no" → you have a deep vertical prototype, not a walking skeleton. Add stor
 
 Pick the strategy that matches the product's riskiest assumption.
 
-## Mapping Tools
-
-| Tool | Use case |
-|------|----------|
-| Physical sticky notes on a wall | Co-located workshop |
-| Miro / FigJam / Mural | Remote workshops |
-| StoriesOnBoard | Dedicated story-mapping tool |
-| Jira Advanced Roadmaps | Enterprise Jira users |
-| Google Jamboard | Low-tool-budget teams |
-| Plain Markdown tables | Async, durable |
-
-For Scribe handoff, capture as Markdown table (backbone cols, task rows, slice annotations) — durable and diff-friendly.
+Capture the map as a Markdown table (backbone columns, task rows, slice annotations) so it stays diff-friendly.
 
 ## Output Template
 
@@ -193,19 +169,6 @@ End-to-end test: [describe how a user completes the journey with only these stor
 - Scribe: formal PRD section from map
 ```
 
-## Anti-Patterns
-
-| Anti-pattern | Fix |
-|--------------|-----|
-| Backbone = features | Rewrite as user goals/activities |
-| Walking skeleton isn't end-to-end | Add stories horizontally until a user can complete the journey |
-| Slice 1 = "everything we think is essential" | Slice 1 = thinnest complete path; essentials beyond that go to slice 2 |
-| Map has no slices | Map without slices is just a bigger backlog |
-| Map is drawn once and forgotten | Re-map quarterly; activities evolve |
-| Too many backbone activities (> 10) | Consolidate; activities should represent phases, not tasks |
-| Tasks duplicated across activities | Each task belongs to one activity; cross-cutting concerns are NFRs |
-| No narrative read-through | Read top row left-to-right; if it doesn't sound like a story, re-order |
-
 ## Deliverable Contract
 
 When `story-map` completes, emit:
@@ -217,14 +180,3 @@ When `story-map` completes, emit:
 - **Release slices** with named slice 1 walking skeleton.
 - **Risk check** (end-to-end validation).
 - **Handoffs**: Scribe L1, Sherpa, Rank, Canvas, Scribe.
-
-## References
-
-- Jeff Patton — *User Story Mapping: Discover the Whole Story, Build the Right Product* (O'Reilly, 2014)
-- Jeff Patton's original blog posts — "The New User Story Backlog is a Map"
-- Alberto Brandolini — *EventStorming* (complementary workshop technique)
-- Alistair Cockburn — Walking Skeleton (Crystal Clear / Agile Software Development)
-- Mike Cohn — *User Stories Applied* (story writing foundations)
-- StoriesOnBoard, Avion — dedicated story-mapping tools
-- Miro / FigJam templates for user story mapping
-- Henrik Kniberg — "Making Sense of MVP" (parallel concept)

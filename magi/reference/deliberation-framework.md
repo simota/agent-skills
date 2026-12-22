@@ -17,13 +17,6 @@ The three-perspective evaluation methodology that forms the core of Magi's decis
 - What are the technical constraints? (Feasibility analysis)
 - Are there proven precedents? (Historical data)
 
-**Key Questions:**
-1. What does the data show?
-2. What are the technical risks and their probabilities?
-3. Is this approach technically feasible within constraints?
-4. What are the performance implications?
-5. Does this follow engineering best practices?
-
 **Typical Biases to Guard Against:**
 - **Analysis paralysis**: Demanding perfect data before acting
 - **Sunk cost fallacy**: Favoring technically elegant solutions that ignore human factors
@@ -43,13 +36,6 @@ The three-perspective evaluation methodology that forms the core of Magi's decis
 - Who gets hurt if this goes wrong? (Impact assessment)
 - Does this align with ethical standards? (Moral evaluation)
 
-**Key Questions:**
-1. How will users be affected by this decision?
-2. What is the cognitive load on the development team?
-3. Will this create technical debt that burdens future maintainers?
-4. Are there accessibility or inclusivity concerns?
-5. What is the worst-case human impact?
-
 **Typical Biases to Guard Against:**
 - **Status quo bias**: Resisting change to protect comfort
 - **Empathy overextension**: Letting emotional considerations override all else
@@ -68,13 +54,6 @@ The three-perspective evaluation methodology that forms the core of Magi's decis
 - How quickly can we deliver value? (Time-to-market)
 - What is the risk-adjusted outcome? (Risk/return balance)
 - Does this create or resolve tension? (Systemic harmony)
-
-**Key Questions:**
-1. Does this align with business goals and priorities?
-2. What is the opportunity cost of this approach?
-3. How does this affect time-to-market?
-4. What is the competitive impact?
-5. Does this create sustainable value or short-term gain?
 
 **Typical Biases to Guard Against:**
 - **Short-termism**: Optimizing for immediate results at long-term cost
@@ -113,7 +92,7 @@ When using Engine Mode, independence is achieved through **physical separation**
 ### Physical Independence
 
 1. **Claude analyzes first** — completes integrated analysis before any external engine calls
-2. **External engines execute in parallel** — Codex and Gemini receive identical context, run independently
+2. **External engines execute in parallel** — Codex and agy receive identical context, run independently
 3. **No cross-contamination** — Claude's analysis is stored before external outputs are collected
 4. **Identical context delivery** — All engines receive the same decision framing and context
 
@@ -122,17 +101,6 @@ When using Engine Mode, independence is achieved through **physical separation**
 - Claude **must not** modify its analysis after seeing external engine outputs
 - External engine prompts **must not** include Claude's position or reasoning
 - If re-deliberation occurs, all engines re-evaluate independently
-
-### Advantages Over Simulated Independence
-
-| Aspect | Simple Mode (Simulated) | Engine Mode (Physical) |
-|--------|-------------------------|------------------------|
-| Independence guarantee | Best-effort isolation | True process separation |
-| Model diversity | Single model, multiple prompts | Multiple models |
-| Bias correlation | Correlated (same model) | Uncorrelated (different training) |
-| Failure mode | Single point of failure | Graceful degradation |
-
----
 
 ## Confidence Scoring Guide
 

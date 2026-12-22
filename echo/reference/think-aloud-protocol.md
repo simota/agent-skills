@@ -113,14 +113,11 @@ Over-recruiting is expensive and produces noise. Run 5, analyze, add 3 if issues
 
 ## Anti-Patterns
 
-- Banning silence — aggressive prompting biases responses toward moderator cues.
 - Paraphrasing during transcription — loses the exact words, which are the evidence.
 - Coding only confusion and error — missing the self-blame and delight signals produces an incomplete picture.
 - Running think-aloud on first-use without warm-up — participants freeze for the first task, misclassified as "confused."
 - Combining think-aloud with SUS during task — cognitive load spike contaminates both signals. Always administer SUS at the end.
 - Reporting quotes without timestamps — reviewers can't verify evidence, trust erodes.
-- Over-recruiting to 15 users to "be thorough" — past 8, additional users surface mostly noise and drive up analysis cost.
-- Forgetting the stuck-moment rule — moderators often rescue participants for kindness, destroying the most important evidence in the session.
 
 ## Handoff
 

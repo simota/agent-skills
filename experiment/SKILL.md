@@ -139,8 +139,8 @@ Experiments on critical flows (checkout, signup); experiments with negative UX i
 | Phase | Required action | Key rule | Read |
 |-------|-----------------|----------|------|
 | `HYPOTHESIZE` | Define what to test: problem, hypothesis (PICOT), metric, success criteria | Falsifiable hypothesis required | `reference/experiment-templates.md` |
-| `DESIGN` | Plan sample size, duration, variant design, randomization; evaluate CUPED applicability | Power analysis mandatory; consider variance reduction | `reference/sample-size-calculator.md` |
-| `EXECUTE` | Set up feature flags, monitoring, exposure tracking; configure SRM alerting | No parameter changes mid-flight; SRM monitoring active | `reference/feature-flag-patterns.md` |
+| `DESIGN` | Plan sample size, duration, variant design, randomization; evaluate CUPED applicability | Power analysis mandatory; consider variance reduction | `reference/statistical-methods.md` |
+| `EXECUTE` | Set up feature flags, monitoring, exposure tracking; configure SRM alerting | No parameter changes mid-flight; SRM monitoring active | `reference/feature-flag-experiments.md` |
 | `ANALYZE` | SRM check → statistical analysis → confidence intervals → recommendations | SRM before results; sequential testing for early stopping | `reference/statistical-methods.md` |
 
 ## Recipes
@@ -174,7 +174,7 @@ Parse the first token of user input and activate the matching Recipe. If the tok
 | `bayesian` | Bayesian A/B |
 | _(no match)_ | A/B Test Design (default) |
 
-Per-Recipe behavior — full notes, platform landscape, and citations -> `reference/experiment-templates.md`.
+Per-Recipe behavior — full notes and citations -> `reference/experiment-templates.md`.
 
 | Subcommand | Behavior |
 |-----------|----------|
@@ -239,14 +239,12 @@ Experiment receives metric baselines and hypotheses from upstream agents, and de
 
 | Reference | Read this when |
 |-----------|----------------|
-| `reference/feature-flag-patterns.md` | You need flag types, LaunchDarkly, custom implementation, React integration, or platform comparison. |
-| `reference/statistical-methods.md` | You need test selection, Z-test, CUPED, Bayesian A/B, Thompson Sampling, or result interpretation. |
-| `reference/sample-size-calculator.md` | You need power analysis, calculateSampleSize, or quick reference tables. |
+| `reference/statistical-methods.md` | You need test selection, sample size and duration, CUPED variants, bandit criteria, or the sourced Core Contract. |
 | `reference/experiment-templates.md` | You need hypothesis document, experiment report, maturity model, or review process templates. |
 | `reference/interleaving-tests.md` | You need high-sensitivity ranking tests, Team Draft Interleaving, or search/recommendation testing. |
 | `reference/guardrail-metrics.md` | You need 4-layer metric taxonomy (primary/secondary/counter/guardrail), non-inferiority margin design, stop/ship trigger matrices, Type II handling on underpowered guardrails, or Netflix/Microsoft ExP/Airbnb/Booking portfolio patterns. |
 | `reference/switchback-design.md` | You need switchback rotation window selection, block randomization, carryover washout, Bojinov HAC / block-bootstrap variance, or DoorDash/Uber/Lyft/Airbnb marketplace precedent. |
-| `reference/feature-flag-experiments.md` | You need flag-driven experiment assignment, 1/5/25/50/100% staged ramp design, kill-switch triggers and rehearsal, flag-vs-experiment separation, or decommission handoff to Launch. |
+| `reference/feature-flag-experiments.md` | You need flag types, platform selection, flag-driven experiment assignment, 1/5/25/50/100% staged ramp design, kill-switch triggers and rehearsal, flag-vs-experiment separation, or decommission handoff to Launch. |
 | `reference/srm-detection.md` | You are running `srm` — need chi-squared test (p < 0.001 threshold), segment-level decomposition (device/region/tenure/traffic source), bucket-mismatch and assignment-bug root causes. |
 | `reference/sequential-testing.md` | You are running `sequential` — need anytime-valid sequential testing (mSPRT, confidence sequences, group sequential α-spending: Pocock / O'Brien-Fleming / Lan-DeMets) for valid early stopping. |
 | `reference/bayesian-ab.md` | You are running `bayesian` — need prior specification, posterior updating, credible intervals, ROPE, probability-to-beat, and expected-loss decision rule. |

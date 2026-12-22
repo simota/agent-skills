@@ -183,7 +183,7 @@ Rules:
 **To Gear:**
 - CI pipeline wiring: TMS webhook handler, translation-PR auto-merge rules (after QA passes), coverage reporting.
 
-**Escape hatches / follow-ups:**
-- `#TODO(agent): add placeholder QA gate` when CI lacks one.
-- `#TODO(agent): wire TMS webhook` when source changes are not pushed on PR merge.
-- `#TODO(agent): backfill translator briefs` when keys lack description/screenshot metadata.
+**Report as follow-ups:**
+- A placeholder QA gate when CI lacks one.
+- A TMS webhook when source changes are not pushed on PR merge.
+- Translator briefs when keys lack description/screenshot metadata.

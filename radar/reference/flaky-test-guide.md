@@ -2,13 +2,6 @@
 
 Purpose: Diagnose, stabilize, and monitor nondeterministic tests. Read this when a test passes sometimes and fails sometimes, especially in CI.
 
-Contents:
-
-- common causes and fixes
-- retry and quarantine rules
-- statistical detection
-- CI-environment mitigation
-
 ## Common Causes And Fixes
 
 | Cause | Symptom | Preferred Fix |
@@ -21,43 +14,7 @@ Contents:
 | Date / locale / timezone | CI-only formatting or calendar failures | Fix `TZ`, locale, and mocked time |
 | Viewport / environment | Different runners, different result | Explicit config in test setup |
 
-## First-Line Fixes
-
-### Replace Sleeps
-
-```typescript
-// Bad
-await new Promise((r) => setTimeout(r, 500));
-
-// Good
-await waitFor(() => {
-  expect(screen.getByText('Success')).toBeInTheDocument();
-});
-```
-
-### Fake Timers
-
-```typescript
-vi.useFakeTimers();
-fireEvent.change(input, { target: { value: 'test' } });
-await vi.advanceTimersByTimeAsync(500);
-expect(mockSearch).toHaveBeenCalledWith('test');
-vi.useRealTimers();
-```
-
-### Isolation
-
-```typescript
-beforeEach(() => {
-  mockDb = new MockDatabase();
-  service = new UserService(mockDb);
-});
-
-afterEach(() => {
-  mockDb.reset();
-  vi.clearAllMocks();
-});
-```
+Replace every sleep with a wait on a condition or a fake timer. In CI set `TZ=UTC` and a fixed locale, reduce worker count before raising timeouts, and use one documented multiplier (default 3×) for CI-only timeouts.
 
 ## Retry Strategy
 
@@ -72,24 +29,13 @@ Retries are for diagnosis and temporary containment, not the final fix.
 | Jest | `retryTimes: process.env.CI ? 2 : 0` |
 | pytest | `--reruns 3 --reruns-delay 2` |
 
-```yaml
-- name: Run tests with retry
-  uses: nick-fields/retry@v3
-  with:
-    timeout_minutes: 10
-    max_attempts: 3
-    retry_on: error
-    command: npx vitest run --reporter=junit --outputFile=test-results.xml
-```
-
 ## Quarantine Rules
 
 Only quarantine when the team cannot fix immediately and there is a linked follow-up.
 
 ```typescript
 test.skip('flaky: payment webhook processing', () => {
-  // TODO(radar): Fix flaky test - race condition in webhook handler
-  // Ticket: PROJ-1234
+  // PROJ-1234: race condition in webhook handler
 });
 ```
 
@@ -110,10 +56,10 @@ Never skip silently.
 ### Repeated Execution
 
 ```bash
-npx vitest run --repeat=10
+npx vitest run --repeats=10   # Vitest 5; on earlier versions set the `repeats` test option
 pytest --count=10
 go test -count=10 ./...
-cargo nextest run --retries 0 -j 1 --run-ignored=all
+cargo nextest run --retries 0 -j 1
 ```
 
 ### Health Metrics
@@ -124,50 +70,22 @@ cargo nextest run --retries 0 -j 1 --run-ignored=all
 | MTBF | `> 50 runs` | `10-50` | `< 10` |
 | Flaky Clusters | `0` | `1-2` | `> 2` |
 
-## CI Environment Differences
-
-| Factor | Local | CI Risk | Mitigation |
-|--------|-------|---------|------------|
-| CPU / memory | Often larger locally | Parallel timing changes | Reduce worker count or raise only justified timeouts |
-| Timezone | Local TZ | Date drift | Force `TZ=UTC` |
-| Locale | User locale | Formatting drift | Force locale in config |
-| Network | Lower latency | Timeout drift | Mock external calls |
-| Parallelism | Often less aggressive | Shared-state failures | Isolate test data and globals |
-
-### Environment Hardening
-
-```typescript
-const TIMEOUT_MULTIPLIER = process.env.CI ? 3 : 1;
-
-export default defineConfig({
-  test: {
-    env: { TZ: 'UTC' },
-    testTimeout: 10000 * TIMEOUT_MULTIPLIER,
-    hookTimeout: 30000 * TIMEOUT_MULTIPLIER,
-  },
-});
-```
-
 ## Escalation Rules
 
 - If a suite is flaky and root cause is still unknown after repeated runs, collect logs and move to `FLAKY` mode.
 - If retries hide a real functional failure, remove retries and investigate immediately.
 - If the flaky rate exceeds `5%`, treat it as a release-risk issue, not a local annoyance.
 
-## 2026 Cost Anchor: Why Flakiness Is a P1, Not Toil
+## Quarantine-First Policy
 
-Recent 2026 industry surveys put the cost of a flaky-test culture at **`~6–8` engineer-hours per developer per week** in lost productivity (rerun cycles, lost trust in CI, time wasted re-investigating already-known noise). That dominates the cost of most "quality" line items — treat any flaky-rate over the warning threshold above as a release-risk discussion, not a maintenance task.
+Blind retries hide signal and let real regressions slip through alongside genuine flakes. The preferred posture is **quarantine first, then fix**:
 
-## Quarantine-First Policy (2026 default)
-
-Blind retries hide signal and let real regressions slip through alongside genuine flakes. The 2026 preferred posture is **quarantine first, then fix**:
-
-1. **Detect** with rerun statistics (`vitest run --repeat`, `pytest --count`, `cargo nextest --retries 0 -j 1`).
+1. **Detect** with rerun statistics (`vitest run --repeats`, `pytest --count`, `cargo nextest --retries 0 -j 1`).
 2. **Quarantine** with an explicit `test.skip` linked to a ticket — never silently `xfail`.
 3. **Run quarantined tests in a separate CI lane** so they cannot block PRs but also cannot be forgotten — fail the build when the quarantine queue exceeds the policy threshold (default: `1%` of total tests).
 4. **Fix at root** with the table at the top of this file; do not rely on `retry: 2` as the steady state.
 
-This sequence is now built into many CI platforms (CircleCI Test Insights, BuildPulse, Datadog CI Visibility, GitHub Actions test-reporter integrations) — pick one and wire the quarantine queue into the dashboard rather than carrying it in code comments.
+Track the quarantine queue in the CI platform's test-insights dashboard rather than in code comments.
 
 ## AI Codegen Failure Mode: Tests That Cannot Detect Regressions
 

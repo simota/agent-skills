@@ -34,26 +34,12 @@ INVESTIGATION_SCOPE:
 ## 2. SURVEY Phase (Get the Lay of the Land)
 
 ### Step 2.1: Project Structure Scan
-```bash
-# Directory structure overview
-ls -la
-cat package.json  # or equivalent manifest
-cat README.md     # if exists
 
-# Identify framework/patterns
-# Look for: src/, app/, lib/, routes/, controllers/, services/
-```
+Read the directory listing, manifest, and README; identify the framework and layout.
 
 ### Step 2.2: Entry Point Identification
 
-| Entry Point Type | How to Find |
-|-----------------|-------------|
-| HTTP Routes | `grep -r "router\|app.get\|app.post\|@Get\|@Post"` |
-| CLI Commands | `grep -r "command\|program\|yargs\|commander"` |
-| Event Handlers | `grep -r "on(\|addEventListener\|subscribe\|@EventHandler"` |
-| Cron/Batch | `grep -r "cron\|schedule\|@Scheduled"` |
-| Exports (Library) | Entry in `package.json` main/exports |
-| UI Components | `grep -r "export default function\|export const.*=.*=>"` in components/ |
+Cover HTTP routes, CLI commands, event handlers, cron/batch jobs, library exports (`package.json` `main`/`exports`), and UI components.
 
 ### Step 2.3: Technology Stack Detection
 ```yaml

@@ -88,59 +88,18 @@
 | Functional Minimalism | 1 primary CTA per viewport, restrained color palette | Rainbow gradients, auto-playing video, notification pop-ups |
 | Progressive Information | Reveal detail on demand, scannable sections | Wall-of-text hero, collapsible FAQ hiding critical info |
 
-### Calm UI vs Traditional LP
+## Visual Effect Rules
 
-| Element | Traditional | Calm UI |
-|---------|------------|---------|
-| Hero CTA | "BUY NOW — 50% OFF ENDS TODAY!" | "Start your free trial" |
-| Social proof | Animated counter, pop-up notifications | Static testimonials with names and roles |
-| Urgency | Countdown timer, scarcity badges | "Join 2,000+ teams" — factual, not pressured |
-| Form | 8+ fields with asterisks | 2-3 fields, progressive disclosure |
-
-## View Transitions for LP Navigation
-
-```css
-/* Multi-step form transitions */
-::view-transition-old(form-step) { animation: slide-out-left 0.3s ease; }
-::view-transition-new(form-step) { animation: slide-in-right 0.3s ease; }
-
-/* Section-to-section smooth scroll */
-.lp-section { view-transition-name: lp-section; }
-```
-
-## Scroll-Driven LP Effects (CSS-Only)
-
-```css
-/* Reading progress bar */
-.progress-bar {
-  animation: grow-width linear both;
-  animation-timeline: scroll(root);
-}
-@keyframes grow-width { from { width: 0; } to { width: 100%; } }
-
-/* Section fade-in on scroll */
-.reveal-section {
-  animation: fade-up linear both;
-  animation-timeline: view();
-  animation-range: entry 0% entry 100%;
-}
-@keyframes fade-up { from { opacity: 0; translate: 0 30px; } }
-```
-
-**Rule**: CSS scroll-driven effects improve INP vs JS scroll listeners. Always provide `@supports` fallback.
-
-## Modern CSS for LP
-
-| Feature | LP Use Case |
-|---------|-------------|
-| `text-wrap: balance` | Headline auto-balancing (≤6 lines) |
-| `color-mix()` | Button hover/active states from single color token |
-| Popover API | FAQ expandable answers, feature tooltips |
-| `@scope` | Section-isolated styles preventing bleed |
+- Gradient-mesh or animated backgrounds: hero only, 15-30s per cycle, with an overlay that keeps text contrast.
+- Scroll effects: CSS `animation-timeline: scroll()` / `view()` behind `@supports`, with a static fallback; delegate to Flow or Artisan. Keep each scrollytelling scene to one viewport height, and use it only for complex products (data-heavy, multi-step).
+- View Transitions: multi-step form steps and hero-to-content navigation, with a non-animated fallback.
+- Bento grid: an alternative to card grids for features; the largest cell holds the primary feature, one column on mobile.
+- Text-only hero: oversized headline with `text-wrap: balance`.
+- Framework: match the existing stack. For a new static or content LP default to Astro; use Next.js or SvelteKit when personalization or an existing app requires it.
 
 ---
 
-## Hero Section Visual Patterns (2025-2026)
+## Hero Section Visual Patterns
 
 ### Hero Layout Structures (ASCII)
 
@@ -163,97 +122,6 @@ Pattern D: Split with Form
 ```
 
 Note: Video background hero (formerly Pattern C) is not recommended — conflicts with LCP ≤ 2.5s target.
-
-### Gradient Mesh Hero Background
-
-```css
-.hero-bg {
-  background:
-    radial-gradient(at 40% 20%, hsla(228,100%,74%,1) 0px, transparent 50%),
-    radial-gradient(at 80% 0%, hsla(189,100%,56%,1) 0px, transparent 50%),
-    radial-gradient(at 0% 50%, hsla(355,85%,63%,1) 0px, transparent 50%);
-  animation: meshMove 20s ease-in-out infinite alternate;
-}
-```
-
-**Rule**: Hero only — never on repeated components. Slow animation (15-30s). Ensure text contrast with semi-transparent overlay. Products: Stripe, Vercel, Linear.
-
-### Large Typography Hero
-
-```css
-.hero-headline {
-  font-size: clamp(3rem, 8vw, 8rem);
-  font-weight: 700;
-  letter-spacing: -0.03em;
-  line-height: 1.05;
-}
-```
-
-Text-only hero (no image) with oversized headline. 37% higher reading completion. Pair with `text-wrap: balance` for clean line breaks.
-
-### Dark Mode LP Default
-
-Design LP dark-first: `#0C1120` background, single bright accent for CTAs, muted text for descriptions. 82% of mobile users prefer dark mode. Reduce visual fatigue, increase perceived premium quality.
-
-### Pill Button CTA
-
-```css
-.cta-pill {
-  border-radius: 999px;
-  padding: 12px 32px;
-  font-weight: 600;
-  transition: transform 0.2s, box-shadow 0.2s;
-}
-.cta-pill:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
-```
-
----
-
-## Bento Grid LP Layout
-
-Use asymmetric Bento Grid for feature showcase sections as an alternative to card grids:
-
-```css
-.features-bento {
-  display: grid;
-  grid-template-columns: 2fr 1fr 1fr;
-  grid-template-areas: "main side1 side1" "main side2 side3";
-  gap: 1rem;
-}
-@media (max-width: 768px) {
-  .features-bento { grid-template-columns: 1fr; grid-template-areas: "main" "side1" "side2" "side3"; }
-}
-```
-
-**Rule**: Largest cell = primary feature. CTR improves when visual hierarchy matches content priority. 67% of top SaaS sites now use Bento Grid.
-
-## Scroll-Driven Storytelling for LP
-
-Narrative-style LPs using CSS scroll-driven animations:
-
-```css
-/* Data-journalism style: number counter on scroll */
-.stat-number {
-  animation: count-up linear both;
-  animation-timeline: view();
-  animation-range: entry 20% cover 60%;
-}
-
-/* Sequential section reveal */
-.story-section {
-  animation: fade-slide-up linear both;
-  animation-timeline: view();
-  animation-range: entry 0% entry 80%;
-}
-@keyframes fade-slide-up {
-  from { opacity: 0; transform: translateY(40px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-```
-
-**Rule**: Scrollytelling converts 23% better than static LPs for complex products (data-heavy, multi-step). Keep each "scene" to 1 viewport height. Provide non-scroll fallback.
-
----
 
 ## Section-Level Patterns
 
@@ -293,7 +161,6 @@ Narrative-style LPs using CSS scroll-driven animations:
   - "Can I trust you?" → "Is it secure?" → certifications and track record.
   - "Not urgent" → "When should I start?" → frame opportunity cost.
 
-
 ---
 
 ## A/B Testing Platform Landscape
@@ -304,38 +171,25 @@ When delegating variant execution to Experiment, specify the target platform fro
 
 | Platform | Architecture | Best For | Pricing model |
 |----------|-------------|----------|---------------|
-| **GrowthBook** | Warehouse-native; open source | Data/engineering teams with existing data warehouse; statistical rigor (CUPED, post-stratification) | Free (OSS self-hosted); $20/user/mo Pro |
-| **PostHog** | All-in-one (analytics + experiments + session replay) | Product teams wanting no-SQL setup; generous free tier | Usage-based; 1M events/mo free |
-| **Statsig** | Acquired by OpenAI 2025; large-scale feature flags | High-volume experimentation; faster insights with fewer samples | Contact sales |
+| **GrowthBook** | Warehouse-native; open source | Data/engineering teams with existing data warehouse; statistical rigor (CUPED, post-stratification) | Free OSS self-hosted; per-user cloud plan |
+| **PostHog** | All-in-one (analytics + experiments + session replay) | Product teams wanting no-SQL setup; generous free tier | Usage-based with a free tier |
+| **Statsig** | Large-scale feature flags; brand and customers taken over by Amplitude in May 2026, original team at OpenAI | High-volume experimentation; confirm roadmap and data terms with Amplitude before adopting | Contact sales |
 | **Optimizely** | Enterprise; visual editor | Marketing/non-dev teams; WYSIWYG variant creation | Enterprise contract |
 
-Source: [GrowthBook — Best A/B Platforms 2025](https://blog.growthbook.io/the-best-a-b-testing-platforms-of-2025/).
+Read current prices and free-tier limits from the vendor page. Sources: [GrowthBook — Best A/B Platforms 2025](https://blog.growthbook.io/the-best-a-b-testing-platforms-of-2025/), [Amplitude — Amplitude and Statsig Partnership](https://www.amplitude.com/blog/amplitude-and-statsig-partnership).
 
-### LP Framework Guidance (2025–2026)
-
-| Framework | LP Fit | Key LP Features |
-|-----------|--------|----------------|
-| **Astro 5+** | Best for static/content LPs | Zero JS by default; View Transitions API built-in (2 lines); Islands architecture for interactive CTAs; top CWV scores out-of-box |
-| **Next.js 15/16** | SaaS LPs with dynamic personalization | Partial Prerendering (PPR) GA in 2025; React View Transitions integration; Turbopack stable production builds |
-| **SvelteKit 2+** | Performance-sensitive LPs, smaller bundle | Svelte 5 runes; excellent INP profile; CSS scroll-driven animations native support |
-
-**View Transitions API:** Browser support exceeded 85% in 2025 (Chrome 111+, Edge 111+, Safari 18+). Use for multi-step form transitions and hero-to-content navigation without full page reload — eliminates layout jank and improves perceived performance. Source: [Astro Docs — View Transitions](https://docs.astro.build/en/guides/view-transitions/).
-
-**CSS Scroll-Driven Animations:** Use `animation-timeline: scroll()` / `view()` for progress bars, fade-ins, and parallax — zero JS scroll listeners, direct INP benefit. Delegate implementation to Flow or Artisan; specify in LP performance requirements.
-
-### Consent Mode v2 & Analytics (2025 Mandatory)
+### Consent Mode v2 & Analytics
 
 Google Consent Mode v2 is mandatory since March 2024 for EEA/UK traffic. From July 21, 2025, Google began disabling advertising features (remarketing, conversion tracking, demographic reporting) for accounts without compliant implementation. LP analytics specs must include:
 
 - **CMP integration** with `ad_user_data` and `ad_personalization` signals (two parameters added in v2).
 - **Advanced mode** (behavioral modeling): recovers up to 70% of lost attribution data from non-consenting users — specify this in analytics requirements handed off to Growth.
+- **`ad_storage` is the only gate for Google Ads data** since June 15, 2026; the GA4 Google Signals toggle no longer stops it.
 - **GA4 + GTM Server-Side**: for high-traffic LPs, server-side tagging reduces client-side script load and improves INP.
 
 Source: [Secure Privacy — Consent Mode GA4 2025](https://secureprivacy.ai/blog/google-consent-mode-ga4-cmp-requirements-2025), [Google Tag Platform — Consent setup](https://developers.google.com/tag-platform/security/guides/consent).
 
 ---
-
-
 
 ## Standard Section Map
 
@@ -376,4 +230,3 @@ Referenced from `SKILL.md` -> LP Structure Frameworks.
 │     Urgency + last push + form/button        │
 └─────────────────────────────────────────────┘
 ```
-

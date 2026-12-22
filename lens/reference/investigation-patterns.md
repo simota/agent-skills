@@ -22,25 +22,10 @@
 
 ### Search Strategy
 
-```
-Step 1: Keyword Search (broad)
-  ├── Domain keywords: "auth", "login", "session"
-  ├── Technical keywords: "jwt", "oauth", "passport"
-  └── File patterns: "*auth*", "*login*", "*session*"
-
-Step 2: Structural Search (targeted)
-  ├── Dedicated directories: src/auth/, src/authentication/
-  ├── Dedicated files: authService.ts, loginController.ts
-  └── Config references: .env (AUTH_SECRET, JWT_KEY)
-
-Step 3: Dependency Search (verification)
-  ├── Package manifest: "passport", "next-auth", "jsonwebtoken"
-  └── Import usage: count of imports from auth modules
-
-Step 4: Evidence Assessment
-  ├── Implementation depth: Full / Partial / Stub / Config-only
-  └── Confidence level: based on evidence count and consistency
-```
+1. Domain and technical keywords plus file patterns.
+2. Dedicated directories, files, and config references (`.env` keys).
+3. Verification: package manifest and import usage count.
+4. Implementation depth: Full / Partial / Stub / Config-only.
 
 ### Confidence Scoring
 
@@ -62,46 +47,10 @@ Step 4: Evidence Assessment
 
 ### Tracing Strategy
 
-```
-Step 1: Find Entry Point
-  ├── HTTP: route definition (GET/POST/PUT/DELETE)
-  ├── CLI: command handler
-  ├── Event: event listener/subscriber
-  ├── UI: onClick/onSubmit handler
-  └── Cron: scheduled task
-
-Step 2: Trace Forward (Happy Path)
-  ├── Follow function calls sequentially
-  ├── Record each step: [file:line] → [action] → [next]
-  ├── Note branching points (if/switch/match)
-  └── Track external calls (DB, API, filesystem)
-
-Step 3: Trace Error Paths
-  ├── try/catch blocks
-  ├── Validation failures
-  ├── Guard clauses / early returns
-  └── Error middleware/handlers
-
-Step 4: Identify Side Effects
-  ├── Logging
-  ├── Event emission
-  ├── Cache operations
-  ├── Notification sending
-  └── Metric tracking
-```
-
-### Entry Point Patterns by Framework
-
-| Framework | Entry Point Pattern | Search Query |
-|-----------|-------------------|--------------|
-| Express | `router.get/post()` | `grep "router\.\(get\|post\|put\|delete\)"` |
-| Next.js App Router | `app/**/route.ts` | `glob "app/**/route.ts"` |
-| Next.js Pages | `pages/api/**/*.ts` | `glob "pages/api/**/*.ts"` |
-| Django | `urls.py` → `views.py` | `grep "path\|url.*views"` |
-| FastAPI | `@app.get/post()` | `grep "@app\.\(get\|post\|put\|delete\)"` |
-| Spring | `@GetMapping` etc. | `grep "@\(Get\|Post\|Put\|Delete\)Mapping"` |
-| Go net/http | `http.HandleFunc` | `grep "HandleFunc\|Handle("` |
-| Gin | `r.GET/POST()` | `grep "r\.\(GET\|POST\|PUT\|DELETE\)"` |
+1. Find the entry point (HTTP route, CLI command, event listener, UI handler, cron) with the detected framework's own routing convention.
+2. Trace the happy path; record each step as `[file:line] → [action] → [next]`, with branching points and external calls.
+3. Trace error paths: try/catch, validation failures, guard clauses, error middleware.
+4. List side effects: logging, events, cache, notifications, metrics.
 
 ---
 
@@ -114,46 +63,10 @@ Step 4: Identify Side Effects
 
 ### Mapping Strategy
 
-```
-Step 1: Top-Level Scan
-  ├── ls top-level directories
-  ├── Read README.md
-  ├── Read package.json / manifest
-  └── Identify src/ entry structure
-
-Step 2: Layer Detection
-  ├── MVC: models/ views/ controllers/
-  ├── Clean/Hexagonal: domain/ application/ infrastructure/
-  ├── Feature-based: features/[name]/ or modules/[name]/
-  ├── Flat: all files in src/
-  └── Hybrid: mix of patterns
-
-Step 3: Module Cataloging
-  ├── For each module:
-  │   ├── File count and types
-  │   ├── Exported symbols (public API)
-  │   ├── Internal helpers
-  │   └── Test coverage presence
-  └── Cross-module dependencies
-
-Step 4: Convention Extraction
-  ├── Naming conventions
-  ├── File organization rules
-  ├── Import patterns
-  └── Testing structure
-```
-
-### Architecture Pattern Detection
-
-| Pattern | Indicators |
-|---------|-----------|
-| **MVC** | models/, views/, controllers/ directories |
-| **Clean Architecture** | domain/, usecases/, infrastructure/ layers |
-| **Hexagonal** | ports/, adapters/, domain/ structure |
-| **Feature-based** | features/[name]/ with co-located files |
-| **Layered** | presentation/, business/, data/ layers |
-| **Monolith** | Single src/ with mixed concerns |
-| **Monorepo** | packages/ or apps/ with separate package.json |
+1. Top-level scan: directories, README, manifest, `src/` entry structure.
+2. Layer detection: MVC, Clean/Hexagonal, feature-based, layered, flat, hybrid, or monorepo.
+3. Module catalog: file count and types, exported symbols, internal helpers, test presence, cross-module dependencies.
+4. Convention extraction: naming, file organization, imports, test structure.
 
 ---
 
@@ -166,28 +79,9 @@ Step 4: Convention Extraction
 
 ### Tracing Strategy
 
-```
-Step 1: Find Type Definition
-  ├── TypeScript: interface/type definitions
-  ├── Python: dataclass/Pydantic model
-  ├── Go: struct definitions
-  ├── Java: class/record definitions
-  └── DB: schema/migration files
-
-Step 2: Trace Lifecycle
-  ├── Creation: constructors, factories, form submissions
-  ├── Validation: validators, schemas, guard clauses
-  ├── Storage: repository.save(), db.insert()
-  ├── Retrieval: repository.find(), db.query()
-  ├── Transformation: mappers, serializers, DTOs
-  └── Output: API responses, UI rendering, exports
-
-Step 3: Map Boundaries
-  ├── Input boundary: API request → validated domain model
-  ├── Storage boundary: domain model → DB entity
-  ├── Output boundary: domain model → DTO/response
-  └── External boundary: internal model → external API format
-```
+1. Find the type definition and the schema/migration files.
+2. Trace the lifecycle: creation → validation → storage → retrieval → transformation → output.
+3. Map the boundaries: input (request → domain model), storage (domain model → entity), output (domain model → DTO), external (internal model → external API format).
 
 ---
 
@@ -200,27 +94,9 @@ Step 3: Map Boundaries
 
 ### Discovery Strategy
 
-```
-Step 1: Manifest Analysis
-  ├── Dependencies and their versions
-  ├── Scripts (build, test, lint, deploy)
-  ├── Configuration files (.eslintrc, tsconfig, etc.)
-  └── CI/CD pipeline definitions
-
-Step 2: Pattern Sampling
-  ├── Pick 3 representative files per layer
-  ├── Compare naming, structure, patterns
-  ├── Identify consistency and deviations
-  └── Note implicit rules
-
-Step 3: Convention Catalog
-  ├── File naming: kebab-case.ts, PascalCase.tsx, etc.
-  ├── Function naming: camelCase, snake_case, etc.
-  ├── Directory structure: by feature, by type, etc.
-  ├── Import ordering: external → internal → relative
-  ├── Error handling: try/catch, Result type, etc.
-  └── Testing: co-located vs separate, naming, coverage
-```
+1. Manifest analysis: dependencies and versions, scripts, configuration files, CI/CD definitions.
+2. Pattern sampling: **3 representative files per layer**; record consistency, deviations, and implicit rules.
+3. Convention catalog: file and function naming, directory structure, import ordering, error handling, testing.
 
 ---
 

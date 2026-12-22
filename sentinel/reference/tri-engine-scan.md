@@ -54,7 +54,7 @@ Each subagent returns JSON matching this exact schema. Free-form Markdown forces
     {
       "severity": "CRITICAL|HIGH|MEDIUM|LOW|ENHANCEMENT",
       "cwe": "CWE-XXX",
-      "owasp": "A0X:2025 – Category Name | LLM0X (LLM Top 10 2025) | MASVS-XXX | none",
+      "owasp": "A0X:2025 – Category Name | LLM0X:2026 (LLM Top 10) | MASVS-XXX | none",
       "cve_id": "CVE-YYYY-NNNNN | none (only for dependency findings)",
       "file": "path/to/file.ts",
       "line": 42,
@@ -259,7 +259,7 @@ Return ONLY JSON matching this exact schema (no commentary outside the JSON):
 # Constraints
 - Do not paraphrase or invent file paths, function names, imports, CVE IDs, or
   package names. If you cite a sink, quote the actual line.
-- Map every finding to a CWE and an OWASP-2025 / LLM-2025 / MASVS category.
+- Map every finding to a CWE and an OWASP-2025 / LLM-2026 / MASVS category.
 - For ≥ HIGH severity, include a concrete exploit_scenario (attacker action →
   outcome). Theoretical bugs without an exploit path are MEDIUM at most.
 - Do not flag style/hygiene unless explicitly requested.

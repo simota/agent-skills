@@ -2,7 +2,7 @@
 
 ## Purpose
 
-"What are you known for?" is the brand question every engineer eventually faces. Topic DNA — the intersection of Tech × Domain × Perspective — answers it. A defined Topic DNA gives every profile, post, talk, and interview a unifying axis. Without one, the engineer is forgettable in a crowded market.
+Topic DNA — the intersection of Tech × Domain × Perspective — gives every profile, post, talk, and interview one unifying axis.
 
 ## Scope Boundary
 
@@ -22,20 +22,6 @@ A defensible niche sits at the intersection of three axes:
 | Perspective | What is your distinctive angle? | Performance obsessive, accessibility-first, indie-hacker, security-first, teaching-driven, OSS maintainer |
 
 A pure-Tech identity ("Rust engineer") is replaceable. A pure-Domain identity ("fintech engineer") is generic. A pure-Perspective identity ("performance obsessive") is too vague. The Tech × Domain × Perspective intersection is where credibility compounds.
-
-### Examples of Crisp Topic DNA
-
-| Engineer | Tech | Domain | Perspective | One-Sentence Topic DNA |
-|----------|------|--------|-------------|------------------------|
-| Linus Torvalds | C, kernel | Operating systems | Pragmatic curmudgeon | "Open-source kernel maintainer with a sharp tongue and zero patience for stupidity." |
-| Sara Soueidan | HTML, CSS, SVG | Web | Accessibility-first | "SVG and accessibility expert teaching the web to be more humane." |
-| Brad Frost | HTML, CSS, design-system tooling | Web | Atomic systems | "Design-system advocate with a method for building scalable component libraries." |
-| Julia Evans | Linux, networking | Devtools | Teaching through cartoons | "Systems engineer who turns hard topics into illustrated zines." |
-| Kelsey Hightower | Go, Kubernetes | Cloud-native | Teach-by-living | "Cloud-native engineer who runs production from a Raspberry Pi to prove a point." |
-| Cassidy Williams | JavaScript, devtools | Developer experience | Humorous + earnest | "DX advocate who memes the JS ecosystem with weekly newsletters and conference talks." |
-| Wes Bos | JavaScript, web | Education | Tutorial-driven | "JS teacher producing premium courses on modern web stacks." |
-
-Crisp Topic DNA is identifiable in one sentence and survives a 5-second elevator pitch.
 
 ### Defensibility Audit
 
@@ -79,8 +65,6 @@ Aim for **3–5 pillars**. Each pillar generates years of articles, talks, and p
 
 ### The 80/20 Rule
 
-LinkedIn's 360Brew Topic DNA model recommends:
-
 - **80%** of content within Topic DNA pillars (depth signal).
 - **20%** outside the pillars (breadth signal — keeps you human).
 
@@ -98,29 +82,6 @@ Topic DNA must intersect a real audience:
 | 100,000+ | Mass-market expertise; harder to differentiate |
 
 Smaller niches monetize per-client at higher rates; larger niches at scale via products. Pick based on monetization preference.
-
-### Common Failure Modes
-
-| Failure | Symptom | Fix |
-|---------|---------|-----|
-| Buzzword soup | "AI-powered cloud-native serverless TypeScript engineer" | Pick one Tech, one Domain, one Perspective |
-| Pure resume | "Senior software engineer with 10 years experience" | Move from history to current obsession |
-| Trend-tied | "AI agent prompt engineer" | Reframe to durable skill class |
-| Brand-dependent | "Ex-Google engineer" | Insufficient — what do you DO? |
-| Vague perspective | "Engineer who cares about quality" | What kind of quality? performance? a11y? security? |
-| Over-broad | "Full-stack engineer" | Too generic for positioning; reserve for skills section |
-| Aspirational | "Future founder building the next Stripe" | Build the work first, brand the work second |
-
-### Triangulation Worksheet
-
-A practical exercise:
-
-1. List 5 technologies you've shipped non-trivial work in (last 24 months).
-2. List 3 domains you've worked in or have credible interest in.
-3. List 5 perspectives that describe how you approach problems differently.
-4. Form 5 candidate triangulations: Tech[i] × Domain[j] × Perspective[k].
-5. Run defensibility audit on each.
-6. Pick top 1–2 and write the one-sentence positioning.
 
 ### Two-Tier Strategy
 
@@ -203,24 +164,15 @@ topic_dna:
     sns: zero_click_publishing
 ```
 
-## Anti-Patterns
+## Rejection Rules
 
-- Buzzword soup — combining 4+ technologies in the headline.
-- Trend-bound Tech axis — dies with the trend.
-- Pure resume framing — past, not present.
+- More than one Tech or a hype tool in the headline.
 - Vague Perspective ("quality-focused", "team player").
-- Topic DNA that doesn't match what you actually do daily.
-- Aspirational DNA before any artifacts back it up.
-- Quarterly rebranding — no compounding.
-- Two-tier with unclear demarcation — confuses everyone.
-- Niche under 1,000 globally without high fee-per-client model.
-- Niche over 100,000 with no differentiation — invisible.
-- Topic DNA derived from competitor envy rather than genuine interest.
-- Topic DNA that requires explanation longer than one sentence.
-- Pillars overlapping — same content categorized two ways.
-- Pillars below 3 (too narrow) or above 5 (too scattered).
-- 100% on-pillar content — robotic, no humanity signal.
-- Below 70% on-pillar — positioning collapses.
+- Aspirational DNA before public artifacts back it up.
+- Niche under 1,000 people globally without a high fee-per-client model, or over 100,000 with no differentiation.
+- Positioning that needs more than one sentence to explain.
+- Overlapping pillars, fewer than 3, or more than 5.
+- On-pillar share below 70% or at 100%.
 
 ## Deliverable Contract
 
@@ -234,18 +186,3 @@ A Topic DNA package is complete when:
 - 80/20 on-pillar policy stated.
 - Review date set 18–36 months out.
 - Handoff briefs prepared for `brand bio`, `brand portfolio`, and `brand content`.
-
-## References
-
-- Marty Neumeier, *Zag* (2007) — radical differentiation framework.
-- Al Ries & Jack Trout, *Positioning* (1981) — original positioning theory.
-- April Dunford, *Obviously Awesome* (2019) — positioning for technical products (transferable to engineers).
-- Patrick McKenzie, *Don't Call Yourself a Programmer* — engineer self-marketing primer.
-- David Heinemeier Hansson, *Rework* / *REMOTE* — opinionated engineer brand examples.
-- LinkedIn 360Brew — Topic DNA model for the platform.
-- Jason Fried, *It Doesn't Have to Be Crazy at Work* — durable, calm brand voice.
-- Cal Newport, *So Good They Can't Ignore You* (2012) — career-capital framing.
-- Daniel Pink, *Drive* — autonomy-mastery-purpose alignment with brand work.
-- Seth Godin, *This Is Marketing* (2018) — niche-first audience strategy.
-- Justin Welsh, *The Diversified Solopreneur* — one-niche solo creator model.
-- Andy Crestodina, *Orbit Media* — content-pillar methodology.

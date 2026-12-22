@@ -68,15 +68,6 @@ Length matters because feeds truncate. Aim for the platform's no-ellipsis budget
 | Google search snippet | ~50–60 chars (English) / ~28 全角 (Japanese mobile) | Beyond the cap, ellipsis hides the payoff. |
 | Bluesky / Mastodon shares | Title only on the embed card | Length less critical; specificity wins. |
 
-### Specificity Beats Adjectives
-
-Compare:
-
-- "A faster way to write tests" → vague
-- "Cut Jest test runtime from 14m to 90s by isolating snapshot serializers" → specific
-
-Specific titles trade slightly lower volume for much higher relevance and shareability. For technical content, specificity also signals that the author actually did the thing.
-
 ### The Promise Test
 
 Read the title aloud. Now finish the sentence:
@@ -195,13 +186,3 @@ A headline package is complete when:
 - Honesty check passes against the actual article.
 - Top 3 recommendations with rationale.
 - Per-platform variant if cross-posting.
-
-## References
-
-- David Ogilvy, *Ogilvy on Advertising* (1983) — original "five times more people read the headline than the body" claim.
-- BuzzSumo, *Headline Effectiveness Report* (2023) — formula performance data.
-- Conductor / SearchEngineLand studies on number-led titles.
-- Brian Dean, *Backlinko* — H1 / title length and CTR analyses.
-- Andy Crestodina, *Orbit Media* — promise-test methodology.
-- Ann Handley, *Everybody Writes* (2nd ed., 2022) — clickbait vs curiosity calibration.
-- Nieman Lab — journalism headline research, 2018 onward.

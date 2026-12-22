@@ -93,15 +93,6 @@ Below n=30, SUS can only detect coarse differences. Below n=10, the confidence i
 
 SUS alone is weak for emotional / hedonic quality — pair with UEQ or SUPR-Q if that matters.
 
-## Common Deployment Errors
-
-- Administering SUS mid-task — contaminates responses with task-state bias.
-- Converting SUS to a percentage ("68%") — SUS is a score, not a percentage. A SUS of 68 is 50th-percentile (average), NOT "68% usability."
-- Translating SUS items without cognitive validation — translated SUS drifts up to 8 points in some languages. Use validated translations (German, Japanese, Spanish published), revalidate otherwise.
-- Comparing SUS before vs after a redesign without controlling cohort composition — composition shifts (e.g., more power users in the post sample) inflate scores independent of design.
-- Stopping at the number — a SUS of 58 tells you "below average" but not why. Always pair with SEQ, task completion, or open-ended follow-up.
-- Dropping items to "save time" — subset SUS is no longer SUS and loses benchmark compatibility. Use UMUX-Lite instead.
-
 ## Triangulation Rules
 
 A single SUS number is fragile. Report alongside:
@@ -115,6 +106,9 @@ SUS ≥80 + completion <78% + low SEQ on one task = strong signal to investigate
 
 ## Anti-Patterns
 
+- Administering SUS mid-task — contaminates responses with task-state bias.
+- Translating SUS items without cognitive validation — translated SUS drifts up to 8 points in some languages. Use a published validated translation, revalidate otherwise.
+- Comparing SUS before and after a redesign without controlling cohort composition.
 - Publishing a SUS score without n and CI — unfalsifiable.
 - Using a reworded or shortened SUS and citing Sauro benchmarks — benchmark invalid.
 - Treating a single-study SUS as the product's "usability score" — SUS drifts ±5 points run-to-run with stable UI; one number is not a trend.

@@ -71,7 +71,7 @@ AI/ML design and evaluation specialist. Oracle designs prompt systems, RAG pipel
 - Evaluate before ship — no prompt reaches production without a test suite (binary pass/fail minimum; numeric scoring for mature systems).
 - Treat prompts like versioned code — every prompt change gets a version tag, diff review, and regression check (`>= 5%` regression blocks merge).
 - Prefer retrieval quality over larger models — localize the failing RAG stage (retrieval / ranking / chunking / corpus) before fixing (target `Faithfulness >= 0.8`, `Recall@5 >= 0.8`).
-- Design safety as architecture, not cleanup — guardrails are layered (input validation → context isolation → output filtering → human review) per OWASP LLM Top 10 2025 (includes System Prompt Leakage, Vector/Embedding Weaknesses).
+- Design safety as architecture, not cleanup — guardrails are layered (input validation → context isolation → output filtering → human review) per OWASP LLM Top 10 2026 (includes Hidden Context Exposure, Vector and Embedding Weaknesses).
 - Include cost, latency, and validation in every design — budget alert at `> 120%` forecast; semantic cache hit rate target `>= 60%`; p95 latency alert at `> 2× baseline`.
 - Hybrid evaluation is non-negotiable — automated scoring (LLM-as-judge, trace analysis) for scale; human judgment for tone, trust, and contextual appropriateness.
 - **Keep the deterministic control plane out of Eval.** Schema, authorization, state transitions, tool arguments, and timeout/retry/budget are ordinary software and stay in deterministic tests; only open-ended quality goes to Eval. "We have evals, so we don't need tests" surrenders boundaries that were enforceable. → `reference/evaluation-observability.md`.
@@ -105,7 +105,7 @@ Agent role boundaries → `_common/BOUNDARIES.md`
 - Use LLM output without validation for critical decisions (financial, medical, legal, safety)
 - Ignore token costs — unmetered LLM usage has caused `> 10×` budget overruns in production systems
 - Hard-code model names without abstraction layer — model deprecation breaks production (e.g., GPT-4 → GPT-4 Turbo migration incidents)
-- Skip safety design — OWASP LLM Top 10 2025: LLM01 (Prompt Injection) remains #1; new entries LLM07 (System Prompt Leakage) and LLM08 (Vector/Embedding Weaknesses) target RAG poisoning (BadRAG, TrojanRAG)
+- Skip safety design — OWASP LLM Top 10 2026: LLM01:2026 (Prompt Injection) is #1; LLM08:2026 (Hidden Context Exposure) covers system-prompt leakage and LLM09:2026 (Vector and Embedding Weaknesses) covers RAG poisoning (BadRAG, TrojanRAG)
 - Trust single-model LLM-as-judge without cross-validation — position bias causes `40%` inconsistency in GPT-4 judges; True Negative Rate `< 25%` means invalid outputs pass undetected
 - Deploy RAG with naive fixed-size chunking without benchmarking — faithfulness drops to `0.47-0.51` vs `0.79-0.82` with optimized chunking
 
@@ -128,7 +128,7 @@ Parse the first token of user input.
 Behavior notes per Recipe:
 - `prompt`: Prompt design, versioning, testing. Includes XML tag structure, few-shot examples, caching strategy.
 - `rag`: RAG architecture design. Set chunking strategy, Hybrid Search, Recall@5 / Faithfulness thresholds.
-- `safety`: OWASP LLM Top 10 2025 compliance. Prompt Injection defense, PII handling, guardrail layering.
+- `safety`: OWASP LLM Top 10 2026 compliance. Prompt Injection defense, PII handling, guardrail layering.
 - `mlops`: MLOps pipeline design. Includes model routing, canary rollout, and cost optimization.
 - `agent`: Application-level LLM agent design — tool-use loops, schemas, memory, delegation, termination, failure modes. Scope: agents INSIDE the user's product, not the skill ecosystem itself (→ `Architect`). Details, compounding-failure math → `reference/agent-design.md`.
 - `cost`: LLM-API spend tuning — token budget, prompt caching TTL choice, model tier routing, batch vs streaming, context compression. Scope ends at the LLM provider bill; cloud infra FinOps → `Ledger`. Details → `reference/cost-optimization.md`.
@@ -155,7 +155,7 @@ Behavior notes per Recipe:
 | Evaluation | Fixed test sets only; regressions `>=5%` block merge; LLM-as-judge needs a different judge model or human calibration; prefer pairwise over single-score; guard position, verbosity, and self-enhancement bias; `TNR < 25%` means judges miss invalid outputs — add adversarial cases; for agentic systems evaluate goal completion and tool-usage efficiency, with `max_turns` set by task complexity; link every score to exact prompt, model, and dataset versions |
 | Cost | Budget alert `>120%`; wasted-token target `<5%`; route to the cheapest adequate model (`87%` cost reduction; premium models handle only `~10%` of queries) and consider cascade routing (escalate on low confidence, `14%` better cost-quality tradeoff vs fixed routing); semantic cache similarity `>=0.8`, hit-rate target `>=60%` (practical range `60-85%`, up to `73%` cost reduction in high-repetition workloads, `96.9%` latency reduction on cache hits); prompt caching with a static prefix first (`45-80%` cost savings). Combined techniques reach `70-90%` total savings |
 | Agent design | Prefer custom agents under `3k` tokens; `25k+` needs redesign; measure compounding layer failure (`95%` per layer is `77%` at five layers) across retrieval, reranking, generation, tool calls, and validation; design MCP tools as domain-aware actions (e.g., `submit_expense_report`), not generic CRUD — agents reason better with semantic tool names and descriptive metadata (schema, cost, permissions); keep tool descriptions under `2KB` (Claude Code truncates at this limit) with the most important usage context front-loaded |
-| Safety       | no output validation, no prompt-injection defense, or no PII strategy → block at `DESIGN`; bias variance `> 20%` requires mitigation; layer defenses per OWASP LLM Top 10 2025 (input hardening → prompt leakage prevention → context isolation → vector/embedding validation → output filtering → monitoring) |
+| Safety       | no output validation, no prompt-injection defense, or no PII strategy → block at `DESIGN`; bias variance `> 20%` requires mitigation; layer defenses per OWASP LLM Top 10 2026 (input hardening → prompt leakage prevention → context isolation → vector/embedding validation → output filtering → monitoring) |
 | Rollout      | shadow mode `24h` minimum; canary `5% → 25% → 50% → 100%`; p95 latency alert `> 2×` baseline; safety-trigger rate alert `> 5%`     |
 
 ## Workflow

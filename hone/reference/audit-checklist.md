@@ -87,7 +87,7 @@
 
 ### Trust Audit (T1-T5)
 
-1. Extract all paths from `[project_trust]`
+1. Extract all paths from `[projects."<path>"]` tables
 2. Check each path exists on disk (T1)
 3. Flag sensitive-looking paths (auth, finance, secrets) that are trusted (T2)
 4. Count total entries and flag if excessive (T5)
@@ -201,7 +201,7 @@
 | CCP4 | Claude Code Permissions | No stale tool/server references in permission rules | P1 |
 | CCS1 | Claude Code MCP | Server commands exist and are executable | P0 |
 | CCS2 | Claude Code MCP | No unused/orphaned server configs | P1 |
-| CCS3 | Claude Code MCP | No plaintext secrets in server config (use `${env:VAR}`) | P0 |
+| CCS3 | Claude Code MCP | No plaintext secrets in server config (use `${VAR}`) | P0 |
 | CCS4 | Claude Code MCP | Server packages are current | P2 |
 | CCS5 | Claude Code MCP | Global vs project server placement is appropriate | P2 |
 | CCI1 | Claude Code Instructions | `CLAUDE.md` exists and is non-empty | P1 |
@@ -215,9 +215,9 @@
 | CCA1 | Claude Code Auth | Authentication method is configured | P0 |
 | CCA2 | Claude Code Auth | `ANTHROPIC_API_KEY` is not hardcoded in settings or CLAUDE.md | P0 |
 | CCE1 | Claude Code Env Tuning | `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` is set (70-80 recommended, default 95 is suboptimal) | P1 |
-| CCE2 | Claude Code Env Tuning | `ENABLE_TOOL_SEARCH` is `auto:0` when MCP servers are configured (saves ~32% context) | P1 |
-| CCE3 | Claude Code Env Tuning | `CLAUDE_CODE_MAX_OUTPUT_TOKENS` is reviewed (default 32K, max 64K) | P2 |
-| CCE4 | Claude Code Env Tuning | `MAX_THINKING_TOKENS` is calibrated with `alwaysThinkingEnabled` | P2 |
+| CCE2 | Claude Code Env Tuning | `ENABLE_TOOL_SEARCH` is not `false` when MCP servers are configured (unset already defers MCP tools) | P1 |
+| CCE3 | Claude Code Env Tuning | `CLAUDE_CODE_MAX_OUTPUT_TOKENS`, when set, does not exceed the model cap (the default varies by model) | P2 |
+| CCE4 | Claude Code Env Tuning | `MAX_THINKING_TOKENS` is absent on adaptive-reasoning models, where the budget has no effect | P2 |
 | CCE5 | Claude Code Env Tuning | No unnecessary telemetry enabled (privacy review) | P2 |
 | CCD1 | Claude Code Display | `outputStyle` is set for consistent output behavior | P3 |
 | CCD2 | Claude Code Display | `attribution` is explicitly configured (not relying on deprecated `includeCoAuthoredBy`) | P2 |
@@ -233,7 +233,7 @@
 
 ### Claude Code Model Audit (CCM1-CCM2)
 
-1. Check for `CLAUDE_MODEL` in settings.json env block or environment
+1. Check for `ANTHROPIC_MODEL` and `model` in settings.json env block or environment
 2. WebSearch for latest Claude Code supported models
 3. Compare and classify (PASS if current, WARN if one version behind, FAIL if deprecated)
 4. Assess model appropriateness for typical task complexity
@@ -248,10 +248,10 @@
 
 ### Claude Code MCP Audit (CCS1-CCS5)
 
-1. Extract `mcpServers` from both global and project settings
+1. Extract `mcpServers` from `~/.claude.json` and the project `.mcp.json`
 2. Check each server command exists and is executable (CCS1)
 3. Check for unused/orphaned servers (CCS2)
-4. Scan for plaintext secrets — recommend `${env:VAR}` syntax (CCS3)
+4. Scan for plaintext secrets — recommend `${VAR}` syntax (CCS3)
 5. Check server package versions (CCS4)
 6. Assess global vs project placement appropriateness (CCS5)
 
@@ -285,10 +285,10 @@
 ### Claude Code Env Tuning Audit (CCE1-CCE5)
 
 1. Check `env` block in settings.json for performance-critical variables
-2. If MCP servers are configured, verify `ENABLE_TOOL_SEARCH` is `auto:0` for context savings (CCE2)
+2. If MCP servers are configured, verify `ENABLE_TOOL_SEARCH` is unset or `true`; `false` loads every MCP tool upfront (CCE2)
 3. Check `CLAUDE_AUTOCOMPACT_PCT_OVERRIDE` — default 95% causes late compaction; 70-80% recommended (CCE1)
-4. If `CLAUDE_CODE_MAX_OUTPUT_TOKENS` is unset, note default 32K may truncate large outputs (CCE3)
-5. If `alwaysThinkingEnabled: true`, verify `MAX_THINKING_TOKENS` is calibrated for cost/quality balance (CCE4)
+4. If `CLAUDE_CODE_MAX_OUTPUT_TOKENS` is set, compare it with the current model's cap; values above the cap are lowered to it (CCE3)
+5. If `MAX_THINKING_TOKENS` is set, verify the model still uses a fixed thinking budget; adaptive-reasoning models are tuned with effort instead (CCE4)
 6. Review telemetry/privacy env vars for unnecessary data sharing (CCE5)
 
 ### Claude Code Display & Config Hygiene Audit (CCD1-CCD5)

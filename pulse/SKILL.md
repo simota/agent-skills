@@ -56,7 +56,7 @@ Use Pulse when the user needs:
 - analytics platform integration (GA4, Amplitude, Mixpanel, PostHog, React hooks)
 - GA4 Analytics Advisor natural language queries and cross-channel budgeting (2026)
 - auto-capture vs manual instrumentation selection (PostHog and Contentsquare-Heap auto-capture for speed; Amplitude/Mixpanel manual for cleaner data — Amplitude Autocapture available 2024+)
-- platform selection given 2025-2026 landscape (Heap → Contentsquare 2023-12-07; Statsig → OpenAI 2025-09-02 $1.1B; Snowplow OSS license shift to SLULA 2024-01-08; Mixpanel 2025-02 event-based pricing rebuild with 1M free events; dbt Semantic Layer GA 2024-10)
+- platform selection given vendor changes (Heap → Contentsquare 2023-12-07; Statsig → OpenAI 2025-09-02, then brand and customers → Amplitude 2026-05; Snowplow OSS license shift to SLULA 2024-01-08; Mixpanel 2025-02 event-based pricing rebuild with 1M free events; dbt Semantic Layer GA 2024-10)
 - server-side tracking setup and Consent Mode v2 configuration
 - privacy and consent management for tracking (GDPR, consent banners)
 - data quality monitoring setup (schema validation, schema drift detection, freshness)
@@ -84,7 +84,7 @@ Route elsewhere when the task is primarily:
 - Document the "why" behind each metric (what decision it informs); if no decision depends on a metric, remove it.
 - Limit leadership dashboards to 8-12 core KPIs; more causes decision paralysis, fewer misses critical signals.
 - Define activation rate for every product: the set of key actions indicating the user reached the "aha moment" (self-serve target: 50-70%).
-- Consider privacy implications for every tracking point — default to server-side first-party tracking with Consent Mode v2; client-side only tracking loses 40-70% of data without consent mode. After **2026-06-15**, GA4 and Google Ads consent controls split: `ad_storage` becomes the single operational gate for Google Ads data flow, while Google Signals in GA4 is narrowed to behavioral reporting on signed-in users only — audit consent banners, CMPs, and tag setups against this split before the cutover or risk silent ad-data loss. [Source: Merkle — Updates to Google Analytics Data Controls (2026)](https://www.merkle.com/en/merkle-now/articles-blogs/2026/updates-to-google-analytics-data-controls.html)
+- Consider privacy implications for every tracking point — default to server-side first-party tracking with Consent Mode v2; client-side only tracking loses 40-70% of data without consent mode. Since **2026-06-15**, GA4 and Google Ads consent controls are split: `ad_storage` is the single operational gate for Google Ads data flow, while Google Signals in GA4 is narrowed to behavioral reporting on signed-in users only — audit consent banners, CMPs, and tag setups against this split or risk silent ad-data loss. [Source: Merkle — Updates to Google Analytics Data Controls (2026)](https://www.merkle.com/en/merkle-now/articles-blogs/2026/updates-to-google-analytics-data-controls.html)
 - Keep event payloads minimal but complete; always include `value`, `currency`, `transaction_id` for purchase events (missing parameters break ROAS attribution).
 - Provide typed event schemas with validation; monitor for schema drift (e.g., `productID` → `product_id` renames break downstream).
 - Commit to NSM stability: ≥6 months minimum, 12 months preferred; frequent changes prevent momentum and obscure trends.
@@ -186,7 +186,7 @@ Behavior notes per Recipe:
 | `cohort`, `retention`, `churn` | Cohort analysis design | Cohort config + SQL queries | `reference/funnel-cohort-analysis.md` |
 | `dashboard`, `chart`, `visualization spec` | Dashboard specification | Dashboard spec + chart configs | `reference/dashboard-spec.md` |
 | `activation`, `aha moment`, `time to value` | Activation rate design | Activation milestones + measurement plan | — |
-| `GA4`, `Amplitude`, `Mixpanel`, `PostHog`, `analytics setup` | Platform integration | Implementation code + React hook | `reference/platform-integration.md` |
+| `GA4`, `Amplitude`, `Mixpanel`, `PostHog`, `analytics setup` | Platform integration | Implementation code + analytics wrapper | `reference/platform-integration.md` |
 | `consent`, `GDPR`, `privacy`, `PII` | Privacy and consent management | Consent flow + PII removal | `reference/privacy-consent.md` |
 | `data quality`, `validation`, `freshness` | Data quality monitoring | Quality checks + alerts | `reference/data-quality.md` |
 | `MRR`, `ARR`, `LTV`, `revenue` | Revenue analytics | SaaS metrics + movement analysis | `reference/revenue-analytics.md` |
@@ -249,17 +249,17 @@ A complete deliverable carries the following — a ceiling, not a floor. Emit on
 
 | Reference | Read this when |
 |-----------|----------------|
-| `reference/event-schema.md` | You need naming conventions, AnalyticsEvent interface, or event examples. |
-| `reference/funnel-cohort-analysis.md` | You need funnel + cohort templates, GA4 implementation, or SQL queries. |
+| `reference/event-schema.md` | You need naming conventions, the AnalyticsEvent interface, or tracking-plan tooling. |
+| `reference/funnel-cohort-analysis.md` | You need funnel + cohort templates or the attribution caveats. |
 | `reference/attribution-modeling.md` | You need multi-touch attribution model selection — rules-based vs Shapley / Markov / GA4 DDA, and the boundary vs MMM (aggregate) and incrementality (causal). |
 | `reference/dashboard-spec.md` | You need dashboard template or ChartSpec interface. |
-| `reference/platform-integration.md` | You need GA4/Amplitude/Mixpanel implementation or React hook. |
-| `reference/privacy-consent.md` | You need consent management or PII removal patterns. |
-| `reference/alerts-anomaly-detection.md` | You need Z-score anomaly detection, alert rules, or Slack template. |
+| `reference/platform-integration.md` | You need platform selection, vendor governance traps, GA4 limits, or the wrapper contract. |
+| `reference/privacy-consent.md` | You need the regulatory timeline, Consent Mode v2 signals, or PII rules. |
+| `reference/alerts-anomaly-detection.md` | You need detection-library choice, Z-score thresholds, or the alert rule contract. |
 | `reference/data-quality.md` | You need schema validation, freshness monitoring, or quality SQL. |
 | `reference/revenue-analytics.md` | You need SaaS metrics, MRR movement, or churn analysis. |
 | `reference/north-star-deep-dive.md` | You are selecting or reframing a North Star Metric (NSM type classification, input-metric decomposition, counter/guardrail pairing, stability contract). |
-| `reference/retention-curve-analysis.md` | You need D1/D7/D30 curve shape classification, Power User Curve overlay, Quick Ratio, DAU/MAU stickiness, or retention SQL. |
+| `reference/retention-curve-analysis.md` | You need D1/D7/D30 curve shape classification, Power User Curve overlay, Quick Ratio, DAU/MAU stickiness, or the retention query contract. |
 | `reference/activation-design.md` | You need Aha-moment / Magic Number discovery, activation funnel, TTV measurement, or activated-vs-not retention overlay. |
 | `reference/product-qualified-leads.md` | You need to define / instrument a PQL or PQA — the PLG conversion signal between activation and revenue (signal model, thresholds, MQL/SQL boundary). |
 | `_common/OPUS_5_AUTHORING.md` | You are sizing the metric spec, naming the deciding evidence at NSM/tree design, or front-loading product type and funnel stage at DEFINE. Critical for Pulse: P3, P5. |

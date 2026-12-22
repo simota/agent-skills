@@ -155,20 +155,6 @@ Autofill failures are silent — users get a worse experience and you never see 
 - Use semantic `<input type="...">`: `email`, `tel`, `url`, `number`, `date` — password managers and autofill rely on type.
 - Place `<label>` adjacent to `<input>` with matching `for`/`id`. Floating labels are fine but must also work for screen readers (use `<label>`, not placeholder-only).
 
-```html
-<label for="email">Email</label>
-<input
-  id="email"
-  type="email"
-  name="email"
-  autocomplete="email"
-  inputmode="email"
-  required
-  aria-describedby="email-help"
-/>
-<p id="email-help">We'll send a verification link.</p>
-```
-
 ## Passkeys and Modern Authentication
 
 Prefer passwordless flows when the platform supports them.
@@ -182,29 +168,7 @@ Prefer passwordless flows when the platform supports them.
 
 Identifier-first flow: collect email or username on step 1, then determine the best credential method on step 2. Do not reveal whether an account exists during step 1 (prevents account enumeration).
 
-WebAuthn Conditional UI (autofill-based passkey prompt):
-
-```typescript
-if (
-  window.PublicKeyCredential &&
-  PublicKeyCredential.isConditionalMediationAvailable
-) {
-  const available = await PublicKeyCredential.isConditionalMediationAvailable();
-  if (available) {
-    // Add autocomplete="username webauthn" to the username input
-    // Then call get() with mediation: 'conditional'
-    const credential = await navigator.credentials.get({
-      publicKey: {
-        challenge: serverChallenge,
-        rpId: window.location.hostname,
-        userVerification: 'preferred',
-        allowCredentials: [],
-      },
-      mediation: 'conditional',
-    });
-  }
-}
-```
+For autofill-based passkey prompts, check `PublicKeyCredential.isConditionalMediationAvailable()`, set `autocomplete="username webauthn"` on the username input, and call `get()` with `mediation: 'conditional'` on page load, not on a click.
 
 UX rules:
 

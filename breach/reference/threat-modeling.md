@@ -14,13 +14,6 @@
 
 Microsoft's threat classification framework. Best for component-level analysis.
 
-### Process
-
-1. **Diagram** — Create a data flow diagram (DFD) of the system
-2. **Enumerate** — Walk each component/flow and apply STRIDE categories
-3. **Prioritize** — Rate each threat by likelihood × impact
-4. **Mitigate** — Map mitigations to each identified threat
-
 ### STRIDE Template
 
 ```markdown
@@ -62,17 +55,7 @@ Microsoft's threat classification framework. Best for component-level analysis.
 
 Risk-centric, 7-stage methodology. Best for business-aligned assessments.
 
-### Seven Stages
-
-| Stage | Name | Activities | Output |
-|-------|------|------------|--------|
-| 1 | Define Objectives | Align with business goals, compliance | Security objectives document |
-| 2 | Define Technical Scope | Identify components, dependencies, APIs | Technical scope diagram |
-| 3 | Application Decomposition | Map data flows, entry points, trust boundaries | DFD with trust boundaries |
-| 4 | Threat Analysis | Identify threat agents and TTPs | Threat agent profiles |
-| 5 | Vulnerability Analysis | Map known vulnerabilities to components | Vulnerability correlation matrix |
-| 6 | Attack Modeling | Build attack trees and scenarios | Attack tree diagrams |
-| 7 | Risk & Impact Analysis | Calculate risk scores, prioritize | Risk-ranked findings |
+The seven stages are the section headings of the template; each stage produces the artifact shown under its heading.
 
 ### PASTA Template
 
@@ -118,14 +101,7 @@ Risk-centric, 7-stage methodology. Best for business-aligned assessments.
 
 Map adversary behaviors to established technique taxonomy.
 
-### Key Matrices
-
-| Matrix | Use Case | Techniques |
-|--------|----------|------------|
-| Enterprise ATT&CK | Traditional IT/cloud | 14 tactics, 200+ techniques |
-| Mobile ATT&CK | Mobile applications | 14 tactics, 100+ techniques |
-| ICS ATT&CK | Industrial control | 12 tactics, 80+ techniques |
-| ATLAS | AI/ML systems | AI-specific adversary techniques |
+Choose the matrix by target: Enterprise (IT/cloud), Mobile, ICS, or ATLAS (AI/ML). Use the current version (v20, 2026-10-13).
 
 ### ATT&CK Mapping Template
 
@@ -140,7 +116,7 @@ Map adversary behaviors to established technique taxonomy.
 | Execution | T1059 | Command and Scripting Interpreter | [H/M/L] | [H/M/L] |
 | Persistence | T1078 | Valid Accounts | [H/M/L] | [H/M/L] |
 | Privilege Escalation | T1068 | Exploitation for Privilege Escalation | [H/M/L] | [H/M/L] |
-| Defense Evasion | T1027 | Obfuscated Files or Information | [H/M/L] | [H/M/L] |
+| Stealth | T1027 | Obfuscated Files or Information | [H/M/L] | [H/M/L] |
 | Credential Access | T1110 | Brute Force | [H/M/L] | [H/M/L] |
 | Lateral Movement | T1021 | Remote Services | [H/M/L] | [H/M/L] |
 | Exfiltration | T1041 | Exfiltration Over C2 Channel | [H/M/L] | [H/M/L] |

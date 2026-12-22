@@ -1,6 +1,6 @@
 # Alert Configuration Reference
 
-Purpose: Materialize an alert strategy into concrete, maintainable tooling config — Alertmanager routing trees, PagerDuty / Opsgenie receivers, on-call rotation wiring, and alert-as-code via Terraform or Pulumi. Gear `alert` does not decide WHAT to alert on; it implements the plumbing AFTER thresholds are defined.
+Purpose: Materialize an alert strategy into concrete, maintainable tooling config — Alertmanager routing trees, PagerDuty / Jira Service Management receivers, on-call rotation wiring, and alert-as-code via Terraform or Pulumi. Gear `alert` does not decide WHAT to alert on; it implements the plumbing AFTER thresholds are defined.
 
 ## Scope Boundary
 
@@ -17,10 +17,10 @@ If input is "should we page on 5xx at 1%?" → `Beacon` first. If input is "rout
 | Rule engine | Grafana Alerting (unified) | Grafana Cloud / mixed datasources |
 | Rule engine | Datadog Monitors | Already on Datadog |
 | Paging | PagerDuty | Established on-call, complex schedules |
-| Paging | Opsgenie (Atlassian) | Jira-integrated teams |
+| Paging | Jira Service Management (Opsgenie access ends 2027-04-05) | Jira-integrated teams |
 | Paging | incident.io / Rootly | Modern incident-response-first workflow |
 | ChatOps | Slack / Teams webhook receiver | Low-severity / FYI notifications |
-| As-code | Terraform `PagerDuty` / `Opsgenie` provider | GitOps + review workflow |
+| As-code | Terraform `PagerDuty` / `atlassian-operations` provider | GitOps + review workflow |
 | As-code | Pulumi equivalents | Typed-language teams |
 
 Default stack: Prometheus + Alertmanager + PagerDuty, managed via Terraform.
@@ -123,7 +123,7 @@ Integration key lives in Vault / Secrets Manager, injected into Alertmanager via
 ## Anti-Patterns
 
 - Alerting on causes (CPU 90%) instead of symptoms (SLO burn-rate) — push back to Beacon.
-- Manual UI edits in PagerDuty / Opsgenie — drift from Terraform state within a week.
+- Manual UI edits in PagerDuty / Jira Service Management — drift from Terraform state within a week.
 - `group_by: []` (group everything) or `group_by: ['...']` (group nothing) — both hide real signals.
 - Inline integration keys or Slack webhook URLs in Git — use sealed-secrets / Vault.
 - Skipping synthetic-fire verification — first real incident is the wrong time to learn the receiver is broken.

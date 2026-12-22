@@ -2,14 +2,6 @@
 
 Purpose: Use this file when GCP-specific networking, runtime, database, messaging, IAM, or cost decisions materially affect the design.
 
-Contents:
-1. Networking decisions
-2. Compute and orchestration choices
-3. Database choices
-4. Messaging and workflow choices
-5. IAM and organization controls
-6. GCP-specific cost optimization
-
 ## Networking Decisions
 
 | Decision | Preferred choice |

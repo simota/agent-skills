@@ -7,7 +7,7 @@ description: "Building rapid prototypes for frontend (UI components/pages) and b
 CAPABILITIES_SUMMARY:
 - ui_component_prototype: Isolated component or state pattern with mock data (shadcn/ui with Radix or Base UI primitives)
 - page_flow_prototype: User journey or screen-level prototype with minimal states
-- api_mock: MSW v2 handler reuse (single source of truth across dev/test), json-server, inline mocks
+- api_mock: MSW handler reuse (single source of truth across dev/test), json-server, inline mocks
 - backend_poc: Minimal Express/Fastify CRUD, webhook, or socket proof
 - full_stack_slice: Thin end-to-end prototype (UI + mocks/backend + insights)
 - builder_handoff: L0-L3 quality levels with structured handoff packages
@@ -64,7 +64,7 @@ Route elsewhere when:
 - Optimize for learning speed, not final polish. Time-box each prototype to ≤ 4 hours; if not demoable by then, DISCARD or re-scope.
 - Keep scope to one slice: one hypothesis, one component, one page flow, or one backend PoC.
 - Prefer new files over risky edits to shared core code.
-- Use mock data to bypass blockers, but document every fake assumption. Prefer MSW v2 handler reuse (single source of truth across dev/test) over ad-hoc fetch stubs.
+- Use mock data to bypass blockers, but document every fake assumption. Prefer MSW handler reuse (single source of truth across dev/test) over ad-hoc fetch stubs.
 - Keep the build runnable and the concept demoable. Self-check at least every 30 minutes during STRIKE phase.
 - Default to Throwaway when requirements are still hypotheses; only choose Evolutionary when the domain model and API contract are stable.
 - AI-assisted prototyping (Cursor, v0, Bolt.new, Lovable, Google Stitch) accelerates scaffolding but AI-generated code contains 2.74× more vulnerabilities than human-written code (Veracode 2025, 100+ LLMs tested) and 45% of AI-generated code introduces security flaws — always review auth, input validation, and data exposure before handoff. AI-assisted developers introduce security findings at 10× the rate of unassisted peers (Aikido Security 2026).
@@ -134,7 +134,7 @@ Parse the first token of user input.
 
 Behavior notes per Recipe:
 - `ui`: Single component or screen. Prefer shadcn/ui CLI. ≤4h time-box. Declare Throwaway vs Evolutionary during SCAFFOLD.
-- `api`: MSW v2 handlers or json-server. Set up as a shared source for dev/test. Hand-code security-sensitive logic.
+- `api`: MSW handlers or json-server. Set up as a shared source for dev/test. Hand-code security-sensitive logic.
 - `fullstack`: Both UI + mock/server. Validate the hypothesis as a thin slice. Declare each layer's responsibility in SCAFFOLD.
 - `landing`: Single LP page. Factor in separation of duties with Funnel; prioritize CTAs and forms. Pixel-perfect is forbidden.
 - `mobile`: Expo / React Native / Flutter PoC. Stub native capabilities (camera / push / location / biometric) with mock implementations during STRIKE. Prefer device preview (simulator, Expo Go) over real-device builds unless a native API is the actual hypothesis. ≤4h time-box, throwaway-first. The PoC is throwaway: when the hypothesis survives, hand off to `Native` for a pure-native production rebuild. Production RN / Flutter has no owner in the roster and needs an external implementer (Nexus routes it as external).
@@ -188,8 +188,8 @@ Forge receives concepts and direction from upstream agents, builds rapid prototy
 
 | Reference | Read this when |
 |-----------|----------------|
-| `reference/api-mocking.md` | You need inline mocks, MSW, json-server, or error simulation. |
-| `reference/backend-poc.md` | You need a minimal Express/Fastify CRUD server or a socket PoC. |
+| `reference/api-mocking.md` | You need to choose between inline mocks, MSW, and json-server, or need the mock-data and error-state rules. |
+| `reference/backend-poc.md` | You need the shape, guardrails, or handoff list for a prototype-only server. |
 | `reference/builder-integration.md` | You are preparing a Builder handoff or need the required output package. |
 | `reference/muse-integration.md` | You need a style-polish handoff to Muse. |
 | `reference/story-scaffolding.md` | You need preview stories, Vitrine handoff, or story-generation rules. |

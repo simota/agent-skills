@@ -14,7 +14,7 @@ Purpose: Design and audit monorepo directory layouts across Nx, Turborepo, pnpm 
 ## Workflow
 
 ```
-DETECT  →  enumerate package manifests, lockfiles, workspace config (pnpm-workspace.yaml, nx.json, turbo.json, WORKSPACE)
+DETECT  →  enumerate package manifests, lockfiles, workspace config (pnpm-workspace.yaml, nx.json, turbo.json, MODULE.bazel)
         →  count packages, languages, team owners; classify as JS/TS-only, polyglot, or hybrid
 
 SELECT  →  apply tool rubric (size × language mix × CI budget × team count)
@@ -57,7 +57,7 @@ tools/                     # repo-internal scripts, codegens, generators
 infra/                     # Terraform / k8s / Helm (Scaffold owns content)
 .github/
   CODEOWNERS               # path-scoped ownership
-turbo.json | nx.json | WORKSPACE
+turbo.json | nx.json | MODULE.bazel
 pnpm-workspace.yaml | package.json (workspaces)
 ```
 

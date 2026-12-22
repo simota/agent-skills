@@ -9,10 +9,10 @@ Detailed commands, categories, and quality standards for Ripple's vertical and h
 grep -rl "from.*ModuleName" src --include="*.ts" --include="*.tsx"
 
 # Using madge for dependency tree
-npx madge --depends-on src/path/to/file.ts src/
+npx madge --extensions ts,tsx --depends path/to/file.ts src/
 
-# Find reverse dependencies (what depends on this)
-npx madge --why src/target/file.ts src/
+# Full module graph for transitive tracing
+npx madge --extensions ts,tsx --json src/
 
 # Generate dependency graph for specific file
 npx madge --image impact.svg src/path/to/file.ts
@@ -23,7 +23,7 @@ npx madge --image impact.svg src/path/to/file.ts
 | Category | Description | Detection Method |
 |----------|-------------|------------------|
 | **Direct Dependents** | Files that directly import the changed module | `grep -rl "from.*changed-module"` |
-| **Transitive Dependents** | Files that depend on direct dependents | `npx madge --depends-on` recursive |
+| **Transitive Dependents** | Files that depend on direct dependents | `npx madge --depends` repeated per level, or `--json` graph traversal |
 | **Interface Consumers** | Code using exported types/interfaces | TypeScript compiler, grep for type names |
 | **Test Files** | Tests that cover the changed code | `*.test.ts`, `*.spec.ts` matching patterns |
 | **Configuration** | Config files that reference the module | Package.json, tsconfig paths, etc. |

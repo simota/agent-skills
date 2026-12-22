@@ -1,6 +1,6 @@
 # Inversion Method Reference
 
-Purpose: Solve forward problems by working backward from failure. Charlie Munger's inversion mental model — "invert, always invert" (borrowed from Carl Jacobi) — asks not *how do we succeed* but *what would guarantee failure?*, then systematically avoids those paths. Nassim Taleb's *via negativa* generalizes this: improvement by subtraction (remove what makes things fragile) rather than addition. Inversion fires best when forward analysis is saturated, when survivorship bias clouds the picture, or when goal-positive framing has masked obvious failure modes.
+Purpose: Flux's inversion contract — negate the goal, enumerate what would guarantee failure, and derive an avoid-list. Use when forward analysis is saturated, survivorship bias clouds the picture, or goal-positive framing masks obvious failure modes.
 
 ## Scope Boundary
 
@@ -38,23 +38,6 @@ DELIVER  →  hand to Omen (RPN/AP scoring), Magi (decision), or
             user (avoidance commitments)
 ```
 
-## Munger's Inversion Prompts
-
-- If we wanted to *guarantee* this fails, what would we do?
-- What does the failure case look like in detail? Walk it forward.
-- Who has tried this and failed? What did they do? (Survivorship-bias antidote.)
-- What would a saboteur recommend, knowing the team's blind spots?
-- What is the team currently doing that resembles items on the failure list?
-- If success requires N things to go right, what is each thing's failure mode?
-
-## Via Negativa (Taleb) Prompts
-
-- What can we *stop doing* that would make this more robust?
-- What dependency, if removed, reduces fragility?
-- What feature/process/policy adds risk without proportional value?
-- What "best practice" are we doing because it is conventional, not because it works?
-- Which addition has, historically, made similar systems worse?
-
 ## Failure-Mode Categories (enumeration scaffold)
 
 | Category | Example failure-paths |
@@ -68,21 +51,13 @@ DELIVER  →  hand to Omen (RPN/AP scoring), Magi (decision), or
 
 Aim for coverage across categories — single-category failure lists betray a blind spot.
 
-## What-Not-To-Do Anti-Bias
+## Rules
 
-Forward planning is positive-action biased: teams list what to do, not what to stop. Inversion's main value is extracting the *negative* commitments — items the team will not do, paths it will not take, additions it will refuse. These are typically underweighted in planning artifacts and overweighted in postmortems.
-
-## Anti-Patterns
-
-- Inversion-as-rhetoric — saying "let's invert" then continuing forward analysis. Inversion requires actually rewriting the goal as its negation.
-- Stopping at 3 failure-paths — the obvious ones surface first. Push to ≥10 to reach non-obvious paths.
-- Single-category enumeration — listing only technical failures (or only social ones). Force coverage across all 6 categories.
-- Conflating with pre-mortem — inversion *generates* failure scenarios; pre-mortem (Omen) *quantifies* them. Don't skip the handoff.
-- Avoidance-list without commitment — listing "don't do X" without an owner or trigger creates theater, not behavior change.
-- Survivorship-blind inversion — citing only the failure paths the team already discusses. Seek failure paths from others' postmortems.
-- Inverting the wrong granularity — inverting "succeed at the project" is too coarse. Invert specific decisions, milestones, or assumptions.
-- Treating via negativa as nihilism — the goal is not to remove everything, but to identify the *fragile-additions* whose removal increases robustness.
-- Skipping the avoid-list step — failure-paths without avoidance commitments are entertainment.
+- Actually rewrite the goal as its negation; invert specific decisions, milestones, or assumptions, not "the whole project".
+- Push to ≥10 failure-paths and cover all 6 categories; include paths from others' postmortems, not only ones the team already discusses.
+- Every avoid-list item has an owner or a trigger.
+- Via negativa identifies fragile additions to stop; it does not remove everything.
+- Do not skip the Omen handoff: inversion generates failure scenarios, Omen quantifies them.
 
 ## Handoff
 

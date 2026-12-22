@@ -17,19 +17,18 @@ Purpose: Choose the right GitHub Actions event, filter it safely, and avoid unsa
 |------|-------------|-----------|
 | `push` | standard branch or tag CI | Default for direct branch activity. |
 | `pull_request` | normal PR CI | Safe default for forks because secrets are restricted. |
-| `pull_request_target` | metadata-only automation on fork PRs | Runs in base-repo context. Never checkout untrusted fork code. |
+| `pull_request_target` | metadata-only automation on fork PRs | Runs in base-repo context. Never checkout untrusted fork code. A default workflow-execution rule disables it on public repositories with no event policy of their own (enforcement scheduled 2026-12-02), so allow it explicitly where metadata automation needs it. |
 | `merge_group` | merge queue validation | Required when merge queue is enabled. Use `types: [checks_requested]`. |
-| `workflow_dispatch` | manual runs, rollback, replay, or testing | Supports typed inputs. Max `25` input keys (raised from `10` on Dec 4, 2025) and total input payload `65,535` characters. |
+| `workflow_dispatch` | manual runs, rollback, replay, or testing | Supports typed inputs. Max `25` input keys and total input payload `65,535` characters. |
 | `repository_dispatch` | cross-repo or external system trigger | Requires a PAT or GitHub App token. `GITHUB_TOKEN` cannot trigger it. Same 25-input cap as `workflow_dispatch`. |
 | `workflow_run` | post-success follow-up workflow | Use only when the upstream workflow already finished. Keep preferred chain depth `<=2`. |
 | `workflow_call` | reusable workflow entry point | Use when another workflow owns the top-level trigger. Cannot be combined with the Repository Rules "required workflow" gate — required workflows need `pull_request` and/or `merge_group`. |
-| `schedule` | nightly, weekly, or periodic checks | IANA timezone support is GA as of March 2026 (`timezone: 'America/New_York'`); defaults to UTC if omitted. Default branch only, minimum practical interval `5 minutes`, auto-disabled after `60 days` of repo inactivity (commits / issues / PRs reset the timer — scheduled runs themselves do not). Scheduler lag of 15 min - 2+ h during peak hours is normal and independent of timezone. |
-| `merge_group` | merge queue validation | Required when merge queue is enabled. Use `types: [checks_requested]`. |
+| `schedule` | nightly, weekly, or periodic checks | Supports IANA timezones (`timezone: 'America/New_York'`); defaults to UTC if omitted. Default branch only, minimum practical interval `5 minutes`, auto-disabled after `60 days` of repo inactivity (commits / issues / PRs reset the timer — scheduled runs themselves do not). Scheduler lag of 15 min - 2+ h during peak hours is normal and independent of timezone. |
 | `issue_comment` | ChatOps comments | Filter hard and treat comment bodies as untrusted input. |
 
 ## Trigger Limits And Gotchas
 
-- `workflow_dispatch` inputs are capped at `25` keys (raised from `10` on Dec 4, 2025) and `65,535` characters total. Same cap applies to `repository_dispatch.client_payload`.
+- `workflow_dispatch` inputs are capped at `25` keys and `65,535` characters total. Same cap applies to `repository_dispatch.client_payload`.
 - `repository_dispatch` needs a token that can call the API. `GITHUB_TOKEN` cannot trigger another workflow through this event.
 - `workflow_run` should filter by upstream conclusion:
 
@@ -39,8 +38,8 @@ if: github.event.workflow_run.conclusion == 'success'
 
 - Workflow-level `paths` filters can skip the whole workflow only. For job-level routing, use `dorny/paths-filter`.
 - Merge queue checks must include `merge_group`; `pull_request` alone is not enough. Misalignment between the required check name on the `pull_request` run and the `merge_group` run will block the queue indefinitely.
-- "Required Workflows" (the legacy org-level setting) was retired Oct 18, 2023 — required workflows are now configured via **Repository Rules / Rulesets**. Rulesets evaluate the workflow against `pull_request` and/or `merge_group` triggers; reusable workflows entered via `workflow_call` cannot be made required.
-- `schedule` honors `timezone:` (IANA) as of March 2026 — write `timezone: 'Asia/Tokyo'` next to the cron expression instead of pre-computing UTC offsets. Scheduler lag (15 min - 2+ h) still applies during peak hours.
+- Required workflows are configured via **Repository Rules / Rulesets**. Rulesets evaluate the workflow against `pull_request` and/or `merge_group` triggers; reusable workflows entered via `workflow_call` cannot be made required.
+- `schedule` honors `timezone:` (IANA) — write `timezone: 'Asia/Tokyo'` next to the cron expression instead of pre-computing UTC offsets. Scheduler lag (15 min - 2+ h) still applies during peak hours.
 - `pull_request_target` treats all fork-controlled data as hostile: titles, branch names, labels, artifacts, **the Actions cache** (May 2026 TanStack incident), and code.
 
 ## Filtering Rules

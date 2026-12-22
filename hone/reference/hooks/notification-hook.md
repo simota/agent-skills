@@ -8,9 +8,11 @@ Reference for Hone's `hook` recipe (notification signal). Configure the Notifica
 
 Fires when Claude Code needs to surface something to the user:
 - Tool permission request waiting for approval
-- Long-running idle (default 60s+)
-- SubagentStop (sub-agent finished)
-- Custom messages from skills
+- Claude is idle and waiting for input
+- A background agent finished or needs input
+- Sign-in and MCP elicitation events
+
+It cannot block. A subagent that ends inside the turn fires `SubagentStop`, not `Notification`.
 
 Input schema (stdin JSON):
 ```json
@@ -19,7 +21,9 @@ Input schema (stdin JSON):
   "transcript_path": "/path/to/transcript.jsonl",
   "cwd": "/working/dir",
   "hook_event_name": "Notification",
-  "message": "Claude needs your permission to use Bash"
+  "message": "Claude needs your permission to use Bash",
+  "title": "optional",
+  "notification_type": "permission_prompt"
 }
 ```
 
@@ -95,24 +99,29 @@ afplay /System/Library/Sounds/Glass.aiff
 
 ## 3. Matcher Patterns
 
-Use `matcher` to filter by message content (regex):
+`matcher` filters on `notification_type`, not on the message text:
 
 ```json
 {
   "Notification": [
-    { "matcher": "permission", "hooks": [{ "command": "..." }] },
-    { "matcher": "idle for [0-9]+s", "hooks": [{ "command": "..." }] },
-    { "matcher": "Subagent completed", "hooks": [{ "command": "..." }] }
+    { "matcher": "permission_prompt", "hooks": [{ "type": "command", "command": "..." }] },
+    { "matcher": "idle_prompt", "hooks": [{ "type": "command", "command": "..." }] },
+    { "matcher": "agent_completed|agent_needs_input", "hooks": [{ "type": "command", "command": "..." }] }
   ]
 }
 ```
 
-Common patterns:
-- `permission` — permission requests
-- `idle for` — idle warnings
-- `Subagent completed` — subagent finished
-- `error|failed` — error notifications
-- `^$` — match all (no filter)
+| Type | Meaning |
+|---|---|
+| `permission_prompt` | Permission request |
+| `idle_prompt` | Waiting for the user |
+| `agent_needs_input`, `agent_completed` | Background agent state |
+| `auth_success`, `auth_storage_failure` | Sign-in |
+| `elicitation_dialog`, `elicitation_url_dialog`, `elicitation_complete`, `elicitation_response` | MCP elicitation |
+| `quota_auto_resume_fired`, `quota_auto_resume_stale`, `quota_auto_resume_disabled` | Resume after a quota limit |
+| `plugin_notification` | Sent by a plugin |
+
+Omit `matcher` (or use `""` / `"*"`) for all types. To filter on message text, read `.message` inside the script.
 
 ---
 
@@ -197,7 +206,7 @@ esac
 | Notification fires during deep work | Time-based mute + DND file |
 | Forgetting to `chmod +x` script | `chmod +x ~/.claude/scripts/*.sh` |
 | jq missing on some systems | Document install requirement |
-| Notification fires for noisy events (every Bash) | Filter via `matcher` regex |
+| Notification fires for noisy events (every Bash) | Filter by `notification_type` in `matcher` |
 
 ---
 
@@ -213,7 +222,7 @@ Channels needed:
 Filters:
   □ Permission requests only
   □ Idle warnings only
-  □ Subagent completion
+  □ Background agent completion
   □ All notifications
 
 Deduplication: ✓ / ✗ (window: ____ min)
@@ -225,14 +234,14 @@ Async: ✓ (always recommended)
 Setup:
   □ chmod +x scripts
   □ env vars for webhooks
-  □ test with `echo '{"message":"test"}' | bash script.sh`
-  □ session restart
+  □ test with `echo '{"message":"test","notification_type":"permission_prompt"}' | bash script.sh`
+  □ check registration with /hooks
 ```
 
 ---
 
 ## 9. References
-- Claude Code hooks documentation
+- [Claude Code hooks reference](https://code.claude.com/docs/en/hooks)
 - terminal-notifier (macOS)
 - Slack Incoming Webhooks
 - Discord Webhooks API

@@ -2,25 +2,6 @@
 
 Purpose: Choose the branch workflow that matches team size, release model, CI maturity, and feature-flag capability.
 
-## Contents
-
-- Strategy comparison
-- Selection guide
-- Feature flags vs feature branches
-- Naming guidance
-- Anti-patterns
-
-## Strategy Comparison
-
-| Factor | Trunk-Based | GitHub Flow | Git Flow |
-|--------|-------------|-------------|----------|
-| Branch lifetime | hours to `1-2` days | a few days | days to weeks |
-| Branch count | minimal | low | high |
-| Release model | continuous deployment | merge to `main` drives deployment | release-branch based |
-| Team size fit | any mature team | small to medium | medium to large |
-| Complexity | low | low to medium | high |
-| Best fit | SaaS, web, internal apps | SaaS, web, service repos | versioned products, multi-version support |
-
 ## Selection Guide
 
 Use:
@@ -35,31 +16,17 @@ Use:
 - consistent code review culture
 - reliable automated test coverage
 
+Without these prerequisites, recommend `GitHub Flow`.
+
 ### When Git Flow Is Justified
 
 - predictable, scheduled release cycles
 - concurrent support of multiple released versions
 - separate hotfix handling is operationally required
 
-## Feature Flags vs Feature Branches
+## Default
 
-| Factor | Feature Branches | Feature Flags |
-|--------|------------------|---------------|
-| Isolation method | Git branch | runtime gating |
-| Deployability | after merge | before exposure |
-| A/B testing | weak | strong |
-| Merge-conflict risk | increases with branch age | none from branching itself |
-| Debt type | branch cleanup | stale-flag cleanup |
-
-Recommended default for 2025-era teams:
-- build on short-lived feature branches
-- roll out in production with feature flags
-
-Representative flag platforms:
-- `LaunchDarkly`
-- `Statsig`
-- `Unleash`
-- `Flagsmith`
+Build on short-lived feature branches (`1-2` days) and roll out in production with feature flags. Every flag needs a cleanup owner.
 
 ## Naming Guidance
 

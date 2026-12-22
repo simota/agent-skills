@@ -1,17 +1,17 @@
 # Cookie Consent / Cookie Policy Review Reference
 
-Purpose: Structured review methodology for cookie consent banners and cookie policy documents under EU ePrivacy Directive 2002/58/EC (Art. 5(3)), GDPR consent integration (Art. 4(11), 7), IAB TCF v2.3 framework alignment, cookie categorization (strictly necessary / functional / analytics / marketing), and jurisdictional opt-in vs opt-out divergence (EU / UK / California / Japan). Surfaces banner-design and policy-text gaps that trigger DPA enforcement (CNIL, Garante, ICO) without empirical user testing.
+Purpose: Structured review methodology for cookie consent banners and cookie policy documents under EU ePrivacy Directive 2002/58/EC (Art. 5(3)), GDPR consent integration (Art. 4(11), 7), IAB TCF alignment, cookie categorization (strictly necessary / functional / analytics / marketing), and jurisdictional opt-in vs opt-out divergence (EU / UK / California / Japan). Surfaces banner-design and policy-text gaps that trigger DPA enforcement (CNIL, Garante, ICO) without empirical user testing.
 
-## 2026 Cookie / Consent Regulatory Snapshot
+## Consent Authority Baseline (verified 2026-12-22)
 
-| Change | Effective | Practical impact |
-|--------|-----------|--------------------|
-| **IAB TCF v2.3 mandatory adoption** | `2026-02-28` | Participants must migrate from `v2.2`. `v2.3` removes legitimate-interest as a basis for advertising; vendors must disclose more detail; new `Disclosed Vendors` segment is required on every consent signal. Review any TCF-using project for v2.3 conformance before this date. |
-| **EDPB refreshed pay-or-consent guidance** | May 2026 | Materially restricts the binary "pay or consent" cookie wall. Tightens what counts as valid consent. Bare "accept cookies or pay" walls on news / publisher sites are presumptively non-compliant. |
-| **Apple ATT remains insufficient on its own** | Ongoing | iOS apps targeting EU need *both* ATT prompts AND a TCF v2.3 CMP — ATT alone is binary and does not satisfy GDPR granularity. |
-| **CJEU TCF ruling (2024) still binding** | Ongoing | The IAB Europe TCF was ruled to fail GDPR consent requirements; TCF v2.3 is the alignment response. Treat TCF participation as risk-reduction, not safe-harbour. |
-
-Update every banner review against this snapshot before walking the checklist below.
+| Authority | Status | Review consequence |
+|-----------|--------|--------------------|
+| [IAB TCF v2.3](https://iabeurope.eu/all-you-need-to-know-about-the-transition-to-tcf-v2-3/) | Transition ended 2026-02-28 | A TC String created from 2026-03-01 without the `disclosedVendors` segment is invalid. Strings created earlier stay valid until the user renews or changes a choice. |
+| [TCF Specifications v2.4 / Policies v5.0.b](https://iabeurope.eu/cmp-vendor-notifications/) | CMP deadline 2026-10-23 for web, 2027-02-23 for mobile app and CTV | Check the CMP shows the new Feature explanations (GVL `standardTexts`) and does not place Features next to controls that cannot be disabled. |
+| EDPB consent-or-pay | Opinion 08/2024 covers large online platforms; the general guidelines were adopted in a consultation version and the [2026-2027 work programme](https://www.edpb.europa.eu/system/files/2026-02/edpb_work-programme_2026-2027_en.pdf) schedules the final text | Flag a binary "accept or pay" wall as High and check the current guideline status before citing it. |
+| CJEU C-604/22 (2024-03-07) and Brussels Market Court (2025-05-14) | A TC String can be personal data; IAB Europe is a joint controller for recording preferences in it | TCF participation is risk reduction, not safe harbour. |
+| Apple ATT | Binary prompt | ATT alone does not give GDPR granularity; an iOS app targeting the EU needs a consent flow as well. |
+| UK PECR as amended by the Data (Use and Access) Act 2025 | In force since 2026-02-05 | New consent exemptions exist for statistical purposes and website appearance. Check the ICO storage-and-access guidance for their conditions; advertising-related analytics stays outside them. |
 
 ## Scope Boundary
 
@@ -29,7 +29,7 @@ Update every banner review against this snapshot before walking the checklist be
 SCOPE     →  identify jurisdictions targeted (EU / UK / CH / CA / JP / US-states)
           →  inventory cookies and similar tech (localStorage, fingerprinting, pixels, SDKs)
           →  identify CMP in use (OneTrust / Cookiebot / Usercentrics / TrustArc / custom)
-          →  identify TCF participation (IAB TCF v2.2 yes/no; CMP ID)
+          →  identify TCF participation (yes/no; specification version; CMP ID)
 
 SCAN      →  walk banner UX checklist (equal prominence, no dark pattern,
               reject-all parity, granular toggle, withdraw-consent path)
@@ -37,7 +37,7 @@ SCAN      →  walk banner UX checklist (equal prominence, no dark pattern,
               analytics / marketing; purpose, retention, vendor)
           →  walk policy-document checklist (categories, vendors, retention,
               cross-border transfer, opt-out mechanism, contact)
-          →  walk TCF v2.2 alignment if used (purposes 1-11, special features, vendor list)
+          →  walk TCF alignment if used (purposes 1-11, special features, vendor list)
 
 ASSESS    →  per-jurisdiction legality (EU/UK opt-in pre-load; CA opt-out via GPC;
               JP changing-law analysis under amended APPI 2022 cookie-like rules)
@@ -56,7 +56,7 @@ Is the cookie strictly necessary for a service the user explicitly requested?
 ├─ YES → Strictly Necessary (no consent required under ePrivacy Art. 5(3) exemption)
 │         Examples: session ID for logged-in user, CSRF token, load balancer affinity,
 │                   shopping-cart contents during checkout
-└─ NO → Consent required (EU/UK/CH); notice + opt-out may suffice (US states, JP)
+└─ NO → Consent required (EU/CH; UK unless a PECR exemption applies); notice + opt-out may suffice (US states, JP)
         ├─ Improves UX without being essential? → Functional / Preferences
         │   Examples: language preference, font-size choice, region selection
         ├─ Measures site usage in aggregate? → Analytics / Performance
@@ -76,7 +76,7 @@ Is the cookie strictly necessary for a service the user explicitly requested?
 |------|--------|------------|------|
 | Banner appears before non-necessary cookies set | ePrivacy Art. 5(3); CNIL 2020 guidelines | GA4 fires on first paint before consent | High |
 | Reject All as easy as Accept All | EDPB 03/2022; CNIL Cookie sanctions | "Reject" hidden in 2nd layer; only "Manage" visible | High |
-| Granular consent per purpose | GDPR Art. 7; TCF v2.2 purposes | Single "I agree" toggle | High |
+| Granular consent per purpose | GDPR Art. 7; TCF purposes | Single "I agree" toggle | High |
 | No pre-ticked boxes for non-necessary | Planet49 (CJEU C-673/17); ePrivacy | Analytics pre-ticked | High |
 | Withdraw consent as easy as give | GDPR Art. 7(3) | "Cookie settings" link buried in footer only | Medium |
 | Cookie list with purpose, retention, vendor | ePrivacy Art. 5(3) + GDPR Art. 13 | Generic "we use cookies" without enumeration | High |
@@ -87,34 +87,18 @@ Is the cookie strictly necessary for a service the user explicitly requested?
 
 (Cross-border transfer disclosure → `legal-document-checklists.md` G-08 / P-11. Children's cookie handling → P-13. GPC / Do Not Sell honoring → C-01 / C-02. Generic cookie / external-transmission notice → P-09.)
 
-## IAB TCF v2.3 Notes (2026 mandatory)
+## IAB TCF Review
 
-**TCF v2.3 adoption deadline: `2026-02-28`** — all TCF participants must complete migration from v2.2 by this date.
+If using TCF: register CMP with IAB; expose `tcfapi` / `__tcfapiLocator` correctly; pass TC string downstream to vendors; respect Global Vendor List (GVL) updates; emit the `disclosedVendors` segment; keep Purpose 1 consent-only; use the standard purpose wording without rewording it.
 
-Changes from v2.2:
-
-- **Legitimate-interest removed as a basis for advertising purposes** — vendors that previously relied on LI for ad targeting must now obtain explicit consent.
-- **Vendor disclosure expanded** — vendors must surface more detail (purpose, retention, transfer destinations) in the in-banner vendor list.
-- **Disclosed Vendors segment** is now required on every consent signal — the CMP records which vendors were actually shown to the user, enabling post-hoc audit.
-- All v2.2 rules carried forward: Purpose 1 (store/access info) is consent-only, "Reject All" required at first layer, standardized purpose language, withdraw/re-open UI required.
-
-Legacy v2.2 notes for backwards reference:
-- Purpose 1 (Store/access info on device) — separated from "legitimate interest" path; consent only.
-- Legitimate interest removed for advertising-related purposes (3, 4, 5, 6) — must rely on consent.
-- Standardized illustrations and language (no custom rewording of purpose names).
-- "Reject All" button required at first layer.
-- Withdraw / re-open consent UI required.
-
-If using TCF v2.3: register CMP with IAB; expose `tcfapi` / `__tcfapiLocator` correctly; pass TC string downstream to vendors; respect Global Vendor List (GVL) updates; emit Disclosed Vendors segment.
-
-If not using TCF: cannot rely on TCF signals to demonstrate consent to ad-tech vendors. Either join TCF or use direct contractual consent flows. Note: TCF participation is *risk-reduction*, not *safe-harbour* — the 2024 CJEU TCF ruling stands.
+If not using TCF: cannot rely on TCF signals to demonstrate consent to ad-tech vendors. Either join TCF or use direct contractual consent flows.
 
 ## Jurisdictional Differences
 
 | Jurisdiction | Model | Key rule | Enforcer |
 |--------------|-------|----------|----------|
 | EU (GDPR + ePrivacy) | Opt-in (prior consent) | Banner before non-necessary cookies; equal Accept/Reject | National DPAs (CNIL, Garante, AEPD, BfDI) |
-| UK | Opt-in (UK GDPR + PECR) | Same as EU; ICO opinion on banner design | ICO |
+| UK | Opt-in (UK GDPR + PECR) with statutory exemptions | As EU except the 2025 Act exemptions in the baseline table | ICO |
 | Switzerland | Opt-in (revFADP, since Sep 2023) | Aligned with EU; transparency-first | FDPIC |
 | California (CCPA/CPRA) | Opt-out for "sale/sharing" | "Do Not Sell or Share My Personal Information" link; honor GPC | CPPA, AG |
 | Colorado / Connecticut / Virginia | Opt-out | UOOM (Universal Opt-Out Mechanism) honoring required (CO from Jul 2024) | State AG |
@@ -137,10 +121,7 @@ UX rules: equal-weight buttons (color, size, position); no "Reject All" requirin
 
 - **Loading analytics before consent banner shows** — most common ePrivacy violation. GA4, Hotjar, Meta Pixel must be conditionally loaded after explicit consent. CNIL has fined repeatedly (Google EUR 150M, Facebook EUR 60M, Jan 2022).
 - **"Reject All" hidden in second layer while "Accept All" is one click** — EDPB 03/2022 dark-pattern guidance plus CNIL sanctions explicitly target this asymmetry. Reject must be at first layer with equal prominence.
-- **Pre-ticked consent boxes** — Planet49 (CJEU C-673/17, Oct 2019) settled this: pre-ticked boxes do not constitute consent. Any default-on toggle for non-necessary purposes is a clear violation.
-- **Treating "continued browsing = consent"** — implicit consent from scrolling or navigating is invalid under GDPR Art. 4(11) (unambiguous, affirmative action required). CNIL specifically rejected this.
 - **Cookie wall blocking content unless Accept** — EDPB 05/2020 cookie guidelines: a wall forcing accept to access content vitiates freely-given consent. Limited exceptions for value-equivalent paid alternatives ("pay or okay") remain contested (Garante, AustrianDPA decisions).
-- **No granular purpose toggle** — bundling analytics + marketing + functional under one switch fails GDPR specificity. Each purpose needs its own toggle.
 - **Stale or inaccurate cookie list** — running a scanner finds cookies absent from the policy. Accountability principle (GDPR Art. 5(2)) requires the policy to match reality. Re-scan on every deploy.
 - **Ignoring GPC / Global Privacy Control signal in California / Colorado** — CCPA/CPRA AG opinions and CO UOOM rules require honoring GPC as opt-out of sale/sharing. Custom CMPs that drop the signal are non-compliant.
 - **Same opt-in flow for EU and US-states** — wasteful at minimum, legally risky if it forces opt-in where opt-out is correct (US-states consumers expect to use site without banner) or skips opt-in for EU. Geo-route or use a CMP that handles per-region logic.

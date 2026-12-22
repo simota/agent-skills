@@ -2,13 +2,10 @@
 
 Translate the parity matrix and architecture map into a phased, shippable, reversible plan. The roadmap is the agreement between Port and the implementer agents (`Native`, `Scaffold`, `Launch`).
 
-> **2026-05 fixed-date constraints to weave into the roadmap:**
-> - Xcode 26 + iOS 26 SDK already required for App Store Connect uploads (since **2026-04-28** — no exceptions, no extensions).
-> - Apple 5-tier Age Rating questionnaire already enforced (since **2026-01-31** — App Store Connect blocks unanswered apps).
-> - Google Play 16KB-page-size compliance hard cutoff **2026-05-31** (extension window closing this month).
-> - Google Play **targetSdk 36** mandatory from **2026-08-31** for new apps and updates (Wear OS / TV / Auto stay on 35).
-> - EU AI Act GPAI enforcement powers from **2026-08-02**; Article 50 transparency labeling applicable.
-> - WWDC 2026: **2026-06-08 to 2026-06-12** — iOS 27 / iPadOS 27 / macOS 27 announcement window; may shift target OS recommendation for P2/P3.
+> **Fixed-date constraints to weave into the roadmap** (details and sources → `regulatory-checklist-2026.md`):
+> - App Store uploads need the iOS 26 SDK now, and the iOS 27 SDK or later from **April 2027**.
+> - Google Play blocks updates without 16KB-page-size support from **2027-02-01**.
+> - Google Play requires **targetSdk 36** for new apps and updates (since 2026-08-31).
 
 ---
 
@@ -81,7 +78,7 @@ Scope:
 - Advanced search, filters, sorting.
 - Settings completeness (notification prefs, language, theme, account management, data export).
 - IAP if applicable.
-- Sign in with Apple (mandatory if any third-party login present).
+- Sign in with Apple or an equivalent login service, if a third-party login is present and it did not land in P1.
 
 Exit criteria:
 - App approaches "feels complete" — no obvious web-only feature missing for the average user.
@@ -142,7 +139,7 @@ Each step is reversible until step 4.
 | Phased rollout | App Store "Phased Release" 1%/2%/5%/10%/20%/50%/100% over 7 days | Play "Staged Rollout" 5%/20%/50%/100% |
 | Hotfix | Expedited review (rare; gate carefully) | Increment versionCode and re-release |
 
-Plan for at least one rejection cycle per store on first submission. Common reasons: privacy manifest missing third-party SDK, Sign in with Apple missing, IAP rules violation, restricted content.
+Plan for at least one rejection cycle per store on first submission. Common reasons: privacy manifest missing third-party SDK, login-service rule (4.8) unmet, IAP rules violation, restricted content.
 
 ---
 

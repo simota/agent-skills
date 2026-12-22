@@ -4,151 +4,29 @@ Purpose: Use this reference when building frontend pages with AI-assisted genera
 
 ## Contents
 
-- Why React + Tailwind Works for AI Generation
-- Composition-Aware Component Templates
+- Composition constraints
 - Layout Anti-Patterns
 - Tailwind Token Alignment Guide
 - AI-Generated Page Checklist
 
 ---
 
-## Why React + Tailwind Works for AI Generation
+## Composition Constraints
 
-| Advantage | Detail |
-|-----------|--------|
-| Inline styling | Tailwind classes in JSX keep style close to structure, reducing context-switching |
-| Predictable output | Utility classes produce consistent, reviewable results |
-| Token alignment | Tailwind's spacing/color scale maps directly to design tokens |
-| Component composition | React's component model enables reusable, composable page sections |
-| AI readability | AI models generate more reliable code when style is co-located with markup |
+AI-generated frontends default to card grids, icon rows, and stat strips. Apply these constraints explicitly.
 
-### The AI Generation Problem
-
-AI-generated frontends default to common patterns: card grids, icon rows, stat strips. These patterns are over-represented in training data. **Explicit composition constraints** are needed to break out of this default.
-
----
-
-## Composition-Aware Component Templates
-
-### Hero Section Template
-
-```tsx
-interface HeroProps {
-  headline: string;
-  subline: string;
-  ctaLabel: string;
-  ctaHref: string;
-  image: {
-    src: string;
-    alt: string;
-  };
-  secondaryCta?: {
-    label: string;
-    href: string;
-  };
-}
-
-function Hero({ headline, subline, ctaLabel, ctaHref, image, secondaryCta }: HeroProps) {
-  return (
-    <section className="relative min-h-[80vh] flex items-center">
-      {/* Full-bleed image */}
-      <img
-        src={image.src}
-        alt={image.alt}
-        className="absolute inset-0 w-full h-full object-cover"
-      />
-      {/* Content overlay */}
-      <div className="relative z-10 max-w-3xl mx-auto px-6 py-24 text-center">
-        <h1 className="text-5xl font-bold tracking-tight text-white">
-          {headline}
-        </h1>
-        <p className="mt-4 text-xl text-white/80 max-w-xl mx-auto">
-          {subline}
-        </p>
-        <div className="mt-8 flex items-center justify-center gap-4">
-          <a href={ctaHref} className="rounded-lg bg-white px-6 py-3 font-semibold text-gray-900 hover:bg-gray-100 transition-colors">
-            {ctaLabel}
-          </a>
-          {secondaryCta && (
-            <a href={secondaryCta.href} className="text-white underline underline-offset-4 hover:text-white/80 transition-colors">
-              {secondaryCta.label}
-            </a>
-          )}
-        </div>
-      </div>
-    </section>
-  );
-}
-```
-
-**Key constraints:**
+**Hero**
 - Single composition: one image, one headline, one subline, one CTA
 - Full-bleed image by default
 - No cards, stats, or metadata in hero
 - Secondary CTA is visually subordinate (text link, not button)
 
-### Content Section Template
-
-```tsx
-interface SectionProps {
-  purpose: string; // Named purpose for the section (used as data attribute for auditing)
-  children: React.ReactNode;
-  background?: 'base' | 'raised';
-}
-
-function Section({ purpose, children, background = 'base' }: SectionProps) {
-  return (
-    <section
-      data-purpose={purpose}
-      className={cn(
-        'py-16 md:py-24 px-6',
-        background === 'raised' && 'bg-gray-50 dark:bg-gray-900'
-      )}
-    >
-      <div className="max-w-5xl mx-auto">
-        {children}
-      </div>
-    </section>
-  );
-}
-```
-
-**Key constraints:**
-- `purpose` prop forces naming the section's single job
+**Content section**
+- `data-purpose` attribute (via a `purpose` prop) forces naming the section's single job
 - No card wrapper by default
 - Background variation through color, not cards or borders
 
-### Page Composition Template
-
-```tsx
-function LandingPage() {
-  return (
-    <main>
-      {/* Hero: Brand + Headline + CTA + Visual */}
-      <Hero {...heroProps} />
-
-      {/* Support: Trust & Context */}
-      <Section purpose="social-proof">
-        {/* Testimonials, logos, or key benefit */}
-      </Section>
-
-      {/* Detail: Depth & Evidence */}
-      <Section purpose="features" background="raised">
-        {/* Feature descriptions — NOT a card grid */}
-      </Section>
-
-      <Section purpose="how-it-works">
-        {/* Process or workflow explanation */}
-      </Section>
-
-      {/* Final CTA: Closure */}
-      <Section purpose="final-cta" background="raised">
-        {/* Reinforced action with summary */}
-      </Section>
-    </main>
-  );
-}
-```
+**Page order:** hero → `social-proof` → `features` (not a card grid) → `how-it-works` → `final-cta`
 
 ---
 

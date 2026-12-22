@@ -44,21 +44,6 @@ interface MRRMovement {
 }
 ```
 
-## LTV Calculation Methods
-
-### Simple: `ARPU / Churn Rate`
-### Cohort-Based: Fit exponential decay curve to actual revenue data
-
-## Churn Analysis SQL
-
-```sql
-SELECT cancellation_reason, COUNT(*) as count, SUM(mrr) as lost_mrr,
-  ROUND(COUNT(*) * 100.0 / SUM(COUNT(*)) OVER (), 1) as pct
-FROM cancellations
-WHERE cancelled_at >= DATE_TRUNC(CURRENT_DATE, MONTH)
-GROUP BY cancellation_reason ORDER BY lost_mrr DESC;
-```
-
 ## At-Risk Account Scoring
 
 Risk factors and weights:

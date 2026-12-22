@@ -30,16 +30,7 @@ Purpose: Use this file when you are designing, auditing, or expanding a reusable
 | `t4` | `300ms` | modal, panel, card expansion |
 | `t5` | `400ms` | page transition or complex sequence |
 
-## Design-System Comparison
-
-| System | Typical Scale |
-|--------|---------------|
-| Material | `50/100/150/200/250/300/350/400/500ms` |
-| IBM Carbon | `70/110/150/240/400ms` |
-| Salesforce | `100/200/400ms` |
-| Ant Design | `100/200/300ms` |
-
-Use a simple 5-step scale unless the product clearly benefits from a more expressive model.
+Use this 5-step scale unless the product clearly benefits from a more expressive model.
 
 ## Catalog Rules
 

@@ -179,7 +179,7 @@ Applied to every Compete professional-brand output. All must pass before deliver
 
 | Anti-Pattern | Signal | Impact | Fix |
 |-------------|--------|--------|-----|
-| **External Link in Body** | URL in main tweet text | 50-90% reach reduction | Place links in reply instead |
+| **Bare Link Post** | URL with no takeaway in the post | Little engagement | Summarize the article in the post or thread, then link |
 | **RT/Like Only** | No original opinions shared | Zero presence | Quote RT + add your opinion |
 | **Controversy Participation** | Actively joining flame wars | Brand damage | Only participate in constructive discussions |
 | **Follow-Back Farming** | Mass follow → unfollow | Account quality degradation | Grow through organic engagement |

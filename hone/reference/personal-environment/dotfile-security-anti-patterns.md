@@ -2,15 +2,6 @@
 
 Purpose: Read this when auditing dotfile repositories, secret handling, bootstrap safety, repository layout, or multi-machine drift. Keep the `DF-*` and `RS-*` identifiers intact in findings and handoffs.
 
-## Contents
-
-- [Dotfile-management anti-patterns](#dotfile-management-anti-patterns)
-- [Secret-management anti-patterns](#secret-management-anti-patterns)
-- [Common secret categories](#common-secret-categories)
-- [Repository-structure anti-patterns](#repository-structure-anti-patterns)
-- [Multi-machine traps](#multi-machine-traps)
-- [How Builder uses this reference](#how-builder-uses-this-reference)
-
 ## Dotfile-Management Anti-Patterns
 
 | Code | Anti-pattern | Risk | Countermeasure |
@@ -33,10 +24,6 @@ Purpose: Read this when auditing dotfile repositories, secret handling, bootstra
 | No pre-commit secret scanning | Leaks reach remote repos before review | Add `gitleaks` or `detect-secrets` to the commit path |
 | Delete-only remediation | The secret stays in prior commits | Use `git filter-repo` or equivalent after revocation |
 | Credentials in `.gitconfig` | Auth data spreads with dotfile sync | Use credential helpers or `[include]` / `[includeIf]` for local separation |
-
-### Leak Statistics (2026)
-
-GitHub reported 39M leaked secrets in 2024; GitGuardian's 2026 report found 29M new secrets on public GitHub in 2025 (34% YoY increase). AI-assisted commits leak secrets at 3.2% vs. 1.6% baseline (roughly 2x). 24,000+ secrets were found exposed in MCP configuration files, making AI-agent configs a new attack surface. Even deleted secrets persist in Git history — 70% of leaked credentials remain valid two years later.
 
 ### Leak-Response Order
 
@@ -72,23 +59,7 @@ Revoke immediately -> rewrite history -> force push -> verify all history
 | Work/personal config collision | Work-only identity leaks into personal repos | Use `.gitconfig [includeIf "gitdir:~/work/"]` or equivalent separation |
 | Non-idempotent setup | Running bootstrap twice breaks the environment | Make setup scripts safe to re-run |
 
-## How Builder Uses This Reference
-
-```text
-SCAN:
-  Screen for DF-01..07, secret patterns, and repository-layout issues
-
-PLAN:
-  Choose the smallest safe migration or hardening step
-
-CRAFT:
-  Design repository layout, bootstrap scripts, and secret separation
-
-VERIFY:
-  Run secret scanning, repository checks, and reproducibility checks
-```
-
-### Required Gates
+## Required Gates
 
 - A detected secret pattern must produce an explicit warning and a remediation path.
 - Missing `.gitignore`, missing bootstrap, or flat Stow layout should be called out as fixable structural debt.

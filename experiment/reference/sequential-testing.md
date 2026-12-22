@@ -50,23 +50,7 @@ Flexible — doesn't require pre-specified look count. Define a spending functio
 
 Howard, Ramdas et al. — "Time-uniform, nonparametric, nonasymptotic confidence sequences" (2021). Used by Optimizely, Amazon A/B.
 
-### Core idea
-
-Mix the SPRT over a prior on the effect size. The resulting test statistic is a martingale; Ville's inequality gives:
-
-> P(ever rejecting H0 | H0 true) ≤ α
-
-**You can peek continuously forever, and Type-I error stays bounded.**
-
-### Practical form (proportion metric)
-
-```
-Λ_n = ∫ exp(θ · S_n - (n · θ²)/2) dπ(θ)
-
-Reject H0 when Λ_n ≥ 1/α
-```
-
-Where `S_n` is the accumulated score statistic and π is the mixing prior. Most platforms use a gaussian mixing prior with variance τ² set to plausible effect range.
+Set the mixing prior variance τ² to the plausible effect range before launch.
 
 ### When to prefer mSPRT over group-sequential
 
@@ -76,14 +60,7 @@ Where `S_n` is the accumulated score statistic and π is the mixing prior. Most 
 
 ## Confidence Sequences
 
-An interval (L_n, U_n) such that:
-
-> P(∀n: θ ∈ (L_n, U_n)) ≥ 1 - α
-
-Corresponds 1:1 with anytime-valid tests. Practical implementations:
-
-- Howard-Ramdas confidence sequences (2021).
-- Empirical Bernstein bounds (Waudby-Smith & Ramdas 2023).
+An interval valid at all sample sizes at once; it corresponds 1:1 with anytime-valid tests (Howard-Ramdas 2021; empirical Bernstein bounds, Waudby-Smith & Ramdas 2023).
 
 ### Dashboard pattern
 
@@ -96,20 +73,20 @@ Plot point estimate + confidence sequence that tightens over time. If the sequen
 | One planned interim + final | O'Brien-Fleming 2-look |
 | 3-5 planned interims | O'Brien-Fleming (stat-heavy) or Pocock (aggressive) |
 | Unplanned continuous peeking | mSPRT or confidence sequence |
-| Experimentation platform default | mSPRT (Optimizely / Uber / Netflix / Amplitude lineage), GAVI (Eppo by Datadog — Howard et al. 2021), CAA / corrected-alpha (Statsig, now OpenAI), one-sided sequential safe-rollouts (GrowthBook 3.6) |
+| Experimentation platform default | The method the platform implements (table below); never mix two methods in one test |
 | Classical academic rigor | Lan-DeMets α-spending |
 
-### Platform → method mapping (2026-05)
+### Platform → method mapping
 
 | Platform | Sequential method |
 |----------|-------------------|
 | Optimizely | mSPRT (Johari, Pekelis, Walsh 2015 / KDD 2017) |
 | Eppo by Datadog | GAVI — generalization of always-valid inference per Howard, Ramdas, McAuliffe, Sekhon (AOS 2021) |
-| Statsig (OpenAI) | Corrected-alpha approach (CAA) + always-valid p-values |
-| LaunchDarkly | Sequential testing GA in 2025 across both Frequentist and Bayesian engines |
-| GrowthBook 3.6+ | One-sided sequential testing on guardrail metrics within "Safe Rollouts" (released 2025-05-01) |
+| Statsig | Corrected-alpha approach (CAA) + always-valid p-values |
+| LaunchDarkly | Sequential testing in both Frequentist and Bayesian engines |
+| GrowthBook | One-sided sequential testing on guardrail metrics within "Safe Rollouts" |
 | Spotify Confidence | mSPRT (per Spotify Engineering, "Choosing a Sequential Testing Framework," 2023) |
-| Uber / Netflix / Amplitude | mSPRT lineage
+| Uber / Netflix / Amplitude | mSPRT lineage |
 
 ## Power Considerations
 
@@ -126,32 +103,6 @@ If decision speed matters (early wins shipped sooner, early losses stopped early
 ## Integration with CUPED
 
 CUPED variance reduction is orthogonal and compatible. Apply CUPED to shrink the variance, then use sequential testing on the adjusted statistic. Eppo / Statsig / Datadog Experiments do this by default.
-
-## Workflow
-
-```
-DECIDE   →  which family fits (planned vs continuous, power-sensitivity)
-
-CALIBRATE→  α, power, MDE, estimated variance
-          →  if group-sequential: pick boundary (O'Brien-Fleming default)
-          →  if mSPRT: pick mixing prior variance τ²
-
-INSTRUMENT→  daily statistic computation
-           →  guardrail: SRM check before every inference
-           →  log: look number, statistic, boundary, decision
-
-MONITOR  →  dashboard with anytime-valid CI
-          →  alert on boundary crossing
-          →  alert on SRM
-
-DECIDE   →  stop early on boundary crossing OR reach final look
-          →  if stopped early: report effect + CI + look at which stopped
-          →  if reached final without crossing: report as negative or neutral
-
-HANDOFF  →  Launch: if ship decision
-          →  Magi: if ambiguous
-          →  Experiment Lead: post-mortem regardless
-```
 
 ## Output Template
 
@@ -227,19 +178,8 @@ When `sequential` completes, emit:
 - **Platform configuration**.
 - **Handoffs**: Pulse, Launch, Magi, Builder.
 
-## References
+## Sources
 
-- Howard, Ramdas, McAuliffe, Sekhon — *Time-uniform, nonparametric, nonasymptotic confidence sequences* (AOS 2021)
-- Waudby-Smith & Ramdas — *Estimating means of bounded random variables by betting* (JRSS B 2024)
-- Ramdas, Grünwald, Vovk, Shafer — *Game-Theoretic Statistics and Safe Anytime-Valid Inference* (Statistical Science 2023) — SAVI / e-process foundations
-- Lan & DeMets — *Discrete sequential boundaries for clinical trials* (Biometrika 1983)
-- Pocock — *Group sequential methods in the design and analysis of clinical trials* (1977)
-- O'Brien & Fleming — *A multiple testing procedure for clinical trials* (1979)
-- Johari, Koomen, Pekelis, Walsh — *Peeking at A/B Tests: Why it matters, and what to do about it* (KDD 2017, Optimizely) / *Always Valid Inference: Bringing Sequential Analysis to A/B Testing* (arXiv:1512.04922)
-- Spotify Engineering — *Choosing a Sequential Testing Framework — Comparisons and Discussions* (2023)
-- GrowthBook — *Safe Rollouts: one-sided sequential guardrail monitoring* (v3.6 release notes, 2025-05-01)
-- LaunchDarkly — *Introducing sequential testing for LaunchDarkly Experimentation* (2024/2025 blog) + Bayesian methodology docs
-- Eppo by Datadog — GAVI sequential inference docs (post 2025-05 Datadog acquisition)
-- Statsig docs — corrected-alpha (CAA) always-valid p-values (now under OpenAI Applications post 2025-09)
-- Microsoft ExP — *Democratizing online controlled experiments at Booking.com, Microsoft, Spotify* — sequential inference in practice
-- Ramesh Johari lectures — sequential inference for industry (YouTube)
+- Howard, Ramdas, McAuliffe, Sekhon, *Time-uniform, nonparametric, nonasymptotic confidence sequences* (AOS 2021)
+- Johari, Koomen, Pekelis, Walsh, *Peeking at A/B Tests* (KDD 2017); *Always Valid Inference* (arXiv:1512.04922)
+- Spotify Engineering, *Choosing a Sequential Testing Framework* (2023)

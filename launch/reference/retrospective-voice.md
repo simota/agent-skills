@@ -46,15 +46,14 @@ Use when the report should feel like a retrospective, release commentary, intern
 - Keep the facts, dates, and metrics accurate.
 - Use narrative to explain, not to mask weak signals.
 
-## Retrospective Framework Catalogue (2026)
+## Framework Selection
 
-| Framework | Lens | Best fit |
-|-----------|------|----------|
-| Start / Stop / Continue (Keep/Drop/Start variant) | Behavior change | Default low-friction sprint retro; every note maps to a commitment |
-| Mad / Sad / Glad | Emotion | Surfacing morale and frustration after intense sprints |
-| 4Ls (Liked / Learned / Lacked / Longed for) | Positive-framed learning | Project end, milestone, or onboarding retro |
-| Plus / Delta | Lightweight pair lens | Quick post-meeting or release-checkpoint review |
-| Sailboat (Wind / Anchor / Rocks / Island) | Goal-and-blocker narrative | Cross-functional or quarterly retros |
-| Speed Boat | Hazard-focused variant of Sailboat | Identifying drag and risks before a launch |
+Pick the framework that matches what the PR record shows:
 
-Selection guidance: per agile-coach surveys for 2025, Keep/Drop/Start, Mad/Sad/Glad, and Speed Boat remain the most-cited defaults (`kollabe.com/posts/retrospective-formats-compared`, retroteam.ai 2025). When narrative voice is layered onto Launch data, pick the framework that matches what the PR record actually shows: a heavy-refactor week pairs with Sailboat (rocks), a launch week pairs with Plus/Delta, and a high-defect-rate week pairs with Mad/Sad/Glad.
+| Record | Framework |
+|--------|-----------|
+| Ordinary sprint | Start / Stop / Continue — every note maps to a commitment |
+| Heavy-refactor week, cross-functional or quarterly | Sailboat |
+| Launch week | Plus / Delta |
+| High defect rate or intense sprint | Mad / Sad / Glad |
+| Project end or milestone | 4Ls |

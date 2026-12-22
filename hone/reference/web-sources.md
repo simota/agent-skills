@@ -23,136 +23,9 @@
 
 ---
 
-## Search Query Templates
+## Search Queries
 
-### Codex CLI Official
-
-```
-"codex cli" config.toml settings
-"codex cli" configuration best practices
-site:github.com/openai/codex config
-"codex cli" trust level configuration
-"codex cli" feature flags
-```
-
-### Codex CLI Setup & Optimization
-
-```
-"codex cli" setup guide 2026
-"codex cli" MCP server configuration
-"codex cli" instructions.md best practices
-"codex cli" AGENTS.md guide
-"codex cli" rules directory setup
-```
-
-### Model & Provider Configuration
-
-```
-"codex cli" model selection
-"codex cli" reasoning_effort setting
-openai latest models "codex cli"
-```
-
-### Release & Changelog
-
-```
-site:github.com/openai/codex releases
-"codex cli" changelog new features
-"codex cli" breaking changes migration
-```
-
-### Community Practices
-
-```
-site:reddit.com "codex cli" config tips
-"codex cli" workflow optimization
-"codex cli" productivity setup
-```
-
-### Antigravity CLI Official
-
-```
-"Antigravity CLI" settings.json configuration
-"Antigravity CLI" configuration best practices
-site:github.com/google-gemini/gemini-cli config
-"Antigravity CLI" safety settings configuration
-"Antigravity CLI" extensions setup
-```
-
-### Antigravity CLI Setup & Optimization
-
-```
-"Antigravity CLI" setup guide 2026
-"Antigravity CLI" GEMINI.md best practices
-"Antigravity CLI" extension configuration
-"Antigravity CLI" sandbox mode
-"Antigravity CLI" yolo mode safety
-```
-
-### Antigravity Model & Auth Configuration
-
-```
-"Antigravity CLI" model selection
-"Antigravity CLI" selectedModel settings
-"Antigravity CLI" agy latest version
-"Antigravity CLI" oauth vs api key
-"GEMINI_API_KEY" best practices
-```
-
-### Antigravity Release & Changelog
-
-```
-site:github.com/google-gemini/gemini-cli releases
-"Antigravity CLI" changelog new features
-"Antigravity CLI" breaking changes migration
-```
-
-### Claude Code Official
-
-```
-"claude code" settings.json configuration
-"claude code" CLAUDE.md best practices
-site:github.com/anthropics/claude-code config
-"claude code" permissions configuration
-"claude code" MCP server setup
-```
-
-### Claude Code Setup & Optimization
-
-```
-"claude code" setup guide 2026
-"claude code" CLAUDE.md instructions best practices
-"claude code" custom commands setup
-"claude code" hooks configuration
-"claude code" permissions allow deny
-"claude code" settings.json hidden features
-"claude code" power user tips
-"claude code" experimental settings
-"CLAUDE_AUTOCOMPACT_PCT_OVERRIDE" context
-"ENABLE_TOOL_SEARCH" MCP context tokens
-"claude code" sandbox configuration
-"claude code" outputStyle settings
-"claude code" companyAnnouncements
-"claude code" fileSuggestion command
-```
-
-### Claude Code Model & Auth Configuration
-
-```
-"claude code" model selection
-"claude code" CLAUDE_MODEL settings
-anthropic latest models "claude code"
-"ANTHROPIC_API_KEY" best practices
-"claude code" oauth login
-```
-
-### Claude Code Release & Changelog
-
-```
-site:github.com/anthropics/claude-code releases
-"claude code" changelog new features
-"claude code" breaking changes migration
-```
+Search per CLI with the CLI name plus the audited key or category, and restrict to the official domain or repository first (`site:github.com/openai/codex`, `site:github.com/anthropics/claude-code`, `site:github.com/google-gemini/gemini-cli`). Always run three queries: configuration reference, latest release notes, and breaking changes or deprecations since the config's last update.
 
 ---
 
@@ -167,7 +40,6 @@ site:github.com/anthropics/claude-code releases
 | T3 sources (community) | 30 days | Re-verify; consider removal |
 | T4 sources (academic) | 180 days | Re-verify relevance |
 | Config schema reference | 60 days | Refresh from latest release |
-| This file (web-sources.md) | 90 days | Full refresh of query templates |
 
 ### Freshness Check Protocol
 
@@ -175,86 +47,15 @@ site:github.com/anthropics/claude-code releases
 2. During FETCH phase, check all cited sources against staleness thresholds.
 3. Flag stale sources for re-verification.
 4. Remove sources that are no longer accessible (404, removed).
-5. Update query templates if search landscape has changed.
 
 ---
 
-## Currently Tracked Sources
+## Tracked Sources
 
-### T1: Official Primary
+| CLI | T1 | T2 |
+|-----|----|----|
+| Codex CLI | `developers.openai.com/codex/config-reference` (redirects to `learn.chatgpt.com/docs/config-file/config-reference`) | `github.com/openai/codex` |
+| Antigravity CLI | Official docs page located by search; record its URL | `github.com/google-gemini/gemini-cli` |
+| Claude Code | `code.claude.com/docs/en/` — `settings`, `settings-reference`, `env-vars`, `permissions`, `sandboxing`, `mcp`, `hooks`, `model-config`, `plugins`, `managed-settings`; page index at `code.claude.com/docs/llms.txt` | `github.com/anthropics/claude-code`, `anthropic.com/engineering` |
 
-| Source | URL pattern | Last verified | Notes |
-|--------|-------------|---------------|-------|
-| Codex CLI Docs | openai.com/codex | Initial | Primary reference |
-| OpenAI Platform Docs | platform.openai.com | Initial | Model availability, API |
-
-### T2: Official Secondary
-
-| Source | URL pattern | Last verified | Notes |
-|--------|-------------|---------------|-------|
-| openai/codex GitHub | github.com/openai/codex | Initial | Source code, config schema, issues |
-| OpenAI Blog | openai.com/blog | Initial | Feature announcements |
-
-### T3: Community
-
-| Source | URL pattern | Last verified | Notes |
-|--------|-------------|---------------|-------|
-| Reddit | reddit.com (various) | Initial | Community practices |
-| Developer blogs | Various | Initial | Practitioner experiences |
-
-### T1: Official Primary (Gemini)
-
-| Source | URL pattern | Last verified | Notes |
-|--------|-------------|---------------|-------|
-| Antigravity CLI Docs | ai.google.dev/gemini-cli | Initial | Primary reference |
-| Google AI Docs | ai.google.dev | Initial | Model availability, API |
-
-### T2: Official Secondary (Gemini)
-
-| Source | URL pattern | Last verified | Notes |
-|--------|-------------|---------------|-------|
-| google-gemini/gemini-cli GitHub | github.com/google-gemini/gemini-cli | Initial | Source code, config schema, issues |
-| Google AI Blog | blog.google/technology/ai | Initial | Feature announcements |
-
-### T1: Official Primary (Claude Code)
-
-| Source | URL pattern | Last verified | Notes |
-|--------|-------------|---------------|-------|
-| Claude Code Docs (Settings) | code.claude.com/docs/en/settings | 2026-03-12 | Primary settings reference |
-| Claude Code Docs (Security) | code.claude.com/docs/en/security | 2026-03-12 | Security guide |
-| Claude Code Docs (Permissions) | code.claude.com/docs/en/permissions | 2026-03-12 | Permission patterns |
-| Claude Code Docs (Sandboxing) | code.claude.com/docs/en/sandboxing | 2026-03-12 | Sandbox configuration |
-| Claude Code Docs (Hooks) | code.claude.com/docs/en/hooks | 2026-03-12 | Hook events |
-| Claude Code Docs (Model Config) | code.claude.com/docs/en/model-config | 2026-03-12 | Model settings |
-| Claude Code Docs (StatusLine) | code.claude.com/docs/en/statusline | 2026-03-12 | Custom statusline |
-| Claude Code Docs (Plugins) | code.claude.com/docs/en/plugins | 2026-03-12 | Plugin system |
-| Claude Code Docs (Scheduled Tasks) | code.claude.com/docs/en/scheduled-tasks | 2026-03-12 | /loop, cron |
-| Anthropic Docs | docs.anthropic.com | 2026-03-12 | Model availability, API |
-
-### T2: Official Secondary (Claude Code)
-
-| Source | URL pattern | Last verified | Notes |
-|--------|-------------|---------------|-------|
-| anthropics/claude-code GitHub | github.com/anthropics/claude-code | 2026-03-12 | Source code, config schema, issues |
-| claude-code-settings-schema.json (Gist) | gist.github.com (xdannyrobertsx) | 2026-03-12 | Community schema dump |
-| Anthropic Blog | anthropic.com/blog | 2026-03-12 | Feature announcements |
-| managed-settings.com | managed-settings.com | 2026-03-12 | Enterprise managed settings reference |
-
-### T3: Community (Claude Code)
-
-| Source | URL pattern | Last verified | Notes |
-|--------|-------------|---------------|-------|
-| ClaudeFast Settings Reference | claudefa.st/blog/guide/settings-reference | 2026-03-12 | Comprehensive settings guide |
-| ClaudeFast Context Buffer | claudefa.st/blog/guide/mechanics/context-buffer-management | 2026-03-12 | Compaction optimization |
-| eesel.ai Config Guide | eesel.ai/blog/settings-json-claude-code | 2026-03-12 | Complete config walkthrough |
-| DEV Community Ultimate Guide | dev.to (holasoymalva) | 2026-03-12 | Hidden tricks & hacks |
-| Paddo MCP Flag Blog | paddo.dev/blog/claude-code-hidden-mcp-flag | 2026-03-12 | ENABLE_TOOL_SEARCH discovery |
-| ykdojo/claude-code-tips | github.com/ykdojo/claude-code-tips | 2026-03-12 | 45 community tips |
-| Korny Better Permissions | blog.korny.info | 2026-03-12 | Permission pattern best practices |
-| Trail of Bits Config | github.com/trailofbits/claude-code-config | 2026-03-12 | Security-focused config |
-
-### T4: Indirect
-
-| Source | URL pattern | Last verified | Notes |
-|--------|-------------|---------------|-------|
-| CLI best practices | Various | Initial | General CLI configuration patterns |
+Record the date each source was read in the report's Sources table.

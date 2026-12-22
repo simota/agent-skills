@@ -14,11 +14,11 @@
 |-------|------|------------------|
 | `ASSESS` | decide whether Rally is appropriate | reject false parallelism early |
 | `DESIGN` | choose team pattern and ownership | present design through `ON_TEAM_DESIGN` when needed |
-| `SPAWN` | create the team and teammates | `TeamCreate` before any `Agent` spawn |
+| `SPAWN` | launch teammates | `ownership_map` complete before any `Agent` spawn |
 | `ASSIGN` | create tasks and dependencies | set `owner`, `status`, and `addBlockedBy` correctly |
 | `MONITOR` | supervise progress | poll `TaskList`, respond to failures, and interpret `idle` correctly |
 | `SYNTHESIZE` | merge results and verify quality | trigger `ON_RESULT_CONFLICT` if outputs collide |
-| `CLEANUP` | end the session safely | `shutdown_request` each teammate, then `TeamDelete` |
+| `CLEANUP` | end the session safely | `shutdown_request` each teammate and confirm every exit |
 
 ## Phase Details
 
@@ -35,17 +35,17 @@ Reject Rally when all work writes the same files, only one task exists, or the t
 ### `DESIGN`
 
 1. Select a pattern from `reference/team-design-patterns.md`.
-2. Choose teammate names, `subagent_type`, model, and mode.
+2. Choose teammate names, `subagent_type`, and model. Check that the lead's permission mode suits the riskiest task; teammates inherit it.
 3. Declare ownership via `reference/file-ownership-protocol.md`.
 4. Ask through `ON_TEAM_DESIGN` when design approval is required.
 
 ### `SPAWN`
 
-1. Run `TeamCreate`.
-2. Spawn teammates via `Agent` with `run_in_background: true`. Optionally use `isolation: "worktree"` for file-overlap scenarios.
-3. Teammates can self-discover other members by reading `~/.claude/teams/{team-name}/config.json`.
+1. Confirm agent teams are enabled; otherwise use subagents (`reference/agent-teams-api-reference.md`).
+2. Spawn teammates via `Agent` with a unique `name`. The session's team is implicit; there is no create step.
+3. For work that cannot be split by file, use subagents with `isolation: "worktree"` instead of teammates, and merge their branches sequentially.
 4. Confirm the prompt includes:
-   team name and role, task, `exclusive_write` and `shared_read`, conventions, dependencies, completion criteria, and `TaskUpdate` instructions.
+   role, task, `exclusive_write` and `shared_read`, conventions, dependencies, completion criteria, and `TaskUpdate` instructions.
 
 ### `ASSIGN`
 
@@ -78,9 +78,8 @@ When multiple tasks are available for a teammate, prefer claiming by task ID ord
 
 1. Confirm all tasks are complete.
 2. Send `shutdown_request` to each teammate.
-3. Wait for `approve: true`.
-4. Run `TeamDelete`.
-5. Report team composition, completed tasks, changed files, verification results, and remaining risks.
+3. Wait for `approve: true` from every teammate.
+4. Report team composition, completed tasks, changed files, verification results, and remaining risks.
 
 ## Error Scenarios
 
@@ -91,7 +90,7 @@ Symptom: still `in_progress`, no progress, no meaningful replies.
 Response:
 1. DM a status check up to `2` times.
 2. If still no response, send `shutdown_request`.
-3. If shutdown still fails, stop the task and replace the teammate.
+3. If shutdown still fails, stop it with `TaskStop` and replace the teammate.
 4. Reassign the task.
 
 ### Teammate Failure
@@ -109,8 +108,7 @@ Response:
 
 Response:
 1. Send `shutdown_request` to all teammates.
-2. Run `TeamDelete`.
-3. Report alternatives:
+2. Report alternatives:
    sequential fallback, reduced scope, or prerequisite review.
 
 ### Shutdown Rejected

@@ -2,101 +2,49 @@
 
 > Purpose: Read this when Rally needs exact tool syntax, parameter names, or API-level constraints.
 
+Source: [Agent teams docs](https://code.claude.com/docs/en/agent-teams), [tools reference](https://code.claude.com/docs/en/tools-reference). The advertised tool schema in the running session wins over this file.
+
 ## Table of Contents
 
-1. Tool Overview
-2. Team Tools
+1. Prerequisites and Team Model
+2. Spawning
 3. Task Tools
 4. Messaging
-5. Data Structures
+5. Shutdown and Cleanup
 6. Constraints and Notes
 
-## Tool Overview
+## Prerequisites and Team Model
 
-| Tool | Use for |
-|------|---------|
-| `TeamCreate` | create the team context and task directory |
-| `Agent` | spawn a teammate into the team |
-| `TaskCreate` | create work items |
-| `TaskUpdate` | assign owners, statuses, and dependencies |
-| `TaskList` | inspect all tasks |
-| `TaskGet` | inspect one task |
-| `SendMessage` | DM, `broadcast`, shutdown, or plan approval |
-| `TeamDelete` | delete the team after shutdown |
+- Agent teams are experimental and off by default: `CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS=1`. They need an interactive session; under `claude -p` or the Agent SDK a named agent runs as an ordinary subagent.
+- Every session has **one implicit team**. `TeamCreate` and `TeamDelete` were removed in v2.1.178. The `Agent` tool's `team_name` is accepted but ignored.
+- Claude Code generates `~/.claude/teams/{team-name}/config.json` and `~/.claude/tasks/{team-name}/` (name: `session-` + first 8 characters of the session ID). Do not create or edit the config. Teammates may read its `members` array to discover each other.
 
-## Team Tools
-
-### `TeamCreate`
-
-```yaml
-TeamCreate:
-  team_name: string      # required team name
-  description: string    # optional team description
-  agent_type: string     # optional lead type
-```
-
-Creates:
-- `~/.claude/teams/{team-name}/config.json`
-- `~/.claude/tasks/{team-name}/`
-
-### `Agent` (spawn teammate)
+## Spawning
 
 ```yaml
 Agent:
-  subagent_type: string      # required teammate type
-  team_name: string          # required team name
-  name: string               # unique name inside the team
+  name: string               # required for a teammate; also its SendMessage address
   description: string        # required 3-5 word summary
-  prompt: string             # required task and context
-  mode: string               # optional permission mode
-  model: string              # optional model id
-  run_in_background: boolean # optional async spawn flag
-  isolation: string          # optional "worktree" for git worktree isolation
+  prompt: string             # required task and context; lead history is not inherited
+  subagent_type: string      # optional built-in type or subagent definition
+  model: string              # optional alias
 ```
 
-#### `subagent_type`
+- An `Agent` call with `name` launches a **teammate**. A call without `name`, a fork, or a call that passes `isolation` launches a **subagent** instead, which returns a result rather than messaging.
+- `isolation: "worktree"` therefore gives file isolation to subagents, not to teammates. Teammates share the lead's checkout, so `ownership_map` is their only protection against overwrites.
+- `Explore` and `Plan` are read-only: never assign them implementation.
+- Use short model aliases so model bumps propagate; exact IDs and selection live in `_common/CLI_COMPATIBILITY.md` §4.
 
-| Type | Tools |
-|------|-------|
-| `general-purpose` | full toolset |
-| `Explore` | read-only |
-| `Plan` | read-only |
-| `Bash` | shell only |
+### Permissions
 
-#### `mode`
-
-| Mode | Meaning |
-|------|---------|
-| `bypassPermissions` | auto-approve tools for low-risk work |
-| `plan` | teammate must request plan approval |
-| `default` | ask the user when approval is needed |
-| `acceptEdits` | auto-approve file edits |
-| `dontAsk` | run without asking |
-| `auto` | automatic permission handling |
-
-#### `model`
-
-| Model | Meaning |
-|-------|---------|
-| `sonnet` | default |
-| `opus` | highest capability |
-| `haiku` | lightest option |
-
-> Use the short names above when spawning teammates so model bumps propagate automatically; exact IDs live in `_common/CLI_COMPATIBILITY.md` §4.
-
-> **Runtime-independent parallelism.** Use explicit independent assignments, disjoint writers, bounded output and a result barrier. Choose concurrency by ready work, actual resource limits and coordination cost, not assumed generation-specific delegation behavior; map native calls through `_common/CLI_COMPATIBILITY.md`.
-
-#### `isolation`
-
-| Value | Meaning |
-|-------|---------|
-| `"worktree"` | Run the teammate in an isolated git worktree (independent copy of the repo). The worktree is auto-cleaned if no changes are made; if changes exist, the worktree path and branch are returned. |
-
-Use `isolation: "worktree"` when teammates may edit overlapping files or when you want a clean merge workflow.
+- Permission mode cannot be set per teammate at spawn; the `Agent` tool's `mode` is ignored. A teammate starts in the lead's mode, including `bypassPermissions`. A lead in `dontAsk` yields a teammate in Manual mode.
+- Check the lead's mode **before** spawning high-risk work. Changing it is the user's decision.
+- A teammate spawned while the lead is in plan mode also plans first, but Claude Code approves that plan automatically. Rally's review of a risky plan must therefore be written into the prompt: "send the plan and wait for a reply before editing".
+- Teammate permission prompts surface in the lead session. A `SendMessage` from another agent never counts as approval.
 
 ## Task Tools
 
-### `TaskCreate`
+`TaskCreate`, `TaskUpdate`, `TaskList`, and `TaskGet` are available by default only on some models. Check that they are advertised. Without them, coordinate through messages and keep the task table in the lead's own context.
 
 ```yaml
 TaskCreate:
@@ -104,125 +52,34 @@ TaskCreate:
   description: string    # required task details
   activeForm: string     # recommended in-progress label
   metadata: object       # optional key-value metadata
-```
-
-### `TaskUpdate`
-
-```yaml
 TaskUpdate:
   taskId: string         # required task id
   status: string         # pending | in_progress | completed | deleted
-  subject: string        # optional title update
-  description: string    # optional description update
-  activeForm: string     # optional active label update
   owner: string          # teammate name
   addBlockedBy: [string] # task ids that block this task
   addBlocks: [string]    # task ids blocked by this task
-  metadata: object       # optional metadata
 ```
 
-### `TaskList`
-
-```yaml
-TaskList: {}
-```
-
-Expected fields:
-- `id`
-- `subject`
-- `status`
-- `owner`
-- `blockedBy`
-
-### `TaskGet`
-
-```yaml
-TaskGet:
-  taskId: string
-```
+Claude Code unblocks dependent tasks automatically when a blocker completes. Task status can lag: verify the work before trusting or correcting a status. When several tasks are available, claim the lowest ID first.
 
 ## Messaging
 
-### Direct message
-
 ```yaml
 SendMessage:
-  type: "message"
-  recipient: string
-  content: string
-  summary: string
+  to: string             # teammate name
+  message: string        # first line is the preview the recipient's human sees
+  summary: string        # optional 5-10 word label for the sender's own transcript
 ```
 
-### Broadcast
+- There is no broadcast. To reach everyone, send one message per teammate; the cost is `N x`.
+- Structured messages go in `message` as an object: `shutdown_request` (`reason`), `shutdown_response` (`request_id`, `approve`, `reason`), `plan_approval_response` (`request_id`, `approve`, `feedback`). Never send other structured JSON status messages; use plain prose.
+- Messages are delivered automatically. A teammate goes `idle` at the end of a turn, and its idle notification carries its final answer. Messaging an idle teammate wakes it.
 
-```yaml
-SendMessage:
-  type: "broadcast"
-  content: string
-  summary: string
-```
+## Shutdown and Cleanup
 
-### Shutdown request
-
-```yaml
-SendMessage:
-  type: "shutdown_request"
-  recipient: string
-  content: string
-```
-
-### Shutdown response
-
-```yaml
-SendMessage:
-  type: "shutdown_response"
-  request_id: string
-  approve: boolean
-  content: string
-```
-
-### Plan approval response
-
-```yaml
-SendMessage:
-  type: "plan_approval_response"
-  request_id: string
-  recipient: string
-  approve: boolean
-  content: string
-```
-
-### `TeamDelete`
-
-```yaml
-TeamDelete: {}
-```
-
-`TeamDelete` fails if active members remain.
-
-## Data Structures
-
-### `config.json`
-
-```json
-{
-  "team_name": "feature-auth",
-  "description": "Parallel implementation team for auth",
-  "members": [
-    {
-      "name": "backend-impl",
-      "agentId": "abc-123",
-      "agentType": "general-purpose"
-    }
-  ]
-}
-```
-
-Always reference teammates by `name`, not `agentId`.
-
-### Task directory
-
-`~/.claude/tasks/{team-name}/` stores the team task list. Manage it through `TaskList`, `TaskGet`, `TaskCreate`, and `TaskUpdate`.
+- Send `shutdown_request` to each teammate by name. A teammate can reject with an explanation, and shutdown waits for its current tool call.
+- `TaskStop` stops a teammate that does not respond.
+- The team config is removed when the lead session exits. The task directory stays on disk.
 
 ## Constraints and Notes
 
@@ -232,52 +89,20 @@ Always reference teammates by `name`, not `agentId`.
 - `5+` requires user confirmation (Ask First)
 - Never exceed `8` without explicit justification; never spawn `10+` (`rally/SKILL.md`)
 
-### Cost
+### Platform limits
 
-- Every teammate is a separate Claude instance.
-- `broadcast` costs `N x` direct messages.
-- Use `haiku` aggressively for lightweight work.
-
-### Message delivery
-
-- Teammate messages are delivered automatically.
-- Teammates become `idle` at the end of a turn; this is normal.
-- You can message an idle teammate and wake it back up.
+- One team per session, no nested teams, and the lead cannot be changed.
+- In-process teammates are not restored after exiting and resuming; spawn replacements.
+- An in-process teammate cannot run background subagents.
 
 ### Hub-spoke rule (recommended pattern)
 
 - Rally is the hub. All planned coordination flows through Rally.
-- The API allows peer DM between teammates, and DM summaries are included in idle notifications visible to Rally.
-- Rally's recommended practice is hub-spoke: teammates should not initiate peer DMs unless explicitly instructed. This keeps coordination predictable and observable.
-
-### File operations
-
-- `Explore` and `Plan` cannot edit files.
-- Use `general-purpose` for implementation.
-- Ownership is enforced by prompt discipline, not by the API itself.
+- The API allows peer messages between teammates. Teammates should not initiate them unless explicitly instructed. This keeps coordination predictable and observable.
 
 ### Display modes
 
-- `in-process`: shown inside the main process
-- `split-pane`: shown in an IDE-integrated split view
-
-Display mode is currently chosen by the system.
-
-### Teammate self-discovery
-
-Teammates can read `~/.claude/teams/{team-name}/config.json` to discover other team members, their names, and agent types. This enables situational awareness without requiring Rally to relay the full roster.
-
-### Task claim ordering
-
-When multiple tasks are available for a teammate to claim, prefer claiming by task ID order (lowest ID first). This prevents starvation and ensures predictable progress.
-
-### Structured JSON messages prohibited
-
-Teammates must not send structured JSON status messages (e.g., `{"type":"idle",...}`). Use natural language in `SendMessage.content`. The system handles structured status tracking internally.
-
-### `summary` field requirements
-
-The `summary` field is **required** for `message` and `broadcast` types. It must be a concise 5-10 word preview of the message content. The system uses `summary` in idle notifications and message previews.
+`in-process` (default) or split panes (`teammateMode`: `auto`, `tmux`, `iterm2`; needs tmux or iTerm2).
 
 ### Relationship to Claude Managed Agents (2026-04 beta)
 
@@ -285,7 +110,7 @@ As of 2026-04, Anthropic ships a fully managed agent harness for running Claude 
 
 | Managed Agents feature | Rally analogue | When to stay local vs escalate |
 |------------------------|------------------|--------------------------------|
-| **Multiagent Orchestration** (lead agent fan-out to specialists with their own model / prompt / tools) | `Agent` spawn with `team_name`, hub-spoke discipline | Stay local for in-session work; escalate when the workload runs unattended for days or needs platform-level audit |
+| **Multiagent Orchestration** (lead agent fan-out to specialists with their own model / prompt / tools) | `Agent` spawn with `name`, hub-spoke discipline | Stay local for in-session work; escalate when the workload runs unattended for days or needs platform-level audit |
 | **Outcomes** (rubric + separate grader in its own context window) | Rally's evaluator pattern + `_common/HANDOFF.md` rubric fields | Escalate when grading must be tamper-resistant or shared across user accounts |
 | **Memory + Dreaming** (per-agent memory refined between sessions, shared learnings across agents) | `_common/OPERATIONAL.md` § Journal + Lore's `MEMORY.md` curation | Escalate when learnings must persist across users or be audited centrally |
 | **Webhooks** (completion notifications) | `_STEP_COMPLETE` handoff back to Nexus / Mend | Escalate when external systems (incident bot, deploy gate) must be triggered without keeping a session open |

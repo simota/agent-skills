@@ -1,140 +1,21 @@
 # Docker Patterns
 
-Dockerfile best practices, multi-stage builds, docker-compose, BuildKit optimizations, and security scanning.
+Base-image choice, build caching, scanning, and runtime hardening for containers.
 
-Current stable lines (2026-05): **Docker Engine 27.x** (auto-provenance `mode=min` on every `docker buildx build`), **Buildx 0.21+** (GHA cache v2 default, `image-manifest` enabled since BuildKit 0.21), **Compose Spec 5.x "Mont Blanc"** (released Dec 2025; internal builder removed in favour of Bake delegation), **Docker Desktop 4.x / 5.0** (Compose-for-Kubernetes lets you deploy Compose files directly to a cluster without manual conversion). [Source: [Buildx v0.21.0 release](https://github.com/docker/buildx/releases/tag/v0.21.0); [Compose release notes](https://docs.docker.com/compose/release-notes/); [Docker Hardened Images announcement](https://www.docker.com/blog/docker-hardened-images-for-every-developer/)]
+## Local Rules
 
----
-
-## Multi-Stage Build (Node.js)
-
-```dockerfile
-# syntax=docker/dockerfile:1.10
-# ============================================
-# Stage 1: Dependencies (pin base by digest, not tag)
-# ============================================
-FROM node:22-alpine@sha256:<digest> AS deps
-RUN apk add --no-cache libc6-compat
-WORKDIR /app
-
-# Copy package files
-COPY package.json pnpm-lock.yaml ./
-RUN --mount=type=cache,target=/root/.local/share/pnpm/store \
-    corepack enable pnpm && pnpm install --frozen-lockfile
-
-# ============================================
-# Stage 2: Builder
-# ============================================
-FROM node:22-alpine@sha256:<digest> AS builder
-WORKDIR /app
-
-COPY --from=deps /app/node_modules ./node_modules
-COPY . .
-
-# Build application
-RUN corepack enable pnpm && pnpm build
-
-# ============================================
-# Stage 3: Production
-# ============================================
-FROM node:22-alpine@sha256:<digest> AS runner
-WORKDIR /app
-
-ENV NODE_ENV=production
-
-# Security: Run as non-root user
-RUN addgroup --system --gid 1001 nodejs
-RUN adduser --system --uid 1001 appuser
-
-# Copy only necessary files
-COPY --from=builder /app/dist ./dist
-COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app/package.json ./package.json
-
-USER appuser
-
-EXPOSE 3000
-ENV PORT=3000
-
-# HEALTHCHECK helps Compose/K8s wait for readiness; cheap shallow probe
-HEALTHCHECK --interval=30s --timeout=3s --start-period=10s --retries=3 \
-  CMD node -e "fetch('http://127.0.0.1:3000/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"
-
-CMD ["node", "dist/index.js"]
-```
-
-Use Node 24 LTS (Active LTS since Oct 2025) or Node 22 LTS (maintenance, EOL Apr 2027) — Node 20 reached EOL in Apr 2026. Pin by digest so a hijacked tag cannot silently replace the base layer.
-
----
-
-## Next.js Optimized Dockerfile
-
-```dockerfile
-# ============================================
-# Base: Alpine with Node
-# ============================================
-FROM node:22-alpine AS base
-RUN apk add --no-cache libc6-compat
-RUN corepack enable pnpm
-
-# ============================================
-# Dependencies
-# ============================================
-FROM base AS deps
-WORKDIR /app
-COPY package.json pnpm-lock.yaml ./
-RUN pnpm install --frozen-lockfile
-
-# ============================================
-# Builder
-# ============================================
-FROM base AS builder
-WORKDIR /app
-COPY --from=deps /app/node_modules ./node_modules
-COPY . .
-
-# Disable telemetry during build
-ENV NEXT_TELEMETRY_DISABLED=1
-
-RUN pnpm build
-
-# ============================================
-# Production Runner
-# ============================================
-FROM base AS runner
-WORKDIR /app
-
-ENV NODE_ENV=production
-ENV NEXT_TELEMETRY_DISABLED=1
-
-RUN addgroup --system --gid 1001 nodejs
-RUN adduser --system --uid 1001 nextjs
-
-# Copy public assets
-COPY --from=builder /app/public ./public
-
-# Set correct permissions for prerender cache
-RUN mkdir .next
-RUN chown nextjs:nodejs .next
-
-# Copy standalone output
-COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
-COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
-
-USER nextjs
-
-EXPOSE 3000
-ENV PORT=3000
-ENV HOSTNAME="0.0.0.0"
-
-CMD ["node", "server.js"]
-```
+- Multi-stage build: dependencies, build, runtime. The runtime stage copies only what it runs and uses a non-root `USER`.
+- Pin every `FROM` by digest so a hijacked tag cannot replace the base layer.
+- Node base: 24 (LTS, EOL 2028-04) or 26 (Active LTS since 2026-10). 22 reaches EOL 2027-04; 20 is EOL. [Source: [Node.js release schedule](https://github.com/nodejs/Release)]
+- Node 25+ images have no bundled Corepack; install the package manager explicitly.
+- `.dockerignore` must exclude `.git`, `.env*`, `node_modules`, and build output.
+- Compose files are `compose.yaml` with no `version:` key, run as `docker compose`. Gate dependents with `depends_on.condition: service_healthy`.
 
 ---
 
 ## Distroless / Hardened Base Images (Minimal Attack Surface)
 
-Three production-grade hardened-base families are stable in 2026:
+Three production-grade hardened-base families:
 
 | Family | Origin | License | Provenance |
 |--------|--------|---------|-----------|
@@ -144,137 +25,9 @@ Three production-grade hardened-base families are stable in 2026:
 
 DHI claims up to 95% CVE reduction vs community images; Wolfi → DHI migration is straightforward because DHI ships an Alpine-like variant. [Source: [Docker — Hardened Images for Everyone](https://www.docker.com/blog/docker-hardened-images-for-every-developer/); [Chainguard vs Docker comparison](https://www.chainguard.dev/compare/chainguard-vs-docker)]
 
-```dockerfile
-# Build stage
-FROM node:22-alpine AS builder
-WORKDIR /app
-COPY package.json pnpm-lock.yaml ./
-RUN corepack enable pnpm && pnpm install --frozen-lockfile
-COPY . .
-RUN pnpm build
-
-# --- Production: Google Distroless ---
-FROM gcr.io/distroless/nodejs22-debian12@sha256:<digest>
-WORKDIR /app
-COPY --from=builder /app/dist ./dist
-COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app/package.json ./
-USER nonroot
-EXPOSE 3000
-CMD ["dist/index.js"]
-
-# --- Alternative: Chainguard Wolfi (rolling, nightly CVE-patched) ---
-# FROM cgr.dev/chainguard/node:latest@sha256:<digest>
-
-# --- Alternative: Docker Hardened Image (since 2025-12) ---
-# FROM dhi.docker.com/node:22-debian@sha256:<digest>
-```
-
----
-
-## docker-compose Development
-
-Compose v2 dropped the `version:` field — it has been ignored since 2023 and warns since Compose 2.30. The current schema is the **Compose Specification 5.x** ("Mont Blanc", Dec 2025). Always invoke as `docker compose` (plugin); the standalone `docker-compose` binary is deprecated. [Source: [Compose v2 release notes](https://docs.docker.com/compose/release-notes/); [Compose Develop Spec](https://docs.docker.com/reference/compose-file/develop/)]
-
-```yaml
-# compose.yaml  (no top-level `version:` — modern spec)
-services:
-  app:
-    build:
-      context: .
-      dockerfile: Dockerfile
-      target: deps  # Stop at deps stage for dev
-    volumes:
-      - .:/app
-      - /app/node_modules  # Anonymous volume for node_modules
-    ports:
-      - "3000:3000"
-    environment:
-      - NODE_ENV=development
-      - DATABASE_URL=postgresql://user:pass@db:5432/mydb
-    depends_on:
-      db:
-        condition: service_healthy
-    command: pnpm dev
-
-  db:
-    image: postgres:16-alpine
-    environment:
-      POSTGRES_USER: user
-      POSTGRES_PASSWORD: pass
-      POSTGRES_DB: mydb
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    ports:
-      - "5432:5432"
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U user -d mydb"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
-
-  redis:
-    image: redis:7-alpine
-    ports:
-      - "6379:6379"
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
-
-volumes:
-  postgres_data:
-```
-
----
-
-## .dockerignore
-
-```dockerignore
-node_modules
-.pnpm-store
-dist
-.next
-.git
-.vscode
-.env
-.env.local
-*.log
-coverage
-Dockerfile*
-docker-compose*
-.github
-```
-
 ---
 
 ## BuildKit Optimizations
-
-```dockerfile
-# syntax=docker/dockerfile:1.10
-
-# Cache mount for package manager (reusable across builds)
-FROM node:22-alpine AS deps
-WORKDIR /app
-COPY package.json pnpm-lock.yaml ./
-RUN --mount=type=cache,target=/root/.local/share/pnpm/store \
-    corepack enable pnpm && pnpm install --frozen-lockfile
-
-# Parallel build stages
-FROM deps AS build-app
-COPY src ./src
-RUN pnpm build
-
-FROM deps AS build-assets
-COPY public ./public
-RUN pnpm build:assets
-
-# Merge in final stage
-FROM node:22-alpine AS runner
-COPY --from=build-app /app/dist ./dist
-COPY --from=build-assets /app/public ./public
-```
 
 ### Cache backends (Buildx)
 
@@ -301,7 +54,7 @@ docker buildx build \
 
 ## Docker Security Scanning
 
-Reference scanners (2026):
+Reference scanners:
 
 | Tool | Strengths | Caveats |
 |------|-----------|---------|
@@ -340,41 +93,13 @@ cosign verify ghcr.io/org/app@sha256:<digest> \
 
 ---
 
-## Compose Watch (Dev Hot Reload)
-
-Watch uses filesystem events (no polling) and — since Compose 5.x — delegates builds to **Docker Bake** for parallel/cached multi-platform rebuilds. [Source: [Compose Develop Spec](https://docs.docker.com/reference/compose-file/develop/)]
-
-```yaml
-# compose.yaml
-services:
-  app:
-    build: .
-    develop:
-      watch:
-        - action: sync
-          path: ./src
-          target: /app/src
-        - action: rebuild
-          path: package.json
-        - action: sync+restart
-          path: ./config
-          target: /app/config
-```
-
-Run with: `docker compose watch`
-
----
-
 ## Compose Bridge (Compose → Kubernetes)
 
-For teams migrating from Compose to Kubernetes, **Compose Bridge** (Docker Desktop 4.43+, July 2025) converts `compose.yaml` to Deployments, Services, ConfigMaps, Secrets, NetworkPolicies, and PVCs in one command. Since Docker Desktop 5.0 (March 2026) the new **Compose for Kubernetes** can deploy Compose files **directly** to a cluster without intermediate manifest generation. Useful for local prod-parity testing; for hand-tuned manifests still hand off to `reference/kubernetes-config.md`. [Source: [Compose Bridge docs](https://docs.docker.com/compose/bridge/); [InfoQ — Docker Desktop 4.43 Kubernetes Bridge](https://www.infoq.com/news/2025/07/docker-desktop-kubernetes-bridge/)]
+`docker compose bridge convert` (Docker Desktop 4.43+) turns `compose.yaml` into Kubernetes manifests, including NetworkPolicies, PVCs, and Secrets. Use it for local prod-parity testing only: the default PVCs use the `hostpath` storage class. Hand-tuned manifests go to `reference/kubernetes-config.md`. [Source: [Compose Bridge usage](https://docs.docker.com/compose/bridge/usage/)]
 
 ```bash
 # One-shot conversion
-docker compose bridge convert -f compose.yaml -o ./k8s/
-
-# Or use as kubectl plugin
-kubectl compose-bridge convert -f compose.yaml | kubectl apply -f -
+docker compose -f compose.yaml bridge convert -o ./k8s/
 ```
 
 ---
@@ -408,11 +133,10 @@ services:
       start_period: 10s
 ```
 
-
 ---
 
 ## Container Hardening — Full Rationale, Signing, and Compliance Timeline
 
 Canonical detail behind the Core Contract bullet in `SKILL.md`.
 
-- **Container hardening**: Always use non-root USER, pin base images by digest (not tag), prefer distroless/Chainguard/Docker Hardened Images (DHI, open-sourced May 2025 — 1,000+ pre-hardened images and Helm charts). DHI reduces vulnerabilities by up to 95% vs. community images. Chainguard Images include SLSA Build Level 2 provenance attestations, Sigstore cryptographic signatures, and are rebuilt nightly from source with automated CVE patching. Drop all capabilities (`--cap-drop=ALL`) and add back only what's needed. Set `--security-opt=no-new-privileges` to prevent privilege escalation. Use read-only root filesystem (`--read-only`) where possible. Generate SBOM and provenance attestations tied to image digest for every production image — Docker Engine 25+ automatically generates provenance attestations (`mode=min`) on every `docker buildx build`; add `--sbom=true` for a full software bill of materials. **Sign production images with Cosign v3 keyless** (Sigstore Fulcio + Rekor v2 + Timestamp Authority) — Cosign v3 mandates TSA-signed timestamps and emits the standardised OCI 1.1 referrers bundle format; Rekor v2 GA migrated to a Trillian-Tessera tile-based transparency log with Witness append-only guarantees and higher QPS. Verify at deploy with `cosign verify --certificate-identity=<identity> --certificate-oidc-issuer=<issuer>`. Integrate Cosign verification into Kubernetes admission controllers (Kyverno 1.13+ exposes a native `SigstoreBundle` verification type that consumes GitHub Artifact Attestations directly) to block unsigned images from running. [Source: blog.sigstore.dev — Cosign v3, Rekor v2 GA; main.kyverno.io — 1.13 release]. **EU Cyber Resilience Act (CRA) — corrected two-stage timeline**: (1) **2026-09-11** — vulnerability reporting and incident notification obligations take effect (24h Early warning + 72h Full notification via the ENISA Single Reporting Platform). (2) **2027-12-11** — main obligations apply: SBOM (CycloneDX or SPDX, machine-readable), lifecycle security, technical documentation, and CE marking. SBOM as a *legal requirement* is the 2027 deadline; however an SBOM and vulnerability management process must be operational by 2026-09 to meet the reporting obligations. [Source: digital-strategy.ec.europa.eu — CRA Reporting; keysight.com — One-Year Countdown]. Adopt **SLSA v1.2** as the current spec target (v1.0/v1.1 are superseded; v1.2 RC2 restructures the Source Track L2/L3 and clarifies Build isolation requirements). [Source: slsa.dev/spec/v1.2/whats-new]. In 2025, container security incidents rose 47% YoY — 32% from vulnerable base images, 28% from running as root.
+- **Container hardening**: Always use non-root USER, pin base images by digest (not tag), prefer distroless/Chainguard/Docker Hardened Images (DHI, open-sourced December 2025 — 1,000+ pre-hardened images and Helm charts). DHI reduces vulnerabilities by up to 95% vs. community images. Chainguard Images include SLSA Build Level 2 provenance attestations, Sigstore cryptographic signatures, and are rebuilt nightly from source with automated CVE patching. Drop all capabilities (`--cap-drop=ALL`) and add back only what's needed. Set `--security-opt=no-new-privileges` to prevent privilege escalation. Use read-only root filesystem (`--read-only`) where possible. Generate SBOM and provenance attestations tied to image digest for every production image — Docker Engine 25+ automatically generates provenance attestations (`mode=min`) on every `docker buildx build`; add `--sbom=true` for a full software bill of materials. **Sign production images with Cosign v3 keyless** (Sigstore Fulcio + Rekor v2 + Timestamp Authority) — Cosign v3 mandates TSA-signed timestamps and emits the standardised OCI 1.1 referrers bundle format; Rekor v2 GA migrated to a Trillian-Tessera tile-based transparency log with Witness append-only guarantees and higher QPS. Verify at deploy with `cosign verify --certificate-identity=<identity> --certificate-oidc-issuer=<issuer>`. Integrate Cosign verification into Kubernetes admission controllers (Kyverno 1.13+ exposes a native `SigstoreBundle` verification type that consumes GitHub Artifact Attestations directly) to block unsigned images from running. [Source: blog.sigstore.dev — Cosign v3, Rekor v2 GA; main.kyverno.io — 1.13 release]. **EU Cyber Resilience Act (CRA) — two-stage timeline**: (1) **2026-09-11** — vulnerability reporting and incident notification obligations are in effect (24h Early warning + 72h Full notification via the ENISA Single Reporting Platform). (2) **2027-12-11** — main obligations apply: SBOM (CycloneDX or SPDX, machine-readable), lifecycle security, technical documentation, and CE marking. SBOM as a *legal requirement* is the 2027 deadline; however an SBOM and vulnerability management process must already be operational to meet the reporting obligations. [Source: digital-strategy.ec.europa.eu — CRA Reporting; keysight.com — One-Year Countdown]. Adopt **SLSA v1.2** as the spec target (approved 2025-11-24; v1.0/v1.1 are superseded; adds the Source Track). [Source: slsa.dev/spec/v1.2/whats-new]. In 2025, container security incidents rose 47% YoY — 32% from vulnerable base images, 28% from running as root.

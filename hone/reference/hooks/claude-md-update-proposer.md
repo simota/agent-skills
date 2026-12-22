@@ -1,6 +1,6 @@
 # Stop Hook — CLAUDE.md Update Proposer Recipe
 
-Pattern for a **Stop hook** that runs at the end of each Claude Code session, diffs the session's accumulated learnings against the project's `CLAUDE.md`, and surfaces a structured update proposal. The hook is **non-blocking** by design — it never auto-edits `CLAUDE.md`, only proposes.
+Pattern for a **Stop hook** that runs when Claude finishes responding, compares the session's accumulated learnings against the project's `CLAUDE.md`, and surfaces a structured update proposal. The hook is **non-blocking** by design — it never auto-edits `CLAUDE.md`, only proposes.
 
 [Source: claude.com — *How Claude Code works in large codebases* (2026)](https://claude.com/blog/how-claude-code-works-in-large-codebases-best-practices-and-where-to-start)
 
@@ -8,19 +8,19 @@ Pattern for a **Stop hook** that runs at the end of each Claude Code session, di
 
 ## 1. Why a Stop Hook (not a slash command)
 
-A slash command is opt-in; it only runs when the user remembers. The Stop event fires deterministically at session end, which is precisely when the freshest information about "what we just learned" is still in context. The agent has just produced output, debugged something, or made a decision — that is the only moment when the gap between `CLAUDE.md` and reality is most visible.
+A slash command is opt-in; it only runs when the user remembers. The Stop event fires each time the main agent finishes a response, which is when the freshest information about "what we just learned" is still in context. The agent has just produced output, debugged something, or made a decision — that is the only moment when the gap between `CLAUDE.md` and reality is most visible.
 
-A blocking variant (`exit 2`) would be hostile — sessions must always be terminable. Use a **non-blocking advisory** that prints a proposal to stderr and exits 0.
+A blocking variant (`exit 2`) would be hostile — sessions must always be terminable. Use a **non-blocking advisory** that writes a proposal file, tells the user with `systemMessage`, and exits 0.
 
 ## 2. Event Selection
 
 | Choice | Rationale |
 |--------|-----------|
-| Event: `Stop` | Fires before the main agent stops; final-state proposal is most relevant here. |
-| Matcher: `*` or omit | The proposal should run on every session — drift is universal. |
-| Type: `command` (or `prompt` for richer reasoning) | Command for fast no-cost runs; prompt for sessions where the agent should compose the proposal itself. |
-| Timeout: 10s (command) / 30s (prompt) | Stop hooks must not hang shutdown. |
-| `async: true` | Recommended — never block session termination on advisory output. |
+| Event: `Stop` | Fires after every response, not once per session. The script keeps one proposal file per session and announces it once. |
+| Matcher: omit | `Stop` ignores matchers. |
+| Type: `command` | Fast and free of token cost. See §4 for why `prompt` does not fit. |
+| `timeout: 10` | Seconds. The hook must not hold up the turn. |
+| Not `async` | The `systemMessage` of an async hook is not shown to the user. |
 | `exit 0` always | This is advisory, not enforcement. Never `exit 2`. |
 
 ## 3. Command Hook Sketch
@@ -28,7 +28,7 @@ A blocking variant (`exit 2`) would be hostile — sessions must always be termi
 ```bash
 #!/usr/bin/env bash
 # Stop hook: propose CLAUDE.md updates from the just-finished session.
-# Non-blocking; writes proposal to stderr and exits 0.
+# Non-blocking; writes a proposal file and exits 0.
 
 set -uo pipefail
 
@@ -52,8 +52,8 @@ candidates=$(grep -E '(should have|forgot to|now I see that|the convention here 
 
 [ -z "$candidates" ] && exit 0
 
-ts=$(date -u +%Y%m%dT%H%M%SZ)
-out="$PROPOSAL_DIR/claude-md-proposal-$ts-$session_id.md"
+out="$PROPOSAL_DIR/claude-md-proposal-$session_id.md"
+first=1; [ -f "$out" ] && first=0
 
 {
   echo "# CLAUDE.md update proposal — session $session_id"
@@ -68,34 +68,14 @@ out="$PROPOSAL_DIR/claude-md-proposal-$ts-$session_id.md"
   echo "- For rule-shaped items that can run automatically, consider a hook instead of a CLAUDE.md line."
 } > "$out"
 
-# Surface to stderr so the user sees it on shutdown
-echo "[CLAUDE.md proposer] Drafted update proposal: $out" >&2
+# Announce the file once per session
+[ "$first" = 1 ] && jq -n --arg m "[CLAUDE.md proposer] Drafted update proposal: $out" '{systemMessage:$m}'
 exit 0
 ```
 
-## 4. Prompt Hook Variant (richer)
+## 4. Why Not a Prompt Hook
 
-Use a `prompt` hook when the proposal benefits from synthesis rather than pattern matching:
-
-```json
-{
-  "Stop": [
-    {
-      "matcher": "*",
-      "hooks": [
-        {
-          "type": "prompt",
-          "prompt": "Read the session transcript at $ARGUMENTS. Identify up to 3 durable, project-specific rules that would have prevented friction in this session and are NOT already in CLAUDE.md. Output each as: rule line, evidence quote, and whether it should be in CLAUDE.md or in a hook. If none, output 'no proposal'. Maximum 200 words.",
-          "timeout": 30,
-          "async": true
-        }
-      ]
-    }
-  ]
-}
-```
-
-The prompt hook consumes token quota; reserve it for projects where session quality justifies the model invocation.
+A `prompt` hook answers only `{"ok", "reason"}`, cannot read the transcript or write a file, and does not support `async`. On `Stop`, `ok: false` makes Claude continue. When the candidates need synthesis, ask Claude to review the proposal file in a later turn.
 
 ## 5. Filtering Rules (what NOT to propose)
 
@@ -119,9 +99,9 @@ Hone audits the *quality* of an existing CLAUDE.md (line count, density, instruc
 ## 7. Anti-Patterns
 
 - ❌ Auto-edit `CLAUDE.md` from the hook — gives Claude write authority over its own instructions, a self-modification footgun.
-- ❌ Block session shutdown on `exit 2` — Stop hooks must never trap the user.
-- ❌ Write proposals to the session's *visible* output channel (stdout JSON) — corrupts the protocol; write to stderr or a proposal file.
-- ❌ Run on every prompt — accumulates noise; use `Stop` specifically so it summarizes once per session.
+- ❌ `exit 2` — it makes Claude continue instead of stopping.
+- ❌ Print the proposal text on stdout next to the JSON — the JSON is then ignored. Write the text to the proposal file.
+- ❌ A new file per response — accumulates noise; keep one file per session.
 
 ## 8. When This Recipe Is the Wrong Tool
 

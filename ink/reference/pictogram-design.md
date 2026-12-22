@@ -11,17 +11,9 @@ Pictograms are not icons. Icons live in UI; pictograms live in the world — way
 
 ## Core Concepts
 
-### Pictogram vs Icon vs Illustration
-
-| Type | Audience | Distance | Color | Detail |
-|------|----------|----------|-------|--------|
-| UI icon | Users in product | screen 16-48 px | brand palette + currentColor | minimal, design-system-tuned |
-| Pictogram | Public, multilingual | 5-200 m | high-contrast specific (ISO codes) | bold, simplified, recognizable in a glance |
-| Illustration | Marketing / editorial | varies | full palette | rich, narrative |
-
-Mixing them confuses users — wayfinding signage with UI-icon style fails in a noisy environment.
-
 ### Standards Map
+
+Check the current edition and amendments of each standard at the publisher's catalog before citing it; ISO 7010 is amended regularly.
 
 | Standard | Domain | Symbols |
 |----------|--------|---------|
@@ -60,7 +52,9 @@ Pictograms must reach a comprehension benchmark before deployment:
 | Marginal | 50-67% | needs label / re-design |
 | Failing | < 50% | not deployable |
 
-Test method:
+Test each pictogram at 4 distances (close, medium, far, screen) and 2 luminance levels (bright, low light) before the comprehension test.
+
+Comprehension test method:
 
 1. 50+ participants across 3+ language / cultural groups.
 2. Show pictogram in isolation.
@@ -70,16 +64,7 @@ Test method:
 
 ### Cross-Cultural Considerations
 
-| Pitfall | Example |
-|---------|---------|
-| Hand gestures vary | Thumbs-up offensive in some Middle East contexts |
-| Animals carry meanings | Dog (Western pet) vs (Middle East unclean), pig (kosher / halal-prohibited) |
-| Religious symbols | Cross / star / crescent specific to regions |
-| Body postures | Praying gesture varies (Buddhism, Christianity, Islam) |
-| Eating utensils | Fork (West), chopsticks (East Asia), hands (South Asia / Middle East) |
-| Color symbolism | White = purity (West) / mourning (East Asia); red = celebration (China) / danger (West) |
-
-When in doubt, lean on internationally tested standards. Custom pictograms for global audiences require multi-region testing.
+Review every hand gesture, animal, religious symbol, body posture, utensil, and color meaning against each target region. When in doubt, lean on internationally tested standards. Custom pictograms for global audiences require multi-region testing.
 
 ### Visual Construction Rules
 
@@ -110,80 +95,19 @@ A pictogram for a museum hallway differs from one in a smartphone app:
 
 The same pictogram needs grid retargeting for each context — fine details vanish at distance.
 
-### Grid Systems
-
-| Grid | Use |
-|------|-----|
-| 24×24 | Mobile / web icons (UI overlap) |
-| 32×32 / 48×48 | Print signage at small scale |
-| ISO 7001 grid (typical 100×100) | Public-info signs; conforms to standard |
-| Brand grid (per design system) | Branded pictograms |
-
-Grid choice affects detail budget; smaller grid = simpler shapes.
-
-### Modular Construction
-
-Many pictograms decompose into reusable parts: head, torso, limbs, accessory. A pictogram set built modularly:
-
-1. Defines a base "person" silhouette.
-2. Replaces components for variation (sitting, walking, accessible chair).
-3. Maintains visual coherence across the set.
-
-This is how AIGA Symbol Signs achieves consistency across 50 transit pictograms.
-
-### Brand Pictograms
-
-For products / services with a distinctive aesthetic:
-
-| Decision | Recommended |
-|----------|------------|
-| Stroke vs solid | Solid for safety / wayfinding; brand-consistent for marketing |
-| Style coherence with logo | Yes — match curvature / weight / negative space |
-| Color | Brand palette + ISO color override for safety contexts |
-| Set size | 8-30 typically; > 30 fragments brand |
-| Naming | Per concept, not per visual variant |
-
-Brand pictograms still benefit from comprehension testing if they convey safety / info.
-
 ### Accessibility Pictograms
 
 Disability + accessibility iconography requires special care:
 
 | Pictogram | Convention |
 |-----------|------------|
-| Wheelchair user (modern) | Accessible Icon Project's dynamic version (2009) over the static ISO version (2026 update direction) |
+| Wheelchair user (modern) | Accessible Icon Project's dynamic version (2009) where regulation allows it; the static ISO version where regulation requires it |
 | Hearing impaired | T-coil / hearing-loop sign |
 | Visual impaired | White cane silhouette |
 | Service animal | Always specify guide-dog, not generic "dog" |
 | Universal access | All-mobility wheelchair icon + "All access" text |
 
 Choice matters: the modern "Accessible Icon" depicts agency and motion; the older static seated figure has been criticized as passive.
-
-### Verification Process
-
-1. Builder in pencil on paper at signage scale.
-2. Build at standard grid (100×100 or 24×24).
-3. Test at 4 distances (close, medium, far, screen).
-4. Test at 2 luminance levels (bright, low-light).
-5. Run comprehension test (50+ participants, 3+ cultures).
-6. Iterate failing pictograms.
-7. Submit for ISO / WCAG / EN compliance review (for safety-critical use).
-8. Document in style guide with usage rules.
-
-## Workflow
-
-1. **Identify use case** — UI / public-info / safety / accessibility / brand.
-2. **Map to standard** — ISO 7001 / 7010 / AIGA / ADA / brand-only.
-3. **Choose color code** — match safety standard if applicable.
-4. **Pick grid** — UI 24×24 or signage 100×100.
-5. **Builder silhouette** — solid, single concept, bold strokes.
-6. **Design at grid** — viewBox + path.
-7. **Test at viewing distance** — 4 distances minimum.
-8. **Cross-cultural review** — flag hand gestures / animals / religious symbols.
-9. **Comprehension test (ISO 9186)** — 50+ participants, ≥ 67% target.
-10. **Iterate failing pictograms**.
-11. **Document usage rules** — color, size, clear-space, do / don't.
-12. **Hand off** — to `system` for icon-system inclusion or to print vendor.
 
 ## Output Template
 
@@ -239,20 +163,9 @@ pictogram_design:
 
 ## Anti-Patterns
 
-- UI icons used as wayfinding pictograms — too thin / detailed for distance.
-- Outline-only pictograms in public signage — disappears at distance.
 - Custom safety colors — violates ISO 7010; legal / liability risk.
-- Multi-concept pictogram ("no food and no phone") — ambiguous.
-- Cultural symbol used without testing — alienates target audience.
-- Comprehension < 67% deployed without label — wayfinding fails.
-- Animal / hand-gesture pictogram for global audience without cross-cultural review.
-- Gradient or drop-shadow on pictogram — fails in print and at distance.
-- Tiny detail (eye, finger, etc.) at sign-readable distance — disappears.
 - Re-inventing ISO 7001 pictogram (toilet, exit) — confuses; use standard.
 - Color-only differentiation — fails for color-blind users; violates WCAG 1.4.1.
-- Pictogram without grid system — inconsistent across set.
-- Mixing standard pictograms with custom in same signage — visual incoherence.
-- No comprehension test before deployment — discovery-by-failure in field.
 - Brand pictograms applied to safety contexts — overrides ISO 7010 color code.
 - Dynamic Accessible Icon used in regulatory-required signage where static ISO version is mandated — compliance risk.
 - Pictograms designed at 24 px and scaled up to 200 mm — bake-in fine detail that vanishes.
@@ -270,22 +183,3 @@ A pictogram package is complete when:
 - Brand-consistency check passes.
 - Deliverables in multiple sizes / formats.
 - Usage rules documented (clear space, color, size minimum, do/don't).
-
-## References
-
-- ISO 7001:2023 — Graphical symbols — Public information symbols (latest revision 2023; supersedes 2007 edition).
-- ISO 7010:2019/Amd 6:2024 — Graphical symbols — Safety colours and safety signs (registered signs base, periodically amended).
-- ISO 9186-1:2014, ISO 9186-2:2008, ISO 9186-3:2014 — Pictogram comprehension and legibility testing methodology.
-- ISO 22727 — Pictogram development principles.
-- AIGA / DOT Symbol Signs (1974) — public-domain transit pictograms.
-- Henry Dreyfuss, *Symbol Sourcebook* (1972) — foundational reference.
-- Sara Hendren et al., *The Accessible Icon Project* (2009) — modern accessibility icon.
-- Otl Aicher, Munich 1972 Olympics pictograms — modern grid system.
-- ANSI Z535 — US safety-sign standard.
-- JIS Z 8210 — Japanese public-information standard.
-- Society for Experiential Graphic Design (SEGD) — wayfinding-design standards.
-- Don Norman, *The Design of Everyday Things* — affordance and signifier theory.
-- Edward Tufte, *Envisioning Information* — visual-encoding principles.
-- W3C WCAG 2.2 (W3C Recommendation 2023-10-05) — SC 1.4.1 use of color, 1.4.3 contrast, 1.4.11 non-text contrast, 2.5.8 target size.
-- ADA Standards for Accessible Design (2010) — pictogram requirements for public accommodations.
-- Architectural Graphic Standards — physical signage scale and placement.

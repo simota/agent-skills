@@ -60,48 +60,11 @@ FTA is single-event deep dive; FMEA is broad mode coverage. Use both for safety-
                  for playbook construction; escalate order-1 cuts to Magi.
 ```
 
-## Gate Semantics Cheat Sheet
+## Notation
 
-| Symbol | Gate | Meaning | Typical use |
-|--------|------|---------|-------------|
-| ∩ | AND | all inputs true → output true | redundant systems both fail |
-| ∪ | OR | any input true → output true | single-point failure candidates |
-| ⊕ | XOR | exactly one input | mutually exclusive failure paths |
-| k/N | Voting | at least k of N | N-modular redundancy |
-| ▷ | Priority AND | AND with ordering | sequence-dependent failure |
-| ◇ | Inhibit | AND conditioned on a house event | failure only in mission phase X |
+Beyond AND / OR / XOR / k-of-N, use Priority AND for order-dependent failures and Inhibit for a failure that needs a house event. Draw a transfer symbol instead of repeating a subtree.
 
-### Event symbol shorthand
-
-- **Basic event (circle)**: atomic, quantifiable, no further decomposition.
-- **Undeveloped event (diamond)**: could be decomposed but deferred.
-- **House event (house)**: binary condition (on during cruise, off during taxi).
-- **Conditional event (oval)**: qualifier attached to an inhibit gate.
-- **Transfer (triangle)**: subtree continued elsewhere (keep trees readable).
-
-## Worked Mini Example
-
-Top event: *Payment captured but order row missing*.
-
-```
-TOP  Payment captured but order row missing
-  └─ AND
-       ├─ Payment gateway confirms capture   (basic, p=0.9990)
-       └─ OR
-            ├─ DB write fails silently        (basic, p=1e-4)
-            ├─ AND
-            │    ├─ Write succeeds             (house: normal path)
-            │    └─ Post-commit hook loses row (basic, p=5e-5)
-            └─ Idempotency key collision       (basic, p=2e-6)
-```
-
-Minimal Cut Sets (order-1 highlighted):
-1. `{Payment confirm, DB write fails silently}` — AND, p ≈ 9.99e-5
-2. `{Payment confirm, Write succeeds, Post-commit hook loses row}` — p ≈ 5e-5
-3. `{Payment confirm, Idempotency collision}` — p ≈ 2e-6
-
-Top-event probability (rare-event approx): ≈ 1.52e-4 per transaction.
-Order-1 interpretation: no single basic event alone causes TOP — redundancy is effective against single failures here.
+An order-1 cut set is a single point of failure. A condition that is almost always true (for example "payment gateway confirms capture") does not count as redundancy: a cut set of that condition plus one fault is effectively order-1, so report it as such.
 
 ## Anti-Patterns
 

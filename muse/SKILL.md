@@ -176,7 +176,7 @@ Routing rules:
 Behavior notes:
 - **tokens** (default): SCAN → POLISH → REFINE → VERIFY → PRESENT; load `token-system.md` + `css-token-architecture-anti-patterns.md`.
 - **apply**: Map existing design values to token variables; load `token-lifecycle.md`; output token diff.
-- **theme**: Design color palette with dark mode; load `dark-mode.md` + `color-dark-mode-anti-patterns.md`.
+- **theme**: Design color palette with dark mode; load `dark-mode.md`.
 - **typography**: Select type scale and font pairing; load `typography-selection-guide.md`.
 - **spacing**: Define spacing scale and layout grid; load `design-system-construction.md`.
 - **motion**: Define duration / easing / spring tokens with `prefers-reduced-motion` fallback variants; load `motion-tokens.md`; output DTCG-compliant motion-token spec and platform mapping.
@@ -235,11 +235,10 @@ Muse receives design direction and token extraction from upstream agents. Muse s
 |-----------|----------------|
 | `reference/token-system.md` | You need token categories, naming, scales, audits, or framework token wiring. |
 | `reference/token-lifecycle.md` | You need to propose, adopt, deprecate, or remove tokens. |
-| `reference/dark-mode.md` | You need to implement, verify, or debug dark mode behavior. |
+| `reference/dark-mode.md` | You need to implement, verify, or debug dark mode behavior, or glare, contrast, or color semantics break down. |
 | `reference/design-system-construction.md` | You need to build or restructure a design system foundation. |
 | `reference/figma-sync.md` | You need to sync Figma variables, Token Studio, or Style Dictionary with code. |
 | `reference/token-anti-patterns.md` | Token naming, hierarchy, reuse, or versioning quality is unclear. |
-| `reference/color-dark-mode-anti-patterns.md` | Dark mode, glare, contrast, or color semantics break down. |
 | `reference/css-token-architecture-anti-patterns.md` | CSS token structure, scoping, or theming architecture is unstable. |
 | `reference/typography-selection-guide.md` | You need to select typefaces, define font pairings, or audit typography choices. |
 | `reference/motion-tokens.md` | You need to define duration, easing, or spring tokens, or design `prefers-reduced-motion` fallback strategy. |

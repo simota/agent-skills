@@ -12,40 +12,7 @@ Purpose: load this during `CRAFT` when one skill must cover variants, monorepo s
 
 ## Conditional Branches
 
-Use conditional branches when the project has multiple valid implementations and guessing would change behavior.
-
-### Framework-Version Branching
-
-```markdown
-## Templates
-
-### Next.js App Router (next >= 13.4)
-\```tsx
-export default async function Page() { /* Server Component pattern */ }
-\```
-
-### Next.js Pages Router (next < 13.4)
-\```tsx
-export const getServerSideProps = async () => ({ props: {} })
-\```
-```
-
-### Styling Branching
-
-```markdown
-## Styling
-
-### Tailwind CSS
-\```tsx
-<div className="flex items-center gap-4" />
-\```
-
-### CSS Modules
-\```tsx
-import styles from './Component.module.css'
-<div className={styles.container} />
-\```
-```
+Use conditional branches when the project has multiple valid implementations and guessing would change behavior: for example App Router vs Pages Router, or Tailwind vs CSS Modules. Give each branch its own heading that names the detection condition.
 
 Rules:
 - Detect the branch during `SCAN`.
@@ -54,26 +21,7 @@ Rules:
 
 ## Parameterized Templates
 
-### Standard Variables
-
-| Variable | Source | Example |
-|----------|--------|---------|
-| `[ProjectName]` | manifest | `my-app` |
-| `[Framework]` | framework detection | `Next.js` |
-| `[FrameworkVersion]` | manifest dependencies | `14.1.0` |
-| `[ComponentDir]` | directory scan | `src/components` |
-| `[TestDir]` | test layout | `__tests__` |
-| `[TestFramework]` | dependencies | `vitest` |
-| `[CSSApproach]` | config or deps | `tailwind` |
-| `[PackageManager]` | lock file | `pnpm` |
-| `[ImportAlias]` | `tsconfig.json` | `@/` |
-
-### Substitution Rules
-
-1. Replace every variable before installation.
-2. If the value is unknown, use the framework default and add `<!-- TODO: verify -->`.
-3. If there are multiple valid values, branch explicitly.
-4. Never leave raw placeholders in installed skills.
+Variables, sources, and substitution rules: `skill-templates.md` § Variable Substitution.
 
 ## Monorepo Scoping
 

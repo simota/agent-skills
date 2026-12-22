@@ -80,28 +80,9 @@ Dark mode swaps **semantic tokens only**, never primitives. Component tokens ref
 
 ---
 
-## 2. Why Not Pure Black
+## 2. Base Colors
 
-| Issue with `#000` background | Solution |
-|---|---|
-| OLED black means surface elevation is invisible (no shadow contrast) | Use `#0d0d12` base; surfaces lighten progressively |
-| High eye strain at typical display brightness | Use `#0d0d12` to `#1a1a24` range |
-| Loss of perceived depth (everything floats on void) | Layered surfaces: 1 lighter than bg, 2 lighter than 1, etc. |
-| Poor anti-aliasing (fonts shimmer on pure black) | Slight blue/violet tint reduces shimmer |
-
-### Recommended dark base palette
-```css
---neutral-950: #0d0d12;  /* page bg */
---neutral-900: #16161c;  /* surface 1 */
---neutral-850: #1f1f28;  /* surface 2 */
---neutral-800: #2a2a36;  /* surface 3 */
---neutral-700: #3d3d4d;  /* border-strong */
---neutral-600: #585866;  /* placeholder text */
---neutral-500: #7d7d8a;  /* fg-subtle */
---neutral-400: #b0b0bb;  /* fg-muted */
---neutral-200: #e1e1e8;  /* alt fg */
---neutral-100: #f5f5f7;  /* fg primary */
-```
+Never use pure `#000` for the background or pure `#fff` for text: surface elevation disappears on `#000`. Base range `#0d0d12` to `#1a1a24` with a slight blue/violet tint; text `#f5f5f7`. Shadows need opacity `0.5-0.7` to register on a dark base.
 
 ---
 
@@ -129,125 +110,28 @@ Shadows still exist in dark mode but are darker (negative space) — main depth 
 - **WCAG AA Non-text** (UI components, icons): ≥ 3:1
 - **WCAG AAA Normal text**: ≥ 7:1 (recommended for body)
 
-### Validation tool
-- Check every fg/bg combination via `Lch` in CSS or contrast tools
-- Common dark-mode trap: `#cccccc` text on `#1a1a1a` = 9.5:1 ✓
-- Common dark-mode trap: `#888888` text on `#1a1a1a` = 4.4:1 ✗ (below AA)
-
-### Programmatic check (Playwright + axe)
-```js
-import AxeBuilder from '@axe-core/playwright';
-const results = await new AxeBuilder({ page })
-  .withTags(['wcag2aa', 'wcag2aaa'])
-  .analyze();
-const colorContrast = results.violations.filter(v => v.id === 'color-contrast');
-console.log(colorContrast);
-```
-
 ### Brand color adjustment
-Brand colors often need lightening in dark mode:
-- Light: `--color-brand: #4f46e5` (indigo-600) on `#fff` → 7.4:1 ✓
-- Dark: `--color-brand: #6366f1` (indigo-500) on `#0d0d12` → 6.8:1 ✓
-- If lightening drops contrast on hover, lighten further or use lighter variant
+
+Lighten the brand color 1-2 shades for dark (for example `#4f46e5` -> `#6366f1`), then re-check hover, focus, and active states, not only the resting state. Run axe-core `color-contrast` on the rendered page.
 
 ---
 
 ## 5. Image & Media Handling
 
-### Photographs
-- Generally do not modify; reduce brightness slightly via `filter: brightness(0.85)` only if blinding
-- Avoid `filter: invert()` — turns photos surreal
-
-### Logos / Brand marks
-- Provide both light + dark versions: `<img src="logo-dark.svg">` swapped via theme
-- Or use `currentColor` SVG that inherits foreground
-
-### Illustrations / Icons
-- SVGs with `currentColor` auto-update with `--color-fg`
-- Colored illustrations may need dark-mode variants
-
-### Code blocks
-- Always use a dark theme regardless of UI mode (or theme-matched)
-- Light theme on dark UI is high contrast (acceptable but jarring)
+- Photographs: leave untouched; `filter: brightness(0.85)` only when glaring. Never `filter: invert()`.
+- Logos: supply light and dark files, or a `currentColor` SVG.
+- Icons: `currentColor` SVG.
+- Code blocks: dark theme always, or theme-matched.
 
 ---
 
 ## 6. System Toggle Pattern
 
-### `prefers-color-scheme` media query (system follows OS)
-```css
-:root { /* light defaults */ }
-
-@media (prefers-color-scheme: dark) {
-  :root { /* dark overrides */ }
-}
-```
-
-### Manual toggle with `[data-theme]` attribute
-```css
-:root { /* light defaults */ }
-
-[data-theme="dark"] { /* dark overrides */ }
-```
-
-```html
-<html data-theme="light">
-  <button onclick="document.documentElement.dataset.theme = 'dark'">Dark</button>
-</html>
-```
-
-### Combined: system + manual override
-```css
-:root { /* light defaults */ }
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    /* dark overrides — applies if system is dark AND user hasn't forced light */
-  }
-}
-
-[data-theme="dark"] {
-  /* dark overrides — explicit user choice overrides system */
-}
-```
-
-### Persistence (avoid FOUC)
-```html
-<!-- Inline script BEFORE first paint -->
-<script>
-  const saved = localStorage.getItem('theme');
-  if (saved) document.documentElement.dataset.theme = saved;
-</script>
-```
-
-### `color-scheme` for native form elements
-```css
-:root { color-scheme: light; }
-[data-theme="dark"] { color-scheme: dark; }
-```
-This styles native scrollbars, form inputs, and date pickers correctly.
+Ship both paths: `@media (prefers-color-scheme: dark)` scoped to `:root:not([data-theme="light"])`, and an explicit `[data-theme="dark"]` that overrides the system choice. Set `color-scheme` per theme so native controls follow, persist the choice in `localStorage`, and apply it in an inline script before first paint.
 
 ---
 
-## 7. Common Pitfalls
-
-| Pitfall | Avoidance |
-|---|---|
-| Pure `#000` bg destroys depth | Use `#0d0d12-#1a1a24` base |
-| Pure `#fff` text strains eyes on dark bg | Use `#f5f5f7` (off-white) |
-| Same brand color on dark — low contrast | Lighten brand by 1-2 shades for dark |
-| Swapping primitives instead of semantic tokens | Only flip `--color-*` semantic vars |
-| Missing `color-scheme` → ugly native form fields | Add `color-scheme: dark` |
-| FOUC on initial load | Pre-paint inline script |
-| Photos look washed out | Don't filter; trust the image |
-| Forgetting hover state contrast | Validate hover, focus, active in dark too |
-| Borders disappear (too dark on dark bg) | Use `--color-border` light enough (≥ 3:1 against surrounding) |
-| No `prefers-color-scheme` support | Always query both system pref + manual override |
-| Hardcoded shadow `rgba(0,0,0,0.1)` doesn't show on dark | Increase opacity to `0.5-0.7` for dark |
-
----
-
-## 8. Decision Walkthrough Template
+## 7. Decision Walkthrough Template
 
 ```
 Source mockup: light mode (assumed)
@@ -289,11 +173,3 @@ Designer review request:
   □ Border visibility
   □ Hover/focus states in dark
 ```
-
----
-
-## 9. References
-- Material Design 3: Elevation in dark mode
-- Apple HIG: Dark Mode (color philosophy)
-- WCAG 2.1: 1.4.3 Contrast (Minimum), 1.4.6 Contrast (Enhanced), 1.4.11 Non-text Contrast
-- web.dev: `color-scheme` and `prefers-color-scheme`

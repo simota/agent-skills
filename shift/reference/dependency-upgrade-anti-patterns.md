@@ -16,84 +16,14 @@
 
 ---
 
-## 2. Update Strategy Framework
+## 2. Update Strategy
 
-```
-Staged update procedure:
+1. Batch patch/minor updates → tests → one commit.
+2. One major per commit, after reading its breaking changes.
+3. Replacing a deprecated package is a separate ticket, never part of a maintenance PR.
+4. Runtime upgrade last: target an LTS line, declare `engines`, verify native modules.
 
-  Step 1: Batch patch/minor updates
-    → Apply all Green/Yellow (patch/minor) updates
-    → Run tests → single commit
-    → "chore: update non-breaking dependencies"
-
-  Step 2: Update major versions individually
-    → Update one package's major version at a time
-    → Review the changelog's Breaking Changes
-    → Run tests → commit each package separately
-
-  Step 3: Replace deprecated packages
-    → Split into a separate ticket (don't mix into a maintenance PR)
-    → Research alternative libraries → PoC → phased migration
-
-  Step 4: Update the Node.js runtime
-    → Migrate to an LTS version
-    → Declare the minimum version in the engines field
-    → Verify native module behavior
-
-  Automation:
-    → Renovate Bot: auto-merge patches, open PRs for majors
-    → Dependabot: automatic PRs for security updates
-    → Dependency update tests in the CI pipeline
-```
-
----
-
-## 3. SemVer Decision Criteria
-
-```
-What version numbers mean and how to respond:
-
-  PATCH (x.y.Z):
-    → Bug fixes, security patches
-    → Usually safe, backward compatible
-    → Response: can auto-merge
-
-  MINOR (x.Y.z):
-    → New features added, backward compatibility maintained
-    → Response: merge after running tests
-
-  MAJOR (X.y.z):
-    → Intentional Breaking Changes
-    → API changes, removals, behavior changes
-    → Response: review changelog → fix code → test → commit individually
-
-  ⚠️ Note: SemVer is a "promise," not a "guarantee"
-    → Even a minor bump can include a breaking change
-    → Updating without tests is always a risk
-```
-
----
-
-## 4. Dependency Lock Strategy
-
-```
-Lockfile management best practices:
-
-  Required:
-    □ Commit package-lock.json / pnpm-lock.yaml / yarn.lock
-    □ Install from the lockfile in CI (npm ci / pnpm install --frozen-lockfile)
-    □ Guarantee the same dependency tree across environments
-
-  Private repositories:
-    → Leverage an internal package repository
-    → "A protective layer against arbitrary dependency upgrades"
-    → Prevents unexpected behavior changes when promoting to production
-
-  engines field:
-    → Declare the minimum Node.js/pnpm version in package.json
-    → Auto-verify in CI/CD
-    → Keep the whole team's environments aligned
-```
+A minor bump can still break: SemVer is a promise, not a guarantee. CI installs from the committed lockfile (`npm ci` / `--frozen-lockfile`).
 
 ---
 
@@ -114,5 +44,3 @@ Quality gates:
   - Node version change → native module verification (prevents DU-05)
   - Lockfile not committed → committing must be enforced (prevents DU-07)
 ```
-
-**Source:** [DEV.to: Updating Node Dependencies - The 2025 Survival Guide](https://dev.to/sarveshh/updating-node-dependencies-the-2025-survival-guide-1ge4) · [ButterCMS: Strategies for Keeping Dependencies Updated](https://buttercms.com/blog/strategies-for-keeping-your-packages-and-dependencies-updated/) · [4markdown: Full Tutorial on Updating Dependencies](https://4markdown.com/full-tutorial-on-updating-dependencies-in-js-projects/) · [freeCodeCamp: How to Update NPM Dependencies](https://www.freecodecamp.org/news/how-to-update-npm-dependencies/)

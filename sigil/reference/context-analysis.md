@@ -13,64 +13,9 @@ Purpose: load this during `SCAN` to detect the project's real stack, conventions
 
 ## Tech Stack Detection
 
-### Manifest File Mapping
-
-| File | Stack | Inspect for |
-|------|-------|-------------|
-| `package.json` | Node.js / JavaScript / TypeScript | dependencies, devDependencies, scripts, workspaces |
-| `tsconfig.json` | TypeScript | strictness, `paths`, `baseUrl` |
-| `go.mod` | Go | module path, dependencies |
-| `Cargo.toml` | Rust | dependencies, features |
-| `pyproject.toml` / `setup.py` / `requirements.txt` | Python | framework and tool dependencies |
-| `Gemfile` | Ruby | gems and Rails presence |
-| `pom.xml` / `build.gradle` | Java / Kotlin | starters, plugins |
-| `composer.json` | PHP | framework and autoloading |
-| `pubspec.yaml` | Dart / Flutter | packages and SDK |
-| `mix.exs` | Elixir | deps |
-| `bun.lockb` / `bunfig.toml` | Bun | Bun runtime usage |
-
-### Framework Detection
-
-| Framework | Detection signal | Likely priority skills |
-|-----------|------------------|------------------------|
-| Next.js | `next` dependency + `next.config.*` | `new-page`, `new-api-route`, `new-component` |
-| React (Vite / CRA) | `react` without `next` | `new-component`, `new-hook`, `new-context` |
-| Vue.js | `vue` dependency | `new-component`, `new-composable`, `new-store` |
-| Nuxt | `nuxt` dependency | `new-page`, `new-server-route`, `new-composable` |
-| Remix | `@remix-run/node` dependency | `new-route`, `new-loader`, `new-action` |
-| Express | `express` dependency | `new-route`, `new-middleware`, `new-controller` |
-| Fastify | `fastify` dependency | `new-route`, `new-plugin`, `new-schema` |
-| Hono | `hono` dependency | `new-route`, `new-middleware`, `new-validator` |
-| NestJS | `@nestjs/core` dependency | `new-module`, `new-controller`, `new-service` |
-| tRPC | `@trpc/server` dependency | `new-router`, `new-procedure`, `new-middleware` |
-| FastAPI | `fastapi` in Python manifests | `new-router`, `new-model`, `new-schema` |
-| Django | `django` in Python manifests | `new-app`, `new-model`, `new-view` |
-| Rails | `rails` in `Gemfile` | `new-model`, `new-controller`, `new-migration` |
-| Go stdlib / Chi / Echo | `go.mod` without larger framework or with router deps | `new-handler`, `new-middleware`, `new-model` |
-| Gin | `github.com/gin-gonic/gin` | `new-handler`, `new-middleware` |
-| Actix / Axum | Rust web framework in `Cargo.toml` | `new-handler`, `new-service` |
-| Spring Boot | `spring-boot-starter*` | `new-controller`, `new-service`, `new-repository` |
-| Laravel | `laravel/framework` | `new-controller`, `new-model`, `new-migration` |
-| Flutter | `flutter` SDK | `new-screen`, `new-widget`, `new-bloc` |
-| SvelteKit | `@sveltejs/kit` | `new-route`, `new-component`, `new-server` |
+Read every manifest and lock file at the root and in each workspace. Take the framework from the dependency plus its config file, and the version from the lock file, never from the directory shape alone. Map the detected framework to candidates with `skill-catalog.md`.
 
 ## Structure and Naming
-
-### Directory Signals
-
-| Pattern | Meaning | Skill impact |
-|---------|---------|--------------|
-| `src/app/` | App Router or route-first structure | Route-oriented templates |
-| `src/pages/` | Pages Router or Nuxt-style routing | File-based route templates |
-| `src/components/` | Shared components | Component creation skills |
-| `src/hooks/` / `src/composables/` | Reusable logic layer | Hook/composable skills |
-| `src/lib/` / `src/utils/` | Utility helpers | Utility templates |
-| `src/services/` | Service layer present | Service and integration skills |
-| `src/stores/` / `src/store/` | Centralized state | State-management skills |
-| `__tests__/` / `*.test.*` / `*.spec.*` | Test layout | Test placement and naming |
-| `e2e/` / `cypress/` / `playwright/` | E2E test framework | End-to-end testing conventions |
-| `prisma/` / `drizzle/` / `migrations/` | Database stack | Schema and migration skills |
-| `cmd/` / `internal/` | Go package layout | CLI and internal package patterns |
 
 ### Naming Detection
 
@@ -128,24 +73,7 @@ For ambiguous names, prefix the skill directory with the language: `ts-new-compo
 3. Framework defaults
 4. Community standards
 
-### Rule Files to Inspect
-
-- `CLAUDE.md`
-- `.cursorrules`
-- `.windsurfrules`
-- `AGENTS.md`
-- `.github/copilot-instructions.md`
-
-### Config Files to Inspect
-
-| File group | What to infer |
-|------------|---------------|
-| `.eslintrc*`, `eslint.config.*`, `.prettierrc*`, `.editorconfig` | naming, formatting, import expectations |
-| `tsconfig.json` | aliases, module resolution, strictness |
-| `Makefile`, `Taskfile.yml` | recurring commands worth skilling |
-| `docker-compose.yml` | service topology and local dev flow |
-| `.github/workflows/*.yml` | CI/CD and deployment workflows |
-| `.husky/`, `.lefthook.yml` | git-hook expectations |
+Rule and config file patterns to inspect: `cross-tool-rules-landscape.md` § Canonical Rule File Patterns.
 
 ## Existing Skills Audit
 

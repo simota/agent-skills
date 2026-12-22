@@ -25,50 +25,7 @@ Layer 4:  Contextual Read ───── Deep understanding (file content analy
 
 ## Layer 1: Structure Search
 
-### Purpose
-Quickly grasp the overall project layout.
-
-### Methods
-
-| Target | Method | What It Reveals |
-|--------|--------|----------------|
-| Directory structure | `ls`, `Glob "**/"` | Module boundaries, architecture patterns |
-| File name patterns | `Glob "**/*auth*"` | Feature existence and placement |
-| Manifests | `Read package.json` | Tech stack, dependencies |
-| Config files | `Glob "**/*.config.*"` | Toolchain, build settings |
-
-### Common Directory Patterns
-
-```
-# MVC Pattern
-src/
-├── models/          → Data models
-├── views/           → UI/templates
-├── controllers/     → Request handlers
-└── routes/          → Route definitions
-
-# Clean Architecture
-src/
-├── domain/          → Business rules
-├── application/     → Use cases
-├── infrastructure/  → External integrations
-└── presentation/    → UI/API
-
-# Feature-based
-src/
-├── features/
-│   ├── auth/        → Authentication module
-│   ├── payment/     → Payment module
-│   └── user/        → User management module
-└── shared/          → Shared utilities
-
-# Next.js App Router
-app/
-├── (auth)/          → Auth-related pages
-├── api/             → API routes
-├── dashboard/       → Dashboard
-└── layout.tsx       → Root layout
-```
+Grasp the layout first: directories, file-name patterns, manifests, config files.
 
 ---
 
@@ -77,54 +34,9 @@ app/
 ### Purpose
 Narrow down to specific features or implementations.
 
-### Domain Keyword Dictionary
+### Keyword Selection
 
-| Feature Area | Search Keywords |
-|-------------|----------------|
-| Authentication | `auth`, `login`, `logout`, `session`, `token`, `jwt`, `oauth` |
-| Authorization | `permission`, `role`, `rbac`, `policy`, `guard`, `middleware` |
-| Payment | `payment`, `checkout`, `stripe`, `billing`, `invoice`, `subscription` |
-| Email | `email`, `mail`, `smtp`, `sendgrid`, `ses`, `notification` |
-| File storage | `upload`, `storage`, `s3`, `blob`, `file`, `asset` |
-| Caching | `cache`, `redis`, `memcached`, `ttl`, `invalidate` |
-| Queue | `queue`, `job`, `worker`, `bull`, `rabbitmq`, `sqs` |
-| Search | `search`, `elasticsearch`, `algolia`, `fulltext`, `index` |
-| Logging | `logger`, `log`, `winston`, `pino`, `sentry`, `monitoring` |
-| Testing | `test`, `spec`, `mock`, `fixture`, `stub`, `__tests__` |
-
-### Framework-Specific Entry Point Search
-
-```bash
-# Express.js
-Grep "app\.(get|post|put|delete|patch|use)\("
-Grep "router\.(get|post|put|delete|patch)\("
-
-# Next.js (App Router)
-Glob "app/**/route.ts"
-Glob "app/**/page.tsx"
-
-# Next.js (Pages Router)
-Glob "pages/api/**/*.ts"
-
-# Django
-Grep "path\(|re_path\("
-Grep "class.*View.*:"
-
-# FastAPI
-Grep "@(app|router)\.(get|post|put|delete)\("
-
-# Spring Boot
-Grep "@(Get|Post|Put|Delete|Patch|Request)Mapping"
-
-# Go (net/http)
-Grep "http\.Handle(Func)?\("
-
-# Go (Gin)
-Grep "\.(GET|POST|PUT|DELETE|PATCH)\("
-
-# Ruby on Rails
-Grep "(get|post|put|delete|patch|resources|resource)\s"
-```
+Search domain words, technical words, and vendor names together (authentication: `auth`, `login`, `session`, `jwt`, `oauth`), and use the detected framework's routing convention for entry points.
 
 ---
 
@@ -142,15 +54,9 @@ Complement keyword search with meaning-based retrieval when exact identifiers ar
 | Conceptual exploration ("error handling patterns") | Yes — finds related code across naming conventions |
 | Investigation stall after 2 keyword iterations | Yes — recovers results keyword search missed |
 
-### Available Tools (2026)
+### Tooling
 
-| Tool | Approach | Integration |
-|------|----------|-------------|
-| Augment Context Engine | Semantic indexing + dependency graphs | MCP server |
-| code-graph-mcp | Tree-sitter AST + BM25/vector hybrid | MCP server (16 languages) |
-| CodeGrok MCP | AST parsing + vector embeddings | MCP server |
-| GitLab Semantic Code Search | Vector embeddings + vector DB | GitLab Duo |
-| Cursor Semantic Search | Custom embeddings from agent traces | IDE-integrated |
+Use the semantic search available in the session (MCP server or IDE integration); do not assume a specific product is installed.
 
 ### Performance
 
@@ -200,27 +106,6 @@ Type-aware, AST-accurate symbol navigation. Zero false positives for typed langu
 ### Purpose
 Track inter-module dependencies and call chains.
 
-### Import/Export Chain Tracking
-
-```bash
-# TypeScript/JavaScript - Find import sources for a module
-Grep "from ['\"].*authService['\"]"
-Grep "require\(['\"].*authService['\"]\)"
-
-# Find call sites of specific functions
-Grep "authService\.(login|verify|logout)"
-
-# Find usage of specific types
-Grep "User(Entity|DTO|Response|Request)"
-
-# Python - Import tracking
-Grep "from.*auth.*import"
-Grep "import.*auth"
-
-# Go - Package usage tracking
-Grep "\".*\/auth\""
-```
-
 ### Call Graph Construction Procedure
 
 ```
@@ -241,29 +126,7 @@ Grep "\".*\/auth\""
 
 ## Layer 4: Contextual Read
 
-### Purpose
-Deeply understand file content, reading intent and design decisions.
-
-### What to Focus On
-
-| File Type | Focus Points |
-|-----------|-------------|
-| Service layer | Business logic, validation, error handling |
-| Controller layer | Request/response transformation, routing |
-| Repository layer | Query patterns, caching strategy |
-| Middleware | Pre/post processing, auth/authz checks |
-| Config files | Environment variables, feature flags, connections |
-| Test files | Expected behavior, edge cases |
-| Type definitions | Data models, interface contracts |
-
-### Efficient File Reading Strategy
-
-```
-1. Read file header first (import statements → understand dependencies)
-2. Find export statements (understand public API)
-3. Grasp main function/class structure
-4. Read detailed logic only where needed
-```
+Read imports and exports first (dependencies, public API), then the main structure, then detailed logic only where needed. Test files show expected behavior and edge cases.
 
 ---
 

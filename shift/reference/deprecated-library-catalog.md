@@ -4,21 +4,8 @@
 
 | Deprecated | Replacement | Migration Notes |
 |------------|-------------|-----------------|
-| `moment.js` | `Temporal API`, `date-fns`, `dayjs`, `luxon` | Legacy project in maintenance mode since 2020; team explicitly discourages new use. Temporal reached TC39 Stage 4 in March 2026 and ships in Chrome/Edge 144 + Firefox 139; use `@js-temporal/polyfill` until Safari ships. date-fns / dayjs remain the pragmatic interim (2KB vs 72KB). |
+| `moment.js` | `Temporal API`, `date-fns`, `dayjs`, `luxon` | Legacy project in maintenance mode since 2020; team explicitly discourages new use. Temporal is Stage 4 and ships in Chrome/Edge 144, Firefox 139, Safari 27.3 (2026-12) and Node 26. It is Baseline newly available, so keep `@js-temporal/polyfill` while the support range includes older versions. date-fns / dayjs remain the pragmatic interim. |
 | `moment-timezone` | `Temporal.ZonedDateTime`, `Intl.DateTimeFormat`, `luxon` | Native `Intl` + Temporal handle timezone conversion without the 900KB IANA data bundle. |
-
-```typescript
-// Before: moment
-import moment from 'moment';
-const formatted = moment().format('YYYY-MM-DD');
-
-// After: date-fns (tree-shakeable)
-import { format } from 'date-fns';
-const formatted = format(new Date(), 'yyyy-MM-dd');
-
-// After: Native Intl (no dependency)
-const formatted = new Intl.DateTimeFormat('sv-SE').format(new Date());
-```
 
 ## HTTP Libraries
 
@@ -29,16 +16,6 @@ const formatted = new Intl.DateTimeFormat('sv-SE').format(new Date());
 | `superagent` | native `fetch` | fetch with `AbortController` covers most cases. |
 | `node-fetch` | native `fetch` | Native `fetch` shipped in Node 18 and is stable since 21 — `node-fetch` is no longer needed. |
 
-```typescript
-// Before: axios
-import axios from 'axios';
-const { data } = await axios.get('/api/users');
-
-// After: Native fetch
-const response = await fetch('/api/users');
-const data = await response.json();
-```
-
 ## Testing Libraries
 
 | Deprecated | Replacement | Migration Notes |
@@ -48,18 +25,6 @@ const data = await response.json();
 | `karma` | `vitest`, `playwright/test`, `node:test` | Karma was archived. Vitest covers JSDOM-style suites; Playwright handles real-browser tests. |
 | `jest` (simple suites, consider) | `node:test` (`node --test`) | For lightweight unit tests, the built-in runner avoids the jest dependency tree entirely. Jest remains valid for snapshot-heavy or large monorepo setups. |
 | `mocha` (consider) | `node:test`, `vitest` | Same rationale — keep mocha only where its plugin ecosystem is load-bearing. |
-
-```typescript
-// Before: Enzyme
-import { shallow } from 'enzyme';
-const wrapper = shallow(<MyComponent />);
-expect(wrapper.find('.button').text()).toBe('Click');
-
-// After: React Testing Library
-import { render, screen } from '@testing-library/react';
-render(<MyComponent />);
-expect(screen.getByRole('button')).toHaveTextContent('Click');
-```
 
 ## CSS/Styling Libraries
 
@@ -82,22 +47,6 @@ expect(screen.getByRole('button')).toHaveTextContent('Click');
 | `dotenv` | `--env-file` flag | Native since Node 20. |
 | `chalk` | `util.styleText()` | Stable since Node 22. |
 
-```typescript
-// Before: lodash
-import _ from 'lodash';
-const result = _.uniq(array);
-
-// After: Native Set
-const result = [...new Set(array)];
-
-// Before: uuid
-import { v4 as uuidv4 } from 'uuid';
-const id = uuidv4();
-
-// After: Native crypto
-const id = crypto.randomUUID();
-```
-
 ## Build Tools
 
 | Deprecated | Replacement | Migration Notes |
@@ -107,26 +56,18 @@ const id = crypto.randomUUID();
 | `babel` (consider) | `swc`, `esbuild`, native TS stripping (Node 24+) | SWC/esbuild are 10–100× faster. Babel still required for some custom transforms. |
 | `tslint` | `eslint` + `@typescript-eslint` | TSLint was officially deprecated. |
 | `ts-node` / `tsx` (erasable syntax) | Native TS stripping (`node file.ts`) | Built-in in Node 24+ for erasable TS syntax (no enums / `namespace` / param-properties / `const enum`). Use `swc`/`tsx` only when those features are required. |
-| `node-sass` | `sass` (dart-sass) | node-sass was deprecated; dart-sass is the primary implementation. |
 
-## Node.js Built-in Removals (Node 24, Active LTS Oct 2025)
+## Node.js Built-in Removals
 
-The following APIs were **removed** (not just deprecated) in Node.js 24. Code using them will throw at runtime.
+End-of-life APIs throw at runtime. Relevant when upgrading from 22 or earlier to 24 or later:
 
-| Removed API | Replacement | Notes |
-|-------------|-------------|-------|
-| `util.isArray(v)` | `Array.isArray(v)` | Deprecated since Node 4; removed in Node 24 |
-| `util.isBoolean(v)` | `typeof v === 'boolean'` | Deprecated since Node 4; removed in Node 24 |
-| `util.isBuffer(v)` | `Buffer.isBuffer(v)` | Deprecated since Node 4; removed in Node 24 |
-| `util.isDate(v)` | `v instanceof Date` | Deprecated since Node 4; removed in Node 24 |
-| `util.isError(v)` | `v instanceof Error` | Deprecated since Node 4; removed in Node 24 |
-| `util.isFunction(v)` | `typeof v === 'function'` | Deprecated since Node 4; removed in Node 24 |
-| `util.isNull(v)` | `v === null` | Deprecated since Node 4; removed in Node 24 |
-| `util.isNumber(v)` | `typeof v === 'number'` | Deprecated since Node 4; removed in Node 24 |
-| `util.isString(v)` | `typeof v === 'string'` | Deprecated since Node 4; removed in Node 24 |
-| `SlowBuffer` | `Buffer.allocUnsafeSlow(size)` | Deprecated since Node 6; removed in Node 24 |
+| API | Status | Replacement |
+|-----|--------|-------------|
+| `util.isBoolean`, `isBuffer`, `isDate`, `isError`, `isFunction`, `isNull`, `isNullOrUndefined`, `isNumber`, `isObject`, `isPrimitive`, `isRegExp`, `isString`, `isSymbol`, `isUndefined` | Removed in 23 | `typeof`, `instanceof`, `Buffer.isBuffer`, `=== null` |
+| `util.isArray` | Runtime-deprecated since 22, still present | `Array.isArray` |
+| `SlowBuffer` | Runtime-deprecated in 24, removed in 25 | `Buffer.allocUnsafeSlow(size)` |
 
-Additionally, OpenSSL 3.5 (bundled in Node 24) raises the default security level to 2: RSA/DSA/DH keys < 2048 bits and ECC keys < 224 bits are rejected. Source: [nodejs.org deprecated APIs v22](https://nodejs.org/docs/latest-v22.x/api/deprecations.html)
+OpenSSL 3.5 (bundled in Node 24) raises the default security level to 2: RSA/DSA/DH keys < 2048 bits and ECC keys < 224 bits are rejected. Source: [Node.js deprecations](https://nodejs.org/api/deprecations.html)
 
 ## Python 3.13 stdlib Removals (PEP 594 — Dead Batteries)
 
@@ -190,19 +131,8 @@ Source: [ruby-lang.org Ruby 3.4 released](https://www.ruby-lang.org/en/news/2024
 
 ---
 
-## Sources (verified 2026-05)
+## Sources
 
 - React team: [Sunsetting Create React App](https://react.dev/blog/2025/02/14/sunsetting-create-react-app) (2025-02-14)
-- TC39: [Temporal proposal](https://tc39.es/proposal-temporal/) reached Stage 4 (March 2026 plenary)
 - CISA: [Supply Chain Compromise Impacts Axios npm Package](https://www.cisa.gov/news-events/alerts/2026/04/20/supply-chain-compromise-impacts-axios-node-package-manager) (2026-04-20)
-- Node.js: [Modules: TypeScript](https://nodejs.org/api/typescript.html), [WebSocket](https://nodejs.org/learn/getting-started/websocket), [release schedule](https://nodejs.org/en/about/previous-releases)
-- Node.js 24 removals: [Deprecated APIs v22](https://nodejs.org/docs/latest-v22.x/api/deprecations.html) (2025)
-- Python PEP 594: [peps.python.org/pep-0594](https://peps.python.org/pep-0594/) — Dead Batteries removed in Python 3.13
-- Java JEP 486: [openjdk.org/jeps/486](https://openjdk.org/jeps/486) — SecurityManager permanently disabled JDK 24 (2025)
-- Java JEP 504: [openjdk.org/jeps/504](https://openjdk.org/jeps/504) — Applet API removed JDK 26 (2026-03)
-- Go 1.24: [go.dev/doc/go1.24](https://go.dev/doc/go1.24) — crypto deprecations (Feb 2025)
-- Web Platform: [chromestatus Topics API](https://chromestatus.com/feature/5684870116278272) — Privacy Sandbox retired Oct 2025
-- PHP 8.4: [php.watch/versions/8.4/Deprecated](https://php.watch/versions/8.4/Deprecated) (Nov 2024)
-- Ruby 3.4: [ruby-lang.org](https://www.ruby-lang.org/en/news/2024/12/25/ruby-3-4-0-released/) (Dec 2024)
-- MDN: [Object.groupBy](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Object/groupBy), [Set methods](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Set)
-- web.dev: [Iterator helpers Baseline](https://web.dev/blog/baseline-iterator-helpers) (2025-03)
+- MDN: [Temporal](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Temporal)

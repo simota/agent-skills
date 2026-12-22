@@ -2,18 +2,18 @@
 
 Purpose: Use this reference when defining token categories, naming rules, typography and spacing scales, audit logic, or framework integration.
 
-## 2026 Format Baseline: DTCG Stable + AI-Consumed Tokens
+## Format Baseline: DTCG 2025.10 + AI-Consumed Tokens
 
-By 2026 the W3C **Design Tokens Community Group (DTCG) specification reached its first stable version** (announced 2025-10-28). Reference implementations now ship in **Style Dictionary**, **Tokens Studio**, **Terrazzo**, **Penpot**, **Figma**, **Builder**, **Framer**, **Knapsack**, **Supernova**, and **zeroheight**. Two implications for new token systems:
+The W3C **Design Tokens Community Group (DTCG) format 2025.10** is the first stable version. Two implications for new token systems:
 
 1. **Default to the DTCG JSON format** for the source of truth — `$value`, `$type`, `$description`, `$extensions` keys with the `$`-prefix discipline. Migrate legacy bespoke token JSON to DTCG when the tool chain supports it; do not invent a fourth format.
-2. **Tokens are now an AI-consumption surface.** Claude / Cursor / Copilot / Windsurf / Antigravity all write a meaningful share of frontend code in 2026, and they hallucinate brand colors / spacing / type choices unless given the token file. Treat the published token JSON as the source of truth that ships alongside `llms.txt` (see `quill/reference/readme-templates.md`) for AI agents — a stale or undocumented token file is the #1 reason AI-generated UI drifts from brand.
+2. **Tokens are now an AI-consumption surface.** Coding agents hallucinate brand colors / spacing / type choices unless given the token file. Treat the published token JSON as the source of truth that ships alongside `llms.txt` (see `quill/reference/readme-templates.md`) for AI agents — a stale or undocumented token file is the #1 reason AI-generated UI drifts from brand.
 
-| Tool layer | Recommended in 2026 |
+| Tool layer | Recommended |
 |------------|----------------------|
 | Source of truth | DTCG JSON (committed to repo) |
 | Figma authoring | **Figma Variables** for simple projects, **Tokens Studio** for GitHub sync / multi-platform export / CI integration |
-| Transform pipeline | **Style Dictionary** (v4+ DTCG-native) or **Terrazzo** |
+| Transform pipeline | **Style Dictionary** (v5; support for the 2025.10 format is still partial, so test color and dimension objects) or **Terrazzo** |
 | Platform outputs | CSS custom properties, JS / TS constants, iOS / Android resources, plus the raw DTCG JSON for AI consumers |
 | AI consumer surface | DTCG JSON + a short `tokens.md` describing intent (semantic layer naming, dark-mode mapping) for retrieval pipelines |
 
@@ -27,7 +27,6 @@ By 2026 the W3C **Design Tokens Community Group (DTCG) specification reached its
 - Spacing system
 - Design token audit
 - Modern token integration
-- Code standards
 
 ## Token Categories
 
@@ -220,37 +219,12 @@ git diff src/styles/tokens.css
 }
 ```
 
-### Tailwind v4
+### Framework Wiring
 
-```css
-@theme {
-  --color-bg-primary: var(--color-neutral-0);
-  --color-bg-secondary: var(--color-neutral-100);
-  --spacing-4: var(--space-4);
-}
-```
-
-### Panda CSS
-
-```ts
-semanticTokens: {
-  colors: {
-    bg: {
-      value: { base: "{colors.white}", _dark: "{colors.gray.900}" }
-    }
-  }
-}
-```
-
-### Open Props
-
-- Use it as a baseline only if it aligns with the project vocabulary.
-- Rename or wrap props with semantic aliases before product use.
-
-### CSS-in-JS
-
-- Prefer central token imports over ad hoc constants.
-- Do not bypass tokens inside component files.
+- Tailwind v4: map semantic variables in `@theme`; do not restate raw values.
+- Panda CSS: put mode-aware values in `semanticTokens`.
+- Open Props: use it as a baseline only if it aligns with the project vocabulary, and wrap props with semantic aliases before product use.
+- CSS-in-JS: import central tokens; do not bypass them inside component files.
 
 ## Typography Selection Rules
 
@@ -276,274 +250,43 @@ Rules:
 - Surface tokens create visual hierarchy through subtle background shifts, not borders.
 - Muted text must still meet WCAG AA contrast ratios (4.5:1 for normal text).
 
-## Code Standards
+## DTCG 2025.10 Traps
 
-### Good Muse Code
+Source: [format module](https://www.designtokens.org/tr/2025.10/format/). File extension `.tokens` or `.tokens.json`; MIME type `application/design-tokens+json`.
 
-```css
-.card {
-  background: var(--color-bg-surface);
-  color: var(--color-text-primary);
-  padding: var(--space-6);
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-md);
-}
-```
+- `$type` is case-sensitive camelCase: `color`, `dimension`, `fontFamily`, `fontWeight`, `duration`, `cubicBezier`, `number`; composites `strokeStyle`, `border`, `transition`, `shadow`, `gradient`, `typography`.
+- `dimension` and `duration` values are objects: `{ "value": 16, "unit": "px" }` (`px` or `rem`), `{ "value": 200, "unit": "ms" }` (`ms` or `s`). The unit is required even for `0`.
+- `color` values are objects with `colorSpace` and `components`; aliases stay `"{group.token}"`.
+- The `$` prefix is reserved for the spec. Team metadata goes in `$extensions` under a reverse-domain key.
 
-### Bad Muse Code
+### Intent Metadata For AI Consumers
 
-```css
-.card {
-  background: #ffffff;
-  color: #111827;
-  padding: 18px;
-  border-radius: 7px;
-  box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-}
-```
-
-## DTCG 2025.10 Standard
-
-The Design Tokens Community Group published the first stable specification (2025.10) with support from 20+ organizations (Adobe, Google, Microsoft, Figma, Shopify).
-
-File extension: `.tokens` or `.tokens.json`
-MIME type: `application/design-tokens+json`
-
-### Token Types
-
-Standard types: `color`, `dimension`, `font-family`, `font-weight`, `duration`, `cubic-bezier`, `number`.
-Composite types: `shadow`, `border`, `transition`, `gradient`, `typography`.
-
-### $value / $type / $description Notation
+Add intent, usage, and constraints to semantic tokens so agents can pick and validate them. Keep primitive tokens value-only.
 
 ```json
 {
-  "color": {
+  "action-primary": {
     "$type": "color",
-    "brand-primary": {
-      "$value": {
-        "colorSpace": "oklch",
-        "components": [0.65, 0.2, 260]
-      },
-      "$description": "Brand primary color"
+    "$value": "{color.blue.500}",
+    "$description": "Trust-building action color",
+    "$extensions": {
+      "com.example.intent": {
+        "usage": ["primary CTA", "navigation highlights"],
+        "constraints": { "contrast": "WCAG AA on white", "never-on": ["warning surfaces", "destructive actions"] }
+      }
     }
   }
 }
 ```
 
-### Alias (Reference) Syntax
+## CSS Derivation Rules
 
-```json
-{
-  "semantic": {
-    "bg-primary": {
-      "$type": "color",
-      "$value": "{color.brand-primary}"
-    }
-  }
-}
-```
-
-## oklch Color Space for Design Tokens
-
-Browser support: Chrome 111+, Safari 15.4+, Firefox 113+. Global coverage 92%+ (2025 Q2).
-
-Primitive color tokens in oklch:
-```css
-:root {
-  --color-blue-500: oklch(0.55 0.2 260);
-  --color-blue-400: oklch(0.65 0.18 260);
-  --color-blue-600: oklch(0.45 0.22 260);
-}
-```
-
-Relative color syntax for hover states (CSS Colors 5):
-```css
-.button:hover {
-  background: oklch(from var(--color-brand-primary) calc(l + 0.1) c h);
-}
-```
-
-Wide-gamut (P3) support:
-```css
-@media (color-gamut: p3) {
-  :root {
-    --color-brand: oklch(0.65 0.28 260);
-  }
-}
-```
-
-## Container Queries and Token Integration
-
-Container size queries enable responsive token switching at the component level:
-```css
-.card-container {
-  container-type: inline-size;
-  container-name: card;
-}
-
-@container card (min-width: 400px) {
-  .card {
-    --card-padding: var(--space-8);
-    --card-font-size: var(--text-lg);
-  }
-}
-
-@container card (max-width: 399px) {
-  .card {
-    --card-padding: var(--space-4);
-    --card-font-size: var(--text-base);
-  }
-}
-```
-
-Browser support (2025): size queries fully supported; style queries in progress.
-
-## CSS Functions for Token Systems
-
-Modern CSS functions enable runtime token derivation — reducing static token definitions.
-
-### `color-mix()` (Baseline 2023)
-
-Derive hover, active, and disabled states from a single primitive:
-
-```css
-:root {
-  --color-primary: oklch(0.55 0.2 260);
-  --color-primary-hover: color-mix(in oklch, var(--color-primary), white 15%);
-  --color-primary-active: color-mix(in oklch, var(--color-primary), black 10%);
-  --color-primary-disabled: color-mix(in oklch, var(--color-primary), transparent 50%);
-}
-```
-
-**Rule**: Define 1 primitive → derive states via `color-mix()`. Eliminates `*-hover`, `*-active`, `*-disabled` token bloat.
-
-### `light-dark()` (Baseline 2024)
-
-Single-line dark mode token switching:
-
-```css
-:root { color-scheme: light dark; }
-:root {
-  --text-primary: light-dark(oklch(0.2 0.01 260), oklch(0.9 0.01 260));
-  --bg-surface: light-dark(oklch(0.98 0.005 260), oklch(0.15 0.005 260));
-}
-```
-
-**Rule**: Use for simple light/dark pairs. For multi-theme (brand/density), stick with DTCG modes.
-
-### Relative Color Syntax
-
-Generate entire palettes from a single base:
-
-```css
-:root {
-  --base: oklch(0.55 0.2 260);
-  --lightest: oklch(from var(--base) 0.95 calc(c * 0.3) h);
-  --light: oklch(from var(--base) 0.8 calc(c * 0.5) h);
-  --dark: oklch(from var(--base) 0.35 calc(c * 0.8) h);
-}
-```
-
-### CSS `if()` (Emerging — Chrome Canary)
-
-Conditional token resolution based on custom properties:
-
-```css
-.component {
-  padding: if(style(--density: compact): 4px 8px; else: 8px 16px);
-  font-size: if(style(--density: compact): 0.8125rem; else: 1rem);
-}
-```
-
-**Rule**: Progressive enhancement only. Always provide a non-`if()` fallback via `@supports`.
-
-## AI-Readable Token Architecture
-
-Tokens evolve from storing **values** to storing **intent** — enabling AI agents to generate, adapt, and validate UI:
-
-```json
-{
-  "$type": "color",
-  "$value": "#3B82F6",
-  "$intent": "trust-building action color",
-  "$usage": ["primary CTA", "navigation highlights"],
-  "$constraints": {
-    "contrast": "WCAG AA on white",
-    "never-on": ["warning surfaces", "destructive actions"]
-  }
-}
-```
-
-**Rule**: Add `$intent`, `$usage`, `$constraints` fields to semantic tokens. AI tools (Figma Make, v0, Stitch) consume these to generate design-system-compliant output. Keep primitive tokens value-only.
-
-## COLRv1 Color Fonts
-
-Modern color font format with gradients, compositing, and variable font axis compatibility:
-
-```css
-.brand-heading {
-  font-family: 'Plakato Color', sans-serif;
-  font-palette: --brand-palette;
-}
-@font-palette-values --brand-palette {
-  font-family: 'Plakato Color';
-  override-colors: 0 var(--color-primary), 1 var(--color-secondary);
-}
-```
-
-- **Rule**: Use `font-palette` for runtime color switching. Token-driven palette overrides via `override-colors`.
-- Supported in all major browsers. Compact and crisp vs SVG-in-OpenType.
-
-## Variable Everything: Unified Responsive Token System
-
-The convergence of Variable Fonts + Relative Color Syntax + `clamp()` + `@property` eliminates breakpoint-based design steps:
-
-### `@property` for Animatable Custom Properties
-
-```css
-@property --hue {
-  syntax: '<angle>';
-  initial-value: 240deg;
-  inherits: true;
-}
-:root {
-  --brand: oklch(0.65 0.2 var(--hue));
-  --brand-light: oklch(from var(--brand) calc(l + 0.2) c h);
-  --space-unit: clamp(0.5rem, 1vw, 1rem);
-}
-```
-
-- `@property` makes custom properties animatable (gradients, hues, positions).
-- Combined with `clamp()`, spacing and typography become continuous rather than stepped.
-- **Rule**: Define `@property` for any token that needs animation or interpolation.
-
-### Generative Token Architecture
-
-Tokens that derive themselves through rules rather than static definitions:
-
-| Strategy | Formula | Example |
-|----------|---------|---------|
-| Typographic scale | `base × ratio^level` | 1rem × 1.25^3 = 1.953rem |
-| Color palette | `base hue + rotation` | `oklch(0.7 0.15 calc(var(--hue) + 120))` |
-| Spacing scale | `base × fibonacci` | 4 → 8 → 12 → 16 → 24 → 32 → 48 |
-| Shadow depth | `elevation × multiplier` | `calc(var(--elevation) * 4px) blur, calc(var(--elevation) * 0.05) opacity` |
-
-**Rule**: Prefer generative formulas over exhaustive static token lists. One formula replaces dozens of static values.
-
-### Sustainability-Aware Token Mode
-
-```json
-{
-  "mode": "eco",
-  "rules": {
-    "background": "prefer darkest variant (OLED 42% energy reduction)",
-    "animation": "prefers-reduced-motion: reduce",
-    "images": "WebP/AVIF only, max 200KB",
-    "fonts": "system font stack, zero transfer cost"
-  }
-}
-```
+- Define one primitive and derive hover, active, and disabled states with `color-mix()` or relative color syntax. Static `*-hover` / `*-active` / `*-disabled` tokens are bloat unless a state needs a hand-tuned value.
+- Use `light-dark()` for simple light/dark pairs; brand or density themes stay on DTCG modes.
+- Switch token values per component with container queries instead of adding breakpoint-specific tokens.
+- Register a token with `@property` when it must animate or interpolate.
+- CSS `if()` ships in Chromium only (Chrome 137+). Use it as progressive enhancement with an `@supports` fallback.
+- Prefer a formula (`base × ratio^level` for type, hue rotation for palettes) over an exhaustive static list; publish the resolved values in the DTCG file.
 
 ## Multi-Brand Token Architecture
 
@@ -574,23 +317,4 @@ tokens/
   components/
 ```
 
-Style Dictionary multi-brand build:
-```js
-const brands = ['brand-a', 'brand-b'];
-for (const brand of brands) {
-  const sd = new StyleDictionary({
-    source: [
-      'tokens/core/**/*.tokens.json',
-      `tokens/brands/${brand}/**/*.tokens.json`,
-    ],
-    platforms: {
-      css: {
-        transformGroup: 'css',
-        buildPath: `dist/${brand}/`,
-        files: [{ destination: 'tokens.css', format: 'css/variables' }]
-      }
-    }
-  });
-  await sd.buildAllPlatforms();
-}
-```
+Build once per brand with `tokens/core/**` plus `tokens/brands/<brand>/**` as sources and `dist/<brand>/` as output.

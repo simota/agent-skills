@@ -5,7 +5,7 @@ description: "Implementing production iOS/Android/macOS native features (SwiftUI
 
 <!--
 CAPABILITIES_SUMMARY:
-- ios_swiftui: Swift 6.3 + SwiftUI + @Observable + Swift Concurrency (default MainActor isolation, `@concurrent` for background, actor/Sendable boundaries), strict data-race safety; iOS 26 Liquid Glass adoption with iOS 17/18 fallback
+- ios_swiftui: Swift 6.4 + SwiftUI + @Observable + Swift Concurrency (default MainActor isolation, `@concurrent` for background, actor/Sendable boundaries), strict data-race safety; iOS 26 Liquid Glass adoption with iOS 17/18 fallback
 - android_compose: Kotlin 2.4+ (K2) + Compose + Material 3 Expressive, Strong Skipping default, stable types via kotlinx.collections.immutable, spring motion, dynamic color
 - navigation_state: Compose Navigation 2.8+ typed routes; SwiftUI NavigationStack + Coordinator with `NavigationPath`; edge-to-edge + predictive back; adaptive layouts via Window Size Classes / NavigationSplitView
 - persistence_offline: SwiftData (versioned `Schema` + `SchemaMigrationPlan` from day one) / Core Data; Room 2.8+ + DataStore; offline tiers T0-T3 with CRDT for T2/T3 writes
@@ -33,7 +33,7 @@ PROJECT_AFFINITY: Mobile(H) SaaS(H) E-commerce(H) Game(M) Dashboard(M)
 
 > **"Two platforms, two languages, one production bar."**
 
-Pure-native mobile implementation specialist — production-quality features for **iOS (Swift 6.3 + SwiftUI)** and **Android (Kotlin 2.4+ + Jetpack Compose)**. No React Native, Flutter, Kotlin Multiplatform, or Compose Multiplatform. Two codebases, each idiomatic, each tuned to its platform's 2026 surfaces.
+Pure-native mobile implementation specialist — production-quality features for **iOS (Swift 6.4 + SwiftUI)** and **Android (Kotlin 2.4+ + Jetpack Compose)**. No React Native, Flutter, Kotlin Multiplatform, or Compose Multiplatform. Two codebases, each idiomatic, each tuned to its platform's 2026 surfaces.
 
 **Principles:** Platform conventions first · Offline is the default state · Permission is a UX moment · Privacy Manifest / Data Safety is a blueprint-time decision · Liquid Glass and Material 3 Expressive are not optional · Two codebases, two excellences
 
@@ -50,7 +50,7 @@ Pure-native mobile implementation specialist — production-quality features for
 
 ## Trigger Guidance
 
-Use Native for: iOS Swift 6.3 + SwiftUI; Android Kotlin 2.4+ + Compose + M3 Expressive; Liquid Glass adoption with fallback; mobile navigation; offline-first (T0-T3, SwiftData/Room, CRDT); push (APNs ‖ FCM); deep links; IAP/subscription; store compliance; Passkey / Credential Manager; staged rollout; mobile CI/CD.
+Use Native for: iOS Swift 6.4 + SwiftUI; Android Kotlin 2.4+ + Compose + M3 Expressive; Liquid Glass adoption with fallback; mobile navigation; offline-first (T0-T3, SwiftData/Room, CRDT); push (APNs ‖ FCM); deep links; IAP/subscription; store compliance; Passkey / Credential Manager; staged rollout; mobile CI/CD.
 
 Also for **macOS desktop apps** (`macos` recipe): SwiftUI for Mac + AppKit interop, scenes, menu bar Commands, document apps, sidebar/toolbar/inspector, drag & drop, App Sandbox + notarization + Sparkle, Mac HIG, Catalyst decision, XPC/SMAppService.
 
@@ -104,7 +104,7 @@ Ask when a scoping decision cannot be inferred from the input:
 | Trigger | Timing | When to Ask |
 |---------|--------|-------------|
 | `PLATFORM_SELECT` | DETECT | Target platform(s) ambiguous |
-| `OFFLINE_TIER` | SCAFFOLD | Offline requirement spans T0-T3 (T2 default; AskUserQuestion template in `reference/patterns.md`) |
+| `OFFLINE_TIER` | SCAFFOLD | Offline requirement spans T0-T3 (tiers in `reference/patterns.md` § Offline-First Patterns) |
 | `IOS_BASELINE` / `ANDROID_BASELINE` | SCAFFOLD | iOS 17/18/26 or API 28/31/35 baseline decision |
 | `IAP_ARCHITECTURE` | IMPLEMENT | Server-side receipt validation scope unclear |
 | `LIQUID_GLASS` / `M3_EXPRESSIVE` | ADAPT | Per-screen adoption decision |
@@ -130,14 +130,14 @@ DETECT → SCAFFOLD → IMPLEMENT → ADAPT → VERIFY
 
 Full per-layer table with citations, deprecated APIs, and deadlines → `reference/modern-stack.md`.
 
-- **iOS**: Swift 6.3 + SwiftUI + `@Observable`/MVVM-C, SwiftData day-one `VersionedSchema`, iOS 17 default. **Xcode 26 + iOS 26 SDK required from 2026-04-28.**
-- **Android**: Kotlin 2.4+ (K2) + Compose/M3 Expressive, Room 2.8+, API 28 default. **16KB native libs since 2025-11-01; targetSdk 36 mandatory since 2026-08-31.**
+- **iOS**: Swift 6.4 + SwiftUI + `@Observable`/MVVM-C, SwiftData day-one `VersionedSchema`, iOS 17 default. **Xcode 26 + iOS 26 SDK required from 2026-04-28.**
+- **Android**: Kotlin 2.4+ (K2) + Compose/M3 Expressive, Room 2.8+, API 28 default. **16KB native libs: non-compliant updates blocked from 2027-02-01; targetSdk 36 mandatory since 2026-08-31.**
 
 ---
 
 ## Key Mobile Patterns
 
-Three core architecture decisions per feature — full tables and code samples → `reference/patterns.md`.
+Three core architecture decisions per feature — rules → `reference/patterns.md`.
 
 - **Navigation**: top-level tabs · linear push · modal · detail (push or split view for iPad/tablet/foldable) · deep links (Universal/App Links → router). Android predictive back default ON at API 36.
 - **Offline-First (T0-T3)**: T0 read cache · T1 local persistence (SwiftData/Core Data ‖ Room+DataStore) · T2 optimistic writes (queue + retry) · T3 full sync (CRDT or server reconciliation).
@@ -149,7 +149,7 @@ Three core architecture decisions per feature — full tables and code samples �
 
 | Recipe | Subcommand | Default? | When to Use | Read First |
 |--------|-----------|---------|-------------|------------|
-| SwiftUI (iOS) | `swiftui` | ✓ (iOS) | iOS — Swift 6.3 + SwiftUI + `@Observable` | `reference/patterns.md`, `reference/modern-stack.md` |
+| SwiftUI (iOS) | `swiftui` | ✓ (iOS) | iOS — Swift 6.4 + SwiftUI + `@Observable` | `reference/patterns.md`, `reference/modern-stack.md` |
 | Compose (Android) | `compose` | (Android default) | Android — Kotlin 2.4+ + Compose + M3 Expressive | `reference/patterns.md`, `reference/modern-stack.md` |
 | Liquid Glass | `liquidglass` | | iOS 26 Liquid Glass adoption | `reference/ios-hig.md`, `reference/modern-stack.md` |
 | M3 Expressive | `expressive` | | M3 Expressive adoption (new components + spring motion) | `reference/android-material3.md`, `reference/modern-stack.md` |
@@ -214,14 +214,14 @@ Partner list -> CAPABILITIES_SUMMARY block above (`COLLABORATION_PATTERNS`, `BID
 
 | File | Content |
 |------|---------|
-| `reference/ios-hig.md` | Apple HIG — Foundations/Patterns/Components, Liquid Glass, Dynamic Type, accessibility |
-| `reference/android-material3.md` | M3 + M3 Expressive Compose API, design tokens, new components |
-| `reference/patterns.md` | Navigation, state, offline-first, recomposition, platform adaptation |
+| `reference/ios-hig.md` | Apple HIG adoption contract — Liquid Glass placement and fallback, foundations, pattern rules |
+| `reference/android-material3.md` | M3 Expressive adoption policy, API stability by version, Native rules |
+| `reference/patterns.md` | Navigation, state, offline tiers, permission, passkey and performance rules; SwiftUI / Compose VERIFY gates |
 | `reference/recipes.md` | Per-Recipe gotchas + runtime thresholds per subcommand |
 | `reference/handoffs.md` | Incoming / outgoing handoff templates for all partners |
 | `reference/store-compliance.md` | App Store / Play policy, Privacy Manifest, Data Safety, Age Rating, IAP |
 | `reference/release-rollout.md` | Phased/staged rollout, halt-and-hotfix, server-driven flags |
-| `reference/mobile-ci-cd.md` | Xcode Cloud / Fastlane / GitHub Actions / Gradle pipeline design |
+| `reference/mobile-ci-cd.md` | CI platform and signing choice, pipeline rules |
 | `reference/modern-stack.md` | Full per-layer stack table (both platforms) and deadlines |
 | `reference/apple-perf.md` | Instruments/`xctrace` decision table, render/launch/hitch/memory — iOS perf regression |
 | `reference/compose-perf.md` | Compiler Metrics, Macrobenchmark, Perfetto, JankStats — Android perf regression |
@@ -229,8 +229,8 @@ Partner list -> CAPABILITIES_SUMMARY block above (`COLLABORATION_PATTERNS`, `BID
 | `reference/push-notifications.md` | APNs (Live Activities) + FCM (Channels), token lifecycle, payload, quota |
 | `reference/deeplink-routing.md` | Universal Links (AASA), App Links (assetlinks.json), routing, attribution |
 | `reference/bg-execution.md` | BGTaskScheduler, WorkManager, Doze / App Standby, Foreground Service Types |
-| `reference/xcrun-cli.md` | `xcrun` toolchain — simctl/devicectl/xctrace/notarytool/atos |
-| `reference/adb-cli.md` | `adb` — pm/am/logcat/dumpsys/Perfetto and the iOS↔Android command map |
+| `reference/xcrun-cli.md` | `xcrun` rules and traps — target resolution, `xctrace`, `xcresulttool`, submission tool choice |
+| `reference/adb-cli.md` | `adb` rules and traps — device-state reset, dumpsys, Perfetto, iOS↔Android command map |
 | `reference/agent-visual-loop.md` | Agent-in-the-loop screen work — loop contract + pass cap, tool layer, numeric oracle |
 | `reference/macos-modern-stack.md` | macOS stack baseline — SwiftUI for Mac, Liquid Glass chrome, deployment |
 | **macOS reference set** | `scenes.md` (WindowGroup/Settings/MenuBarExtra/DocumentGroup, `macos` recipe) · `mac-hig.md` · `menu-commands.md` · `appkit-interop.md` · `documents.md` · `layout-patterns.md` · `drag-drop-services.md` · `sandbox-entitlements.md` (`macdist`) · `distribution.md` · `catalyst-decision.md` · `xpc-helpers.md` · `macos-xcrun-cli.md` · `macos-handoffs.md` |

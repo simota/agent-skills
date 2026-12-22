@@ -38,27 +38,6 @@
   ├── Core Web Vitals しきい値
   └── 新規依存パッケージのサイズ検証
 
-Lighthouse CI 設定例:
-  // lighthouserc.js
-  module.exports = {
-    ci: {
-      collect: {
-        numberOfRuns: 3,
-        url: ['http://localhost:3000/', 'http://localhost:3000/dashboard'],
-      },
-      assert: {
-        assertions: {
-          'categories:performance': ['error', { minScore: 0.9 }],
-          'largest-contentful-paint': ['error', { maxNumericValue: 2500 }],
-          'interactive': ['error', { maxNumericValue: 3500 }],
-          'cumulative-layout-shift': ['error', { maxNumericValue: 0.1 }],
-        },
-      },
-      upload: {
-        target: 'temporary-public-storage',
-      },
-    },
-  };
 ```
 
 ### Tier 2: マージレベル（main ブランチ）
@@ -78,9 +57,6 @@ Lighthouse CI 設定例:
   └── E2E パフォーマンス計測
       主要ユーザーフロー（ログイン→ダッシュボード→操作）
 
-autocannon 負荷テスト例:
-  npx autocannon -c 20 -d 120 -p 10 http://localhost:3000/api/users
-  # -c: 同時接続数, -d: 秒数, -p: パイプライン数
 ```
 
 ### Tier 3: フルスケール（週次/リリース前）
@@ -121,30 +97,6 @@ autocannon 負荷テスト例:
   - 季節変動（トラフィックパターン）を考慮
 ```
 
-### バンドルサイズ回帰検出
-
-```
-GitHub Actions での自動チェック:
-
-  1. base ブランチのバンドルサイズを計測
-  2. PR ブランチのバンドルサイズを計測
-  3. 差分をコメントとして PR に投稿
-
-ツール:
-  - bundlesize: package.json に maxSize 定義
-  - size-limit: バンドル + 実行時間の制限
-  - @next/bundle-analyzer: Next.js 専用
-
-size-limit 設定例:
-  // package.json
-  {
-    "size-limit": [
-      { "path": "dist/index.js", "limit": "200 kB" },
-      { "path": "dist/index.css", "limit": "50 kB" }
-    ]
-  }
-```
-
 ---
 
 ## 4. 本番モニタリング戦略
@@ -152,25 +104,6 @@ size-limit 設定例:
 ### RUM (Real User Monitoring)
 
 ```
-web-vitals によるフィールドデータ収集:
-
-  import { onLCP, onINP, onCLS } from 'web-vitals';
-
-  function sendMetric(metric) {
-    navigator.sendBeacon('/api/vitals', JSON.stringify({
-      name: metric.name,
-      value: metric.value,
-      rating: metric.rating, // 'good' | 'needs-improvement' | 'poor'
-      navigationType: metric.navigationType,
-      url: location.href,
-      userAgent: navigator.userAgent,
-    }));
-  }
-
-  onLCP(sendMetric);
-  onINP(sendMetric);
-  onCLS(sendMetric);
-
 ダッシュボードで追跡:
   - p50 / p75 / p95 の分布
   - デバイス/ブラウザ/地域別の分布
@@ -244,5 +177,3 @@ Radar ハンドオフ:
   - パフォーマンスバジェット用のテスト作成は Radar に委譲
   - 負荷テストシナリオの設計は Siege に委譲
 ```
-
-**Source:** [SpeedCurve: Performance Testing in CI](https://www.speedcurve.com/blog/performance-testing-in-ci-lets-break-the-build/) · [DevOps.com: Integrating Performance Testing into CI/CD](https://devops.com/integrating-performance-testing-into-ci-cd-a-practical-framework/) · [SolidAppMaker: Web Performance in 2026](https://solidappmaker.com/web-performance-in-2026-best-practices-for-speed-security-core-web-vitals/) · [Coherence: Performance Testing in CI/CD Pipelines](https://www.withcoherence.com/articles/performance-testing-in-cicd-pipelines-best-practices)

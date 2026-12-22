@@ -35,16 +35,6 @@ Principle: Client-side rollback is slow. Make server-driven Feature Flags the pr
 
 Enabling "Phased Release for Automatic Updates" in App Store Connect spreads delivery to auto-update users over 7 days at 1% / 2% / 5% / 10% / 20% / 50% / 100%.
 
-| Day | Auto-update % |
-|-----|---------------|
-| 1 | 1% |
-| 2 | 2% |
-| 3 | 5% |
-| 4 | 10% |
-| 5 | 20% |
-| 6 | 50% |
-| 7 | 100% |
-
 Note: Manual updates (a user tapping Update in the App Store) bypass this throttle.
 
 ### Pausing / rolling back a Phased Release
@@ -111,44 +101,6 @@ Native rollback is slow, so Feature Flags are the real kill switch.
 - Allow per-platform / per-version segmentation (if the bug only affects iOS 17, turn it off only on iOS 17).
 - Flag fetch timeout: never block app launch by hundreds of milliseconds.
 - Removal flow: track each flag with a "Sunset Date" and delete it once stable.
-
-```swift
-// iOS example — fetch flags once at launch with a sound fallback
-@Observable
-final class FeatureFlags {
-    private(set) var newCheckoutEnabled = false  // default OFF
-
-    func refresh() async {
-        let timeout: TimeInterval = 0.4
-        do {
-            let result = try await withTimeout(timeout) {
-                try await flagsClient.fetch()
-            }
-            newCheckoutEnabled = result.bool("new_checkout") ?? false
-        } catch {
-            // On timeout, keep OFF
-        }
-    }
-}
-```
-
-```kotlin
-// Android example
-class FeatureFlags(private val client: FlagsClient) {
-    private val _newCheckoutEnabled = MutableStateFlow(false)  // default OFF
-    val newCheckoutEnabled: StateFlow<Boolean> = _newCheckoutEnabled.asStateFlow()
-
-    suspend fun refresh() {
-        try {
-            withTimeout(400) {
-                _newCheckoutEnabled.value = client.fetch().bool("new_checkout") ?: false
-            }
-        } catch (e: Exception) {
-            // keep current value (or default OFF)
-        }
-    }
-}
-```
 
 ## Staged Rollout monitoring checklist
 

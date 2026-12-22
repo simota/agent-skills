@@ -1,6 +1,6 @@
 # Connection Pool Tuning Reference
 
-Purpose: Use this file when the bottleneck is connection acquisition, pool exhaustion, or long-lived idle connections — not query plan, not index. Covers pooler selection (PgBouncer / Supavisor / PgCat), pool sizing, prepared-statement cache interactions, idle / max-lifetime tuning, and connection leak detection.
+Purpose: Use this file when the bottleneck is connection acquisition, pool exhaustion, or long-lived idle connections — not query plan, not index. Covers pooler selection (PgBouncer / Supavisor / PgDog), pool sizing, prepared-statement cache interactions, idle / max-lifetime tuning, and connection leak detection.
 
 Read in two layers:
 - **Quick-Start** — first-pass diagnosis: which pooler, what size, what to monitor.
@@ -30,22 +30,6 @@ pool_size = (core_count * 2) + effective_spindle_count
 
 Typical range: `10-20` connections for many applications. For modern SSD/cloud DB: `effective_spindle_count ≈ 1`, so start at `2 × cores + 1` per app instance. The formula is a **ceiling, not a target** — validate against workload and `max_connections` headroom.
 
-## Key PostgreSQL Settings
-
-- `max_connections` — server-side ceiling (Schema-owned)
-- `work_mem`
-- `shared_buffers`
-- `effective_cache_size`
-
-## Monitoring Queries
-
-```sql
--- live state breakdown
-SELECT count(*) FROM pg_stat_activity WHERE state = 'active';
-SELECT count(*) FROM pg_stat_activity WHERE state = 'idle';
-SELECT wait_event_type, count(*) FROM pg_stat_activity GROUP BY 1;
-```
-
 ## Pool Sizing Signals
 
 | Signal | Pool too small | Pool too big |
@@ -58,77 +42,17 @@ SELECT wait_event_type, count(*) FROM pg_stat_activity GROUP BY 1;
 
 Total concurrent connections across all app instances × pool_size must stay below `(max_connections − reserved_superuser_connections − replication_slots)`. Aim for ≤ 80% utilization sustained.
 
-## Connection Pooler Comparison (2026-05)
-
-### PgBouncer vs Supavisor vs PgCat
-
-| Feature | PgBouncer | Supavisor | PgCat |
-|---------|-----------|-----------|-------|
-| Language | C | Elixir (OTP) | Rust |
-| Architecture | Single-process | Distributed (OTP) | Multi-process |
-| Modes | Session / Transaction / Statement | Session (port 5432) / Transaction (port 6543) | Session / Transaction |
-| Prepared statements in transaction mode | **Enabled by default since 1.24.0 (2025-01)** with `max_prepared_statements = 200` (`https://www.crunchydata.com/blog/prepared-statements-in-transaction-mode-for-pgbouncer`); originally added in 1.21 (`https://pganalyze.com/blog/5mins-postgres-pgbouncer-prepared-statements-transaction-mode`) | Named prepared statement support since Supavisor 1.0 | Supported |
-| Multi-tenant | Manual (per-database config) | Native (tenant isolation) | Native (sharding) |
-| Serverless support | Limited | Excellent (HTTP/WebSocket) | Limited |
-| HTTP connections | No | Yes | No |
-| WebSocket connections | No | Yes | No |
-| Sharding | No | No | Yes (built-in) |
-| Performance (50+ connections) | Good | Good (proxies millions of client conns into a stateful native PG pool) | Best |
-| Observability | Basic metrics | Prometheus native | Prometheus native |
-| Cloud integration | Self-hosted | Supabase native, integrates with Prisma/Drizzle/Psycopg | Self-hosted |
-
-**2026-05 update**: `max_prepared_statements > 0` is now the **PgBouncer 1.24+ default**, which removes the historical silent re-parse penalty for JDBC/asyncpg/pg-protocol-binary clients in transaction mode. Audit any PgBouncer install on `<1.24` and either upgrade or explicitly set `max_prepared_statements = 200`.
-
-**Supavisor port convention** (Supabase, in effect since 2025-02-28): port `5432` is session mode and port `6543` is transaction mode. The legacy session-mode-on-6543 layout was deprecated. Update connection strings before assuming the historical mapping.
-
-### When to Use Each
+## Pooler Selection
 
 | Use Case | Recommended | Reason |
 |----------|-------------|--------|
-| Serverless / edge functions | Supavisor | HTTP/WebSocket, no persistent TCP required |
-| Multi-tenant SaaS | Supavisor | Tenant isolation, per-tenant pool |
-| High connection count (50+) | PgCat | Lower latency per connection at scale |
-| Sharded PostgreSQL | PgCat | Built-in shard routing |
 | Traditional server deployment | PgBouncer | Battle-tested, simple configuration |
-| Supabase hosted | Supavisor | Already integrated in Supabase platform |
+| Serverless / edge functions | Provider pooler (Supavisor, Neon pooled endpoint, RDS Proxy) | A stateful pooler must sit in front of short-lived clients |
+| Multi-tenant SaaS | Supavisor | Tenant isolation, per-tenant pool |
+| Sharded PostgreSQL or read/write split | PgDog | Built-in shard routing; a fork of PgCat, whose repository has had no commits since 2025-02 |
 
-### Supavisor Configuration Patterns
-
-```toml
-# supavisor.toml — multi-tenant example
-[global]
-proxy_port = 5432
-
-[[tenants]]
-id = "tenant_123"
-db_host = "db.tenant-123.example.com"
-db_port = 5432
-db_name = "postgres"
-pool_size = 10
-mode = "transaction"
-```
-
-### PgCat Configuration Patterns
-
-```toml
-# pgcat.toml — sharding example
-[general]
-host = "0.0.0.0"
-port = 5432
-pool_size = 20
-
-[pools.mydb]
-mode = "transaction"
-default_role = "any"
-
-[pools.mydb.shards.0]
-database = "shard0"
-servers = [["shard0-db.internal", 5432, "primary"]]
-
-[pools.mydb.shards.1]
-database = "shard1"
-servers = [["shard1-db.internal", 5432, "primary"]]
-```
+- **PgBouncer**: prepared statements work in transaction mode when `max_prepared_statements > 0`, available since 1.21 and enabled by default (`200`) since 1.24. Run **1.26.2 or later**: CVE-2026-145681 affects 1.21.0–1.26.1 with prepared statement support enabled (`https://www.pgbouncer.org/changelog.html`).
+- **Supavisor on Supabase**: port `5432` is session mode and port `6543` is transaction mode. The shared pooler does not support prepared statements in transaction mode, so disable them in the client library (`https://supabase.com/docs/guides/database/connecting-to-postgres`).
 
 ## PostgREST Pool Size Rule
 
@@ -159,11 +83,11 @@ Use this section once a pooler is chosen and the question is "how do I tune the 
 
 | Mode | Holds connection for | Prepared statements | Notes |
 |------|----------------------|---------------------|-------|
-| Session | Entire client session | Preserved across queries | Default; highest compatibility |
-| Transaction | One transaction | Lost between txns — app cache invalidated | PgBouncer default; incompatible with server-side prepared statements unless `prepared_statements = true` (PgBouncer 1.21+) |
+| Session | Entire client session | Preserved across queries | PgBouncer default; highest compatibility |
+| Transaction | One transaction | Tracked by the pooler only when `max_prepared_statements > 0` (PgBouncer 1.21+) | Best multiplexing; no session state (`SET`, `LISTEN`, advisory locks) |
 | Statement | One statement | Always lost | Rarely worth the fragility |
 
-PgBouncer 1.21+ supports server-side prepared statements in transaction mode via `max_prepared_statements`. **PgBouncer 1.24.0 (2025-01) made this the default** with `max_prepared_statements = 200` (`https://www.crunchydata.com/blog/prepared-statements-in-transaction-mode-for-pgbouncer`). On PgBouncer `<1.24`, frameworks relying on prepared statements (JDBC, asyncpg, pg-protocol binary) silently degrade to re-parse on every query — verify the installed version before assuming compatibility.
+On PgBouncer older than 1.24 without an explicit `max_prepared_statements`, frameworks that rely on prepared statements (JDBC, asyncpg, pg-protocol binary) fail or re-parse on every query. Verify the installed version before assuming compatibility.
 
 ## HikariCP Tuning (JVM)
 

@@ -174,8 +174,8 @@ Each Recipe's `**VERIFY**:` gate applies **in addition to** Radar's universal di
 
 | Language | Primary Framework | Coverage Tool | Mock / Stub Defaults | Read This |
 |----------|-------------------|---------------|----------------------|-----------|
-| TypeScript / JavaScript | Vitest 4.x / Jest 30 | v8 / istanbul | RTL, MSW, `vi.fn()` | `reference/testing-patterns.md` |
-| Python | pytest 8.x | coverage.py / pytest-cov | pytest-mock, `unittest.mock` | `reference/multi-language-testing.md` |
+| TypeScript / JavaScript | Vitest / Jest | v8 / istanbul | RTL, MSW, `vi.fn()` | `reference/testing-patterns.md` |
+| Python | pytest | coverage.py / pytest-cov | pytest-mock, `unittest.mock` | `reference/multi-language-testing.md` |
 | Go | `testing` / testify | `go test -cover` | gomock / mockery | `reference/multi-language-testing.md` |
 | Rust | `cargo test` / cargo-nextest (+ proptest, insta, criterion; miri/loom for `unsafe`/concurrency) | llvm-cov (default) / tarpaulin | mockall | `reference/multi-language-testing.md` |
 | Java | JUnit 5.12+ / JUnit 6 | JaCoCo | Mockito | `reference/multi-language-testing.md` |

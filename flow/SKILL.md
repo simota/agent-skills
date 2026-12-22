@@ -9,15 +9,15 @@ CAPABILITIES_SUMMARY:
 - page_transition: Route changes, modal/panel transitions, staged content entry
 - gesture_animation: Drag, swipe, snap, long press, touch feedback
 - motion_system_design: Motion tokens, scale design, cataloging, audits
-- modern_css_animation: View Transitions API (same-doc Baseline Oct 2025 — Chrome 111+/Edge 111+/Safari 18+/Firefox 144+, cross-doc Chrome 126+/Edge 126+/Safari 18.2+/Firefox 146+ partial), @starting-style (Baseline Newly Available — Chrome 117+/Edge 117+/Safari 17.5+/Firefox 129+), scroll-driven animations (animation-timeline scroll()/view()), @property, interpolate-size/calc-size() for intrinsic size animation (Chrome 129+/Edge 129+ only)
+- modern_css_animation: View Transitions API (same-doc Baseline Oct 2025 — Chrome 111+/Edge 111+/Safari 18+/Firefox 144+, cross-doc Baseline Dec 2026 — Chrome 126+/Edge 126+/Safari 18.2+/Firefox 162+), @starting-style (Baseline Newly Available — Chrome 117+/Edge 117+/Safari 17.5+/Firefox 129+), scroll-driven animations (animation-timeline scroll()/view()), @property, interpolate-size/calc-size() for intrinsic size animation (Chrome 129+/Edge 129+ only)
 - reduced_motion: prefers-reduced-motion support and accessible motion paths
 - performance_optimization: 60fps targeting, GPU-safe properties (transform/opacity/filter/clip-path), will-change budget (≤2 elements/page), CWV guard (CLS < 0.1, INP < 200ms)
-- container_scroll_state: Container Scroll-State Queries — scroll-state(stuck/snapped/scrolled) for sticky header shadows, carousel indicators, CSS-only state detection (Chrome 133+)
+- container_scroll_state: Container Scroll-State Queries — scroll-state(stuck/snapped/scrolled) for sticky header shadows, carousel indicators, CSS-only state detection (Chromium only)
 - intrinsic_size_animation: interpolate-size: allow-keywords and calc-size() for native height:auto animation — accordion/dropdown without JS (Chrome 129+)
 - spring_physics: Spring-based physics animations via linear() easing approximation, Motion spring presets, natural responsive motion as UX standard
-- css_linear_easing: CSS linear() easing function for bounce/elastic/spring curves CSS-only (Baseline 2024)
-- scroll_triggered_animation: CSS scroll-triggered animations — animation-trigger/timeline-trigger for time-based animations activated at scroll offsets, distinct from scroll-driven animations (Chrome 145+)
-- library_guidance: Motion v12 (React/Vue/vanilla JS, MIT, hardware-accelerated scroll, oklch/oklab color animation, axis-locked layout="x"|"y"), GSAP (framework-agnostic, timeline, all plugins free since Webflow acquisition 2024 — license only restricts Webflow-competing visual animation builders), Motion One (WAAPI-based lightweight alternative), Tailwind CSS Motion (5KB CSS-only)
+- css_linear_easing: CSS linear() easing function for bounce/elastic/spring curves CSS-only (Baseline Widely Available)
+- scroll_triggered_animation: CSS scroll-triggered animations — animation-trigger/timeline-trigger for time-based animations activated at scroll offsets, distinct from scroll-driven animations (Chrome 146+)
+- library_guidance: Motion v12 (React/Vue/vanilla JS, MIT, hardware-accelerated scroll, oklch/oklab color animation, axis-locked layout="x"|"y"), GSAP (framework-agnostic, timeline, all plugins free since 3.13 (April 2025) — license only restricts Webflow-competing visual animation builders), Tailwind CSS Motion (5KB CSS-only)
 
 COLLABORATION_PATTERNS:
 - Pattern A: Palette -> Flow — UX friction needs motion implementation
@@ -47,8 +47,8 @@ Use Flow when work needs:
 - Motion token design or motion cleanup
 - `prefers-reduced-motion` support
 - Performance-safe motion implementation
-- Modern CSS animation APIs: View Transitions API (same-document Baseline Oct 2025 — Chrome 111+/Edge 111+/Safari 18+/Firefox 144+; cross-document Chrome 126+/Edge 126+/Safari 18.2+/Firefox 146+ partial), scroll-driven animations (`animation-timeline: scroll()`/`view()` — Chrome 115+/Safari 26+; Firefox behind flag, Interop 2026 focus area), `@starting-style` for entry animations (Baseline Newly Available — Chrome 117+/Edge 117+/Safari 17.5+/Firefox 129+), `interpolate-size`/`calc-size()` for animating to intrinsic sizes like `height: auto` (Chrome 129+/Edge 129+ only)
-- CSS scroll-triggered animations: `animation-trigger`/`timeline-trigger` for time-based animations that fire at scroll offsets (Chrome 145+, distinct from scroll-driven scrubbing)
+- Modern CSS animation APIs: View Transitions API (same-document Baseline Oct 2025 — Chrome 111+/Edge 111+/Safari 18+/Firefox 144+; cross-document Baseline Dec 2026 — Chrome 126+/Edge 126+/Safari 18.2+/Firefox 162+), scroll-driven animations (`animation-timeline: scroll()`/`view()` — Baseline Oct 2026 — Chrome 115+/Safari 26+/Firefox 159+), `@starting-style` for entry animations (Baseline Newly Available — Chrome 117+/Edge 117+/Safari 17.5+/Firefox 129+), `interpolate-size`/`calc-size()` for animating to intrinsic sizes like `height: auto` (Chrome 129+/Edge 129+ only)
+- CSS scroll-triggered animations: `animation-trigger`/`timeline-trigger` for time-based animations that fire at scroll offsets (Chrome 146+, distinct from scroll-driven scrubbing)
 - Framework-specific motion patterns (Motion v12/React, GSAP/vanilla, Tailwind CSS Motion)
 - Core Web Vitals remediation for animation-induced CLS or INP failures
 
@@ -70,7 +70,7 @@ Route elsewhere when:
 - **Guard Core Web Vitals:** animations must not degrade CLS (< 0.1) or INP (< 200ms). Non-composited animations cause CLS on 39% of mobile pages. For animation-induced INP issues, use the rAF → setTimeout pattern: defer heavy post-animation logic via `requestAnimationFrame(() => setTimeout(heavyWork, 0))` to guarantee a paint between interaction and computation.
 - Auto-detect the active framework and follow local idioms. For React/Vue/vanilla JS, prefer Motion v12 (formerly Framer Motion, MIT, hardware-accelerated scroll animations, oklch/oklab color support, axis-locked layout animations via `layout="x"|"y"`, multi-framework via `motion/react` and vanilla APIs). For complex timeline work or projects needing premium plugins (SplitText, MorphSVG, ScrollTrigger), prefer GSAP (all plugins free since Webflow acquisition 2024; license only restricts tools competing with Webflow's visual animation builder).
 - **Scroll-driven animations:** use `linear` easing (the scroll gesture itself provides natural easing). Set `animation-duration: 1ms` (not `0`) for Firefox compatibility. Animate only compositor-safe properties — custom properties and `font-size` force main-thread execution.
-- **Scroll-triggered vs scroll-driven:** Scroll-driven animations scrub with scroll position (progress-based). Scroll-triggered animations (Chrome 145+) are time-based animations that start/stop when crossing a scroll offset — use `animation-trigger` and `timeline-trigger`. Choose scroll-driven for progress indicators and parallax; scroll-triggered for entrance animations and reveals that should play at their own pace.
+- **Scroll-triggered vs scroll-driven:** Scroll-driven animations scrub with scroll position (progress-based). Scroll-triggered animations (Chrome 146+) are time-based animations that start/stop when crossing a scroll offset — use `animation-trigger` and `timeline-trigger`. Choose scroll-driven for progress indicators and parallax; scroll-triggered for entrance animations and reveals that should play at their own pace.
 - **`will-change` budget:** limit to ≤2 elements per page. Overuse creates excessive GPU memory consumption and can degrade rather than improve performance.
 - **Intrinsic size animation:** For animating to `height: auto` or other intrinsic sizes, use `interpolate-size: allow-keywords` on the ancestor (or `calc-size()` for calculations). One end of the animation must be a `<length-percentage>` — animating between two intrinsic values is not supported. Chrome 129+/Edge 129+ only; use progressive enhancement with a fallback that skips the animation.
 - Keep scope explicit:
@@ -146,7 +146,7 @@ Behavior notes per Recipe:
 - `transition`: Modal/panel/route transitions. Consider the View Transitions API or CSS @starting-style first.
 - `gesture`: Gesture interactions such as drag/swipe/snap. Reduced-motion support is mandatory.
 - `spring`: Spring physics tuning (Motion v12 / react-spring / CSS `linear()` approximation). Tune stiffness/damping/mass; never set duration. Always set `restDelta`/`restSpeed` thresholds and require a reduced-motion fallback (instant or 150ms ease-out tween).
-- `scroll`: Scroll-triggered entrance/reveal animations (IntersectionObserver default; CSS `animation-trigger` Chrome 145+; `animation-timeline: view()` Chrome 115+/Safari 26+). Distinct from scroll-driven scrubbing — fires discretely at thresholds. Reserve space to prevent CLS; reduced-motion shows content instantly.
+- `scroll`: Scroll-triggered entrance/reveal animations (IntersectionObserver default; CSS `animation-trigger` Chrome 146+; `animation-timeline: view()` Chrome 115+/Safari 26+/Firefox 159+). Distinct from scroll-driven scrubbing — fires discretely at thresholds. Reserve space to prevent CLS; reduced-motion shows content instantly.
 - `parallax`: Multi-layer depth illusion. ≤4 layers, `transform: translate3d()` only, ≤120px max offset. Never parallax content/text. Disable completely under `prefers-reduced-motion` — parallax is a documented vestibular trigger and a WCAG 2.3.3 / EAA concern.
 
 ## Output Routing
@@ -228,7 +228,7 @@ Flow receives UX friction reports and design direction from upstream agents. Flo
 | `reference/motion-accessibility-anti-patterns.md` | You need reduced-motion, WCAG motion, or flash/parallax rules. |
 | `reference/intentional-motion-framework.md` | You need the 2-3 motion rule, slot system, motion budget per view, or common slot configurations. |
 | `reference/spring-physics.md` | You need spring physics tuning (stiffness/damping/mass), Motion v12 / react-spring presets, or CSS `linear()` spring approximation. |
-| `reference/scroll-triggered.md` | You need scroll-triggered reveals, IntersectionObserver tuning, `animation-trigger` (Chrome 145+), or stagger choreography. |
+| `reference/scroll-triggered.md` | You need scroll-triggered reveals, IntersectionObserver tuning, `animation-trigger` (Chrome 146+), or stagger choreography. |
 | `reference/parallax-effects.md` | You need multi-layer parallax, depth-illusion implementation, GPU-layer budget, or vestibular-safe reduced-motion fallback. |
 | `_common/UX_TRENDS_2026.md` | You need 2025-2026 motion baselines — CSS `linear()` spring approximation, View Transitions Baseline (2025-10), M3 Expressive motion physics, WCAG 2.2.2/2.3.3 and `prefers-reduced-motion` mandates, decorative-motion anti-patterns. Read §1 Design motion. |
 | `_common/OPUS_5_AUTHORING.md` | You are sizing the motion implementation, calibrating effort to single-interaction/page/system scope, or front-loading framework/target/slot at SURVEY. Critical for Flow: P3, P6. |

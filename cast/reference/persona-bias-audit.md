@@ -10,16 +10,6 @@ Purpose: Detect and remediate bias in persona sets. Cover representation matrix,
 - **Canon[regulatory] (elsewhere)**: Regulated context (e.g., insurance non-discrimination).
 - **Echo[demand] (elsewhere)**: Synthetic user voice (separate concern, but shares ethics surface).
 
-## Why Bias Audits
-
-Personas are reasoning shortcuts — they shape *every* downstream decision. Biased personas produce:
-
-- Excluded users (features that don't fit)
-- Stereotyped UX ("women want pink", "elders need huge fonts")
-- Discriminatory pricing or eligibility
-- Hostile design (assuming all users speak English, have stable WiFi, hold a credit card)
-- Reinforcement of marketing tropes
-
 ## The Five Bias Lenses
 
 | Lens | Question | Tool |
@@ -53,7 +43,7 @@ Flag dimensions where persona set ≠ population. "We have 5 personas, all male,
 
 ## Intersectionality Grid
 
-A persona at one identity (woman) is not the same as at the intersection (woman + Black + lower-income + rural + non-native English). Crenshaw 1989: discrimination is multiplicative, not additive.
+A persona at one identity (woman) is not the same as at the intersection (woman + Black + lower-income + rural + non-native English). Treat intersections as multiplicative, not additive.
 
 | Persona | Gender | Race | Income | Ability | Locale | Native lang |
 |---------|--------|------|--------|---------|--------|-------------|
@@ -280,47 +270,20 @@ When `bias-audit` completes, emit:
 - **Remediation list** (additions + rewrites).
 - **Handoffs**: cast generate, Cloak, Canon[regulatory], downstream re-run.
 
-## Regulatory & Standards Context (as of 2026-05)
+## Regulatory & Standards Context
 
-Persona bias work increasingly intersects with formal AI-governance obligations. Cast bias audits should reference applicable frameworks rather than ad-hoc rules:
+Reference the applicable framework instead of an ad-hoc rule:
 
-| Framework | Status (2026-05) | Relevance to persona bias |
+| Framework | Status (2026-12) | Relevance to persona bias |
 |-----------|------------------|---------------------------|
-| **ISO/IEC 42001:2023** (AI Management System) | Published Dec 2023; certifiable; major vendors (SAP, Cornerstone Galaxy, etc.) certified through 2025 | Persona artifacts feeding AI systems fall under AIMS scope — Annex A controls cover bias mitigation, human oversight, lifecycle management |
-| **ISO/IEC 23894:2023** (AI Risk Management) | Published Feb 2023; companion to ISO 31000 + ISO/IEC 42001 | Adds AI-specific risk categories: algorithmic transparency, fairness/bias, robustness, human-AI interaction risks — apply to AI-generated personas |
-| **NIST AI RMF 1.0** + **AI 600-1 Generative AI Profile** | RMF Jan 2023; GenAI Profile published 2024-07-26 (NIST.AI.600-1) | Profile enumerates 12 GenAI-specific risks with 200+ suggested actions across Governance, Content Provenance, Pre-deployment Testing, Incident Disclosure |
-| **EU AI Act** (Regulation 2024/1689) | Published 2024-07; GPAI obligations + AI Office operational from 2025-08-02; GPAI penalties from 2026-08-02; pre-existing GPAI models full compliance by 2027-08-02 | Personas used to train or evaluate GPAI models become AI-Act-relevant artifacts — bias audit evidence is part of conformity assessment |
-| **IEEE 7000-2021** (Value-Based Engineering) | Published Sep 2021; technology-agnostic ethical-design methodology | Translates ethical values into measurable requirements — pair with bias audit checklist for traceability |
-| **C2PA Content Credentials 2.2** | Spec released 2025-04-22 / 2025-05-01 | If persona artifacts include AI-generated photos, attach C2PA assertions for provenance (origin, AI-use, edits) |
-| **APPI Amendment Bill (Japan)** | Cabinet-approved 2026-04-07; Diet review in progress; enforcement within 2 years of promulgation (by 2028) | New statistical-processing exemption permits AI-training use of personal data with transparency safeguards; strengthens biometric + children's-data protections; introduces administrative fines under expanded PPC powers |
+| **ISO/IEC 42001:2023** | Certifiable | Persona artifacts feeding AI systems fall under AIMS scope; Annex A covers bias mitigation, human oversight, lifecycle |
+| **ISO/IEC 23894:2023** | Published | Risk categories for AI-generated personas: transparency, fairness, robustness, human-AI interaction |
+| **NIST AI 600-1** (GenAI Profile) | Published 2024-07-26 | Suggested actions for the 12 GenAI risks |
+| **EU AI Act** (2024/1689) | GPAI obligations since 2025-08-02, enforcement since 2026-08-02; pre-existing GPAI models by 2027-08-02 | Personas used to train or evaluate GPAI models: keep bias audit evidence as compliance record |
+| **C2PA Content Credentials 2.5** | Spec dated 2026-10 | Attach assertions to AI-generated persona photos |
+| **APPI amendment (Japan)** | Enacted 2026-07-10, promulgated 2026-07-17; in force by cabinet order within 2 years | Statistical-processing exemption covers AI-development use of personal data; adds administrative fines ([overview](https://webtan.impress.co.jp/n/2026/07/22/53009)) |
 
-For AI-generated personas, Cast bias audits should at minimum align with NIST AI 600-1 actions and ISO/IEC 23894 risk categories.
-
-## References
-
-- Kimberlé Crenshaw, "Demarginalizing the Intersection of Race and Sex" (1989)
-- *Design for Real Life* — Eric Meyer + Sara Wachter-Boettcher (stress cases)
-- *Mismatch* — Kat Holmes (inclusive design at Microsoft)
-- *Technically Wrong* — Sara Wachter-Boettcher (bias in tech)
-- *Algorithms of Oppression* — Safiya Noble
-- Microsoft Inclusive Design Toolkit — `inclusive.microsoft.design` (refreshed 2024-2025 around 10-year anniversary; Persona Spectrum concept; Fluent 2 design system)
-- W3C Accessible Personas — `w3.org/WAI/planning/personas/`
-- *Lean UX* — Gothelf + Seiden (proto-persona ethics)
-- *Just Enough Research* — Erika Hall (interview rigor)
-- POUR principles — WCAG (Perceivable, Operable, Understandable, Robust)
-- ISO 9241-220 — Human-centered design processes
-- ISO/IEC 42001:2023 — AI Management System (`iso.org/standard/42001`)
-- ISO/IEC 23894:2023 — Guidance on risk management for AI (`iso.org/standard/77304.html`)
-- NIST AI RMF 1.0 + AI 600-1 Generative AI Profile (2024-07; `doi.org/10.6028/NIST.AI.600-1`)
-- EU AI Act — Regulation (EU) 2024/1689 (`artificialintelligenceact.eu/implementation-timeline/`)
-- IEEE 7000-2021 — Model Process for Addressing Ethical Concerns During System Design
-- C2PA Content Credentials Technical Specification 2.2 (`spec.c2pa.org/specifications/specifications/2.2/`)
-- Japan APPI Amendment Bill 2026 — `ppc.go.jp` (Personal Information Protection Commission)
-- Geert Hofstede — *Cultures and Organizations* (locale dimensions)
-- *Sorting Things Out* — Bowker + Star (categorization politics)
-- Ruha Benjamin, *Race After Technology*
-- Joy Buolamwini, "Gender Shades" (algorithmic bias parallel)
-
+For AI-generated personas, audits must at minimum align with NIST AI 600-1 actions and ISO/IEC 23894 risk categories.
 
 ---
 

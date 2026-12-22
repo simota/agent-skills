@@ -11,7 +11,7 @@ If the question is "should this field be required and what is its schema?" → `
 
 Handoff direction: **Gateway → Scribe**. The OpenAPI 3.x file is the source of truth; this reference documents what Gateway specified without re-deciding it.
 
-> **Spec version, 2026-05.** OpenAPI `3.2` is the current shipped version (released late 2025); the OpenAPI Initiative is working on `3.3` with explicit improvements to Security Schemes and tighter integration with MCP / AI protocols. Default to `3.2` for new projects; stay on `3.1` only when tooling has not caught up. AsyncAPI `3.1` is the equivalent baseline for event-driven and message-broker APIs.
+> **Spec version.** Default to the OpenAPI `3.2` line for new projects (latest patch at `spec.openapis.org/oas/`: `3.2.1`); stay on `3.1` only when tooling has not caught up. AsyncAPI `3.1` is the equivalent baseline for event-driven and message-broker APIs.
 
 ## Renderer Selection
 
@@ -20,10 +20,10 @@ Handoff direction: **Gateway → Scribe**. The OpenAPI 3.x file is the source of
 | Redoc | Single spec, static hosting, zero JS config | Need multi-spec portal or interactive try-it |
 | Stoplight Elements | Embed in existing site, try-it console needed | Heavy customization of layout |
 | Mintlify | Want Markdown narrative + generated reference side-by-side, hosted | Prefer self-hosted static output |
-| Scalar | Modern look, OpenAPI 3.1 native, open source | Need enterprise SSO on the doc site |
+| Scalar | Modern look, open source | Need enterprise SSO on the doc site |
 | Docusaurus + redocusaurus plugin | Already using Docusaurus for guides | Greenfield — overkill |
 
-Default: **Redoc** for static OpenAPI 3.1 publishing; **Mintlify** when narrative guides dominate.
+Default: **Redoc** for static publishing; **Mintlify** when narrative guides dominate. Confirm the renderer supports the spec's OpenAPI minor version before choosing.
 
 ## Workflow
 
@@ -96,19 +96,9 @@ Every endpoint MUST ship with samples in **at least two languages**: `curl` plus
 - Shipping a changelog named `v2` with no date and no scope. Every entry MUST include the version, date, and Added / Changed / Deprecated / Removed bucket.
 - Inventing fields not in the spec. The spec is the source of truth; if a field is missing from the spec, fix the spec via Gateway, not the doc.
 
-## MCP Server Generation from the Spec (2026 baseline)
+## Agent-Facing Reference (MCP)
 
-As of 2026, the dominant integration pattern for an API that AI agents are expected to call is to generate an **MCP server** directly from the OpenAPI spec, then publish the agent-facing reference alongside the human-facing reference. MCP is supported across Claude, ChatGPT, GitHub Copilot, Cursor, VS Code, Windsurf, LangChain / LangGraph, CrewAI, and AutoGen, so a single MCP wrapper covers nearly the entire agent landscape.
-
-### Tooling Snapshot
-
-| Tool | Input | What you get | Use it when |
-|------|-------|--------------|-------------|
-| **Speakeasy** | OpenAPI 3.x | Typed MCP server + typed SDK + tool-design polish | Production-grade MCP from OpenAPI; you want LLM-friendly tool descriptions, not raw operation IDs |
-| **Stainless** | OpenAPI 3.x | Managed MCP server + multi-language SDKs | One spec, multiple distribution channels (MCP + SDKs) |
-| **FastMCP** | OpenAPI 3.x | Python MCP server | You already ship a Python backend; add MCP next to the existing FastAPI app |
-| **openapi-mcp-generator** (TS / Node) | OpenAPI 3.x | TypeScript MCP server with Zod validation, stdio + HTTP transports | Node-first stack; want to keep MCP server in the same repo as the API |
-| **DigitalAPI** | OpenAPI 3.x | One-click hosted MCP server | Need an MCP server fast without writing code |
+When AI agents are expected to call the API, generate an **MCP server** from the OpenAPI spec and publish the agent-facing reference alongside the human-facing one. Pick the generator by output (typed SDK included, Python next to an existing backend, TypeScript in the API repo, hosted) and verify its current OpenAPI version support.
 
 ### Documentation Responsibilities Split
 
@@ -118,11 +108,9 @@ As of 2026, the dominant integration pattern for an API that AI agents are expec
 | MCP tool reference | AI agents and their human reviewers | One *tool description* per MCP tool — name, when-to-call, parameter schema, expected output, idempotency, side-effect class |
 | Auth & permissions doc | Both | Same source of truth; reference from both sides |
 
-The MCP tool reference is **not optional** for an agent-callable API in 2026. Treat it as a first-class deliverable from Scribe `api-doc` — written in the same workflow, published alongside the human reference, regenerated on every spec change.
+The MCP tool reference is **not optional** for an agent-callable API. Treat it as a first-class deliverable from Scribe `api-doc` — written in the same workflow, published alongside the human reference, regenerated on every spec change.
 
 ### Tool-Description Discipline
-
-Pulled from Speakeasy / FastMCP best practice (2026):
 
 - Each MCP tool description must explain **when the agent should call this tool**, not just what the endpoint does.
 - Operations that are read-only must be tagged so the agent can call them under read-only auth without confirmation; write operations must declare their side-effect class (`creates`, `updates`, `deletes`, `external-effect`) so the agent's safety policy can gate them.
@@ -138,10 +126,7 @@ Pulled from Speakeasy / FastMCP best practice (2026):
 
 ## Citations
 
-- OpenAPI 3.2 Specification (2025-Q4 release) — https://spec.openapis.org/
+- OpenAPI Specification — https://spec.openapis.org/oas/
 - AsyncAPI 3.1 Specification — https://www.asyncapi.com/docs/reference/specification/v3.1.0
-- Model Context Protocol (Anthropic) — https://modelcontextprotocol.io/
-- RFC 2119 — MUST / SHOULD / MAY for capability and error-handling language.
 - RFC 9457 — Problem Details for HTTP APIs (error response shape; obsoletes RFC 7807).
-- RFC 6749 / OAuth 2.1 draft — auth flow reference for OAuth-based APIs.
-- Google API Design Guide, AIP-193 — error model conventions.
+- Google AIP-193 — error model conventions.

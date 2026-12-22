@@ -36,7 +36,7 @@ A persona ideally maps to both: **Brand archetype** for tone of voice, **JTBD ar
 | 11 | **Ruler** | Control, status | Refined, commanding | Rolex, Mercedes |
 | 12 | **Creator** | Innovation, expression | Visionary, expressive | Adobe, LEGO |
 
-Three motivational families:
+Motivational families:
 - **Order**: Caregiver, Ruler, Creator (provide structure)
 - **Belonging**: Lover, Jester, Everyman (foster connection)
 - **Change**: Hero, Outlaw, Magician (mastery + transformation)
@@ -45,21 +45,6 @@ Three motivational families:
 > **Change-agent personas (Echo[demand] Disposition axis).** Echo[demand]'s transformation-voicing personas — **Entrepreneur**, **Revolutionary**, **Maverick/Heretic**, **Early-adopter visionary** (`echo/reference/demand-persona-embodiment.md` § Challenger Archetypes) — are the registry home for bold, anti-incremental demand sources. Tag them with the **Change** / **Explorer** family: Entrepreneur → Creator/Magician/Hero · Revolutionary → Outlaw/Magician · Maverick → Outlaw/Explorer · Visionary → Explorer/Magician. They still require ≥3 evidence quotes (or `synthetic: true` + confidence ≤ 0.50 when proto-generated) and a Change/Explorer-compatible JTBD (typically emotional/social) — do not assign Outlaw + Functional-only.
 
 ## JTBD Archetypes
-
-```
-            FUNCTIONAL
-                |
-                |  "Help me get this job done"
-                |
-EMOTIONAL ──────┼────── SOCIAL
-                |
-"Help me feel"  |  "Help me be seen as..."
-```
-
-Per Christensen, every "hire" of a product satisfies a mix of:
-- **Functional**: solve a tangible task ("file taxes correctly")
-- **Emotional**: feel a way ("feel competent, not anxious")
-- **Social**: be seen a way ("be seen as responsible")
 
 JTBD archetype categorizes the *dominant* dimension. A persona may have multiple jobs; identify the primary one for product positioning.
 
@@ -218,21 +203,3 @@ When `archetype` completes, emit:
 - **Tone-of-voice hints** per archetype.
 - **JTBD-driven feature priority** hint.
 - **Handoffs**: Saga, Spark, Voice, Echo, Growth.
-
-## References
-
-- *The Hero and the Outlaw* — Margaret Mark + Carol Pearson (12 archetype framework, 2001)
-- Carl Jung — *Archetypes and the Collective Unconscious* (1959)
-- *Competing Against Luck* — Clayton Christensen + Karen Dillon + David Duncan + Taddy Hall (2016) — JTBD framework
-- *Jobs to be Done* — Tony Ulwick (Outcome-Driven Innovation)
-- *Demand-Side Sales 101* — Bob Moesta + Greg Engle (JTBD interview techniques)
-- JTBD Pyramid™ — AIM Institute (2025) — addresses five common JTBD practitioner challenges
-- *Building a StoryBrand* — Donald Miller (brand archetypes for narrative)
-- *Designing Brand Identity* — Alina Wheeler
-- *About Face* — Alan Cooper (persona origins)
-- *The Persona Lifecycle* — Pruitt + Adlin
-- "Brand Archetypes: A Practical Framework" — Iconic Fox / IDEO white papers
-- Jung typology test resources (note: MBTI continues to face significant academic-validity criticism — use only as a creative prompt, not as evidence)
-- ISO 9241-210 — Human-centered design (persona context)
-- *Lean UX* — Jeff Gothelf + Josh Seiden (proto-personas)
-- Microsoft Inclusive Design — Persona Spectrum approach (`inclusive.microsoft.design`, refreshed 2024-2025) as a complementary lens to archetype tagging

@@ -288,7 +288,6 @@ SAGA_STEP:
   idempotency_key: "[key expression]"
 ```
 
-
 ---
 
 ## Approval Flow Design
@@ -367,7 +366,7 @@ Inbound (`USER_TO_WEAVE_HANDOFF`, `SCRIBE_TO_WEAVE_HANDOFF`, `ATLAS_TO_WEAVE_HAN
 
 | File | Content |
 |------|---------|
-| `reference/state-machine-patterns.md` | FSM / Statechart / XState pattern catalog, verification algorithms, anti-patterns |
+| `reference/state-machine-patterns.md` | Model choice, specification format, validation checks, anti-patterns |
 | `reference/approval-flow-patterns.md` | Approval-flow archetypes, delegation / recall / audit-trail templates |
 | `reference/engine-selection.md` | Selection guide across Temporal / Step Functions / Inngest / XState; non-functional checklist |
 | `reference/handoffs.md` | All handoff templates (Inbound: User / Scribe / Atlas / Nexus; Outbound: Builder / Canvas / Radar / Scribe / Judge) |
@@ -395,7 +394,6 @@ Inbound (`USER_TO_WEAVE_HANDOFF`, `SCRIBE_TO_WEAVE_HANDOFF`, `ATLAS_TO_WEAVE_HAN
 **Tactics**: Build the transition table first · Design Happy → Error → Edge in that order · Make guard conditions explicit · Detect temporal coupling · Control state explosion via hierarchy
 
 **Avoids**: Verb-form state names · Implicit fallthrough · Over-splitting states · Distributed transactions without compensation · Engine selection before requirements are clear
-
 
 ---
 

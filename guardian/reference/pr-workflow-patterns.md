@@ -31,19 +31,7 @@ Example flow:
 2. `feature/step-2` -> `feature/step-1`
 3. label or title each PR with stack position, such as `[1/3]`
 
-Representative tools:
-- `Graphite`
-- `ghstack`
-- `Git Town`
-
-Example:
-
-```bash
-gt branch create feat-step-1
-gt commit create -m "feat: add schema"
-gt branch create feat-step-2
-gt stack submit
-```
+Tooling, partitioning, and commands → `pr-split-strategy.md`.
 
 ## Draft PRs
 

@@ -11,7 +11,7 @@
 |-------------|--------|-----|
 | Naive fixed-size chunking | Splits mid-sentence, loses context | Use semantic or recursive chunking with overlap |
 | Missing chunk context | Chunks lack surrounding context needed to determine relevance | Use Contextual Retrieval — prepend per-chunk context before embedding and BM25 indexing; reduces retrieval failures by ~49%, or ~67% with reranking — [anthropic.com/news/contextual-retrieval](https://www.anthropic.com/news/contextual-retrieval) |
-| Vector-only retrieval (no reranking) | Semantically plausible but suboptimal chunks | Add cross-encoder (BGE v2-m3, Cohere Rerank 3.5) or ColBERT reranker over top-k |
+| Vector-only retrieval (no reranking) | Semantically plausible but suboptimal chunks | Add cross-encoder (BGE v2-m3, Cohere Rerank) or ColBERT reranker over top-k |
 | Embedding rot (stale embeddings) | Silent drift toward hallucination | Re-embed on model update; version embeddings |
 | No retrieval evaluation | Cannot detect degradation | Track Recall@20 ≥ 0.80 and Precision@5 ≥ 0.70 |
 | Domain-mismatched embeddings | Weak representations for specialized content | Fine-tune or benchmark domain-specific models |

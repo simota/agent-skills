@@ -75,59 +75,11 @@ flowchart TB
   orders -.-> queue
 ```
 
-### Hexagonal / Ports-and-Adapters
+### Other Topologies
 
-```mermaid
-flowchart LR
-  subgraph Adapters_In["Driving Adapters"]
-    http[HTTP Controller]
-    cli[CLI]
-    job[Scheduled Job]
-  end
-  subgraph Core["Domain Core"]
-    usecase[Use Cases]
-    model[Domain Model]
-    usecase --> model
-  end
-  subgraph Adapters_Out["Driven Adapters"]
-    repo[Postgres Repo]
-    bus[Event Bus]
-    mail[Email Gateway]
-  end
-  http --> usecase
-  cli --> usecase
-  job --> usecase
-  usecase --> repo
-  usecase --> bus
-  usecase --> mail
-```
-
-### Event-Driven Microservices (Physical View)
-
-```mermaid
-flowchart LR
-  subgraph Edge["Edge"]
-    gw[API Gateway]
-  end
-  subgraph Services["Services"]
-    orders[orders-svc]
-    fulfill[fulfillment-svc]
-    notify[notification-svc]
-  end
-  subgraph Backbone["Event Backbone"]
-    bus{{Kafka: orders-topic}}
-  end
-  subgraph Data["Data"]
-    ordersDb[(orders-db)]
-    fulfillDb[(fulfillment-db)]
-  end
-  gw --> orders
-  orders --> ordersDb
-  orders -.->|OrderPlaced| bus
-  bus -.->|OrderPlaced| fulfill
-  bus -.->|OrderPlaced| notify
-  fulfill --> fulfillDb
-```
+- **Hexagonal**: three subgraphs — Driving Adapters, Domain Core, Driven Adapters. Every edge points from a driving adapter into the core and from the core out to a driven adapter.
+- **Event-driven**: subgraphs Edge, Services, Event Backbone, Data. Dotted edges carry the event name (`orders -.->|OrderPlaced| bus`); each service owns its database.
+- **BFF + edge**: one BFF node per client type between the edge and the services.
 
 ## Anti-Patterns
 

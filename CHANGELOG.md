@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Changed — model-known and outdated reference content removed (2026-12-22)
+
+- 659 candidate references were reviewed. Tutorials, definitions and standard code samples were cut; thresholds, routing, handoffs, output templates, safety rules and version traps stay. Seven files are gone: six merged into a sibling or dropped, and `tuner/reference/postgresql-19-preview.md` replaced by `postgresql-19-performance.md`.
+- Versions, deadlines and product status were checked and updated, among them PostgreSQL 19, OWASP LLM Top 10 2026 (IDs renumbered), the Google Play 16KB deadline, Opsgenie's retirement and Swift 6.4.
+- **Behaviour change (`nexus` apex, `echo`): the "WCAG 3.0 Bronze ≥ 3.5" gate is now "WCAG 2.2 AA failures = 0".** The WCAG 3.0 draft defines no 0-4 score.
+- **`hone` hook references follow the current hooks specification.** Guard scripts return decisions inside `hookSpecificOutput` and stay silent when nothing matches, so they no longer auto-approve commands; `timeout` values are seconds, a deny wins over an earlier ask, PEM keys are detected, and the MCP pin check detects changes.
+
 ### Changed — repository conventions enforced by checks (2026-12-22)
 
 - **Removed: `AGENTS.md`, `CLAUDE.md` and `docs/REPOSITORY_GUIDE.md`.** The rules a check can hold moved into the checks below; the remaining sentences did not improve two benchmark tasks run three times each.

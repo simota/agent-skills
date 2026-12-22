@@ -37,16 +37,16 @@ Both APIs silently downscale to **800×800** when `size` is omitted. **Always se
 
 ```ts
 // PRIMARY: page.screencast (Playwright ≥ 1.59)
-const screencast = await page.screencast.start({
+await page.screencast.start({
   path: 'demos/output/checkout_complete_16x9_20260515.webm',
   size: { width: 1920, height: 1080 },
   quality: 90,           // 1–100, JPEG-frame quality
-  // onFrame: (jpegBuffer, ts) => stream to Vision Model
+  // onFrame: ({ data, timestamp }) => stream to Vision Model
 });
-await screencast.showChapter({ title: 'Step 1 — Add to cart', duration: 2000 });
-await screencast.showActions({ position: 'top-right', duration: 500, fontSize: 24 });
+await page.screencast.showChapter('Step 1 — Add to cart', { duration: 2000 });
+await page.screencast.showActions({ position: 'top-right', duration: 500 });
 // ... demo flow ...
-await screencast.stop();
+await page.screencast.stop();
 
 // SECONDARY: recordVideo (failure receipts)
 use: {
@@ -317,10 +317,9 @@ launchOptions: {
 
 ### Knob 4: Codec & post-encode
 
-```bash
-# Raise capture-side codec from VP8 → VP9
-PLAYWRIGHT_VIDEO_CODEC=vp9 npx playwright test --config=playwright.config.demo.ts
+`.webm` captures are VP9 in every browser; `.mp4` captures are AV1, Chromium only, and ignore `quality`.
 
+```bash
 # Post-encode to visually lossless H.264 (CRF 18) for distribution
 ffmpeg -i demo.webm -c:v libx264 -preset slow -crf 18 -pix_fmt yuv420p \
   -movflags +faststart -c:a aac -b:a 192k demo.mp4
@@ -370,7 +369,7 @@ projects: [
 
 ```typescript
 // In-test capture with page.screencast quality=95
-const sc = await page.screencast.start({
+await page.screencast.start({
   path: 'demos/output/feature_16x9_hidpi_20260515.webm',
   size: { width: 1920, height: 1080 },
   quality: 95,
@@ -381,7 +380,7 @@ const sc = await page.screencast.start({
 
 | Setup | Render cost | File size | Visual sharpness | When |
 |-------|-------------|-----------|------------------|------|
-| 720p, scale=1, VP8 | low | small | mediocre | inline GIF / quick PR receipt |
+| 720p, scale=1, VP9 | low | small | mediocre | inline GIF / quick PR receipt |
 | 1080p, scale=1, VP9 | medium | medium | good | standard internal demos |
 | **1080p, scale=2, VP9, quality=95** | medium-high | medium | **excellent** | **default for external demos** |
 | 4K native, scale=1, AV1 | high | large | archival | YouTube hero / 4K masters |
@@ -392,7 +391,7 @@ After capture, verify perceptual quality with `reference/demo-quality-metrics.md
 
 ### Caveats
 
-- HiDPI doubles GPU work — verify CI keeps 30 fps. If not, drop `deviceScaleFactor` to 1 or move CI to a GPU runner.
+- HiDPI doubles GPU work — verify CI keeps the target frame rate. If not, drop `deviceScaleFactor` to 1 or move CI to a GPU runner.
 - `--force-device-scale-factor` overrides Playwright's `deviceScaleFactor` context option. Pick one, not both.
 - Some sites detect HiDPI and serve `@2x` images; this is usually what you want for demos, but watch for sites that downscale instead.
 - Headless mode with HiDPI rendering can differ slightly from headed; pin `channel: 'chrome'` or run headed for hero captures.
@@ -434,9 +433,6 @@ After capture, verify perceptual quality with `reference/demo-quality-metrics.md
 | VP8 | WebM | Legacy only | All browsers | Universal WebM fallback | Deprecated by VP9 |
 
 ```bash
-# Playwright env override
-PLAYWRIGHT_VIDEO_CODEC=vp9 npx playwright test --config=playwright.config.demo.ts
-
 # Convert to AV1 (high-compression delivery)
 ffmpeg -i demo.webm -c:v libsvtav1 -crf 35 -preset 6 -c:a libopus demo_av1.webm
 
@@ -444,7 +440,7 @@ ffmpeg -i demo.webm -c:v libsvtav1 -crf 35 -preset 6 -c:a libopus demo_av1.webm
 ffmpeg -i demo.webm -c:v libx264 -preset slow -crf 20 -c:a aac -b:a 192k demo.mp4
 ```
 
-> **HDR / 120fps**: Playwright outputs SDR VP8/VP9 only. For HDR10+ or 120fps deliverables, transcode in post (HEVC/AV1) or route the requirement to AI video generators (Sora 2 / Veo 3.1 / Runway Gen-4.5) — Cue cannot produce native HDR from the browser.
+> **HDR / 120fps**: Playwright outputs SDR only. For HDR10+ or 120fps deliverables, transcode in post (HEVC/AV1) or route the requirement to AI video generators (Sora 2 / Veo 3.1 / Runway Gen-4.5) — Cue cannot produce native HDR from the browser.
 
 ---
 
@@ -456,61 +452,58 @@ ffmpeg -i demo.webm -c:v libx264 -preset slow -crf 20 -c:a aac -b:a 192k demo.mp
 
 | Method | Required params | Default | Purpose |
 |--------|-----------------|---------|---------|
-| `start({ path, size, quality, onFrame })` | `path` | size scales to 800×800 if omitted | Begin capture |
+| `start({ path, size, quality, fps, onFrame })` | `path` to record, `onFrame` to stream | size scales to fit 800×800 if omitted; `fps` 25 (option needs v1.64+; Firefox / WebKit cap at 25) | Begin capture |
 | `stop()` | — | — | End capture, flush file |
-| `showActions({ position, duration, fontSize })` | — | top-right / 500ms / 24px | Auto-annotate user actions in the recording |
+| `showActions({ position, duration, cursor, style })` | — | top-right / 500ms (`cursor` v1.61+, `style` v1.64+ replaces the deprecated `fontSize`) | Auto-annotate user actions in the recording |
 | `hideActions()` | — | — | Stop auto-annotating |
-| `showChapter({ title, description, duration })` | `title` | duration 2000ms | Display a chapter card |
-| `showOverlay({ html, duration })` | `html` | — | Display arbitrary HTML overlay |
+| `showChapter(title, { description, duration })` | `title` | duration 2000ms | Display a chapter card |
+| `showOverlay(html, { duration })` | `html` | stays until dismissed if `duration` omitted | Display arbitrary HTML overlay |
 | `showOverlays()` / `hideOverlays()` | — | — | Toggle visibility globally |
 
 ### Standard Chapter Pattern
 
 ```typescript
-const screencast = await page.screencast.start({
+await page.screencast.start({
   path: 'demos/output/onboard_signup_16x9_20260515.webm',
   size: { width: 1920, height: 1080 },
   quality: 90,
 });
 
-await screencast.showActions(); // auto-annotate clicks, fills, navigations
+await page.screencast.showActions(); // auto-annotate clicks, fills, navigations
 
-await screencast.showChapter({ title: 'Chapter 1', description: 'Sign up in 30 seconds' });
+await page.screencast.showChapter('Chapter 1', { description: 'Sign up in 30 seconds' });
 await page.goto('/signup');
 await page.getByLabel('Email').pressSequentially('demo@acme.test', { delay: 80 });
 
-await screencast.showChapter({ title: 'Chapter 2', description: 'Connect your data' });
+await page.screencast.showChapter('Chapter 2', { description: 'Connect your data' });
 // ...
 
-await screencast.stop();
+await page.screencast.stop();
 ```
 
 ### Custom Overlay (HTML)
 
 ```typescript
-await screencast.showOverlay({
-  html: `
+await page.screencast.showOverlay(`
     <div style="position:fixed;bottom:48px;left:50%;transform:translateX(-50%);
                 background:rgba(0,0,0,0.85);color:#fff;
                 padding:16px 32px;border-radius:12px;font:600 24px Inter;">
       ⚡ 5x faster than Excel
     </div>
-  `,
-  duration: 2500,
-});
+  `, { duration: 2500 });
 ```
 
 ### Multi-Chapter Series (3×45s blueprint)
 
 ```typescript
 for (const chapter of chapters) {
-  const sc = await page.screencast.start({
+  await page.screencast.start({
     path: `demos/output/${feature}_${chapter.slug}_16x9_20260515.webm`,
     size: { width: 1920, height: 1080 },
   });
-  await sc.showChapter({ title: chapter.title });
+  await page.screencast.showChapter(chapter.title);
   await chapter.run(page);
-  await sc.stop();
+  await page.screencast.stop();
 }
 ```
 
@@ -518,19 +511,19 @@ for (const chapter of chapters) {
 
 ## Vision-Stream (onFrame)
 
-`onFrame(jpegBuffer, timestampMs)` fires for each captured frame. Use it to stream live JPEGs to a Vision Model (GPT-4o vision, Claude vision) for "agent watches the screen" loops, live narration, or QA-by-vision.
+`onFrame({ data, timestamp, viewportWidth, viewportHeight })` fires for each captured frame. Use it to stream live JPEGs to a Vision Model (GPT-4o vision, Claude vision) for "agent watches the screen" loops, live narration, or QA-by-vision.
 
 ```typescript
-const screencast = await page.screencast.start({
+await page.screencast.start({
   path: 'demos/output/agent_session_20260515.webm',
   size: { width: 1280, height: 720 },
   quality: 80,
-  onFrame: async (jpeg, ts) => {
+  onFrame: async ({ data, timestamp }) => {
     // throttle to ~1 fps for Vision API cost control
-    if (ts - lastSent < 1000) return;
-    lastSent = ts;
+    if (timestamp - lastSent < 1000) return;
+    lastSent = timestamp;
     await visionClient.send({
-      image: jpeg.toString('base64'),
+      image: data.toString('base64'),
       prompt: 'What is the user doing right now? Anything off-screen-worthy?',
     });
   },
@@ -539,10 +532,10 @@ const screencast = await page.screencast.start({
 // agent loop runs as normal Playwright code
 await page.goto('/dashboard');
 // ...
-await screencast.stop();
+await page.screencast.stop();
 ```
 
-> **Cost guard**: `onFrame` fires at ~30 fps. Always throttle (1–4 fps is plenty for narrative agents). Without throttling, a 60s demo = 1,800 Vision calls.
+> **Cost guard**: `onFrame` fires for every presented frame. Always throttle (1–4 fps is plenty for narrative agents).
 
 ---
 
@@ -583,7 +576,7 @@ test('demo emphasizing form input', async ({ page }) => {
 
 ### Default Output (WebM)
 
-Playwright natively outputs WebM (VP8). For broader compatibility, convert to MP4 or GIF.
+Playwright natively outputs WebM (VP9). For broader compatibility, convert to MP4 or GIF.
 
 ### FFmpeg Post-Processing Helper
 
@@ -776,8 +769,8 @@ use: {
 
 ```typescript
 const browser = await chromium.launch({ headless: false });
-const ws = await browser.bind({ port: 9222 }); // share with CLI/MCP clients
-console.log('Bound at', ws.wsEndpoint());
+const { endpoint } = await browser.bind('cue-demo', { port: 0 }); // share with CLI/MCP clients
+console.log('Bound at', endpoint);
 // demo flow runs here; CLI / MCP clients can attach in parallel
 ```
 
@@ -830,17 +823,16 @@ Microsoft's public guidance (early 2026) recommends CLI for coding agents and re
 | Video cut off midway | Test ends too fast | Add `waitForTimeout(1000)` at end |
 | Video is choppy | Machine load | Use `headless: true` or reduce resolution |
 | File size too large | High resolution/duration | Lower to 720p, reduce duration |
-| WebM won't play | Player doesn't support VP8 | Convert to MP4 with FFmpeg |
+| WebM won't play | Player doesn't support WebM/VP9 | Convert to MP4 with FFmpeg |
 | `test-results/` disk bloat | Accumulated `.webm` files (2–5 MB / min at 720p) | Remove or archive after each session; add cleanup to CI |
 | Font rendering differs after upgrade | Chrome for Testing vs Chromium | Pin `channel: 'chromium'` or re-record baselines |
 | Duplicate browsers in CI | Demo + receipt client launching separately | Use `browser.bind()` to share one browser |
 | 9:16 demo crops critical UI | Reused 16:9 viewport for 9:16 capture | Switch viewport + use Mobile device preset; consider CSS injection to re-flow layout |
 | 4:5 LinkedIn demo looks cramped | Default 1280×720 viewport with sides padded | Use 1080×1350 viewport directly; design demo at this size |
-| `onFrame` runs out of memory / costs too much | Default 30 fps callback | Throttle to 1–4 fps inside callback (`if (ts - lastSent < 250) return;`) |
+| `onFrame` runs out of memory / costs too much | Callback runs for every frame | Throttle to 1–4 fps inside callback (`if (timestamp - lastSent < 250) return;`) |
 | Video size is 800×800 despite 1920 viewport | `size` omitted in `screencast.start()` or `recordVideo` | Always pass `size: { width, height }` explicitly |
-| VMAF < 90 with default encoder | VP8 default codec, high motion content | Switch to VP9 (`PLAYWRIGHT_VIDEO_CODEC=vp9`) or post-encode with AV1 |
+| VMAF < 90 with default encoder | High motion content at low JPEG quality | Raise `quality` to 90–95 or post-encode with AV1 |
 | Transcript missing for new external demo | GEO/AI-citation step skipped | Always run the `geo` recipe before Deliver |
-
 
 ---
 
@@ -884,4 +876,3 @@ Decision-level thresholds. Implementation detail and rationale live in reference
 | Artifact hygiene | Clean `test-results/` after each session — `.webm` files are `2–5 MB/min` at 720p, `4–8 MB/min` at 1080p | `reference/demo-playwright-config.md` |
 | File naming | `[feature]_[action]_[aspect]_[date].webm` (e.g., `checkout_complete_9x16_20260515.webm`) — always rename after recording | `reference/demo-playwright-config.md` |
 | Demo vs AI-video | Cue records **real product UI** with Playwright. For non-existent UI / hero films, route to AI video generators (Sora 2, Veo 3.1, Runway Gen-4.5) — these are complementary, not competitive | `reference/demo-scenario-guidelines.md` |
-

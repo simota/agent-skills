@@ -74,7 +74,7 @@ Route elsewhere when the task is primarily:
 - Use the project's standard i18n library; never introduce a competing library.
 - Use interpolation for variables (never string concatenation — HSBC spent $10M rebranding after concatenated tagline "Assume Nothing" was mistranslated as "Do Nothing" across markets).
 - Keep keys organized and semantically nested (`feature.element.action`).
-- Use ICU MessageFormat (MF1) for all plurals, gender, and select patterns; adopt MessageFormat 2.0 (MF2, finalized March 2025 / CLDR 46.1) for new projects — JS: `messageformat` 4.0, i18next: `i18next-mf2` plugin. MF2 adds `.match`, custom functions, and better tooling interop.
+- Use ICU MessageFormat (MF1) for all plurals, gender, and select patterns; adopt MessageFormat 2.0 (MF2, stable since March 2025 / CLDR 47) for new projects — JS: `messageformat` 4.0, i18next: `i18next-mf2` plugin. MF2 adds `.match`, custom functions, and better tooling interop.
 - Use Intl API for all locale-sensitive formatting (dates, numbers, currencies).
 - Provide translator context comments for ambiguous strings — include screenshots or UI location metadata when key count exceeds 100.
 - Design UI containers for ≥ 40% text expansion (German/Finnish expand 30–40% vs English; Russian/Greek can reach 50%).
@@ -209,7 +209,7 @@ A complete deliverable carries the following — a ceiling, not a floor. Emit on
 
 ### Library Setup
 
-Pick by framework: **i18next + react-i18next** for large React apps with a rich plugin ecosystem · **next-intl** for the Next.js App Router (RSC-native locale routing without prop drilling) · **next-i18next** for unified App+Pages support · **react-intl / FormatJS** for ICU-heavy projects · **vue-i18n** (Composition API only for new projects, ICU parsing needs the unplugin) · **LinguiJS** for a lightweight macro-based extraction with RSC support · **iOS String Catalogs** (`.xcstrings`) as the default for new iOS projects, replacing the legacy `.strings` + `.stringsdict` pair · **Android `strings.xml` + `plurals.xml` + `LocaleConfig`** for per-app language preferences · **XLIFF** as the cross-TMS interchange format. Full installation and configuration -> `reference/library-setup.md`.
+Pick by framework: **i18next + react-i18next** for large React apps with a rich plugin ecosystem · **next-intl** for the Next.js App Router (RSC-native locale routing without prop drilling) · **next-i18next** for unified App+Pages support · **react-intl / FormatJS** for ICU-heavy projects · **vue-i18n** (Composition API only for new projects, ICU parsing needs the unplugin) · **LinguiJS** for a lightweight macro-based extraction with RSC support · **iOS String Catalogs** (`.xcstrings`) as the default for new iOS projects, replacing the legacy `.strings` + `.stringsdict` pair · **Android `strings.xml` + `plurals.xml` + `LocaleConfig`** for per-app language preferences · **XLIFF** as the cross-TMS interchange format. Setup contract and version traps -> `reference/library-setup.md`.
 
 
 ### Intl API Patterns
@@ -225,7 +225,7 @@ Pick by framework: **i18next + react-i18next** for large React apps with a rich 
 | `Intl.DurationFormat` | Locale-aware duration formatting (Baseline March 2025, ECMA-402 12th Ed.) |
 | `Intl.Segmenter` | Locale-sensitive text segmentation (word/sentence/grapheme) |
 
-> **Detail**: See `reference/intl-api-patterns.md` for full code examples and performance tips.
+> **Detail**: See `reference/intl-api-patterns.md` for availability, output traps, and caching.
 
 ### ICU Message Format
 
@@ -236,9 +236,9 @@ Pick by framework: **i18next + react-i18next** for large React apps with a rich 
 | SelectOrdinal | `{n, selectordinal, one {#st} two {#nd} ...}` | Ordinal numbers |
 | Nested | `{count, plural, =0 {Empty} other {{name} and # others}}` | Complex messages |
 
-> **MessageFormat 2.0 (MF2):** Finalized spec (approved March 2025, CLDR 46.1); LDML 48 (Oct 2025) refinements. Adds `.match`, `.local`, `.input` declarations and custom function registry. JS: `messageformat` 4.0; React: `mf2react`; i18next: `i18next-mf2` plugin. ICU4J/ICU4C have Tech Preview implementations. **Recommend MF2 for new projects**; MF1 remains standard for existing codebases. Note: TC39 `Intl.MessageFormat` proposal (native browser MF2) is Stage 1 and unlikely to advance near-term — use library implementations.
+> **MessageFormat 2.0 (MF2):** Stable since CLDR 47 (March 2025). Adds `.match`, `.local`, `.input` declarations and custom function registry. JS: `messageformat` 4.0; React: `mf2react`; i18next: `i18next-mf2` plugin. ICU4J/ICU4C have Tech Preview implementations. **Recommend MF2 for new projects**; MF1 remains standard for existing codebases. Note: TC39 `Intl.MessageFormat` proposal (native browser MF2) is Stage 1 and unlikely to advance near-term — use library implementations.
 
-> **Detail**: See `reference/icu-message-format.md` for full patterns and key naming conventions.
+> **Detail**: See `reference/icu-message-format.md` for format choice, authoring rules, and key naming conventions.
 
 ### RTL Support
 
@@ -249,7 +249,7 @@ Pick by framework: **i18next + react-i18next** for large React apps with a rich 
 | Icon flipping | Directional icons (arrows, chevrons) in RTL |
 | Bidi isolation | Mixed LTR/RTL content (phone numbers, emails in RTL) |
 
-> **Detail**: See `reference/rtl-support.md` for CSS mappings, components, and testing checklist.
+> **Detail**: See `reference/rtl-support.md` for direction, bidi, icon rules, and the testing checklist.
 
 ## Collaboration
 
@@ -284,10 +284,10 @@ Polyglot receives features and UI components from upstream agents. Polyglot send
 
 | Reference | Read this when |
 |-----------|----------------|
-| `reference/library-setup.md` | I18next, react-intl, vue-i18n, or Next.js App Router configuration guides. |
-| `reference/intl-api-patterns.md` | Intl API code examples, performance tips, or caching patterns. |
+| `reference/library-setup.md` | Library selection, setup contract, Next.js traps, or per-Recipe behavior. |
+| `reference/intl-api-patterns.md` | Intl API availability, output traps, or caching rules. |
 | `reference/icu-message-format.md` | ICU MessageFormat patterns, key naming conventions, or namespace design. |
-| `reference/rtl-support.md` | CSS logical property mappings, bidi components, or RTL testing checklist. |
+| `reference/rtl-support.md` | Direction, bidi isolation, icon flipping, or the RTL testing checklist. |
 | `reference/pluralize-cldr-rules.md` | CLDR plural categories per locale, ICU `plural` / `selectordinal` authoring, fallback strategy, or plural-branch test matrix. |
 | `reference/locale-negotiation.md` | BCP 47 parsing, `Accept-Language` negotiation, fallback chain design, user-override persistence, or geolocation-default resolution. |
 | `reference/translate-tms-workflow.md` | TMS integration (Lokalise/Crowdin/Phrase/Smartling), translation-memory reuse, translator briefing, QA gates, or release rollout strategy. |

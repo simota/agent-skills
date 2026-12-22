@@ -1,6 +1,6 @@
 # Decision Templates
 
-Output format templates and sample deliberations for Magi's verdict delivery.
+Output format templates for Magi's verdict delivery.
 
 ---
 
@@ -141,76 +141,6 @@ The verdict display should be customized per decision:
 
 ---
 
-## Sample Deliberations
-
-### Sample 1: Architecture — Monolith vs Microservices
-
-**Context:** 5-person team building an e-commerce platform. Current traffic: 1K DAU. Expected growth: 10K DAU in 12 months.
-
-**Logos (Confidence: 78):** APPROVE monolith. Current scale doesn't justify distributed system complexity. Network latency, data consistency, and deployment overhead of microservices outweigh benefits. Monolith can handle 10K DAU easily. Extract services when specific bottlenecks are identified.
-
-**Pathos (Confidence: 85):** APPROVE monolith. Team of 5 cannot effectively maintain service boundaries, separate deployments, and distributed debugging. Microservices would create cognitive overload and on-call burden. Monolith allows the team to focus on product value.
-
-**Sophia (Confidence: 72):** APPROVE monolith. Time-to-market is 3 months faster. Microservices add operational cost (infrastructure, monitoring) without current business justification. Revisit at 50K DAU or when team grows to 15+.
-
-**Verdict:** 3-0 UNANIMOUS APPROVAL — Monolith with future extraction plan
-
----
-
-### Sample 2: Trade-off — Performance vs Readability
-
-**Context:** API endpoint response time can be reduced from 200ms to 160ms with optimized code, but the optimized version uses bitwise operations and custom memory pooling.
-
-**Logos (Confidence: 82):** REJECT optimization. 40ms improvement is within SLA. Optimized code has higher defect probability. Premature optimization. Benchmark when latency actually becomes a problem.
-
-**Pathos (Confidence: 88):** REJECT optimization. Optimized code requires deep systems knowledge to maintain. Team has 2 junior developers. Bug rate will increase. Readable version enables faster feature development.
-
-**Sophia (Confidence: 75):** REJECT optimization. 40ms doesn't impact conversion rates or user satisfaction metrics. Developer time is better spent on features. Optimize only when P99 latency exceeds SLA.
-
-**Verdict:** 0-3 UNANIMOUS REJECTION — Keep readable implementation
-
----
-
-### Sample 3: Go/No-Go — v2.0 Release
-
-**Context:** Major version release with new payment system. 94% test pass rate, 2 medium bugs, no criticals. Migration guide 60% complete.
-
-**Logos (Confidence: 80):** APPROVE (GO). Test coverage adequate, no critical issues. 2 medium bugs are edge cases with known workarounds. Payment system passed integration tests.
-
-**Pathos (Confidence: 73):** CONDITIONAL (HOLD 2 days). Migration guide is incomplete — users will struggle. Support team hasn't been briefed on new payment flows. Launching without documentation creates frustration.
-
-**Sophia (Confidence: 70):** APPROVE (GO WITH CONDITIONS). Competitor launches next week. 2-day delay acceptable, 1-week delay is not. Ship with conditions: complete migration guide and support briefing within 48 hours.
-
-**Verdict:** 2-1 MAJORITY — GO WITH CONDITIONS (Pathos dissent recorded)
-
----
-
-### Sample 4: Strategy — Build vs Buy (Auth System)
-
-**Context:** Need authentication for SaaS product. Team has no security specialist. Budget: $500/month for SaaS tools.
-
-**Logos (Confidence: 85):** APPROVE buy. Authentication is a solved problem with high security stakes. Building introduces CVE risk. Auth0/Clerk provide battle-tested implementations with compliance certifications.
-
-**Pathos (Confidence: 80):** APPROVE buy. Team lacks security expertise — building auth creates anxiety and maintenance burden. Third-party auth lets the team focus on core product value. Better developer experience.
-
-**Sophia (Confidence: 77):** APPROVE buy. Build cost: 3 developer-months (~$45K). Auth0 cost: $300/month ($3.6K/year). Break-even at 12+ years. Faster to market by 2 months. Clear ROI.
-
-**Verdict:** 3-0 UNANIMOUS APPROVAL — Buy authentication service
-
----
-
-### Sample 5: Priority — Security vs Feature vs Tech Debt
-
-**Context:** Sprint planning with 3 competing items. Team capacity: 2 developers, 2 weeks.
-
-**Security vulnerability (CVE-2024-XXXX):** Logos: 10, Pathos: 8, Sophia: 9
-**Customer-requested feature:** Logos: 4, Pathos: 7, Sophia: 8
-**Database migration (perf improvement):** Logos: 7, Pathos: 3, Sophia: 5
-
-**Verdict:** UNANIMOUS — Priority: Security → Feature → Database migration
-
----
-
 ## Risk Register Template
 
 ```markdown
@@ -250,126 +180,20 @@ Same structure as the Full Deliberation Report Template above, with title `# MAG
 
 ## Engine Mode Verdict Presentation
 
-### 3-0: All Engines Agree
+Reuse the four Simple Mode displays above, with the title `M A G I   E N G I N E   M O D E`, the columns `CLAUDE` / `CODEX` / `AGY` in place of `LOGOS` / `PATHOS` / `SOPHIA`, and these status bars:
 
-```
-    ╔══════════════════════════════════════════════════════════════╗
-    ║                                                              ║
-    ║              M A G I   E N G I N E   M O D E                 ║
-    ║                                                              ║
-    ║           ┌─────────┐  ┌─────────┐  ┌─────────┐             ║
-    ║           │ CLAUDE  │  │  CODEX  │  │   AGY   │             ║
-    ║           │  ██████ │  │  ██████ │  │  ██████ │             ║
-    ║           │ APPROVE │  │ APPROVE │  │ APPROVE │             ║
-    ║           └─────────┘  └─────────┘  └─────────┘             ║
-    ║                                                              ║
-    ║        ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░             ║
-    ║        ░  ALL ENGINES AGREE — UNANIMOUS APPROVAL ░           ║
-    ║        ░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░░             ║
-    ║                                                              ║
-    ╚══════════════════════════════════════════════════════════════╝
-```
-
-### 2-1: Engine Majority
-
-```
-    ╔══════════════════════════════════════════════════════════════╗
-    ║                                                              ║
-    ║              M A G I   E N G I N E   M O D E                 ║
-    ║                                                              ║
-    ║           ┌─────────┐  ┌─────────┐  ┌─────────┐             ║
-    ║           │ CLAUDE  │  │  CODEX  │  │   AGY   │             ║
-    ║           │  ██████ │  │  ██████ │  │  ░░░░░░ │             ║
-    ║           │ APPROVE │  │ APPROVE │  │ REJECT  │             ║
-    ║           └─────────┘  └─────────┘  └─────────┘             ║
-    ║                                                              ║
-    ║        ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓             ║
-    ║        ▓ ENGINE MAJORITY — 2:1 — DISSENT LOGGED ▓           ║
-    ║        ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓             ║
-    ║                                                              ║
-    ╚══════════════════════════════════════════════════════════════╝
-```
-
-### 1-1-1: Engine Deadlock
-
-```
-    ╔══════════════════════════════════════════════════════════════╗
-    ║                                                              ║
-    ║              M A G I   E N G I N E   M O D E                 ║
-    ║                                                              ║
-    ║           ┌─────────┐  ┌─────────┐  ┌─────────┐             ║
-    ║           │ CLAUDE  │  │  CODEX  │  │   AGY   │             ║
-    ║           │  ██████ │  │  ░░░░░░ │  │  ▒▒▒▒▒▒ │             ║
-    ║           │ APPROVE │  │ REJECT  │  │ ABSTAIN │             ║
-    ║           └─────────┘  └─────────┘  └─────────┘             ║
-    ║                                                              ║
-    ║        ░▓░▓░▓░▓░▓░▓░▓░▓░▓░▓░▓░▓░▓░▓░▓░▓░▓░▓░▓             ║
-    ║        ░ ENGINE DEADLOCK — HUMAN JUDGMENT REQUIRED▓          ║
-    ║        ▓░▓░▓░▓░▓░▓░▓░▓░▓░▓░▓░▓░▓░▓░▓░▓░▓░▓░▓░             ║
-    ║                                                              ║
-    ╚══════════════════════════════════════════════════════════════╝
-```
-
-### 0-3: All Engines Reject
-
-```
-    ╔══════════════════════════════════════════════════════════════╗
-    ║                                                              ║
-    ║              M A G I   E N G I N E   M O D E                 ║
-    ║                                                              ║
-    ║           ┌─────────┐  ┌─────────┐  ┌─────────┐             ║
-    ║           │ CLAUDE  │  │  CODEX  │  │   AGY   │             ║
-    ║           │  ░░░░░░ │  │  ░░░░░░ │  │  ░░░░░░ │             ║
-    ║           │ REJECT  │  │ REJECT  │  │ REJECT  │             ║
-    ║           └─────────┘  └─────────┘  └─────────┘             ║
-    ║                                                              ║
-    ║        ████████████████████████████████████████████           ║
-    ║        █ ALL ENGINES REJECT — PROPOSAL DENIED    █           ║
-    ║        ████████████████████████████████████████████           ║
-    ║                                                              ║
-    ╚══════════════════════════════════════════════════════════════╝
-```
+| Pattern | Status bar |
+|---|---|
+| 3-0 | `ALL ENGINES AGREE — UNANIMOUS APPROVAL` |
+| 2-1 | `ENGINE MAJORITY — 2:1 — DISSENT LOGGED` |
+| 1-1-1 | `ENGINE DEADLOCK — HUMAN JUDGMENT REQUIRED` |
+| 0-3 | `ALL ENGINES REJECT — PROPOSAL DENIED` |
 
 ---
 
 ## Engine Mode Compact Report Template (AUTORUN Mode)
 
 Same structure as the Compact Report Template above, with title `## MAGI Engine Mode Verdict: [Subject]`, header row `| Engine | Vote | Conf | Rationale |`, rows for Claude/Codex/agy (in place of Logos/Pathos/Sophia), and `[ENGINE_MODE_VERDICT_DISPLAY ASCII art]` in place of `[VERDICT_DISPLAY ASCII art]`.
-
----
-
-## Engine Mode Sample Deliberation
-
-### Sample: Architecture Decision — REST vs GraphQL
-
-**Context:** SaaS platform API redesign. 50+ frontend consumers, mobile and web. Current REST API has over-fetching issues. Team of 8, 2 have GraphQL experience.
-
-**Claude (Confidence: 75):** APPROVE GraphQL. Over-fetching is a real performance issue for mobile clients. Schema-first development improves frontend-backend contracts. However, team experience gap is a risk — recommend incremental adoption starting with a single high-traffic endpoint.
-
-**Codex (Confidence: 72):** APPROVE GraphQL. Type safety and introspection reduce integration bugs. Dataloader pattern solves N+1. Tooling ecosystem (Apollo, Relay) is mature. Risk: complexity of authorization in resolvers requires careful design.
-
-**agy (Confidence: 68):** REJECT GraphQL. Migration cost for 50+ consumers is significant. REST with OpenAPI spec + response field filtering achieves 80% of the benefit at 20% of the cost. GraphQL adds operational complexity (caching, monitoring, rate limiting). Recommend REST optimization first.
-
-**Verdict:** 2-1 ENGINE MAJORITY — APPROVE GraphQL with incremental adoption (agy dissent recorded)
-
-```
-    ╔══════════════════════════════════════════════════════════════╗
-    ║                                                              ║
-    ║              M A G I   E N G I N E   M O D E                 ║
-    ║                                                              ║
-    ║           ┌─────────┐  ┌─────────┐  ┌─────────┐             ║
-    ║           │ CLAUDE  │  │  CODEX  │  │   AGY   │             ║
-    ║           │  ██████ │  │  ██████ │  │  ░░░░░░ │             ║
-    ║           │ APPROVE │  │ APPROVE │  │ REJECT  │             ║
-    ║           └─────────┘  └─────────┘  └─────────┘             ║
-    ║                                                              ║
-    ║        ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓             ║
-    ║        ▓ ENGINE MAJORITY — 2:1 — DISSENT LOGGED ▓           ║
-    ║        ▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓             ║
-    ║                                                              ║
-    ╚══════════════════════════════════════════════════════════════╝
-```
-
 
 ---
 
@@ -386,8 +210,6 @@ Each `**VERIFY**:` is the recipe-specific gate **in addition to** Magi's univers
 - `devil`: red-team stress test. **VERIFY**: DA perspective is rotated and the dissenting source anonymized (psychological safety); 3–7 ranked objections produced; each scored addressed / partial / unaddressed; backfire watched (entrenchment / dilution / conflict); runs mandatorily on any 3-0 unanimity.
 - `delphi`: anonymous multi-round convergence. **VERIFY**: panelist anonymity preserved every round; 2–4 rounds, stopping on a convergence indicator (IQR / Kendall's W) — not a fixed count; genuine bimodal disagreement preserved as stable dissent, never flattened to a mean; rounds capped at 4.
 - `multi`: multi-engine deliberation. **VERIFY**: dual-engine baseline actually spawned (Claude+Codex; agy added only when AVAILABLE); the deliberation matrix is the primary artifact (**never collapsed to a single averaged verdict**); each cell carries concurrence + consistency + engine-attribution tags; final verdict is pattern-based (matrix shape → GO/NO-GO/CONDITIONAL/ESCALATE); single-engine influence capped at 50% (Byzantine); debate ≤2 rounds; all-cells-unanimous (6/6 or 9/9) → mandatory DA attacking the matrix pattern.
-
-
 
 ---
 

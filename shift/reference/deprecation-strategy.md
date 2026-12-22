@@ -33,7 +33,7 @@ You cannot remove what you cannot measure. Instrument before announcing.
 
 - **Server-side**: counter per deprecated endpoint / function, labeled by caller identity (API key, user agent, service ID). Keep labels cardinality-bounded.
 - **Client-side / SDK**: emit a one-time `deprecation.used` event per session/process with call-site tag.
-- **HTTP signals**: add `Deprecation: true` and `Sunset: <HTTP-date>` headers (RFC 8594). Callers can alert on these.
+- **HTTP signals**: add `Deprecation: @<unix-seconds>` (RFC 9745) and `Sunset: <HTTP-date>` (RFC 8594) headers. Callers can alert on these.
 - **Logs**: include a stable `deprecation_id` in warning messages so log aggregators can count.
 
 Removal-readiness gate: usage must be **zero for N consecutive days from all known callers**, or all remaining callers are explicitly unreachable (abandoned, out of business) with evidence in the journal.
@@ -41,13 +41,13 @@ Removal-readiness gate: usage must be **zero for N consecutive days from all kno
 ## Sunset HTTP Header (RFC 8594)
 
 ```
-Deprecation: true
-Sunset: Sat, 31 Jan 2026 23:59:59 GMT
+Deprecation: @1769903999
+Sunset: Fri, 31 Jul 2026 23:59:59 GMT
 Link: <https://api.example.com/docs/migrate-v1-to-v2>; rel="deprecation"; type="text/html"
 Link: <https://api.example.com/docs/migrate-v1-to-v2>; rel="sunset"
 ```
 
-- `Deprecation` is a boolean-or-date flag; `Sunset` is the removal timestamp.
+- `Deprecation` is the date the surface became (or becomes) deprecated, as `@` + Unix seconds; `Sunset` is the removal timestamp.
 - Emit them *before* any in-payload deprecation field — headers are machine-readable and callers can wire alerts without parsing bodies.
 
 ## Client Migration Documentation

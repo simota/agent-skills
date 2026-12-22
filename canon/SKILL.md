@@ -186,7 +186,7 @@ CANON_QUESTION:
 | Quality | ISO/IEC 25010:2023 (9 chars incl. Safety), ISO/IEC 25019:2023 (Quality-in-Use), IEEE 29148 (supersedes 830), Clean Code, SOLID | — (no dedicated reference; cite the pinned standard) |
 | Infrastructure | 12-Factor App, CNCF Best Practices, SRE Principles | — (no dedicated reference; cite the pinned standard) |
 | AI Agent Skill | Anthropic Skill Specification (2025) | `reference/anthropic-skill-standards.md` |
-| AI Agent Security | OWASP Top 10 for Agentic Applications (2026), OWASP LLM Top 10:2025, OWASP MCP Top 10 (2025), NIST SP 800-53 AI Overlays, MAESTRO | `reference/security-standards.md` |
+| AI Agent Security | OWASP Top 10 for Agentic Applications (2026), OWASP LLM Top 10:2026, OWASP MCP Top 10 (2025), NIST SP 800-53 AI Overlays, MAESTRO | `reference/security-standards.md` |
 | AI Governance | ISO/IEC 42001:2023 (AI Management System), EU AI Act alignment | `reference/security-standards.md` |
 | Regulatory / Audit | SOC 2 TSC, PCI-DSS v4.0.1, HIPAA, ISO 27001:2022 | `reference/regulatory-frameworks.md` |
 | Privacy / AI Regulation | GDPR, EU AI Act | `reference/regulatory-gdpr-eu-ai-act.md` |

@@ -42,15 +42,8 @@ Detection checklist:
 
 ## 3. Docs-as-Code Rules
 
-Core rule:
-- Documentation is a product component. Apply version control, review, and validation discipline.
-
-Recommended practices:
-- Keep canonical docs in `docs/`, not only in a wiki.
-- Use Git-backed review and rollback for document changes.
+- Keep canonical docs in `docs/` under Git review, not only in a wiki.
 - Add CI warnings for code changes with no matching docs updates.
-- Organize docs along user journeys, then by depth.
-- Optimize for searchability and incident-time retrieval.
 
 ## 4. Audience-Oriented Structure
 

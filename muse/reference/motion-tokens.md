@@ -81,8 +81,8 @@ DTCG example:
 ```jsonc
 {
   "duration": {
-    "200": { "$value": "200ms", "$type": "duration" },
-    "200-reduce": { "$value": "0ms", "$type": "duration" }
+    "200": { "$value": { "value": 200, "unit": "ms" }, "$type": "duration" },
+    "200-reduce": { "$value": { "value": 0, "unit": "ms" }, "$type": "duration" }
   }
 }
 ```
@@ -101,7 +101,7 @@ Resolver document (`.resolver.json`) can swap full token sets when `prefers-redu
 
 - Hardcoding `transition: all 0.3s ease` in components — locks animation policy at the component level; theme retunes break everywhere.
 - One mega-easing-token (`easing.default`) used for enter, exit, and loops — directional motion needs decelerate (in) vs accelerate (out); collapsing them makes UI feel sluggish.
-- Skipping `prefers-reduced-motion` — vestibular-disorder users see large transforms as nauseating; legal exposure under WCAG 2.2 SC 2.3.3.
+- Skipping `prefers-reduced-motion` — vestibular-disorder users see large transforms as nauseating; legal exposure under WCAG 2.2 SC 2.3.3 (AAA).
 - Defining durations as raw numbers (`200`) without `$type: duration` — DTCG v2025.10 rejects unit-less duration; Style Dictionary v5 emits incorrect platform output.
 - Naming durations by use-case (`duration.modal`, `duration.toast`) — couples scale to specific components; reuse breaks when modal animation needs to slow down.
 - Spring stiffness/damping copied across libraries without mapping — Framer Motion's `170/26` is not the same feel as SwiftUI's `0.5 response`; document the cross-platform mapping table.

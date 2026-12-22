@@ -2,7 +2,7 @@
 
 Purpose: Design rate-limiting for an API. Choose algorithm (token bucket / leaky bucket / sliding window / fixed window), scope (per-key / per-tenant / per-route / per-IP), distributed enforcement, and signaling per the IETF `RateLimit` header draft + RFC 6585 (HTTP 429).
 
-> **2026-05 baseline**: The IETF `RateLimit-Policy` + `RateLimit` header fields are **still an Internet-Draft** — latest `draft-ietf-httpapi-ratelimit-headers-10` (2025-09-24, Standards Track, [datatracker](https://datatracker.ietf.org/doc/draft-ietf-httpapi-ratelimit-headers/)). **No RFC number yet** — earlier docs in this skill that cited "RFC 9331" were wrong (RFC 9331 is actually the L4S ECN spec). The draft remains stable enough to ship against — major APIs (GitHub, Stripe, Cloudflare) already emit these or a superset — but track the working group for the final RFC. The header field values follow **RFC 9651** (Structured Field Values for HTTP, 2024-09, obsoletes RFC 8941). For non-strict 429 bodies, use **RFC 9457 Problem Details (2023-07)**.
+> Status: `RateLimit-Policy` / `RateLimit` are still an [Internet-Draft](https://datatracker.ietf.org/doc/draft-ietf-httpapi-ratelimit-headers/) with no RFC number. Do not cite "RFC 9331" — that is L4S ECN. 429 bodies use RFC 9457 Problem Details.
 
 ## Scope Boundary
 
@@ -13,23 +13,7 @@ Purpose: Design rate-limiting for an API. Choose algorithm (token bucket / leaky
 - **scaffold (elsewhere)**: Infrastructure rate-limit (CDN / WAF / API Gateway).
 - **gateway `auth` (elsewhere)**: Auth-tier-aware limits use auth identity.
 
-## Why Rate Limit
-
-- Spike protection (sudden traffic).
-- Fair sharing (one tenant doesn't starve others).
-- Cost control (per-tenant budget).
-- Abuse defense (brute force, scraping).
-- DDoS mitigation (in-app layer; infra is primary).
-
-## Four Algorithms
-
-| Algorithm | How it works | Strength | Weakness |
-|-----------|--------------|----------|----------|
-| **Token bucket** | Bucket has capacity C, refilled at rate R; each request takes 1 token | Smooth + bursty; intuitive | State per key |
-| **Leaky bucket** | Queue with max size; processes at rate R | Smooth output, hard cap | Buffering; not request-counting |
-| **Fixed window counter** | Count requests in N-second window; reset at boundary | Simple O(1) | 2x burst at boundary |
-| **Sliding window log** | List of timestamps in the last N seconds | Exact | O(N) memory; expensive |
-| **Sliding window counter** | Hybrid: previous window weighted by elapsed | O(1) + smoother | Approximation |
+## Algorithm
 
 ### Selection matrix
 
@@ -69,9 +53,7 @@ Single-node counters break under horizontal scaling. Patterns:
 
 For high QPS: Redis Cluster + Lua, or local approximate + periodic flush.
 
-## IETF `RateLimit` Headers (draft-ietf-httpapi-ratelimit-headers-10, 2025-09)
-
-The IETF working-group draft (Standards Track, not yet an RFC; expires 2026-03).
+## IETF `RateLimit` Headers
 
 ```
 RateLimit: "default";r=42;t=15
@@ -83,7 +65,7 @@ Where:
 - `RateLimit` reports the **remaining** quota `r` and time-to-reset `t` (seconds, NOT a UTC timestamp) for the named policy.
 - Each policy is a named inner list — multiple policies can coexist (e.g., one for the default plan, one for a search-only sub-bucket).
 
-Older `X-RateLimit-Limit` / `X-RateLimit-Remaining` / `X-RateLimit-Reset` triplets remain widely deployed; emit them in parallel with the IETF form for backward compatibility until the draft becomes an RFC. The values follow **RFC 9651** Structured Field Values (2024-09, obsoletes RFC 8941). Do not cite "RFC 9331" for rate limiting — that number is L4S ECN.
+Older `X-RateLimit-Limit` / `X-RateLimit-Remaining` / `X-RateLimit-Reset` triplets remain widely deployed; emit them in parallel with the IETF form for backward compatibility until the draft becomes an RFC.
 
 ## 429 Response
 
@@ -103,7 +85,7 @@ RateLimit: "default";r=0;t=30
 }
 ```
 
-`Retry-After` SHOULD be present (RFC 6585). Use Problem Details (**RFC 9457**, 2023-07) for the body.
+`Retry-After` is mandatory in this contract. Use Problem Details (RFC 9457) for the body.
 
 ## Tier / Plan Design
 
@@ -123,7 +105,7 @@ Signal current plan via `RateLimit-Policy` header for client-side awareness.
 Costly endpoints (search, AI, large exports) get separate buckets:
 
 ```
-RateLimit-Policy: 100;w=60;name="default", 10;w=60;name="search"
+RateLimit-Policy: "default";q=100;w=60, "search";q=10;w=60
 ```
 
 ## Backpressure & Queueing
@@ -140,45 +122,6 @@ Things to design against:
 - **Free-tier farming** (1k accounts each at 60/min): per-IP + signup CAPTCHA + email verification.
 - **Token leak**: rotation + anomaly detection (Vigil).
 - **Slow-loris like resource holding**: separate timeout limits.
-
-## Workflow
-
-```
-INVENTORY    →  identify endpoints with cost characteristics (cheap / mid / expensive)
-             →  identify caller types (1st-party / 3rd-party / partner / internal)
-
-ALGORITHM    →  default token bucket or sliding window counter
-             →  per-endpoint override for expensive routes
-
-SCOPING      →  primary: per-API-key
-             →  supplemental: per-IP for anonymous; per-tenant for SaaS
-             →  composite for plan tiers
-
-LIMITS       →  per plan tier
-             →  per endpoint override
-             →  burst capacity
-
-ENFORCEMENT  →  Redis Cluster + Lua for atomic
-             →  or Envoy ratelimit / cloud-native
-             →  fallback strategy if Redis is down (fail-open vs fail-closed)
-
-SIGNALING    →  draft-ietf-httpapi-ratelimit-headers RateLimit headers on EVERY response (not just 429)
-             →  429 response with Retry-After + Problem Details
-             →  RateLimit-Policy header
-
-OBSERVE      →  metric: per-key throttle rate (Beacon)
-             →  alert on tenant approaching quota
-             →  audit: 429 rate per endpoint
-
-DOCS         →  client guidance: backoff, idempotency, header reading
-             →  per-plan limits
-
-HANDOFF      →  Builder: middleware impl
-             →  Beacon: observability
-             →  Scaffold: CDN/WAF/API GW layer
-             →  Probe: abuse-pattern testing
-             →  Vigil: anomaly detection
-```
 
 ## Output Template
 
@@ -213,8 +156,8 @@ HANDOFF      →  Builder: middleware impl
 - **Latency target**: [≤1ms p99 added]
 
 ### Headers
-- `RateLimit: limit=N, remaining=N, reset=S`
-- `RateLimit-Policy: ...`
+- `RateLimit: "<policy>";r=N;t=S` on every response, not just 429
+- `RateLimit-Policy: "<policy>";q=N;w=S`
 - `Retry-After: S` (on 429)
 
 ### 429 Body (Problem Details, RFC 9457)
@@ -227,7 +170,7 @@ HANDOFF      →  Builder: middleware impl
 
 ### Client Documentation
 - Backoff: exponential with jitter
-- Read RateLimit-Remaining for proactive throttle
+- Read the `r` value of `RateLimit` for proactive throttle
 - Idempotency keys for safe retry
 
 ### Handoffs
@@ -246,7 +189,7 @@ HANDOFF      →  Builder: middleware impl
 | Fixed window only (2x boundary burst) | Sliding window or token bucket |
 | Per-IP only with NAT'd users | Add per-key for authenticated; per-IP supplemental |
 | No `RateLimit-*` headers | Always present; clients can self-throttle |
-| 429 without Retry-After | Mandatory per RFC 6585 |
+| 429 without Retry-After | Mandatory in this contract (RFC 6585 only permits it) |
 | Shared in-memory counter under horizontal scaling | Use Redis (or distributed equivalent) |
 | Fail-closed when Redis is down | Fail-open with degraded mode (or risk full outage) |
 | Single global limit ignoring endpoint cost | Per-endpoint overrides for expensive routes |
@@ -264,23 +207,7 @@ When `rate-limit` completes, emit:
 - **Scoping plan** (key / tenant / IP / composite).
 - **Plan tier table** with limits + bursts.
 - **Enforcement backend** + failure mode.
-- **Header spec** (draft-ietf-httpapi-ratelimit-headers) + 429 body.
+- **Header spec** (IETF draft) + 429 body.
 - **Observability hooks**.
 - **Client documentation** essentials.
 - **Handoffs**: Builder, Beacon, Scaffold, Probe, Vigil, Voice.
-
-## References
-
-- **draft-ietf-httpapi-ratelimit-headers-10** — RateLimit header fields for HTTP (2025-09-24, Standards Track, not yet RFC) — [datatracker](https://datatracker.ietf.org/doc/draft-ietf-httpapi-ratelimit-headers/)
-- RFC 9651 — Structured Field Values for HTTP (2024-09, obsoletes RFC 8941)
-- RFC 6585 — Additional HTTP Status Codes (429)
-- RFC 9457 — Problem Details for HTTP APIs (2023-07, obsoletes RFC 7807)
-- IETF HTTPAPI Working Group — current drafts
-- Stripe API rate-limit documentation
-- GitHub REST API rate-limit documentation
-- Cloudflare — distributed rate-limit patterns
-- Envoy Proxy — global rate-limit service
-- Redis — INCR + EXPIRE patterns; Lua scripting
-- AWS API Gateway — usage plans
-- "Rate Limiting Strategies and Techniques" — Stripe Engineering
-- Marc Brooker — "Sliding Window Rate Limiter" (Amazon Builder's Library)

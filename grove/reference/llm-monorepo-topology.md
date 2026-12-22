@@ -206,56 +206,7 @@ Avoids LLM seeing irrelevant rules (Python agent doesn't need ESLint config).
 
 ---
 
-## 7. Turborepo Pipeline Awareness
-
-`turbo.json` defines task dependencies. LLM should respect these:
-
-```markdown
-# .claude/rules/turbo-tasks.md
-
-## Task pipelines (from turbo.json)
-
-| Task | Depends on | Cache |
-|---|---|---|
-| `build` | `^build` | yes |
-| `test` | `^build` | yes (on test files only) |
-| `lint` | — | yes |
-| `dev` | — | no (persistent) |
-
-## Rules
-- Don't manually run `tsc` — use `turbo build`
-- Don't bypass cache with `turbo --force` unless debugging
-- Add new packages to root `pnpm-workspace.yaml` AND verify `turbo build` includes them
-```
-
----
-
-## 8. Nx Workspace Awareness
-
-Nx uses `project.json` per project + `nx.json` for orchestration:
-
-```markdown
-# .claude/rules/nx-tasks.md
-
-## Project queries
-- List all projects: `nx show projects`
-- See affected: `nx affected -t test --base=main`
-- Project graph: `nx graph`
-
-## Tags (from project.json `tags` field)
-- `scope:web` — web apps
-- `scope:api` — backend services
-- `type:lib` — shared libs
-- `type:feature` — feature modules
-
-## Module boundaries (from .eslintrc)
-- `scope:web` cannot import `scope:api`
-- `type:feature` cannot import another `type:feature` directly
-```
-
----
-
-## 9. CI Path Alignment
+## 7. CI Path Alignment
 
 Ensure CI workflows reference workspace paths consistently with CLAUDE.md cascade:
 
@@ -279,7 +230,7 @@ Document in root `CLAUDE.md`:
 
 ---
 
-## 10. Verification Checklist
+## 8. Verification Checklist
 
 | Check | Method |
 |---|---|
@@ -294,7 +245,7 @@ Document in root `CLAUDE.md`:
 
 ---
 
-## 11. Common Pitfalls
+## 9. Common Pitfalls
 
 | Pitfall | Avoidance |
 |---|---|
@@ -306,12 +257,12 @@ Document in root `CLAUDE.md`:
 | Module-level CLAUDE.md (Tier 3) used eagerly | Reserve for genuine outliers; don't over-fragment |
 | `@import` paths break after workspace move | Use root-relative `@/.claude/rules/...` if tool supports |
 | CI paths not aligned with CLAUDE.md scope | Cross-document in both |
-| Nx tags / Turbo cache not surfaced to LLM | Document in `.claude/rules/{nx,turbo}-tasks.md` |
+| Nx tags / module boundaries / Turbo task pipeline not surfaced to LLM | Document in `.claude/rules/{nx,turbo}-tasks.md`, including the rule to run `turbo build` instead of a manual `tsc` |
 | Adding new workspace forgot to add CLAUDE.md | Pre-commit lint: every workspace must have CLAUDE.md |
 
 ---
 
-## 12. Decision Walkthrough Template
+## 10. Decision Walkthrough Template
 
 ```
 Monorepo tool: □ turborepo  □ nx  □ pnpm  □ yarn/npm  □ cargo  □ go
@@ -348,13 +299,3 @@ Verification:
   □ Total token cost per agent invocation ≤ 2,500
   □ Discovery test passes (workspace routing)
 ```
-
----
-
-## 13. References
-- Turborepo documentation
-- Nx workspace documentation
-- pnpm workspaces
-- Cargo workspaces (Rust)
-- Go workspaces (`go.work`)
-- Claude Code `@import` cascade

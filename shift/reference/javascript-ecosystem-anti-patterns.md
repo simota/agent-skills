@@ -16,100 +16,17 @@
 
 ---
 
-## 2. Structural Causes of node_modules Problems and Countermeasures
+## 2. Package Manager Selection
 
-```
-Root cause:
-
-  "JavaScript's dependency managers don't actually manage dependencies.
-   They're just download-and-unpack tools."
-  — Christoph Nakazawa (Meta)
-
-  Structural issues:
-    → Install speed degrades in proportion to dependency graph complexity
-    → Adding a large dependency slows overall development speed
-    → SemVer range resolution produces unnecessary duplicate versions
-    → No post-install optimization algorithm exists
-
-Countermeasure matrix:
-
-  Problem               | Tool/Method
-  ---------------------|----------------------------
-  Unknown dependencies  | `yarn why`, ripgrep analysis
-  Unused packages       | `depcheck`, `knip`, ripgrep
-  Outdated versions     | `yarn outdated`, `ncu`
-  Duplicate versions    | `yarn-deduplicate`, `npm dedupe`
-  Overlapping similar packages | team-wide standardization rules + review
-  Abandoned maintenance  | fork + publish custom, resolutions
-  Growing size           | track node_modules size in CI
-
-  Underlying principle:
-    → Manage third-party code with the same rigor as your own code
-    → Code review, team communication, continuous monitoring
-```
+One package manager per project, pinned in the `packageManager` field. Default to what the project already uses; propose a change only with its cost quantified (JE-07). Corepack is not bundled with Node.js 25 and later, so install it explicitly where the project relies on it.
 
 ---
 
-## 3. Package Manager Selection Guide (2024-2025)
+## 3. Supply Chain Security
 
-```
-Comparison of major package managers:
-
-  npm:
-    ✅ Bundled with Node.js, the ecosystem standard
-    ❌ Speed and disk usage on large-scale projects
-    Fits: small-to-medium projects, teams standardized on npm
-
-  pnpm:
-    ✅ Fast, disk-efficient (content-addressable storage)
-    ✅ Strict linking (prevents phantom dependencies)
-    ❌ Compatibility issues with some tools
-    Fits: monorepos, environments where disk efficiency matters
-
-  Yarn (Berry):
-    ✅ Plug'n'Play, zero-install
-    ✅ Analysis tools like `yarn why`, `yarn-deduplicate`
-    ❌ Learning cost of migrating to PnP
-    Fits: large-scale projects, environments needing strict dependency management
-
-  Bun:
-    ✅ Extremely fast (native Zig implementation)
-    ✅ Package manager + runtime + bundler in one
-    ❌ Ecosystem maturity, not 100% Node.js compatible
-    Fits: new projects, when speed is the top priority
-
-  Selection criteria:
-    → The team's existing skills + project scale + CI environment
-    → Pin the version with corepack, declare it in the packageManager field
-```
-
----
-
-## 4. Supply Chain Security
-
-```
-Dependency security measures:
-
-  Recognizing the attack surface:
-    → A typical Node.js project depends on hundreds of third-party packages
-    → Each package is a potential attack vector
-    → An outdated package = an unpatched security hole
-
-  Required measures:
-    □ Run `npm audit` / `pnpm audit` regularly
-    □ Visualize production dependencies with `npm ls --prod`
-    □ Continuous monitoring via Snyk / Socket.dev
-    □ Proactively remove unused packages (shrink the attack surface)
-
-  Advanced measures:
-    □ Force-update vulnerable transitive dependencies with npm overrides / pnpm overrides
-    □ Manage approved packages via a private repository
-    □ Build lockfile diff review into the PR process
-    □ Detect malicious packages with `socket.dev`
-
-  ❌ Anti-pattern: deploying to production while ignoring `npm audit` warnings
-  ✅ Recommended: integrate security audits into the CI/CD pipeline
-```
+- Commit the lockfile, review its diff in PRs, and run the ecosystem audit plus `npm audit signatures` in CI.
+- Pin vulnerable transitive dependencies with `overrides`; remove unused packages to shrink the attack surface.
+- Compromised-package response, IoC matching and cooldown policy → `Chain`.
 
 ---
 
@@ -130,5 +47,3 @@ Quality gates:
   - External dependency under 10 lines → propose a self-implementation (prevents JE-06)
   - Package manager change proposal → change cost must be quantified (prevents JE-07)
 ```
-
-**Source:** [Christoph Nakazawa: Dependency Managers Don't Manage Your Dependencies](https://cpojer.net/posts/dependency-managers-dont-manage-your-dependencies) · [NodeSource: Choosing the Right Package Manager (2024)](https://nodesource.com/blog/nodejs-package-manager-comparative-guide-2024) · [JavaScript Conference: Preventing Dependency Risks](https://javascript-conference.com/blog/node-js-dependency-authentication-security-part-2/)

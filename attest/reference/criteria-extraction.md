@@ -134,17 +134,6 @@ Every match below should trigger `AMBIGUOUS_FLAG`.
 
 ## Acceptance-Criteria Quality Patterns
 
-### Good Traits
-
-| Trait | Check |
-|-------|-------|
-| Independent | Can be verified alone |
-| Negotiable | Describes `WHAT`, not `HOW` |
-| Valuable | Business or user value is explicit |
-| Estimable | Scope is bounded |
-| Small | Fits a single delivery slice |
-| Testable | Deterministic `PASS/FAIL` outcome |
-
 ### Quality Anti-Patterns
 
 | Pattern | Symptom | Fix |
@@ -248,7 +237,6 @@ EXTRACTED_CRITERIA:
       suggestion: "Define latency threshold"
 ```
 
-
 ## ISO/IEC/IEEE 29148 Quality Gate (SKILL.md excerpt)
 
 Before extraction is complete, validate each criterion against these attributes:
@@ -266,8 +254,6 @@ Before extraction is complete, validate each criterion against these attributes:
 | Implementation-free | Describes what, not how |
 
 Flag violations as `QUALITY_DEFECT:{attribute}` and report in Specification Quality Feedback.
-
-
 
 ## INTERACTION_TRIGGERS Question Templates (SKILL.md excerpt)
 
@@ -300,8 +286,6 @@ questions:
     multiSelect: false
 ```
 
-
-
 ## Signal Keywords → Recipe (SKILL.md excerpt)
 
 For natural-language input without a subcommand; a subcommand match wins. Mode auto-detect runs in parallel — explicit Recipe selection overrides it.
@@ -317,8 +301,6 @@ For natural-language input without a subcommand; a subcommand match wins. Mode a
 | `property-based`, `invariant`, `hypothesis`, `fast-check`, `jqwik`, `proptest` | `property` |
 | `oracle`, `golden master`, `metamorphic`, `differential testing`, `model-based test` | `oracle` |
 | unclear spec verification request | `verify` |
-
-
 
 ## Required Criterion Fields (SKILL.md excerpt)
 

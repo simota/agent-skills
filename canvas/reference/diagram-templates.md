@@ -2,11 +2,7 @@
 
 Purpose: Read this when you need a fast, syntax-safe starter for a common diagram family.
 
-## Contents
-
-- Selection matrix
-- Mermaid starters
-- draw.io note
+Syntax for flowchart, sequence, state, class, ER, journey, mind map, gantt, git graph, and pie is model-known; only version-gated families have starters here. Check the renderer version first (`mermaid-v11-advanced.md`).
 
 ## Selection Matrix
 
@@ -32,115 +28,6 @@ Purpose: Read this when you need a fast, syntax-safe starter for a common diagra
 | Venn | Set overlap and intersection visualization (v11.12.3+) |
 | Ishikawa | Cause-and-effect / fishbone / root-cause analysis (v11.12.3+) |
 | Wardley Map | Business strategy value-chain and component-evolution map (v11.14.0+) |
-
-## Flowchart
-
-```mermaid
-flowchart TD
-    A[Start] --> B{Decision}
-    B -->|Yes| C[Action]
-    B -->|No| D[Alternative]
-```
-
-## Sequence
-
-```mermaid
-sequenceDiagram
-    actor User
-    participant API
-    participant DB
-    User->>API: Request
-    API->>DB: Query
-    DB-->>API: Result
-    API-->>User: Response
-```
-
-## State
-
-```mermaid
-stateDiagram-v2
-    [*] --> idle
-    idle --> loading
-    loading --> success
-    loading --> error
-```
-
-## Class
-
-```mermaid
-classDiagram
-    class User
-    class Session
-    User "1" --> "*" Session
-```
-
-## ER
-
-```mermaid
-erDiagram
-    USER ||--o{ POST : writes
-    USER {
-      string id
-      string email
-    }
-    POST {
-      string id
-      string title
-    }
-```
-
-## Journey
-
-```mermaid
-journey
-    title Checkout Flow
-    section Cart
-      View cart: 4: User
-    section Payment
-      Submit payment: 2: User
-```
-
-## Mind Map
-
-```mermaid
-mindmap
-  root((System))
-    Frontend
-    Backend
-    Database
-```
-
-## Gantt
-
-```mermaid
-gantt
-    title Release Plan
-    dateFormat  YYYY-MM-DD
-    section Build
-    Implement :a1, 2026-03-01, 5d
-    Test      :a2, after a1, 3d
-```
-
-## Git Graph
-
-```mermaid
-gitGraph
-    commit
-    branch feature
-    checkout feature
-    commit
-    checkout main
-    merge feature
-```
-
-## Pie Chart
-
-```mermaid
-pie title Test Composition
-    "Unit" : 70
-    "Integration" : 20
-    "E2E" : 10
-```
 
 ## Architecture
 
@@ -214,61 +101,56 @@ radar-beta
 
 ```mermaid
 treemap-beta
-    root[Repository]
-        src[src]
-            components[components: 40]
-            utils[utils: 20]
-            pages[pages: 30]
-        tests[tests: 25]
-        docs[docs: 15]
+"Repository"
+    "src": 90
+    "tests": 25
+    "docs": 15
 ```
 
 ## Venn (v11.12.3+)
 
-[Source: Mermaid Venn syntax](https://mermaid.ai/open-source/syntax/venn.html)
-
 ```mermaid
 venn-beta
-    A["Backend"]
-    B["Frontend"]
-    C["DevOps"]
-    A-B["Full-Stack"]
-    A-C["SRE"]
-    B-C["Design-Eng"]
-    A-B-C["Generalist"]
+  set Backend
+  set Frontend
+  union Backend,Frontend
 ```
 
 ## Ishikawa / Fishbone (v11.12.3+)
 
-[Source: Mermaid Ishikawa syntax](https://mermaid.ai/open-source/syntax/ishikawa.html)
+The first line is the effect; indentation builds the causes.
 
 ```mermaid
 ishikawa-beta
-    effect["High Error Rate"]
-    cause1["People"]
-        subcause1["Insufficient training"]
-    cause2["Process"]
-        subcause2["No code review"]
-    cause3["Technology"]
-        subcause3["Legacy dependencies"]
+    High Error Rate
+        People
+            Insufficient training
+        Process
+            No code review
+        Technology
+            Legacy dependencies
+```
+
+## TreeView (v11.14.0+)
+
+```mermaid
+treeView-beta
+    my-project/
+        src/
+            index.js
+        package.json
 ```
 
 ## Wardley Map (v11.14.0+)
-
-[Source: Mermaid Wardley Maps docs](https://mermaid.js.org/syntax/wardley.html)
 
 ```mermaid
 wardley-beta
     title API Platform Strategy
     anchor User [0.95, 0.63]
-    anchor Business [0.95, 0.40]
     component API Gateway [0.68, 0.46]
     component Auth Service [0.55, 0.37]
-    component Database [0.30, 0.25]
     User -> API Gateway
-    Business -> API Gateway
     API Gateway -> Auth Service
-    API Gateway -> Database
 ```
 
 ## draw.io Note

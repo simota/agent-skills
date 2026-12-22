@@ -8,40 +8,21 @@ Reference for Lens's `dependency` recipe. Deep dependency graph analysis: fan-in
 
 | Language | Tool | Notes |
 |---|---|---|
-| TypeScript / JavaScript | `madge`, `dpdm`, `ts-prune` | Module graph + circular detection |
+| TypeScript / JavaScript | `madge`, `dpdm`, `dependency-cruiser` | Module graph + circular detection |
 | Python | `pydeps`, `pyan3`, `snakefood` | Function + module graph |
 | Go | `go list -deps`, `goda` | Built-in dependency listing |
 | Java / Kotlin | `jdeps`, JArchitect | JVM bytecode analysis |
 | Rust | `cargo-modules`, `cargo-deps` | Crate-level + intra-crate |
-| Ruby | `RubyMine`, `Reek` | Object dependency analysis |
+| Ruby | `packwerk` | Package boundary and dependency checks |
 
 ---
 
 ## 2. Metrics
 
-### Fan-In (Afferent Coupling)
-Number of modules that depend on this module.
-- High fan-in = "god module" or core utility
-- Investigation: is fan-in justified (true core)? Can it be split?
-
-### Fan-Out (Efferent Coupling)
-Number of modules this module depends on.
-- High fan-out = orchestrator or coupled module
-- Investigation: too many responsibilities? Apply Dependency Inversion?
-
-### Instability Index (I)
-```
-I = Fan-Out / (Fan-In + Fan-Out)
-```
-- 0 = stable (depended-on)
-- 1 = unstable (depends on others)
-- Stable + abstract (interfaces) = good
-- Stable + concrete = brittle (refactor risk)
-
-### Transitive Closure Size
-Total reachable dependencies (direct + indirect).
-- Large closure = harder to test in isolation
-- Useful for "what would break if X changes?"
+- **Fan-in**: high fan-in is a core utility or a god module — check whether it is justified before proposing a split.
+- **Fan-out**: high fan-out is an orchestrator or a coupled module.
+- **Instability** `I = Fan-Out / (Fan-In + Fan-Out)`: 0 = stable, 1 = unstable. Stable + abstract is good; stable + concrete is a refactor risk (`stable_concrete`).
+- **Transitive closure size**: total reachable dependencies; answers "what would break if X changes?"
 
 ---
 
@@ -179,10 +160,3 @@ Handoff:
   □ Sweep for orphaned dependency removal
   □ Builder for refactor execution
 ```
-
----
-
-## 9. References
-- madge / dpdm / dependency-cruiser docs
-- Robert C. Martin: "Clean Architecture" (Stable Dependencies Principle, Stable Abstractions Principle)
-- Go: `internal` package conventions

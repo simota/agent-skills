@@ -63,7 +63,6 @@ Route elsewhere when the task is primarily:
 - architecture-level structural optimization: `Atlas`
 - frontend component implementation: `Artisan`
 
-
 ## Core Contract
 
 - Implement ONE small, targeted optimization at a time; route unrelated or large refactors elsewhere.
@@ -140,7 +139,6 @@ Per-Recipe behavior notes and each Recipe's `VERIFY` gate -> `reference/profilin
 
 Universal gates that hold regardless of Recipe: measure before optimizing (profile-first, never a guessed bottleneck); the after-metric must beat the recorded baseline; and Core Web Vitals work clears the "Good" thresholds — LCP ≤ 2.5s, INP ≤ 200ms, CLS ≤ 0.1.
 
-
 ## Output Routing
 
 | Signal | Approach | Primary output | Read next |
@@ -205,7 +203,7 @@ Full details → `reference/bundle-optimization.md`
 
 LCP image optimization: Images are the most common LCP element. For the LCP image: (1) `fetchpriority="high"` + `loading="eager"` (never lazy-load above-fold), (2) serve AVIF via `<picture>` fallback chain (40–60% smaller than JPEG, ~95% browser support; beware higher decode cost on low-end mobile — WebP may yield better LCP there), (3) explicit `width`/`height` to prevent CLS, (4) `<link rel="preload">` for CSS background images.
 LCP navigation optimization (Speculation Rules API): For multi-page sites, the Speculation Rules API (~79% browser support) preloads likely-next pages in the background. Prerendering nearly eliminates LCP on navigated pages (Ray-Ban case study: 43% LCP improvement, 2× conversion rate). Use `<script type="speculationrules">` with `"prerender"` for high-confidence navigation targets and `"prefetch"` for medium-confidence. Limit prerender to 2–3 URLs to control bandwidth. Does not apply to SPAs with client-side routing.
-LCP/INP/CLS issue-fix details & web-vitals monitoring code → `reference/core-web-vitals.md`
+LCP/INP/CLS diagnosis and traps → `reference/core-web-vitals.md`
 
 ## Profiling Tools
 
@@ -250,14 +248,14 @@ Overlap boundaries:
 
 | Reference | Read this when |
 |-----------|----------------|
-| `reference/react-performance.md` | React patterns: memo, useMemo, useCallback, context splitting, lazy, virtualization. |
-| `reference/database-optimization.md` | EXPLAIN ANALYZE, index design, N+1 solutions, or query rewriting. |
-| `reference/caching-patterns.md` | In-memory LRU, Redis, or HTTP cache implementations. |
+| `reference/react-performance.md` | React Compiler decision rule, order of render work, and memoization/virtualization traps. |
+| `reference/database-optimization.md` | N+1 proof, Bolt/Tuner ownership, or query rewrites that can change results. |
+| `reference/caching-patterns.md` | Cache-layer order and safety contract (TTL, stampede, invalidation, key scope). |
 | `reference/bundle-optimization.md` | Code splitting, tree shaking, library replacement, or Next.js config. |
 | `reference/agent-integrations.md` | Radar/Canvas handoff templates, benchmark examples, or Mermaid diagrams. |
-| `reference/core-web-vitals.md` | LCP/INP/CLS issue-fix details or web-vitals monitoring code. |
+| `reference/core-web-vitals.md` | LCP/INP/CLS thresholds, diagnosis by phase, speculative loading, and field-monitoring traps. |
 | `reference/profiling-tools.md` | Frontend/backend profiling tools, React Profiler, or Node.js commands. Also covers Rust/Kotlin/Swift target-grounded profiling and benchmark controls. |
-| `reference/optimization-anti-patterns.md` | Optimization anti-patterns (PO-01–10), correct optimization order, 3-layer measurement model, or decision flowchart. |
+| `reference/optimization-anti-patterns.md` | Optimization anti-patterns (PO-01–10) or the 3-layer measurement model. |
 | `reference/performance-regression-prevention.md` | Performance budget design, CI/CD 3-layer approach, regression detection methodology, or production monitoring strategy. |
 | `reference/memory-optimization.md` | App-process memory footprint reduction: heap snapshot diffing, detached DOM detection, closure/listener leak detection, WeakMap/WeakRef usage, or rising-baseline trending (`memory` recipe). |
 | `reference/network-optimization.md` | Client/server delivery-layer tuning: HTTP/2-3 adoption, Early Hints (103), resource hints, Service Worker caching strategies, CDN cache-control, or Brotli (`network` recipe). |
@@ -279,4 +277,3 @@ See `_common/AUTORUN.md` for the protocol (`_AGENT_CONTEXT` input, mode semantic
 ## Nexus Hub Mode
 
 When input contains `## NEXUS_ROUTING`, return via `## NEXUS_HANDOFF` (canonical schema in `_common/HANDOFF.md`).
-

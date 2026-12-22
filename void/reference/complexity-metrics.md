@@ -3,31 +3,14 @@
 Purpose: Use this file when complexity or technical debt should feed directly into Void scoring.
 
 Contents:
-- Cognitive-complexity scoring rules and thresholds
+- Cognitive-complexity thresholds
 - Technical-debt metrics and cost multipliers
-- Tooling and review gates
+- Review gates
 - Reduction strategies and how to map results into Void
 
 ## Cognitive Complexity
 
-### Scoring Rules
-
-```text
-Base additions:
-  +1 for control-flow branches
-  +1 for loops
-  +1 when logical operators switch type
-  +1 for labeled jump flow
-  +1 for recursion
-
-Nesting penalty:
-  +1 for each additional nesting level
-
-Do not count:
-  - simple null checks with early return
-  - switch default
-  - try/catch itself, though nested logic still counts
-```
+Take the number from the project's analyzer (SonarQube, ESLint, `radon`, `gocyclo`) and name the metric it reports: cyclomatic tools do not measure cognitive complexity, and only the cognitive score maps to the table below.
 
 ### Thresholds
 
@@ -36,15 +19,6 @@ Do not count:
 | `<15` | maintainable | keep monitoring | `Cognitive Load: 0-3` |
 | `15-25` | warning zone | simplify soon | `Cognitive Load: 4-6` |
 | `>25` | dangerous | prioritize simplification | `Cognitive Load: 7-10` |
-
-### Cognitive vs Cyclomatic Complexity
-
-| Dimension | Cognitive complexity | Cyclomatic complexity |
-|-----------|----------------------|------------------------|
-| Measures | Human understandability | Number of execution paths |
-| Nesting penalty | Yes | No |
-| Switch handling | Constant treatment | Per case |
-| Best use | Readability and maintainability | Test-path planning |
 
 ## Maintenance Cost Signals
 
@@ -68,16 +42,6 @@ SQALE reference bands:
 - `D`: `21-50%`
 - `E`: `>50%`
 
-## Tooling
-
-| Tool | Strength |
-|------|----------|
-| SonarQube | Cognitive complexity, debt, code smells |
-| CodeClimate | Cognitive complexity and testability |
-| ESLint `complexity` | JS/TS cyclomatic complexity |
-| `radon` | Python complexity and maintainability |
-| `gocyclo` | Go cyclomatic complexity |
-
 ## Review Gates
 
 - New methods should stay below cognitive complexity `15`.
@@ -86,14 +50,6 @@ SQALE reference bands:
 - Technical debt ratio above `10%` should trigger a debt-repayment plan.
 
 ## Reduction Strategies
-
-| Pattern | Typical effect |
-|---------|----------------|
-| Early return | Removes deep nesting |
-| Method extraction | Shrinks local branch density |
-| Table-driven logic | Replaces long conditional chains |
-| Polymorphism | Replaces oversized dispatch conditionals when justified |
-| State pattern | Removes state x action conditional nesting when justified |
 
 Priority:
 1. Remove deep nesting first.

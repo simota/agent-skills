@@ -2,15 +2,6 @@
 
 Purpose: Use this file when Compete must reason about durable advantage, category creation, PLG competition, pricing posture, or developer-experience competition.
 
-## Contents
-
-- modern moats
-- ERRC and Blue Ocean framing
-- category design
-- PLG competition
-- pricing intelligence
-- DX competition
-
 ## Modern Moats
 
 Feature moats compress quickly. Prefer advantages that compound over time.
@@ -23,11 +14,6 @@ Feature moats compress quickly. Prefer advantages that compound over time.
 | Speed | organizational execution habit |
 | Data | learning flywheel |
 | Trust | deep customer relationship and reliability |
-
-Common properties:
-- time-dependent
-- experience-dependent
-- system-dependent
 
 ### Moat Assessment
 
@@ -73,15 +59,6 @@ Use category creation only when the value curve is meaningfully different from i
 
 ## PLG Competition
 
-Key signals:
-
-| Metric | Signal |
-|---|---|
-| SaaS companies using PLG | `58%` |
-| planning to expand PLG investment | `91%` |
-| reporting sustained growth | `27%` |
-| AI app spend coming through PLG | `27%` |
-
 ### PLG Evaluation Axes
 
 | Axis | What to inspect |
@@ -98,28 +75,11 @@ Heuristic:
 
 ## Pricing Posture
 
-| Signal | Data |
-|---|---|
-| value-based pricing adoption | `78%` |
-| AI-driven personalized pricing in enterprise SaaS | `65%` |
-| usage-based pricing adopted or planned | `85%` |
-| hybrid pricing adoption | `61%` |
-
-Value-based pricing outcomes:
-- revenue can improve by `30%+`
-- ARPU can improve by `23%`
-
 Use pricing analysis to decide:
 - whether the category is moving toward value-based, usage-based, or hybrid pricing
 - whether a competitor is winning on lower price or clearer value capture
 
 ## DX Competition
-
-| Signal | Data |
-|---|---|
-| high-quality DX improves delivery flow likelihood | `31%` higher |
-| top DX teams outperform | `4-5x` |
-| top developer velocity performers grow revenue faster | `5x` |
 
 ### DX Comparison Axes
 

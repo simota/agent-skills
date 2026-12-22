@@ -23,7 +23,7 @@ name it, or when scanning what this skill can consult at all.
 | `reference/image-generation-batch.md` | Seed strategy, style anchors, bounded concurrency, checkpoints, naming, and pHash deduplication. |
 | `reference/image-generation-style-transfer.md` | Reference-image prompting, style-token extraction, leakage controls, and model-choice boundaries. |
 | `reference/image-generation-postprocess.md` | Native-resolution regeneration, upscale, masks, inpaint/outpaint, artifact checks, and export formats. |
-| `reference/image-generation-cinematic-prompts.md` | Shot, camera, lens, aperture, lighting, color science, film stock, and composition vocabulary. |
+| `reference/image-generation-cinematic-prompts.md` | Prompt construction order, style-reference limits, 7 verification criteria, and the output template. |
 | `reference/image-generation-provenance.md` | C2PA, SynthID, EXIF/XMP disclosure, distribution records, and takedown/appeal response. |
 | `reference/image-generation-content-safety.md` | Layered policy filtering, likeness/minor/brand safety, regional compliance, refusal UX, and red-team tests. |
 | `reference/image-generation-codex.md` | Codex built-in image-generation guidance when subscription-based operation is preferred over API billing. |

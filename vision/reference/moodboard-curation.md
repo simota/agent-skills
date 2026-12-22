@@ -262,9 +262,3 @@ Next handoff:
 ```
 
 ---
-
-## 11. References
-- IDEO Design Thinking divergence-convergence model
-- Brad Frost, Style Tile methodology
-- Linear, Vercel, Stripe, Figma — production design system references
-- Awwwards / SiteInspire / Lapa — quality bar references

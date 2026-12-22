@@ -220,7 +220,7 @@ Nexus → Agent(Rally, foreground) → Rally manages team
                                        ↓
                               ┌────────────────────┐
                               │ Rally Team Session  │
-                              │ - TeamCreate        │
+                              │ - Assign ownership  │
                               │ - Spawn teammates   │
                               │ - Monitor tasks     │
                               │ - Synthesize        │

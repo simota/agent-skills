@@ -36,77 +36,21 @@ project/
 
 ## Pattern 1: Web Application (Next.js / React / Vue)
 
-```
-project/
-├── CLAUDE.md
-├── .claude/
-│   ├── rules/
-│   │   ├── frontend-conventions.md
-│   │   ├── api-patterns.md
-│   │   └── testing-strategy.md
-│   └── skills/
-├── src/
-│   ├── app/                     # Routes / pages
-│   │   ├── CLAUDE.md            # Page-specific conventions
-│   │   └── {route}/
-│   ├── components/
-│   │   ├── ui/                  # Design system primitives
-│   │   └── features/            # Feature-specific components
-│   ├── lib/                     # Shared utilities (named by domain)
-│   │   ├── auth.ts
-│   │   ├── api-client.ts
-│   │   └── validation.ts
-│   └── types/                   # Shared type definitions
-├── tests/
-│   ├── e2e/
-│   └── unit/
-├── docs/
-│   ├── architecture.md
-│   └── api/
-├── scripts/
-└── config/                      # Environment configs (stable)
-```
+Framework-native layout plus the universal layer, with these LLM adjustments:
 
-**LLM optimization notes:**
-- `lib/` uses domain-descriptive names (not `utils.ts`)
-- Components split by ui/features for focused navigation
+- `src/app/CLAUDE.md` holds page-specific conventions
+- `lib/` uses domain-descriptive names (`auth.ts`, `api-client.ts`), not `utils.ts`
+- Components split by `ui/` (design-system primitives) and `features/` for focused navigation
 - `config/` separated for cache stability
 
 ---
 
 ## Pattern 2: API Service (Express / Fastify / Hono)
 
-```
-project/
-├── CLAUDE.md
-├── .claude/rules/
-├── src/
-│   ├── routes/                  # Route definitions (discoverable via grep)
-│   │   ├── users.ts
-│   │   ├── payments.ts
-│   │   └── index.ts             # Route registry
-│   ├── services/                # Business logic by domain
-│   │   ├── user-service.ts
-│   │   └── payment-service.ts
-│   ├── models/                  # Data models
-│   ├── middleware/              # Auth, validation, logging
-│   └── types/
-├── tests/
-│   ├── routes/                  # Mirror src/ structure
-│   └── services/
-├── docs/
-│   ├── api-spec.yaml            # OpenAPI spec
-│   └── architecture.md
-├── scripts/
-│   ├── seed-db.ts
-│   └── migrate.ts
-└── config/
-```
-
-**LLM optimization notes:**
-- Routes mirror domain (user, payment) — grep-friendly
-- Test structure mirrors src/ — predictable navigation
-- Scripts named by action (seed, migrate) — self-documenting
+- Routes and services mirror the domain (`routes/users.ts`, `services/user-service.ts`) — grep-friendly
+- Test structure mirrors `src/` — predictable navigation
+- Scripts named by action (`seed-db.ts`, `migrate.ts`) — self-documenting
+- `docs/api-spec.yaml` and `docs/architecture.md` at predictable paths
 
 ---
 
@@ -151,31 +95,8 @@ monorepo/
 
 ## Pattern 4: Python Package (FastAPI / Django / CLI)
 
-```
-project/
-├── CLAUDE.md
-├── .claude/rules/
-├── src/
-│   └── {package_name}/
-│       ├── __init__.py
-│       ├── api/                 # HTTP layer
-│       │   ├── routes.py
-│       │   └── dependencies.py
-│       ├── domain/              # Business logic
-│       │   ├── models.py
-│       │   └── services.py
-│       ├── infrastructure/      # DB, external services
-│       │   ├── database.py
-│       │   └── cache.py
-│       └── config.py            # Settings
-├── tests/
-│   ├── conftest.py
-│   ├── test_api/
-│   └── test_domain/
-├── docs/
-├── scripts/
-└── pyproject.toml
-```
+- `src/{package_name}/` split into `api/` (HTTP layer), `domain/` (business logic), `infrastructure/` (DB, external services), and `config.py`
+- Tests mirror that split (`test_api/`, `test_domain/`)
 
 ---
 

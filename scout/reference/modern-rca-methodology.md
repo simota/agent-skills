@@ -100,13 +100,6 @@ Rules:
 
 ## AI-Assisted RCA
 
-Useful AI capabilities:
-
-- topology-aware correlation
-- change intelligence
-- causal graph proposal
-- guardrail suggestion
-
 Rules:
 
 - AI proposes; humans verify.

@@ -19,7 +19,7 @@ Purpose: Decide when to keep workflow YAML inline, when to extract a reusable wo
 | Runner | declared inside the reusable workflow | inherited from the caller job |
 | Secrets | explicit or `secrets: inherit` | passed through caller `env:` or `with:` only |
 | Outputs | job/workflow outputs | step outputs |
-| Nesting | workflow nesting is limited and should stay shallow | composites can be nested but should stay simple |
+| Nesting | up to 10 nested levels and 50 called workflows per run; keep it shallow | composites can be nested but should stay simple |
 | Environment protection | first-class with workflow jobs | inherited from caller |
 | SLSA / provenance | supports higher provenance workflows | no workflow-level provenance benefit |
 
@@ -36,17 +36,6 @@ Purpose: Decide when to keep workflow YAML inline, when to extract a reusable wo
 - Validate inputs with defaults, `required`, and `if:` guards.
 - Prefer reusable workflows when the unit of reuse is a pipeline, deploy flow, or multi-job contract.
 - Reusable workflows are the right place for secrets, environments, approval gates, and shared deployment logic.
-
-Minimal pattern:
-
-```yaml
-on:
-  workflow_call:
-    inputs:
-      node-version:
-        type: string
-        default: '20'
-```
 
 ## Composite Action Rules
 

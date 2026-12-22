@@ -7,16 +7,6 @@
 
 ## Anomaly Detection Methods
 
-### Statistical Methods
-
-| Method | Best For | Sensitivity | Complexity |
-|--------|----------|-------------|------------|
-| Moving average (7-day) | Steady workloads | Medium | Low |
-| Standard deviation (2σ/3σ) | Normal distribution costs | Adjustable | Low |
-| Exponential smoothing | Trending costs | Medium | Medium |
-| Seasonal decomposition | Cyclical patterns | High | Medium |
-| ML-based (AWS Cost Anomaly Detection) | Complex patterns | High | Low (managed) |
-
 ### Detection Rules
 
 ```yaml
@@ -51,19 +41,6 @@ ANOMALY_RULES:
     severity: WARNING
     action: confirm_and_schedule_termination
 ```
-
----
-
-## Anomaly Categories
-
-| Category | Pattern | Root Cause Examples |
-|----------|---------|-------------------|
-| **Spike** | Sudden cost increase | Runaway autoscaling, data processing job, attack |
-| **Drift** | Gradual upward trend | Organic growth, scope creep, configuration drift |
-| **New Service** | Unexpected service cost | Unplanned resource, forgotten experiment |
-| **Zombie** | Cost for idle resource | Orphaned infrastructure, abandoned project |
-| **Data Transfer** | High egress cost | Cross-region replication, misconfigured CDN |
-| **Commitment Gap** | RI/SP utilization drop | Workload change, decommissioned service |
 
 ---
 
@@ -112,52 +89,9 @@ ANOMALY_RULES:
 
 ---
 
-## Cloud-Native Anomaly Detection Services
+## Managed Detection
 
-### AWS
-
-```yaml
-AWS_COST_ANOMALY_DETECTION:
-  setup:
-    - Create cost monitor (service/account/tag-based)
-    - Set alert threshold (% or $)
-    - Configure SNS notifications
-  monitors:
-    - type: SERVICE
-      services: [EC2, RDS, S3, Lambda]
-    - type: COST_CATEGORY
-      categories: [team-platform, team-backend]
-    - type: LINKED_ACCOUNT
-      accounts: [dev, staging, prod]
-```
-
-### GCP
-
-```yaml
-GCP_BUDGET_ALERTS:
-  setup:
-    - Create budget per project/billing account
-    - Set threshold percentages
-    - Configure Pub/Sub notifications
-  advanced:
-    - Export billing to BigQuery
-    - Custom anomaly queries with SQL
-    - Looker Studio dashboards
-```
-
-### Azure
-
-```yaml
-AZURE_COST_MANAGEMENT:
-  setup:
-    - Create cost alerts (budget/anomaly/credit)
-    - Set action groups for notifications
-    - Configure Logic Apps for automation
-  features:
-    - Built-in anomaly detection
-    - Smart alerts with ML
-    - Cost recommendations via Advisor
-```
+Turn on the provider's managed anomaly detection first (AWS Cost Anomaly Detection, Azure Cost Management anomaly alerts, Google Cloud cost anomaly detection) and use the rules above for budget drift, new services, and zombies. Route every alert to a tagged owner. Rising cost is not the only anomaly: alert on a drop in RI/SP utilization too.
 
 ---
 

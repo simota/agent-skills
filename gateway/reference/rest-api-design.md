@@ -2,8 +2,6 @@
 
 Purpose: Author a REST contract that is predictable, cache-friendly, and evolvable. The contract is HTTP-idiom focused — resource shape, URI design, status-code taxonomy, conditional requests, pagination, and error format. The contract typically becomes an OpenAPI 3.1/3.2 spec downstream.
 
-> **2026-05 baseline**: OpenAPI 3.2.0 shipped 2025-09-23 ([OAI announcement](https://www.openapis.org/blog/2025/09/23/announcing-openapi-v3-2)) and adds the **HTTP `QUERY` method** as a first-class operation. The QUERY method itself was approved as a Proposed Standard by the IESG on 2025-11-20 ([draft-ietf-httpbis-safe-method-w-body-14](https://datatracker.ietf.org/doc/draft-ietf-httpbis-safe-method-w-body/)) — RFC publication pending in 2026. For new REST contracts, prefer `QUERY /v1/search` (idempotent, body-bearing, cacheable) over `POST /v1/search`. RFC 9457 (Problem Details) was published **2023-07** and obsoletes RFC 7807 — adopt the new `type`/`title`/`status`/`detail`/`instance` shape and the multi-error extension on every new endpoint.
-
 ## Scope Boundary
 
 - **Gateway `rest`**: the SPEC/CONTRACT layer. Decides resources, URIs, methods, status codes, pagination style, ETag strategy, RFC 9457 error shape.
@@ -37,20 +35,17 @@ Default target: **Level 2**. Escalate to Level 3 only when runtime discoverabili
 |--------|------|------------|---------|
 | GET | yes | yes | Read a resource or collection |
 | HEAD | yes | yes | Read headers only (existence / ETag probe) |
-| QUERY | yes | yes | Complex/large read whose criteria exceed URL length limits — body is the query, response is the result. IESG-approved 2025-11-20 (Proposed Standard pending RFC); OpenAPI 3.2 models it natively |
+| QUERY | yes | yes | Complex/large read whose criteria exceed URL length limits — body is the query, response is the result. [RFC 10008](https://datatracker.ietf.org/doc/rfc10008/); OpenAPI 3.2 models it natively |
 | PUT | no | yes | Full replace of a known-URI resource |
 | PATCH | no | no (by default) | Partial update — require `Idempotency-Key` header |
 | POST | no | no | Create, or action that does not map to PUT/PATCH |
 | DELETE | no | yes | Remove a resource |
 
-Never use POST for reads. Never use GET for state-changing operations (CSRF risk, leaks into logs/caches). When a search/filter payload outgrows `?q=...` (typical limit ~8 KB across proxies), reach for `QUERY` instead of `POST /search` — caches and observability tooling can now treat it as safe+idempotent.
+Never use POST for reads. Never use GET for state-changing operations (CSRF risk, leaks into logs/caches). When a search/filter payload outgrows `?q=...` (typical limit ~8 KB across proxies), reach for `QUERY` instead of `POST /search` — caches and observability tooling can treat it as safe and idempotent. Confirm that every proxy and framework on the path accepts the method first.
 
 ## Status Code Taxonomy
 
-- **2xx success** — `200 OK` (read/update with body), `201 Created` (with `Location` header to the new resource), `202 Accepted` (async queued), `204 No Content` (successful delete or update with no body).
-- **3xx redirect** — `301` permanent URI change, `304 Not Modified` (conditional GET with matching ETag), `307/308` preserve method on redirect.
-- **4xx client error** — `400` malformed request, `401` missing/invalid auth, `403` authenticated but forbidden (BFLA), `404` resource missing or hidden (BOLA mask), `409` conflict (version mismatch, duplicate), `410` permanently gone, `412 Precondition Failed` (If-Match/If-Unmodified-Since failed), `422` semantic validation error, `429` rate limited.
-- **5xx server error** — `500` unexpected, `502/503/504` dependency failure — never leak stack traces.
+Choices this contract fixes: `201` carries `Location`; `202` for async work; `404` masks a resource the caller may not know about (BOLA); `409` for version or duplicate conflict; `412` for a failed `If-Match`; `422` for semantic validation; `410` for a sunset endpoint. Never leak stack traces in 5xx.
 
 Map each endpoint to its full status set in the spec. Reviewers should be able to see every status the client must handle.
 
@@ -85,7 +80,7 @@ Cursor is opaque (base64 of `{id, sortKey}`). Never expose raw DB offsets. Max `
 
 ## Error Format — RFC 9457 Problem Details
 
-RFC 9457 (published 2023-07, [datatracker](https://datatracker.ietf.org/doc/html/rfc9457)) obsoletes RFC 7807. `Content-Type: application/problem+json`.
+`Content-Type: application/problem+json`.
 
 ```json
 {

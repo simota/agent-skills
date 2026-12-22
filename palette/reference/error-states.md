@@ -143,19 +143,6 @@ The visible message is the **user-facing** error. The internal log is separate:
 - Reference ID shared with user only when escalation is offered: "If you contact support, share REF-87234."
 - Never echo PII into errors ("Email john@example.com is invalid" — leak risk).
 
-## Workflow
-
-1. **Classify the error** — validation / permission / server / network / conflict / quota / catastrophic.
-2. **Choose placement** — inline / toast / banner / modal / page.
-3. **Pick severity** — info / warning / error / critical (with color + icon + label).
-4. **Compose message** — what / why / how-to-recover / escape hatch.
-5. **Design recovery affordance** — inline correct / retry / auto-retry / undo / save-draft / diff / escalation.
-6. **Decide optimistic UI** — apply only for low-stakes reversible mutations.
-7. **Set validation timing** — submit / blur / change / mixed.
-8. **Pair with empty state** if surface becomes empty after error.
-9. **Verify accessibility** — `aria-live`, `role="alert"`, focus management, color independence.
-10. **Document logging policy** — what's visible, what's logged, no PII echo.
-
 ## Output Template
 
 ```yaml
@@ -239,16 +226,3 @@ An error-state design is complete when:
 - Accessibility specified (aria-live, role, focus, color independence).
 - Empty-state handoff designed if applicable.
 - Logging and PII policy documented.
-
-## References
-
-- Jakob Nielsen, *Heuristic #9: Help users recognize, diagnose, and recover from errors* (NN/g, classic).
-- W3C, *WCAG 2.2*, SC 3.3.1 / 3.3.3 / 3.3.4 — error identification, suggestion, prevention.
-- Don Norman, *The Design of Everyday Things* — error vs slip vs mistake distinction.
-- Nicole Fenton & Kate Kiefer Lee, *Nicely Said* — error-message tone guide.
-- Microsoft Writing Style Guide — error messages chapter.
-- Apple HIG / Material Design — platform-specific severity and placement.
-- Frank Spillers, *Demystifying the User Experience of Errors* (UX Magazine, 2024).
-- WAI-ARIA Authoring Practices, *Alert pattern*.
-- Google's Material Design — *Confirmation & acknowledgement*.
-- Atlassian Design System, *Error and warning patterns*.

@@ -6,15 +6,15 @@ description: "Designing web-to-iOS/Android porting strategy: feature parity matr
 <!--
 CAPABILITIES_SUMMARY:
 - web_app_survey: Web stack (incl. RSC/SSR/PWA), routing, state, data fetching, storage, auth, third-party SDKs, AI integrations, CRDT engines, bundle, platform-feature dependencies
-- native_architecture_mapping: SPA/SSR → SwiftUI (MV/MVVM/MVVM-C/TCA) with @Observable + Swift 6.3 Approachable Concurrency, and Compose (MVVM/MVI) with Strong Skipping + type-safe Navigation 2.8+, incl. module decomposition
+- native_architecture_mapping: SPA/SSR → SwiftUI (MV/MVVM/MVVM-C/TCA) with @Observable + Swift 6.4 Approachable Concurrency, and Compose (MVVM/MVI) with Strong Skipping + type-safe Navigation 2.8+, incl. module decomposition
 - feature_parity_matrix: Web feature × feasibility × iOS × Android × regulatory flag × offline tier × phase, verdict Full / Adapted / Deferred / Dropped
-- platform_ux_adaptation: Apple HIG (Liquid Glass / iOS 26) vs Material 3 Expressive — navigation, gestures, typography, motion, dark mode, a11y, edge-to-edge (API 36), predictive back, adaptive layouts, Live Activities, App Intents
+- platform_ux_adaptation: Apple HIG (Liquid Glass) vs Material 3 Expressive — navigation, gestures, typography, motion, dark mode, a11y, edge-to-edge (API 36), predictive back, adaptive layouts, Live Activities, App Intents
 - data_layer_porting: LocalStorage/IndexedDB/Cookies → Core Data / SwiftData / Keychain / Room / DataStore / Tink-encrypted DataStore (Keystore), with offline-tier (T0-T3) and CRDT selection
 - api_client_redesign: REST/GraphQL/WebSocket → URLSession async/await, Apollo iOS, Ktor, Retrofit, Apollo Kotlin; mobile BFF with GraphQL Persisted Queries
 - auth_porting: Session/JWT/OAuth/OIDC/SSO/Cookie → Passkeys first-class (ASAuthorizationController + Secure Enclave, Credential Manager), AppAuth + Custom Tabs fallback, Sign in with Apple disclosure rules
 - native_capability_planning: Push (APNs/FCM), biometrics, camera, deep links (AASA / assetlinks.json), in-app review, IAP, share sheet, Live Activities, Widgets/Glance, App Intents + on-device AI
 - phased_migration_roadmap: Strangler Fig 5-phase (Foundations → MVP → Parity → Enhancement → Sunset) with per-phase policy gate, web-shutdown gating, store timeline, rollback paths, BFF integration
-- risk_assessment: Web-only gaps, third-party SDK availability (incl. 16KB / Privacy Sandbox SDK Runtime), performance budgets, store-policy blockers, regulatory mismatch
+- risk_assessment: Web-only gaps, third-party SDK availability (incl. 16KB), performance budgets, store-policy blockers, regulatory mismatch
 - regulatory_compliance_plan: Privacy Manifest + Required Reasons API, Play Data Safety, DMA, EU Accessibility Act (EN 301 549 / WCAG 2.1 AA), AI disclosure (5.1.2(i) / Play AI Content Policy), 5-tier Age Rating, Fintech-Crypto licensing
 - cross_platform_decision_support: Pure-Native vs KMP-shared-logic + native UI vs Compose Multiplatform vs RN vs Flutter trade-off matrix, grounded in 2026 stability status
 - handoff_to_implementers: Structured handoffs to Native, Scaffold, Gateway, Schema, Builder, Polyglot, Cloak, Crypt, Vision, Voyager, Launch
@@ -82,7 +82,7 @@ Agent role boundaries → `_common/BOUNDARIES.md`
 - Score every web feature on the parity matrix with verdict, rationale, regulatory flag, and offline tier.
 - Specify offline tier (T0–T3) per data domain (auth, user data, content, writes) and choose CRDT vs LWW vs server-reconciliation when T2/T3.
 - Translate auth: cookies/JWT/OAuth → Passkeys first-class (ASAuthorizationController + Secure Enclave on iOS, Credential Manager on Android), AppAuth + Custom Tabs as OAuth/OIDC fallback. Never reuse cookies on mobile.
-- Map every web third-party SDK to a native equivalent; verify Privacy Manifest (iOS) and 16KB / Privacy Sandbox SDK Runtime status (Android); absence is a flagged risk.
+- Map every web third-party SDK to a native equivalent; verify Privacy Manifest (iOS) and 16KB support (Android); absence is a flagged risk.
 - Draft store compliance at blueprint stage: Privacy Manifest + Required Reasons API, Data Safety, 5-tier Age Rating, IAP scope, AI disclosure, plus DMA / EAA / Children / Fintech where applicable. Citations/deadlines → `reference/regulatory-checklist-2026.md`.
 - Define a Strangler-Fig roadmap (Foundations → MVP → Parity → Enhancement → Sunset) with per-phase policy gate, milestones, web-shutdown gating, and rollback.
 - SSR/RSC or chatty REST → design a mobile BFF with GraphQL Persisted Queries (or REST shrink) and hand off to `Gateway`.
@@ -105,7 +105,7 @@ Agent role boundaries → `_common/BOUNDARIES.md`
 - Produce a native blueprint without first surveying the web codebase.
 - Treat SPA routing as native navigation — history-stack ≠ NavigationStack ≠ Compose Navigation; each is re-modeled. (Compose: Navigation 2.8+ type-safe `@Serializable` routes, never hand-rolled strings.)
 - Port `localStorage`/cookies to UserDefaults/SharedPreferences for tokens or sensitive data — those go to Keychain (`kSecAttrAccessControl`) / Tink-encrypted DataStore (Android Keystore-backed key) (`EncryptedSharedPreferences` is deprecated), with token-based auth designed from day 1.
-- Reuse web SDK assumptions without verifying iOS/Android availability, Privacy Manifest support, 16KB compatibility, and Privacy Sandbox SDK Runtime status (`reference/native-stack-defaults.md`).
+- Reuse web SDK assumptions without verifying iOS/Android availability, Privacy Manifest support, and 16KB compatibility (`reference/native-stack-defaults.md`).
 - Skip offline design — mobile networks are unreliable; an online-only port fails real-world use.
 - Hide platform divergence — the same UI on both with only color tokens swapped is an anti-pattern; call it out explicitly.
 - Promise a **Big Bang** web shutdown — always Strangler Fig with per-phase rollback; the record is full of abandoned 3-year rewrites.
@@ -139,7 +139,7 @@ Escalation triggers and action gates → `reference/native-stack-defaults.md` §
 | Parity Matrix | `parity` | | Parity matrix only (feature × iOS × Android × verdict × regulatory × offline tier) | `reference/feature-parity-matrix.md` |
 | Architecture Map | `map` | | Per-screen architecture mapping (web → SwiftUI + Compose) | `reference/native-architecture-mapping.md` |
 | Roadmap | `roadmap` | | Strangler-Fig phased roadmap with policy gates, rollout, store, rollback | `reference/migration-roadmap.md` |
-| Risk Assessment | `risk` | | Risk only: web-only gaps, SDK / 16KB / Privacy Sandbox, store policy, perf, regulatory | `reference/risk-assessment.md` |
+| Risk Assessment | `risk` | | Risk only: web-only gaps, SDK / 16KB, store policy, perf, regulatory | `reference/risk-assessment.md` |
 | Regulatory Compliance | `regulatory` | | Regulatory sweep: Privacy Manifest / Data Safety / DMA / EAA / AI disclosure / Children / Fintech | `reference/regulatory-checklist-2026.md` |
 | Cross-Platform Decision | `xplat` | | Pure-native vs KMP-shared-logic vs CMP vs RN vs Flutter trade-off and recommendation | `reference/cross-platform-decision-tree.md` |
 
@@ -170,9 +170,9 @@ Map natural-language signals to a Recipe + primary reference:
 
 Full per-layer iOS / Android stack table → `reference/native-stack-defaults.md`. Highlights:
 
-- iOS: Swift 6.3 + SwiftUI (Liquid Glass), MV/MVVM/MVVM-C/TCA, `@Observable`, Approachable Concurrency, SwiftData/Keychain, Passkeys, APNs, WidgetKit, on-device Foundation Models.
+- iOS: Swift 6 + SwiftUI (Liquid Glass), MV/MVVM/MVVM-C/TCA, `@Observable`, Approachable Concurrency, SwiftData/Keychain, Passkeys, APNs, WidgetKit, on-device Foundation Models.
 - Android: Kotlin 2.4+ (K2) + Compose + Material 3 Expressive, Strong Skipping, MVVM/MVI, Navigation Compose 2.8+, Ktor/Retrofit, Room + DataStore, Credential Manager, FCM, Glance, Gemini Nano.
-- Build floors: Xcode 26 + iOS 26 SDK for App Store uploads from **2026-04-28**; Android 16KB native-lib support since **2025-11-01**; targetSdk **36 mandatory from 2026-08-31**.
+- Build floors: iOS 26 SDK for App Store uploads, iOS 27 SDK from **April 2027**; Android 16KB native-lib support (Play blocks non-compliant updates from **2027-02-01**); targetSdk **36**.
 - Min-OS defaults: iOS 17+ recommended (16 acceptable); Android API 28+ default (API 31+ if Material You / SplashScreen / Photo Picker mandatory).
 
 Deviate only when the survey reveals a constraint (existing native code, regulatory requirement, SDK floor). Document deviations in the blueprint.

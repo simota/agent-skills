@@ -2,41 +2,11 @@
 
 Purpose: Use this file when Compete must simulate competitor responses, stress-test strategic moves, or run red team / blue team exercises for strategic planning.
 
-## Contents
+## When to Use
 
-- Wargaming fundamentals
-- Wargame types
-- Execution protocol
-- Red team / blue team methodology
-- Competitor response prediction
-- Pre-mortem analysis
-- Scenario tree construction
-- Templates
+High value before a major pricing change or market entry; medium-high before a product launch; medium before M&A, in an annual strategy review, or when reacting to a competitor move.
 
-## Wargaming Fundamentals
-
-### What Is Competitive Wargaming?
-
-Competitive wargaming is a structured simulation where teams role-play as competitors to anticipate responses to strategic moves. It transforms analysis from "what competitors are doing" to "what competitors will do in response to what we do."
-
-### When to Use Wargaming
-
-| Situation | Wargaming value |
-|---|---|
-| Before major pricing change | High — predict competitor price response |
-| Before market entry | High — anticipate incumbent defense |
-| Before product launch | Medium-High — anticipate competitive counter-launch |
-| Before M&A | Medium — predict market restructuring |
-| Annual strategy review | Medium — stress-test strategic plan |
-| Reactive to competitor move | Medium — plan counter-response |
-
-### Core Principles
-
-1. **Role commitment**: Teams must think as the assigned competitor, not as themselves with insider knowledge.
-2. **Information discipline**: Teams only use publicly available information about their assigned competitor.
-3. **Multi-move thinking**: Consider 2-3 moves ahead, not just the immediate response.
-4. **Structured output**: Every response must include rationale, timeline, and resource requirements.
-5. **Debrief is the product**: The wargame itself is the process; the debrief findings are the deliverable.
+Rules: use only public information about the assigned competitor, think 2-3 moves ahead, and give every predicted response a rationale, timeline, and resource requirement. The debrief is the deliverable.
 
 ## Wargame Types
 
@@ -140,27 +110,8 @@ Compete role-plays as each key competitor sequentially, predicting their respons
 
 ## Red Team / Blue Team Methodology
 
-### Red Team (Competitor Perspective)
-
-The Red Team's job is to **attack** the proposed strategy as if they were the competitor.
-
-Red Team questions:
-1. What is the biggest vulnerability in this strategy?
-2. How would I exploit it with the competitor's resources?
-3. What would I do in the first 30/60/90 days?
-4. What alliances would I form to counter this?
-5. What messaging would I use to undermine this?
-
-### Blue Team (Our Perspective)
-
-The Blue Team's job is to **defend** and **adapt** the strategy based on Red Team attacks.
-
-Blue Team questions:
-1. Which Red Team attacks are most damaging?
-2. Which can we prevent vs which must we absorb?
-3. What modifications to our plan reduce vulnerability?
-4. What early warning signals should we monitor?
-5. What is our minimum viable response to each attack?
+- **Red Team** attacks the strategy as the competitor: biggest vulnerability, first 30/60/90-day moves, alliances, undermining messages.
+- **Blue Team** answers: which attacks to prevent vs absorb, which plan changes reduce exposure, which early-warning signals to monitor, and the minimum viable response to each attack.
 
 ## Competitor Response Prediction
 

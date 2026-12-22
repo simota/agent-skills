@@ -53,14 +53,13 @@ Every proposal must include:
 
 **Before:**
 ```toml
-[project_trust]
-"{path}" = "{current_level}"
+[projects."{path}"]
+trust_level = "{current_level}"
 ```
 
 **After:**
 ```toml
-[project_trust]
-# {path} — removed: {reason}
+# [projects."{path}"] — removed: {reason}
 ```
 
 **Rationale:** {Why this change is recommended}
@@ -69,97 +68,14 @@ Every proposal must include:
 
 ---
 
-## Template: Feature Flag Change
+## Template Variants
 
-````markdown
-### HONE-F{NUM}: {Summary}
-
-**Priority:** P{0-3} | **Safety:** ask-first | **Check:** F{1-3}
-
-**Before:**
-```toml
-[features]
-# {flag_name} not set (default: {default_value})
-```
-
-**After:**
-```toml
-[features]
-{flag_name} = {proposed_value}
-```
-
-**Rationale:** {Why enable/disable this flag} (Source: T{1-4})
-**Risk:** {Behavior change description}
-````
-
----
-
-## Template: Removal Proposal
-
-````markdown
-### HONE-{CAT}-{NUM}: Remove {item}
-
-**Priority:** P{0-3} | **Safety:** {safe|ask-first} | **Check:** {ID}
-
-**Before:**
-```toml
-{current entry}
-```
-
-**After:**
-```toml
-# Removed: {reason}
-```
-
-**Rationale:** {Why removal is recommended}
-**Risk:** {What could break}
-````
-
----
-
-## Template: Addition Proposal
-
-````markdown
-### HONE-{CAT}-{NUM}: Add {item}
-
-**Priority:** P{0-3} | **Safety:** {safe|ask-first} | **Check:** {ID}
-
-**Before:**
-```toml
-# {section} — no entry for {item}
-```
-
-**After:**
-```toml
-{proposed addition}
-```
-
-**Rationale:** {Why this addition is recommended} (Source: T{1-4})
-**Risk:** {Potential issues}
-````
-
----
-
-## Template: JSON Config Value Change (Gemini)
-
-````markdown
-### HONE-{CAT}-{NUM}: {Summary}
-
-**Priority:** P{0-3} | **Safety:** {safe|ask-first|risky} | **Check:** {ID}
-
-**Before:**
-```json
-{current configuration}
-```
-
-**After:**
-```json
-{proposed configuration}
-```
-
-**Rationale:** {Why this change is recommended} (Source: T{1-4})
-**Risk:** {What could go wrong if applied}
-````
+| Change | Differences from Config Value Change |
+|--------|--------------------------------------|
+| Feature flag | ID `HONE-F{NUM}`, Safety `ask-first`, Check `F{1-3}`; Before shows the `[features]` default as a comment |
+| Removal | Title `Remove {item}`; After is `# Removed: {reason}` |
+| Addition | Title `Add {item}`; Before is `# {section} — no entry for {item}` |
+| JSON config (Antigravity, Claude Code) | Fence both blocks as `json` |
 
 ---
 

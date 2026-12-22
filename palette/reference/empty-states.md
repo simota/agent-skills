@@ -137,20 +137,6 @@ This pattern (Notion, Linear, Vercel) outperforms separate onboarding modals —
 
 The "empty cliff" — generic empty state with no clear next action — is the highest-impact UX failure on dashboards and lists. Sample of bad copy: "Nothing here yet." Period. End of state.
 
-## Workflow
-
-1. **Identify the surface** — list / dashboard / search / inbox / tag detail / etc.
-2. **Enumerate the 4 variants** — first-use, zero-results, post-clear, post-error.
-3. **Decide visual treatment** — illustration / spot icon / text only / data placeholder per variant.
-4. **Compose the headline + body** for each variant.
-5. **Pick the primary action** for first-use — single most likely next step.
-6. **Add templates / sample-data** for first-use if activation is critical.
-7. **Design zero-results recovery** — clear filters, related terms, broader category.
-8. **Design post-clear acknowledgement** — undo / restore / next thing.
-9. **Design post-error retry** — see `error-states.md`.
-10. **Verify accessibility** — alt text, aria-live, keyboard reach, mobile thumb zone.
-11. **Hand off illustration** to `ink` if needed; copy to `prose`.
-
 ## Output Template
 
 ```yaml
@@ -239,16 +225,3 @@ An empty-state design is complete when:
 - Accessibility documented (alt text policy, aria-live, keyboard reach).
 - Mobile layout specified.
 - Copy handed off to `prose`; illustrations to `ink` (if used).
-
-## References
-
-- Pavel Samsonov, *Empty States: 8 Examples and Best Practices* (UX Pickle, 2024).
-- Therese Fessenden, *Empty States: 4 Reasons to Design Them* (NN/g, 2022).
-- Lucia Cerchie, *State of Empty States* (Smashing Magazine, 2025).
-- Material Design — *Empty states* pattern.
-- Apple HIG — *Empty States*.
-- Atlassian Design System — *Empty state component*.
-- IBM Carbon — *Empty states pattern*.
-- W3C WAI-ARIA Authoring Practices — *Live region* pattern for zero-results announcements.
-- Linear, Notion, Vercel — production patterns for empty-as-onboarding.
-- Andrew Chen, *The Cold Start Problem* — empty-state activation framing.

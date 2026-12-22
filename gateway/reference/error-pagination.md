@@ -52,63 +52,7 @@
 
 ## Pagination Patterns
 
-### Offset-based Pagination
-
-```json
-// Request
-GET /api/v1/users?limit=10&offset=20
-
-// Response
-{
-  "data": [...],
-  "meta": {
-    "total": 150,
-    "limit": 10,
-    "offset": 20,
-    "hasMore": true
-  },
-  "links": {
-    "self": "/api/v1/users?limit=10&offset=20",
-    "first": "/api/v1/users?limit=10&offset=0",
-    "prev": "/api/v1/users?limit=10&offset=10",
-    "next": "/api/v1/users?limit=10&offset=30",
-    "last": "/api/v1/users?limit=10&offset=140"
-  }
-}
-```
-
-### Cursor-based Pagination (Recommended for large datasets)
-
-```json
-// Request
-GET /api/v1/users?limit=10&cursor=eyJpZCI6MTIzfQ==
-
-// Response
-{
-  "data": [...],
-  "meta": {
-    "limit": 10,
-    "hasMore": true,
-    "nextCursor": "eyJpZCI6MTMzfQ==",
-    "prevCursor": "eyJpZCI6MTEzfQ=="
-  },
-  "links": {
-    "self": "/api/v1/users?limit=10&cursor=eyJpZCI6MTIzfQ==",
-    "next": "/api/v1/users?limit=10&cursor=eyJpZCI6MTMzfQ==",
-    "prev": "/api/v1/users?limit=10&cursor=eyJpZCI6MTEzfQ=="
-  }
-}
-```
-
-### Comparison
-
-| Aspect | Offset | Cursor |
-|--------|--------|--------|
-| Random access | Yes | No |
-| Consistent with changes | No | Yes |
-| Performance on large sets | Poor | Good |
-| Simple implementation | Yes | More complex |
-| Use case | Small datasets, UI pages | Large datasets, feeds |
+Offset responses carry `meta.total/limit/offset/hasMore`; cursor responses carry `meta.limit/hasMore/nextCursor/prevCursor`. Both carry `links`. Cursor encoding and limits → `rest-api-design.md` § Pagination.
 
 ### Pagination Selection Criteria
 

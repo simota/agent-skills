@@ -97,21 +97,9 @@ Next: Where to learn more
 | TikTok | 9:16 | 10 min (in-app); 60 min (upload) | 2s | Required |
 | Product Hunt | 16:9 | 60-90s | 5s | Recommended |
 | Landing page | 16:9 | 30-90s | Immediate | Required |
-| LinkedIn | 16:9 or 1:1 | 3 min | 3s | Required |
+| LinkedIn | 16:9 or 1:1 | 15 min (desktop); 10 min (mobile app) | 3s | Required |
 
-Sources: [YouTube Shorts 3-min limit (support.google.com)](https://support.google.com/youtube/answer/15424877), [Instagram Reels 20-min limit (inro.social, 2025)](https://www.inro.social/blog/instagram-reels-can-now-be-20-minutes-long-new-time-limit-explained-2025), [TikTok video length (metricool.com, 2025)](https://metricool.com/tiktok-video-length/), [X/Twitter video limits (wayin.ai, 2025)](https://wayin.ai/blog/twitter-video-length-limit/)
-
-## Transition Library
-
-| Transition | Use when | Feel |
-|-----------|----------|------|
-| Hard cut | Fast-paced, energetic content | Dynamic |
-| Cross fade | Topic change, time passage | Smooth |
-| Zoom in | Focusing on detail | Emphasis |
-| Zoom out | Revealing context | Discovery |
-| Slide left/right | Sequential steps | Progress |
-| Morph | Before/after comparison | Transformation |
-| Fade to black | Section break | Pause |
+Sources: [LinkedIn video limits (linkedin.com/help)](https://www.linkedin.com/help/lms/answer/a527229), [YouTube Shorts 3-min limit (support.google.com)](https://support.google.com/youtube/answer/15424877), [Instagram Reels 20-min limit (inro.social, 2025)](https://www.inro.social/blog/instagram-reels-can-now-be-20-minutes-long-new-time-limit-explained-2025), [TikTok video length (metricool.com, 2025)](https://metricool.com/tiktok-video-length/), [X/Twitter video limits (wayin.ai, 2025)](https://wayin.ai/blog/twitter-video-length-limit/)
 
 ## CTA Patterns
 

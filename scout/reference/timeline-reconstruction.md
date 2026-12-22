@@ -46,9 +46,6 @@ Time      User      System          Alerts          Responders
 
 | Source | Type | Notes |
 |--------|------|-------|
-| Distributed traces | system | High-resolution per-request |
-| Application logs | system | Free-form; correlate by trace ID |
-| Infrastructure metrics | system | CPU/mem/disk gauges |
 | Deploy events | system | Code shipping markers |
 | Feature flag changes | system | Often missed; major cause |
 | External provider events | external | DNS, CDN, payments status pages |
@@ -60,7 +57,7 @@ Time      User      System          Alerts          Responders
 
 ## Detection / Response Gap Analysis
 
-Two derived metrics from timeline:
+Derived metrics from the timeline:
 
 | Metric | Definition |
 |--------|-----------|
@@ -173,16 +170,3 @@ deploy v2.4.1 — drill via `5whys` or `fishbone` next.
 | Speculation mixed with fact | Mark speculative entries; keep facts clean |
 | Status page updates omitted | TTC is a separate metric |
 | Treating timeline as final report | Timeline feeds analysis; analysis is separate |
-
-## References
-
-- Google SRE Book — chapter on incident command and post-mortem
-- Google SRE Workbook — incident response patterns
-- DORA / Accelerate — MTTR metrics and definitions
-- John Allspaw — "How Complex Systems Fail" + Etsy postmortem culture
-- Sidney Dekker — *The Field Guide to Understanding Human Error*
-- Resilience Engineering Association — incident analysis methods
-- Atlassian Incident Handbook — timeline structure templates
-- AWS Well-Architected — Reliability Pillar (failure analysis)
-- O'Reilly — *Site Reliability Engineering* (incident chapters)
-- PagerDuty — Incident Response Documentation

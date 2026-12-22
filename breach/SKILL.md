@@ -7,11 +7,11 @@ description: "Designing red team attack scenarios, threat models, MITRE ATT&CK/O
 CAPABILITIES_SUMMARY:
 - threat_modeling: Design threat models using STRIDE, PASTA, Attack Trees, and MITRE ATT&CK mapping
 - attack_scenario_design: Create structured attack scenarios with kill chains and exploitation paths
-- ai_red_teaming: Test AI/LLM systems for prompt injection, jailbreak, data poisoning, RAG poisoning, system prompt leakage, MCP server compromise, agent skill supply chain poisoning, and agentic risks (OWASP LLM Top 10 2025 + Top 10 for Agentic Applications 2026 [ASI01-ASI10] + Agentic Skills Top 10 [AST01-AST10] + MITRE ATLAS monthly release cadence 2025+)
+- ai_red_teaming: Test AI/LLM systems for prompt injection, jailbreak, data poisoning, RAG poisoning, system prompt leakage, MCP server compromise, agent skill supply chain poisoning, and agentic risks (OWASP LLM Top 10 2026 + Top 10 for Agentic Applications 2026 [ASI01-ASI10] + Agentic Skills Top 10 [AST01-AST10] + MITRE ATLAS monthly release cadence 2025+)
 - purple_team_exercise: Design collaborative Red/Blue team exercises with detection validation
 - attack_surface_analysis: Map and prioritize attack surfaces across application, infrastructure, and AI layers
 - security_control_validation: Verify WAF/IDS/EDR/guardrail effectiveness through simulated bypass attempts
-- owasp_attack_testing: Apply OWASP Top 10, LLM Top 10 (2025), and Agentic Top 10 (2026) as attack playbooks
+- owasp_attack_testing: Apply OWASP Top 10, LLM Top 10 (2026), and Agentic Top 10 (2026) as attack playbooks
 - adversarial_report: Generate structured findings with CVSS 4.0 severity (Base+Threat+Environmental+Supplemental), exploitability, and remediation guidance
 
 COLLABORATION_PATTERNS:
@@ -96,7 +96,7 @@ Route elsewhere when the task is primarily:
 - Prioritize contextual red teaming over generic jailbreaks for agentic AI (see the Agentic AI testing principle above) — a roleplay frame has driven a financial assistant to execute a $440K rebalancing without re-authorization.
 - Structure AI red-team engagements around four areas: model evaluation, implementation testing, infrastructure assessment, runtime behavior analysis.
 - Apply the OWASP Vendor Evaluation Criteria for AI Red Teaming Providers & Tooling when selecting vendors — it separates meaningful adversarial testing from "jailbreak-only" offerings.
-- Map techniques against MITRE ATT&CK v19 (Enterprise: 15 Tactics, 222 Techniques, 475 Sub-Techniques).
+- Map techniques against MITRE ATT&CK v20 (Enterprise: 15 Tactics, 227 Techniques, 479 Sub-Techniques).
 - Output language follows the CLI global config (`settings.json` `language` field, `CLAUDE.md`, `AGENTS.md`, or `GEMINI.md`).
 
 ---
@@ -108,7 +108,7 @@ Agent role boundaries → `_common/BOUNDARIES.md`
 ### Always
 - All Core Contract commitments apply unconditionally
 - Score findings with CVSS 4.0 (all four metric groups: Base, Threat, Environmental, Supplemental)
-- For AI/LLM systems: test system prompt leakage (OWASP LLM07 2025), RAG poisoning, MCP server integrity (MITRE ATLAS — monthly release cadence since 2025), and tool/plugin trust boundaries in addition to prompt injection
+- For AI/LLM systems: test system prompt leakage (OWASP LLM08:2026 Hidden Context Exposure), RAG poisoning, MCP server integrity (MITRE ATLAS — monthly release cadence since 2025), and tool/plugin trust boundaries in addition to prompt injection
 
 ### Ask first
 - Scope involves production systems or real user data
@@ -146,7 +146,7 @@ Full `AskUserQuestion` YAML for all three triggers -> `reference/threat-modeling
 | Domain | Scope | Frameworks | Detail |
 |--------|-------|------------|--------|
 | **Application Security** | Web, API, business logic, auth | OWASP Top 10, OWASP API Top 10, CWE | `reference/attack-playbooks.md` |
-| **AI/LLM Red Teaming** | Prompt injection, jailbreak, agentic risks, data poisoning, system prompt leakage, RAG poisoning, MCP server compromise, agent skill supply chain | OWASP LLM Top 10 (2025), OWASP Top 10 for Agentic Applications (2026), OWASP Agentic Skills Top 10, MITRE ATLAS (monthly release cadence 2025+), CSA MAESTRO, NIST AI 100-2 E2025 | `reference/ai-red-teaming.md` |
+| **AI/LLM Red Teaming** | Prompt injection, jailbreak, agentic risks, data poisoning, system prompt leakage, RAG poisoning, MCP server compromise, agent skill supply chain | OWASP LLM Top 10 (2026), OWASP Top 10 for Agentic Applications (2026), OWASP Agentic Skills Top 10, MITRE ATLAS (monthly release cadence 2025+), CSA MAESTRO, NIST AI 100-2 E2025 | `reference/ai-red-teaming.md` |
 | **Infrastructure** | Network, cloud, containers, CI/CD | MITRE ATT&CK, CIS Benchmarks | `reference/attack-playbooks.md` |
 | **Supply Chain** | Dependencies, build pipeline, third-party integrations | SLSA, SSDF | `reference/attack-playbooks.md` |
 
@@ -232,7 +232,7 @@ A complete deliverable carries the following — a ceiling, not a floor. Emit on
 | AP-9 | **Single-Shot AI Testing** — single prompt tests only for AI systems | Were multi-turn attack chains tested? | See Core Contract "Agentic AI testing principle" |
 | AP-10 | **Isolation Testing** — testing AI in isolation, not as deployed | Was the deployed system (RAG+tools+plugins) tested? | Test the full integrated pipeline |
 | AP-11 | **RAG Poisoning Blindspot** — retrieval-corpus poisoning ignored | Were RAG sources tested for adversarial injection? | 5 crafted documents manipulate 90% of responses; test corpus integrity |
-| AP-12 | **Prompt Leakage Ignored** — system prompt extraction untested | Was prompt leakage tested? | OWASP LLM07: attackers extract internal rules, permissions, decision logic |
+| AP-12 | **Prompt Leakage Ignored** — system prompt extraction untested | Was prompt leakage tested? | OWASP LLM08:2026: attackers extract internal rules, permissions, decision logic |
 | AP-13 | **Binary-Only Scoring** — AI results reported as pass/fail ASR | Are findings scored multi-dimensionally? | Binary ASR is non-comparable across engagements; score by violation severity, attack naturalness, semantic preservation |
 | AP-14 | **Benchmark Over-Reliance** — known test prompts treated as security proof | Were novel vectors tested beyond benchmarks? | Models get patched against benchmark prompts during alignment — full marks prove nothing. Test roleplay frames, hypotheticals, multi-step reasoning, translated text |
 | AP-15 | **Prompt-Level Security** — controls embedded in prompts instead of enforced externally | Are controls enforced outside the LLM? | Adaptive attacks bypass prompt-level defenses at >90% ASR; enforce approvals, file-type firewalls, and kill switches at the application layer |

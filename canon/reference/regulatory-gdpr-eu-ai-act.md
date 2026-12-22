@@ -13,27 +13,13 @@ If the question is "what article applies and what evidence does the DPA expect?"
 
 ## Article-to-Control Map
 
-| Article | Control domain | Assessment focus |
-|---------|----------------|------------------|
-| Art. 5 | Principles (lawfulness, purpose limitation, minimization, accuracy, storage limitation, integrity, accountability) | Trace every personal-data field to at least one principle; flag over-collection |
-| Art. 6 | Lawful basis | One of six bases must be selected and documented per processing activity |
-| Art. 7 | Conditions for consent | Granular, withdrawable, separate from ToS; no pre-ticked boxes |
-| Art. 13 / 14 | Information to data subject | Privacy notice completeness at collection (13) and indirect collection (14) |
-| Art. 15-22 | Data subject rights | Access, rectification, erasure, restriction, portability, objection, automated decision-making (Art. 22) |
-| Art. 25 | Data protection by design and by default | Pseudonymization, minimization, default privacy settings |
-| Art. 28 | Processor obligations | DPA (Data Processing Agreement) signed before processing starts |
-| Art. 30 | ROPA | Records maintained by controller and processor |
-| Art. 32 | Security of processing | Encryption, pseudonymization, confidentiality/integrity/availability/resilience, regular testing |
-| Art. 33 | Breach notification to DPA | 72-hour clock from awareness, documented regardless of risk |
-| Art. 34 | Breach notification to data subject | Required when high risk to rights; plain-language communication |
-| Art. 35 | DPIA | Mandatory for high-risk processing (see trigger list below) |
-| Art. 44-49 | International transfers | SCC 2021 modules, BCR, adequacy decision, Art. 49 derogations |
+GDPR article assessment: `reference/gdpr-compliance.md`. Record one row per processing activity with article, control, owner, and evidence.
 
 ### EU AI Act Risk Tiers
 
 | Tier | Examples | Canon check |
 |------|----------|--------------|
-| Prohibited (Art. 5) | Social scoring, real-time public biometric ID, emotion recognition in workplace | Flag as non-shippable — block release |
+| Prohibited (Art. 5) | Social scoring, real-time public biometric ID, emotion recognition in workplace, non-consensual intimate imagery and CSAM generation (from 2 Dec 2026) | Flag as non-shippable — block release |
 | High-risk (Annex III) | Employment screening, credit scoring, critical infrastructure, biometric ID | Conformity assessment, FRIA, registration in EU database, post-market monitoring |
 | Limited-risk | Chatbots, deepfakes, emotion recognition (non-prohibited contexts) | Transparency obligation (Art. 50) — user must know they interact with AI |
 | Minimal-risk | Spam filters, recommenders outside Annex III | Voluntary codes of conduct |
@@ -44,12 +30,12 @@ General-purpose AI (GPAI) models have separate transparency + copyright obligati
 
 | Phase | Date | What is binding |
 |-------|------|------------------|
-| Prohibited practices (Art. 5) | **In force since Feb 2025** | Social scoring, real-time public biometric ID, workplace emotion recognition — no grace period |
+| Prohibited practices (Art. 5) | **In force since Feb 2025** | Social scoring, real-time public biometric ID, workplace emotion recognition — no grace period. The Omnibus added non-consensual intimate imagery and CSAM generation, binding from 2 Dec 2026 |
 | GPAI transparency + copyright (Art. 53-55) | **In force since 2 Aug 2025** | Technical documentation to EU AI Office, downstream-provider support packs, copyright respect, training-data summaries |
 | **Annex III high-risk AI systems** | **2 Dec 2027** (deferred from 2 Aug 2026) | Conformity assessment, FRIA, EU database registration, post-market monitoring, human oversight, robustness + accuracy + cybersecurity controls |
 | AI systems embedded in regulated products (Annex I) | 2 Aug 2028 (deferred from 2 Aug 2027) | Full application across product-safety regulated sectors |
 
-The *Digital Omnibus on AI* (proposed Nov 2025; published in the Official Journal 24 Jul 2026, in force 27 Jul 2026) deferred the high-risk dates above. It moved dates only — the high-risk obligations themselves are unchanged. Not deferred: Art. 5 prohibitions, GPAI obligations, and Art. 50 transparency (applicable from 2 Aug 2026). Plan against `2027-12-02` for Annex III, and expect customer due diligence written before the Omnibus to still cite August 2026.
+The *Digital Omnibus on AI* (proposed Nov 2025; published in the Official Journal 24 Jul 2026, in force 27 Jul 2026) is [Regulation (EU) 2026/1744](https://www.cuatrecasas.com/en/global/intellectual-property/art/digital-omnibus-ai-has-been-published). It deferred the high-risk dates above, added the Art. 5 prohibitions noted in the table, and gave generative-AI providers whose systems were on the market before 2 Aug 2026 until 2 Dec 2026 to meet the Art. 50(2) marking duty. Not deferred: the original Art. 5 prohibitions, GPAI obligations, and the rest of Art. 50 (applicable from 2 Aug 2026). Plan against `2027-12-02` for Annex III, and expect customer due diligence written before the Omnibus to still cite August 2026.
 
 ### Penalty Ladder (Art. 99)
 
@@ -89,7 +75,7 @@ A DPIA is required when any of the following is true. Document the reason the DP
 
 ## Cross-Border Transfer Decision Order
 
-1. Adequacy decision in place (e.g., UK, Japan, EU-US DPF for certified US entities)? → transfer lawful, document the decision reference.
+1. Adequacy decision in place (e.g., UK, Japan, Brazil, EU-US DPF for certified US entities)? → transfer lawful, document the decision reference.
 2. If no adequacy → SCC 2021 modules (controller-to-processor / processor-to-processor etc.) + Transfer Impact Assessment (TIA).
 3. BCR for intra-group transfers (requires DPA approval, typically 12-24 months).
 4. Art. 49 derogations — explicit consent / contract necessity — only for occasional, non-repetitive transfers. Never treat as a steady-state basis.
@@ -131,7 +117,6 @@ RESPOND   →  send within 30 days; communicate free of charge unless manifestly
 - "Legitimate interest" applied to AI training on user data without LIA documentation or opt-out path — the UK ICO and EDPB have both pushed back on this pattern.
 - DPIA written after launch — Art. 35(1) requires it **prior to** processing.
 - Treating EU AI Act obligations as 2027 work — prohibited-use bans were enforceable from Feb 2025, GPAI transparency obligations from Aug 2025, Art. 50 transparency from 2 Aug 2026, and Annex III high-risk obligations from **2 Dec 2027** (deferred by the Digital Omnibus on AI, in force 27 Jul 2026). Deferred is not removed: conformity assessment work for a Dec 2027 launch starts now.
-- Confusing DPA (controller-processor contract, Art. 28) with DPIA (impact assessment, Art. 35) — they are different instruments.
 - Running DSAR search only against the primary database and missing logs, backups, analytics warehouses, and subprocessor systems.
 
 ## Handoff

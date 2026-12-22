@@ -26,29 +26,7 @@ Every external demo ships with **all four**:
 
 ## WebVTT Transcript
 
-Same shape as closed captions but optimized for search:
-
-```
-WEBVTT
-
-NOTE
-  Demo: Acme Migration Tool
-  Duration: 0:60
-  Locale: en-US
-
-00:00:00.000 --> 00:00:03.000
-Schema drift broke production. Again.
-
-00:00:03.000 --> 00:00:10.500
-Most teams manually diff three environments
-and pray nothing else changed.
-
-00:00:10.500 --> 00:00:40.000
-With Acme, one click previews and applies
-the migration across staging, canary, and prod.
-```
-
-Differences from captions:
+Same shape as closed captions, optimized for search. Put demo name, duration, and locale in a leading `NOTE` block. Differences from captions:
 - Longer cues are OK (this is for reading, not display).
 - Cue text repeats narration verbatim — no `[music]` cues required.
 - Speaker labels optional.
@@ -229,14 +207,3 @@ HANDOFF        →  Quill: doc-side embed + transcript
 | Forgetting `inLanguage` | AI models can't route locale-specific citations |
 | Old `uploadDate` after a reshoot | Update to fresh date; AI freshness signals matter |
 | Generic thumbnail with no per-aspect variants | Generate one per aspect; supplied as array in JSON-LD |
-
----
-
-## References
-
-- schema.org VideoObject — schema.org/VideoObject
-- Google Rich Results Test — search.google.com/test/rich-results
-- YouTube chapter rules — support.google.com/youtube
-- "VideoObject Schema" — AEO Expert (2026)
-- "Video Citing AI Overviews" — Reel n Reel (2026)
-- "YouTube Optimization for AI" — Am I Cited (2026)

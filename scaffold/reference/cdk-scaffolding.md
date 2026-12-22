@@ -94,44 +94,34 @@ Guidelines:
 Add at app construction, not per-stack. Treat findings as blocking.
 
 ```ts
-import { AwsSolutionsChecks, NagSuppressions } from 'cdk-nag';
+import { Validations } from 'aws-cdk-lib';
+import { AwsSolutionsChecks } from 'cdk-nag';
 
-cdk.Aspects.of(app).add(new AwsSolutionsChecks({ verbose: true }));
+Validations.of(app).addPlugins(new AwsSolutionsChecks(app, { verbose: true }));
 
-// Explicit, justified suppression — never broad.
-NagSuppressions.addResourceSuppressions(bucket, [
-  {
-    id: 'AwsSolutions-S1',
-    reason: 'Access logs are centralized in the audit account; per-bucket logging would duplicate.',
-  },
-]);
+// Explicit, justified acknowledgement — never broad.
+Validations.of(bucket).acknowledge({
+  id: 'AwsSolutions-S1',
+  reason: 'Access logs are centralized in the audit account; per-bucket logging would duplicate.',
+});
 ```
 
+cdk-nag v3 (2026-06) replaced the v2 API: `Aspects.of(app).add(...)` → `Validations.of(app).addPlugins(...)`, and `NagSuppressions` → `Validations.of(construct).acknowledge(...)`. Match the installed major (`https://github.com/cdklabs/cdk-nag#readme`).
+
 Rules:
-- Suppressions live next to the resource, with a written reason.
-- Never `addStackSuppressions` as a blanket silence — audit trail disappears.
-- Run Nag in `cdk synth` in CI; fail on any unsuppressed finding.
+- Acknowledgements live next to the resource, with a written reason.
+- Never acknowledge a rule at stack or app scope as a blanket silence — the audit trail disappears.
+- Prefer a granular finding ID (`AwsSolutions-IAM5[Action::s3:*]`) to the base rule ID, which silences every finding of that rule on the construct.
+- Run Nag in `cdk synth` in CI; fail on any unacknowledged finding.
 
 ## Testing
 
 | Test | Tool | What it catches |
 |------|------|-----------------|
 | Synthesis | `cdk synth` in CI | Compile errors, Nag findings |
-| Snapshot | `@aws-cdk/assertions` + Jest/pytest | Unintended template drift |
+| Snapshot | `aws-cdk-lib/assertions` + Jest/pytest | Unintended template drift |
 | Fine-grained | `Template.fromStack(s).hasResourceProperties(...)` | Specific property invariants (encryption on, public access off) |
 | Deploy dry-run | `cdk diff` | Pre-deploy review — what will change |
-
-```ts
-test('bucket is encrypted and blocks public access', () => {
-  const app = new cdk.App();
-  const stack = new DataStack(app, 'T', { env, vpc: mockVpc });
-  const tmpl = Template.fromStack(stack);
-  tmpl.hasResourceProperties('AWS::S3::Bucket', {
-    BucketEncryption: Match.objectLike({ ServerSideEncryptionConfiguration: Match.anyValue() }),
-    PublicAccessBlockConfiguration: Match.objectLike({ BlockPublicAcls: true }),
-  });
-});
-```
 
 ## Bootstrap & Version Hygiene
 
@@ -144,7 +134,7 @@ test('bucket is encrypted and blocks public access', () => {
 - Using L1 constructs everywhere — you have rebuilt raw CFN in TypeScript without benefiting from L2 defaults.
 - One giant stack containing VPC, RDS, and Lambda — any change blocks every deploy and expands blast radius.
 - Putting stateful resources in a stack with `removalPolicy: DESTROY` — one `cdk destroy` drops production data.
-- Blanket `NagSuppressions.addStackSuppressions` — kills the whole point of Nag.
+- Blanket stack-level acknowledgements — they defeat the purpose of Nag.
 - Sharing one AWS account across dev / staging / prod — IAM mistakes cascade into production.
 - `cdk deploy` from a developer laptop for production — no plan artifact, no approval, no audit trail.
 - Output every internal ARN as a `CfnOutput` — creates hidden cross-stack dependencies that freeze refactors.

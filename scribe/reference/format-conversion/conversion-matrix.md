@@ -2,14 +2,6 @@
 
 Purpose: Use this reference when selecting the best tool for a source/target format pair and estimating likely fidelity loss.
 
-## Contents
-
-- Format-pair matrix
-- Scenario-based defaults
-- Known limitations
-- Dependency checks
-- Quick commands
-
 ## Format-Pair Matrix
 
 ### Markdown As Source
@@ -90,16 +82,7 @@ Purpose: Use this reference when selecting the best tool for a source/target for
 
 ## Dependency Checks
 
-```sh
-pandoc --version
-pandoc --list-input-formats
-pandoc --list-output-formats
-which xelatex
-xelatex --version
-soffice --version
-weasyprint --version
-typst --version
-```
+Before converting, check the version of every tool in the chosen pair and that `pandoc --list-input-formats` / `--list-output-formats` covers it.
 
 ## Quick Commands
 

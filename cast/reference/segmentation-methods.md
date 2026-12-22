@@ -24,33 +24,7 @@ A robust persona uses *at least two* lenses. Demographic-only personas (age, gen
 
 For e-commerce, SaaS, marketplaces with measurable purchases.
 
-```sql
--- Recency: days since last purchase (lower = better)
--- Frequency: purchase count over window (higher = better)
--- Monetary: total spend over window (higher = better)
-
-WITH rfm_raw AS (
-  SELECT
-    user_id,
-    DATEDIFF(CURRENT_DATE, MAX(order_date)) AS recency_days,
-    COUNT(DISTINCT order_id)               AS frequency,
-    SUM(order_total)                       AS monetary
-  FROM orders
-  WHERE order_date >= CURRENT_DATE - INTERVAL '12 months'
-  GROUP BY user_id
-),
-scored AS (
-  SELECT
-    user_id,
-    NTILE(5) OVER (ORDER BY recency_days DESC)   AS r_score,  -- inverted
-    NTILE(5) OVER (ORDER BY frequency)           AS f_score,
-    NTILE(5) OVER (ORDER BY monetary)            AS m_score
-  FROM rfm_raw
-)
-SELECT user_id, r_score, f_score, m_score,
-  CONCAT(r_score, f_score, m_score) AS rfm_segment
-FROM scored;
-```
+Score each user with `NTILE(5)` on recency (inverted), frequency, and monetary value over a 12-month window; concatenate as the RFM code.
 
 Common RFM segments:
 
@@ -68,34 +42,13 @@ Persona maps to one RFM cluster — e.g. "Aoi: Champion (555)".
 
 For SaaS / content / app: how users *behave* over time.
 
-```python
-# Cohort by signup month, retention by week
-import pandas as pd
-
-events['cohort'] = events.groupby('user_id')['ts'].transform('min').dt.to_period('M')
-events['week_offset'] = ((events['ts'] - events.groupby('user_id')['ts'].transform('min')).dt.days // 7)
-retention = events.groupby(['cohort', 'week_offset'])['user_id'].nunique().unstack()
-retention_pct = retention.div(retention[0], axis=0)
-```
-
 Segments emerge from retention curve shape:
 - **Power users**: high week-1, sustained > week-12
 - **Trial-only**: high week-0, drop by week-2
 - **Sleepers**: low week-1, return at week-8+ (re-engagement)
 - **Churned**: < 5% by week-4
 
-Or by feature-use vector:
-
-```python
-from sklearn.cluster import KMeans
-from sklearn.preprocessing import StandardScaler
-
-features = ['searches_per_week', 'shares_per_week', 'comments_per_week',
-            'sessions_per_week', 'avg_session_min']
-X = StandardScaler().fit_transform(users[features])
-clusters = KMeans(n_clusters=4, random_state=42, n_init=10).fit_predict(X)
-users['behavioral_segment'] = clusters
-```
+Or cluster a feature-use vector (searches, shares, comments, sessions per week, session length) with standardized features.
 
 Validate cluster count with elbow method or silhouette score (≥0.4 for usable segments).
 
@@ -105,43 +58,15 @@ For brand strategy, retention design — measure values + traits.
 
 ### Schwartz Theory of Basic Values
 
-10 universal values arranged on a circumplex:
-
-```
-              Self-direction
-        Universalism       Stimulation
-   Benevolence                  Hedonism
-                                  Achievement
-   Tradition                  Power
-        Conformity         Security
-              Conformity
-```
-
 Survey: PVQ-21 (Portrait Values Questionnaire) — 21 items, 6-point scale. Ipsative scoring (within-person centered).
 
 ### OCEAN (Big Five)
-
-| Trait | High | Low |
-|-------|------|-----|
-| **Openness** | Curious, creative | Practical, conventional |
-| **Conscientiousness** | Organized, dependable | Spontaneous, flexible |
-| **Extraversion** | Outgoing, energetic | Reserved, solitary |
-| **Agreeableness** | Cooperative, trusting | Competitive, skeptical |
-| **Neuroticism** | Anxious, sensitive | Calm, resilient |
 
 Survey: BFI-10 (10 items, fast) or BFI-44 (44 items, research-grade). Always validate scale reliability (α ≥ 0.7).
 
 ### Clustering
 
-```python
-psych_features = ['openness', 'conscientiousness', 'extraversion',
-                  'agreeableness', 'neuroticism',
-                  'self_direction', 'security', 'achievement']
-# Hierarchical for interpretability
-from scipy.cluster.hierarchy import linkage, fcluster
-Z = linkage(X_scaled, method='ward')
-clusters = fcluster(Z, t=5, criterion='maxclust')
-```
+Use hierarchical (Ward) clustering for interpretability. OCEAN and Schwartz take precedence over VALS or CliftonStrengths for external user personas.
 
 ## Demographic vs Behavioral
 
@@ -208,7 +133,7 @@ HANDOFF         →  Field: validate via interviews
 
 ## Output Template
 
-```markdown
+````markdown
 ## Segmentation: [Persona Set]
 
 ### Data Inventory
@@ -266,7 +191,7 @@ P-001:
 - Spark: feature priorities by behavioral cluster
 - Growth: lifecycle messaging by RFM tier
 - Pulse: segment-conditioned KPI dashboards
-```
+````
 
 ## Anti-Patterns
 
@@ -298,31 +223,3 @@ When `segment` completes, emit:
 - **Per-persona segment tag** with multi-lens fields.
 - **Sample size + reliability** validation.
 - **Handoffs**: Field, Echo, Spark, Growth, Pulse.
-
-## Framework Notes (as of 2026-05)
-
-- **VALS** (Values and Lifestyle Survey, SRI International → Strategic Business Insights): the canonical psychographic segmentation framework. Last major structural revision in 1989 (VALS2). No further structural overhaul has been released; treat VALS as a *historical psychographic baseline* and complement with behavior + JTBD data, especially for digital / online behaviors.
-- **JTBD Pyramid™** (AIM Institute, 2025): a recent JTBD extension addressing five common practitioner challenges with the classic Christensen / Ulwick / Moesta frameworks. Useful when the classic functional/emotional/social split underspecifies the job hierarchy.
-- **Outcome-Driven Innovation (ODI)** by Tony Ulwick remains the most actionable JTBD variant for quantitative segmentation; Bob Moesta's Demand-Side Sales + "Switch" interview pattern remains the canonical qualitative approach.
-- **CliftonStrengths** (Gallup): 34-theme assessment across four domains (Executing / Influencing / Relationship Building / Strategic Thinking); structure is stable through 2026. Useful for *internal* persona work but should not replace OCEAN or Schwartz for external user personas.
-
-## References
-
-- Sherrington, "Customer Segmentation: RFM Analysis" — Direct Marketing
-- Christensen, *Competing Against Luck* (2016) — JTBD complement to behavioral
-- Wedel + Kamakura, *Market Segmentation* (3rd ed.)
-- Schwartz, "An Overview of the Schwartz Theory of Basic Values" (2012)
-- Costa + McCrae, *NEO-PI-R* / Big Five history
-- Rammstedt + John — BFI-10 (10-item Big Five short form)
-- Aldenderfer + Blashfield — *Cluster Analysis* (Magi)
-- scikit-learn KMeans / DBSCAN / AgglomerativeClustering docs
-- "Behavioral Segmentation" — Amplitude / Heap / Mixpanel guides
-- Customer Lifetime Value (CLV) — Fader, Hardie + Lee
-- Cooper + Reimann — *About Face* (persona origins, behavioral framing)
-- *Lean Analytics* — Croll + Yoskovitz (per-segment metric design)
-- Statistical power for clustering — Tibshirani et al., gap statistic
-- VALS framework — Strategic Business Insights / SRI International (`sri.com/hoi/vals-market-research/`)
-- JTBD Pyramid™ — AIM Institute (2025, `theaiminstitute.com/blog/introducing-the-jobs-to-be-done-pyramid/`)
-- Bob Moesta — *Demand-Side Sales 101* + Switch interview methodology
-- Tony Ulwick — Outcome-Driven Innovation / Universal Job Map
-- CliftonStrengths Technical Report — Gallup

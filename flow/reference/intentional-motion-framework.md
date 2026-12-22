@@ -4,9 +4,7 @@ Purpose: Use this reference when planning motion for a page or view. Limits moti
 
 > **2026 platform default = motion-rich.** Both **Material 3 Expressive** (Android 16, spring-based physics on every default transition) and **Apple Liquid Glass** (iOS 26, depth-aware materials reacting to context and motion) make the *platform itself* motion-rich out of the box. The 2-3 Motion Rule below now means "2-3 *team-authored* motion types on top of whatever the platform is already animating" — not "2-3 motion types total". When the platform contributes a spring on every interaction, team-authored decorative motion needs to clear a higher bar; the budget below tightens, it does not relax.
 
-## Contents
-
-### Reduced-Motion-First Design Philosophy
+## Reduced-Motion-First Design Philosophy
 
 The design order is inverted: **design reduced-motion first, then add full motion**.
 
@@ -19,18 +17,6 @@ The design order is inverted: **design reduced-motion first, then add full motio
 
 **Critical rule**: Never disable ALL animation under `prefers-reduced-motion`. Functional feedback (loading spinners, error shakes, success checks) must persist. Only decorative and large-displacement motion should be removed.
 
-```css
-/* Base: reduced motion (functional feedback only) */
-.button:active { scale: 0.97; }
-.toast { opacity: 1; }
-
-/* Enhancement: full motion */
-@media (prefers-reduced-motion: no-preference) {
-  .button:active { scale: 0.97; transition: scale 0.1s ease; }
-  .toast { animation: slide-up 0.3s ease-out; }
-}
-```
-
 ### Purposeful Motion Manifesto
 
 Every animation must answer ONE of these questions:
@@ -41,13 +27,6 @@ Every animation must answer ONE of these questions:
 4. **What's happening?** — Process feedback (loading, progress, async operations)
 
 If an animation answers none of these, it is decorative and should be the first to go under reduced-motion or performance constraints.
-
-- The 2-3 Motion Rule
-- Motion Slot System
-- Slot Definitions
-- Reduced Motion Requirements
-- Motion Audit Process
-- Common Slot Configurations
 
 ---
 
@@ -133,26 +112,6 @@ Micro-interactions that confirm user actions. These are the highest-priority mot
 ## Reduced Motion Requirements
 
 **Every motion slot requires a reduced-motion fallback.** No exceptions.
-
-### Implementation Pattern
-
-```css
-/* Default: full motion */
-.hero-title {
-  opacity: 0;
-  transform: translateY(16px);
-  animation: hero-enter 400ms ease-out forwards;
-}
-
-/* Reduced motion: instant or no animation */
-@media (prefers-reduced-motion: reduce) {
-  .hero-title {
-    opacity: 1;
-    transform: none;
-    animation: none;
-  }
-}
-```
 
 ### Reduced Motion Decision Guide
 

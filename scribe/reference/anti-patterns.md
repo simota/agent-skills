@@ -68,13 +68,6 @@ Design gates — reject if any are missing:
 | `TD-06` | Flaky or slow suites | CI distrust | Set execution budgets and fix flakes immediately |
 | `TD-07` | Test code as second class | Test debt grows fast | Review and refactor like production code |
 
-Additional pitfalls:
-
-- Manual execution as default
-- Bug fixes without regression tests
-- Dogmatic TDD where it hurts discovery
-- Hard-coded test data instead of factories
-
 Test quality metrics:
 
 | Metric | Target |
@@ -176,5 +169,3 @@ Fails: no deliverable, no I/O contract, no traceability.
 - `What` and `Why` in PRD; `How` in design docs.
 - Every requirement maps to acceptance criteria, design, and tests.
 - If a sentence cannot be verified, rewrite it.
-- PMI: `39%` of project failure ties to weak requirements or design.
-- Missing design review can increase downstream cost by `10-100x`.

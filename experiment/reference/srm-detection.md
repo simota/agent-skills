@@ -9,17 +9,11 @@ Purpose: Detect, diagnose, and triage Sample Ratio Mismatch — a population-lev
 - **experiment `analyze` (elsewhere)**: Full result analysis — SRM is the first check.
 - **Pulse (elsewhere)**: Metric definitions; SRM diagnosis uses Pulse-defined segments.
 
-## What SRM Is
-
-Traffic assignment targets, say, 50/50. Actual observed split: 50.3 / 49.7. Is this random variation, or a bug?
-
-SRM = the observed ratio deviates from target beyond what random chance explains, detected via chi-squared goodness-of-fit test.
+## Why It Matters
 
 ### Prevalence
 
 Per Fabijan et al. (Microsoft, KDD 2019, *"Diagnosing Sample Ratio Mismatch in Online Controlled Experiments: A Taxonomy and Rules of Thumb for Practitioners"*), **approximately 6% of all online controlled experiments at Microsoft exhibit an SRM** across experience built from 25+ products in four software companies. This is not a rare-edge case — it is roughly 1 in 16 experiments. Treat SRM monitoring as standard infrastructure, not as a one-off check on suspicious results.
-
-### Why it matters
 
 If assignment is biased, the two populations are no longer exchangeable. The ATE (Average Treatment Effect) estimate is biased by whatever factor correlates with the assignment bug. Classic example: treatment bucket over-sampled iOS users → observed +5% conversion isn't from the feature, it's because iOS users convert higher anyway.
 
@@ -27,13 +21,7 @@ If assignment is biased, the two populations are no longer exchangeable. The ATE
 
 ## Detection
 
-### Chi-squared goodness-of-fit test
-
-```
-χ² = Σ (observed_i - expected_i)² / expected_i
-```
-
-With k-1 degrees of freedom (k = number of variants).
+Chi-squared goodness-of-fit against the target split.
 
 ### Threshold
 
@@ -46,22 +34,6 @@ Rationale: type-I error is low-cost here (investigate a potential SRM, don't shi
 - On every experiment, every day.
 - Not just at conclusion — catch it early.
 - Ideally automated, daily SRM scan across all live tests.
-
-### Example
-
-| Variant | Expected | Observed | Chi-sq contribution |
-|---------|----------|----------|---------------------|
-| Control | 50000 | 50312 | 1.95 |
-| Treatment | 50000 | 49688 | 1.95 |
-
-χ² = 3.90, df = 1, p = 0.048 → not significant at 0.001 threshold. Pass.
-
-| Variant | Expected | Observed |
-|---------|----------|----------|
-| Control | 50000 | 51047 |
-| Treatment | 50000 | 48953 |
-
-χ² = 43.88, df = 1, p ≈ 3.5e-11 → SRM. Investigate.
 
 ## Root Cause Diagnosis
 
@@ -214,9 +186,3 @@ When `srm` completes, emit:
 
 - Fabijan, Gupchup, Gupta, Omhover, Vermeer, Young — *Diagnosing Sample Ratio Mismatch in Online Controlled Experiments* (Microsoft, KDD 2019)
 - Kohavi, Tang, Xu — *Trustworthy Online Controlled Experiments* (2020, the SRM canon)
-- Microsoft ExP — Sample Ratio Mismatch troubleshooting guide
-- Airbnb — "Experimentation Platform" blog posts on SRM at scale
-- Booking.com — Themis experimentation framework (SRM auto-detection)
-- LinkedIn — XLNT platform SRM alerts
-- Spotify Confidence — SRM in practice
-- Exp-Platform community — SRM war stories

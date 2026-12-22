@@ -1,6 +1,6 @@
 # Delphi Method Reference
 
-Purpose: Structured anonymous expert convergence developed at RAND Corporation (Dalkey & Helmer, 1959-1963) for forecasting and decision-making under uncertainty. Multi-round questionnaire with controlled feedback isolates judgments from social pressure, status, and dominant personalities, allowing genuine convergence (or stable divergence) of expert opinion. Used when expertise is distributed, anchoring is risky, and audit trail of expert reasoning is required.
+Purpose: Magi's Delphi contract — panel limits, anonymity rules, convergence thresholds, stop criteria, and handoffs. The method itself is model-known.
 
 ## Scope Boundary
 
@@ -30,18 +30,6 @@ ROUND-N  →  experts revise estimates with feedback; outliers re-justify or rev
 REPORT   →  final median + IQR + dissent rationales; Kendall's W for ranking convergence
          →  hand off to Magi VOTE with distribution as evidence, not as the verdict
 ```
-
-## Classic vs Real-Time Delphi
-
-| Aspect | Classic Delphi | Real-Time Delphi |
-|--------|---------------|------------------|
-| Tempo | Days-to-weeks per round | Minutes-to-hours; live dashboard |
-| Format | Async questionnaire | Live anonymous platform |
-| Anonymity | Strong (between rounds) | Strong (live) |
-| Feedback timing | Between rounds, batched | Continuous, on-demand |
-| Round count | 2-4 typical | Continuous until stable |
-| Best for | High-stakes long-horizon forecasts | Time-pressed expert estimates |
-| Risk | Drop-off across rounds | Live anchoring on early posters |
 
 ## Expert Panel Selection
 
@@ -87,13 +75,9 @@ If criteria 1-3 hold but expert distribution remains bimodal, **declare stable d
 
 ## Round-Count Guidance
 
-| Rounds | Use case | Risk |
-|--------|----------|------|
-| 1 | Not Delphi — survey only | No iteration, no feedback effect |
-| 2 | Quick Delphi for time-pressed decisions | Limited convergence; minimum acceptable |
-| 3 | Standard Delphi | Best balance of convergence and dropout |
-| 4 | Complex multi-question decisions | Watch dropout |
-| 5+ | Almost never justified | Fatigue, arbitrary tie-breaking, diminishing returns |
+- 2 rounds: minimum acceptable, for time-pressed decisions. 3: standard. 4: complex multi-question decisions; watch dropout.
+- Do not run Delphi under acute time pressure where Magi `decide` suffices.
+- Document panel inclusion criteria and avoid hand-picking confirming voices.
 
 ## Tie-In With Magi's Three Perspectives
 
@@ -103,18 +87,6 @@ If criteria 1-3 hold but expert distribution remains bimodal, **declare stable d
   - **Sophia** consumes implication of distribution shape (bimodal = strategic disagreement; tight = high confidence)
 - Delphi can replace one perspective when expertise is heavily external (e.g., regulatory forecast where in-house judgment is weak). In that case, Logos = Delphi distribution, Pathos and Sophia remain.
 - For Engine Mode: Delphi-style anonymous rounds across Claude/Codex/Antigravity are conceptually possible, but engines lack independent training contexts in the way human experts do — treat as a calibration ensemble, not a true Delphi.
-
-## Anti-Patterns
-
-- Single-round survey labeled "Delphi" — without iteration and feedback, it's just a poll. Minimum 2 rounds.
-- Identity leakage between rounds — exposed identities reintroduce social pressure, defeating the protocol's core mechanism.
-- Forcing convergence on bimodal distributions — bimodality is information about genuine strategic disagreement; flattening it loses signal. Report stable divergence.
-- Excessive rounds (5+) — fatigue and dropout dominate; convergence beyond round 4 is usually artifact, not insight.
-- Hand-picked expert panel — selection bias produces engineered consensus. Document inclusion criteria; aim for diverse sub-domains and tenure.
-- Skipping outlier justification — outliers may hold the highest-information position; their rationale is the most valuable feedback artifact.
-- Sharing per-expert traces in feedback — even partial attribution (timing, response order) erodes anonymity. Aggregate-only.
-- Using Delphi for time-critical decisions — even Real-Time Delphi has minimum hours; don't run it under acute time pressure where Magi `decide` would suffice.
-- Treating Delphi median as the verdict — Magi's perspectives still vote; Delphi distribution is evidence, not vote count.
 
 ## Handoff
 

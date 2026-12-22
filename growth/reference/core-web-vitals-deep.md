@@ -47,7 +47,7 @@ INP = the slowest interaction's full latency: `processingStart - eventTime` + `p
 | Processing Time | Event handler too slow | Move work off main thread (Web Workers); memoize; virtualize lists |
 | Presentation Delay | Layout / paint after handler | Use `content-visibility: auto`; isolate paint with `contain` |
 
-Tooling (2026-05): use **Long Animation Frames (LoAF) API** (stable since Chrome 123, 2024-03) as the primary INP root-cause tool — each LoAF entry exposes the offending `scripts[]` array with `sourceURL`, `sourceFunctionName`, `invokerType`, and `forcedStyleAndLayoutDuration`. Web Vitals JS **v5.x** (`web-vitals/attribution`) auto-attaches `attribution.longAnimationFrameEntries` to every INP report — this is the recommended production pathway. The older `longtask` entry type is now legacy for INP diagnosis. [Source: Chrome for Developers — Long Animation Frames API, https://developer.chrome.com/docs/web-platform/long-animation-frames]
+Tooling: use the **Long Animation Frames (LoAF) API** as the primary INP root-cause tool — each LoAF entry exposes the offending `scripts[]` array with `sourceURL`, `sourceFunctionName`, `invokerType`, and `forcedStyleAndLayoutDuration`. Web Vitals JS (`web-vitals/attribution`) auto-attaches `attribution.longAnimationFrameEntries` to every INP report — this is the recommended production pathway. The older `longtask` entry type is now legacy for INP diagnosis. [Source: Chrome for Developers — Long Animation Frames API, https://developer.chrome.com/docs/web-platform/long-animation-frames]
 
 ### CLS Root Causes
 
@@ -57,7 +57,7 @@ Tooling (2026-05): use **Long Animation Frames (LoAF) API** (stable since Chrome
 | Web fonts FOIT/FOUT | High | `font-display: optional`, preload, system stack fallback with `size-adjust` |
 | Late-injected ads / embeds | High | Reserve space with min-height; avoid above-the-fold injection |
 | Dynamic content (banners, GDPR consent) | Medium | Reserve space; animate via `transform`, not layout |
-| Single-page app navigation | Medium | Use Soft Navigations API; restore scroll predictably |
+| Single-page app navigation | Medium | Reserve space for the incoming view; restore scroll predictably |
 | Third-party widgets (chat, social) | Medium | Load below the fold; reserve container |
 
 CLS is cumulative within a session, not just initial load. Late shifts on scroll count.
@@ -88,12 +88,12 @@ Audit with `requestIdleCallback` deferral, async loading, facade pattern (load s
 
 ### Targeted Fix Patterns
 
-Remediation techniques for LCP / INP / CLS — with code examples — are canonical in `bolt/reference/core-web-vitals.md`. Apply them from there rather than restating them here.
+Diagnosis and remediation rules for LCP / INP / CLS are canonical in `bolt/reference/core-web-vitals.md`. Apply them from there rather than restating them here.
 
 Two fix areas stay owned by this document because they are search-specific rather than general performance work:
 
 - **Ads**: reserve max expected ad slot height; avoid above-the-fold ad load. (CLS)
-- **SPAs**: Soft Navigations API (`PerformanceObserver` `navigation` entries) + scroll restoration policy, so soft-navigated views are still measured. (CLS)
+- **SPAs**: soft navigations do not count in the stable Core Web Vitals. CrUX has published experimental `*_with_softnavs` metrics since the October 2026 release, and Google aims to graduate them in May 2027 (`https://web.dev/blog/crux-experimental-soft-navs`). Measure soft-navigated views now with the Soft Navigations API (Chrome 151+), and report them separately from the stable score.
 
 ### AI-Bot Rendering Parity
 
@@ -164,7 +164,7 @@ cwv_diagnosis:
 - `font-display: block` combined with no fallback — guaranteed CLS or LCP miss.
 - Trusting a single Lighthouse run — variance is 10–30% on under-throttled environments.
 - Reserving zero space for ads / chat widgets — predictable CLS.
-- Ignoring Soft Navigations on SPAs — SPA route changes count toward CWV in 2025+.
+- Reporting a soft-navigation metric as the official CWV score — it is experimental and does not feed the stable score.
 - Optimizing without checking AI-bot rendering — passing CWV but invisible to AI search.
 
 ## Deliverable Contract
@@ -179,15 +179,3 @@ A CWV optimization deliverable is complete when:
 - AI-bot rendering parity verified (no-JS render check).
 - Lab validation post-fix.
 - RUM validation date scheduled 28 days post-rollout.
-
-## References
-
-- Google Web.dev, *Core Web Vitals* (2024 update) — official thresholds.
-- Annie Sullivan & Rick Viscomi, *Optimize INP* (web.dev, 2024).
-- Philip Walton, *web-vitals* JS library (Google) — RUM measurement and attribution.
-- Barry Pollard, *Optimizing INP* and *LCP Sub-parts* analyses.
-- Patrick Meenan, *WebPageTest Cookbook* — synthetic measurement methodology.
-- Addy Osmani, *Speed at Scale* (HTTP Archive).
-- Google CrUX Dashboard — origin-level RUM data.
-- W3C Web Performance Working Group — Soft Navigations API specification.
-- Houssein Djirdeh, Aurora team — partial / island hydration strategies.

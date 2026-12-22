@@ -1,166 +1,68 @@
 # Search Scaling Guide
 
-**Purpose:** Scaling strategies for search infrastructure.
+**Purpose:** Sizing thresholds and cache rules for search infrastructure.
 **Read when:** Planning capacity, sharding, replication, or caching for search systems.
 
 ---
 
-## Elasticsearch/OpenSearch Scaling
+## Elasticsearch/OpenSearch
 
-### Shard Sizing Guidelines
-
-| Shard Size | Status | Notes |
+| Shard Size | Status | Action |
 |-----------|--------|-------|
 | < 1 GB | Too small | Merge shards or reduce shard count |
-| 10-50 GB | Ideal | Best balance of performance and management |
+| 10-50 GB | Ideal | — |
 | > 50 GB | Too large | Split index, add time-based partitioning |
 
-### Capacity Planning Formula
+| Data Size | Shards | Replicas | Notes |
+|-----------|--------|----------|-------|
+| <10M docs | 1-2 | 1 | Single node sufficient |
+| 10-100M docs | 3-5 | 1-2 | Distribute by time or category |
+| 100M-1B docs | 5-20 | 2 | Consider ILM policies |
+| >1B docs | 20+ | 2-3 | Shard by tenant or region |
+
+When the two tables disagree, shard size decides.
 
 ```
-Total storage = (source data × (1 + indexing overhead)) × (1 + replicas)
-Indexing overhead ≈ 1.1-1.5x for text, 2-3x for vectors
-Replicas = 1 (default) to N (for read scaling)
+Total storage = source data × indexing factor × (1 + replicas)
+Indexing factor ≈ 1.1-1.5 for text, 2-3 for vectors
 ```
 
-### Index Lifecycle Management (ILM)
-
-```json
-{
-  "policy": {
-    "phases": {
-      "hot": {
-        "actions": {
-          "rollover": { "max_size": "50gb", "max_age": "7d" },
-          "set_priority": { "priority": 100 }
-        }
-      },
-      "warm": {
-        "min_age": "7d",
-        "actions": {
-          "forcemerge": { "max_num_segments": 1 },
-          "shrink": { "number_of_shards": 1 },
-          "set_priority": { "priority": 50 }
-        }
-      },
-      "cold": {
-        "min_age": "30d",
-        "actions": {
-          "searchable_snapshot": { "snapshot_repository": "s3_repo" },
-          "set_priority": { "priority": 0 }
-        }
-      },
-      "delete": {
-        "min_age": "90d",
-        "actions": { "delete": {} }
-      }
-    }
-  }
-}
-```
+ILM defaults to start from: roll over at 50 GB or 7 days, force-merge to one segment in warm, searchable snapshot at 30 days. A delete phase needs an agreed retention period; never default it.
 
 ---
 
-## Vector DB Scaling
+## pgvector
 
-### pgvector Scaling Thresholds
+| Vector Count | Index Type | RAM Needed (1536d) |
+|-------------|-----------|-----------|
+| < 100K | IVFFlat | ~1 GB |
+| 100K-1M | HNSW | 2-8 GB |
+| 1M-10M | HNSW + partitioning by tenant/category | 8-80 GB |
+| > 10M | pgvectorscale or a dedicated vector DB (`reference/engine-comparison.md`) | Varies |
 
-| Vector Count | Index Type | RAM Needed | Notes |
-|-------------|-----------|-----------|-------|
-| < 100K | IVFFlat | ~1 GB (1536d) | Simple, fast build |
-| 100K-1M | HNSW | 2-8 GB (1536d) | Best recall, more RAM |
-| 1M-10M | HNSW + partitioning | 8-80 GB | Partition by tenant/category |
-| > 10M | Dedicated vector DB | Varies | Consider Qdrant/Pinecone |
+| Profile | `m` | `ef_construction` | `hnsw.ef_search` |
+|---------|-----|-------------------|------------------|
+| High recall (RAG, research) | 24 | 256 | 100 |
+| Balanced (general search) | 16 | 200 | 40 |
+| Low latency (suggestions) | 12 | 128 | 20 |
 
-### HNSW Tuning Parameters
-
-| Parameter | Default | Effect | Trade-off |
-|-----------|---------|--------|-----------|
-| `m` | 16 | Connections per node | Higher = better recall, more RAM |
-| `ef_construction` | 64 | Build-time candidates | Higher = better index, slower build |
-| `ef_search` | 40 | Search-time candidates | Higher = better recall, slower search |
-
-**Recommended starting values:**
-```sql
--- High recall (RAG, research)
-CREATE INDEX ON docs USING hnsw (embedding vector_cosine_ops)
-  WITH (m = 24, ef_construction = 256);
-SET hnsw.ef_search = 100;
-
--- Balanced (general search)
-CREATE INDEX ON docs USING hnsw (embedding vector_cosine_ops)
-  WITH (m = 16, ef_construction = 200);
-SET hnsw.ef_search = 40;
-
--- Low latency (autocomplete, suggestions)
-CREATE INDEX ON docs USING hnsw (embedding vector_cosine_ops)
-  WITH (m = 12, ef_construction = 128);
-SET hnsw.ef_search = 20;
-```
+`ef_search` must be at least the query's `LIMIT`, or fewer rows come back.
 
 ---
 
-## Caching Strategy
+## Caching
 
-### Multi-Layer Cache
+| Layer | Holds | TTL |
+|-------|-------|-----|
+| CDN / edge | Trending, public results only | 1-5 minutes |
+| Application (Redis) | Exact-match query results | 5-15 minutes |
+| Embedding cache | Query text → vector | 24 hours; key includes model and dimension |
 
-```
-┌─────────────────────────────────────────┐
-│ Layer 1: CDN / Edge Cache               │
-│ - Static search results (trending)      │
-│ - TTL: 1-5 minutes                      │
-├─────────────────────────────────────────┤
-│ Layer 2: Application Cache (Redis)      │
-│ - Query result cache (exact match)      │
-│ - Embedding cache (query → vector)      │
-│ - TTL: 5-15 minutes                     │
-├─────────────────────────────────────────┤
-│ Layer 3: Search Engine Cache            │
-│ - Request cache (Elasticsearch)         │
-│ - Field data cache                      │
-│ - Node query cache                      │
-├─────────────────────────────────────────┤
-│ Layer 4: OS Page Cache                  │
-│ - Warm data in memory                   │
-│ - Managed by OS, no explicit TTL        │
-└─────────────────────────────────────────┘
-```
-
-### Cache Invalidation Strategies
-
-| Strategy | When | Implementation |
-|----------|------|----------------|
-| TTL-based | Default for most search | Set TTL based on data freshness requirements |
-| Event-based | Real-time inventory/pricing | Invalidate on index update event |
-| Version-based | Index mapping changes | Cache key includes mapping version |
-| Hybrid | E-commerce (price + content) | TTL for content, event for price/stock |
+- Event-based invalidation for inventory and price; TTL for content; include the mapping version in the key.
+- When the corpus is not uniformly public, cache keys and TTLs follow `reference/authorization.md` §6.
 
 ---
 
-## Monitoring Checklist
+## Monitoring
 
-```yaml
-SEARCH_MONITORING:
-  latency:
-    - P50, P95, P99 search response time
-    - Embedding generation latency
-    - Reranking latency
-  throughput:
-    - Queries per second (QPS)
-    - Indexing rate (docs/sec)
-    - Bulk indexing throughput
-  quality:
-    - Zero-result rate
-    - Click-through rate (CTR)
-    - Result diversity score
-  infrastructure:
-    - Cluster health (green/yellow/red)
-    - Disk usage per node
-    - JVM heap usage
-    - Circuit breaker trips
-    - Merge queue depth
-  vector_specific:
-    - Vector index build time
-    - Recall@k (periodic offline eval)
-    - Embedding cache hit rate
-```
+Cover P50/P95/P99 search latency, embedding and rerank latency, QPS, indexing rate, zero-result rate, periodic offline recall@k, embedding-cache hit rate, and engine health (heap, circuit breakers, merge queue, disk). SLO ownership → `Beacon`.

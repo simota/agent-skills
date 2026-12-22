@@ -29,10 +29,10 @@
 
 ```
 "Claude Code" "SKILL.md" best practices
-"Claude Code" agent design patterns 2026
+"Claude Code" agent design patterns
 Anthropic "multi-agent" skill design
 "claude code" "skill file" structure
-site:docs.anthropic.com agent skill
+site:code.claude.com agent skill
 site:platform.claude.com agent skills best practices
 "skill authoring best practices" SKILL.md progressive disclosure
 Anthropic "agent skills" specification open standard
@@ -58,7 +58,7 @@ LLM agent "normalization" checklist
 ### Prompt Engineering for Agent Skills
 
 ```
-"prompt engineering" agent specialization 2026
+"prompt engineering" agent specialization
 "system prompt" structure best practices
 AI agent "role definition" patterns
 "agent boundaries" design patterns
@@ -123,7 +123,7 @@ When performing web research during EVOLVE phase:
 | MCP Specification | modelcontextprotocol.io | Initial | Protocol definition |
 | Agent Skills Spec | github.com/anthropics/skills/blob/main/spec/agent-skills-spec.md | 2026-04 | Open standard spec (kebab-case name, description constraints, security rules) |
 | Anthropic Compliance API | platform.claude.com (Compliance API) | 2026-04 | Enterprise audit logs for skill activity tracking (launched 2026-03) |
-| Skill Authoring Best Practices | platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices | 2026-04 | Progressive disclosure, ~50 line body recommendation, trigger testing |
+| Skill Authoring Best Practices | platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices | 2026-12 | Body under 500 lines, references one level deep, table of contents for reference files over 100 lines, third-person description |
 
 ### T2: Official Secondary
 

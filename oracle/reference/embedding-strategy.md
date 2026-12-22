@@ -40,46 +40,24 @@ SPECIFY   →  hand to Builder / Stream: ingestion spec with versioning, refresh
 
 ## Chunking Strategies
 
-| Strategy | How | Use when | Skip when |
-|----------|-----|----------|-----------|
-| Fixed-size (tokens) | Split every N tokens with M overlap | Fast baseline, uniform prose | Loses semantic boundaries |
-| Recursive | Split on hierarchy (paragraph → sentence → token) | Mixed docs, code + prose | Requires tuning per doc type |
-| Semantic | Split at embedding-distance jumps | Long-form articles, books | Extra embed pass, higher cost |
-| Structural | Split on headings / tables / list items | Markdown, docs, HTML | Unstructured text |
-| Proposition | LLM extracts standalone facts as chunks | FAQ, claims, citations | Expensive at ingest |
-
 Defaults: recursive with `chunk_size=512 tokens, overlap=64 tokens` for prose; structural for Markdown / HTML; proposition when the generator needs citations.
 
 ## Embedding Model Selection
 
-| Model | Dim | Strength | Watch-out |
-|-------|-----|----------|-----------|
-| OpenAI text-embedding-3-large | 3072 | General English, long context | Dimension cost, no fine-tune |
-| OpenAI text-embedding-3-small | 1536 | Cheap, good enough baseline | Weaker on domain jargon |
-| Voyage voyage-3 / voyage-3-large | 1024 / 2048 | Strong on code + technical | Paid API |
-| Cohere embed-v3 (English/multi) | 1024 | Multilingual, strong retrieval | API lock-in |
-| bge-m3 (BAAI) | 1024 | Multilingual + dense/sparse/colbert unified | Self-host infra |
-| nomic-embed-text-v2 | 768 | Open weights, fast | Smaller headroom |
+Take the candidate list, dimensions, limits, and prices from each provider's current model page; do not choose from a remembered shortlist. Compare at least two candidates on the project's own eval set, and record the exact model ID in the index-version tuple because changing it forces a full re-embed.
 
-Cue: if eval shows recall gap on domain jargon (medical / legal / code), try a domain-tuned embedder before tuning chunks.
+- If eval shows a recall gap on domain jargon (medical / legal / code), try a domain-tuned embedder before tuning chunks.
+- If the system needs both a premium and a cheap retrieval tier, prefer a Matryoshka-trained model so vectors can be truncated without re-embedding.
 
 ## Vector Index Choice
 
-| Index | Best for | Tradeoff |
-|-------|----------|----------|
-| Flat (brute force) | `< 100k` vectors | Exact, zero tuning, slow at scale |
-| HNSW | `100k - 100M` vectors, low-latency | Memory-heavy, tuning params (M, efSearch) |
-| IVF (+PQ) | `> 10M` vectors, memory-bound | Slight recall drop, cheaper RAM |
-| ScaNN / DiskANN | Very large, disk-backed | Ops complexity |
-
-Default: HNSW with `M=16-32, efConstruction=200, efSearch=64` as a starting point; benchmark efSearch vs Recall@10 on your eval set.
+Use exact (flat) search below `100k` vectors. Default above that: HNSW with `M=16-32, efConstruction=200, efSearch=64` as a starting point; benchmark efSearch vs Recall@10 on your eval set.
 
 ## Re-Ranking with Cross-Encoders
 
 - Cross-encoders score (query, chunk) pairs and re-rank the top `N` from the retriever. Typical N = 20-100 candidates → return top `5-8`.
-- Options: Cohere Rerank 3 / rerank-v3.5 (API), Voyage rerank-2 (API), bge-reranker-v2-m3 (self-host), jina-reranker-v2 (self-host).
 - Latency budget: cross-encoder adds `50-200ms` for N=50 candidates at small batch size. If the product has a streaming-TTFT SLO, measure before committing.
-- LLM-as-reranker (ask Sonnet/Haiku to rank) is an option when labelled data is scarce, but costs more and adds variance.
+- LLM-as-reranker is an option when labelled data is scarce, but costs more and adds variance.
 
 ## Hybrid BM25 + Vector
 
@@ -96,7 +74,7 @@ Default: HNSW with `M=16-32, efConstruction=200, efSearch=64` as a starting poin
 - Ignoring BM25 on corpora full of identifiers, codes, or names.
 - Running the same index through schema changes without a version bump — retrieval silently serves stale shapes.
 - No eval set — every change becomes a vibe check.
-- OWASP LLM08 blind spot: accepting chunks from untrusted sources without content validation (BadRAG / TrojanRAG poisoning).
+- OWASP LLM09:2026 blind spot: accepting chunks from untrusted sources without content validation (BadRAG / TrojanRAG poisoning).
 
 ## Oracle Gates
 

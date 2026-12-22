@@ -23,20 +23,6 @@ Write about the product, not about the design.
 | "Your team's knowledge, organized" | "An elegantly designed knowledge base" |
 | "Track every change, revert any mistake" | "A stunning version control dashboard" |
 
-### Why This Matters
-
-Design commentary ("beautiful", "elegant", "modern", "sleek") is:
-- Empty: it describes the surface, not the value
-- Unverifiable: the user decides if it's beautiful, not the copy
-- Generic: every product claims to be beautiful
-- Self-serving: it's about the maker, not the user
-
-Product language:
-- Specific: names the actual benefit or capability
-- Verifiable: the user can confirm the claim
-- Differentiating: unique to what this product actually does
-- User-centered: frames value from the user's perspective
-
 ## The 30% Cut Rule
 
 After writing any piece of copy, cut 30% of the words. Then check if meaning is preserved. If yes, the cut version ships.
@@ -69,15 +55,6 @@ After writing any piece of copy, cut 30% of the words. Then check if meaning is 
 ## Copy-First Design Process
 
 Write headlines before choosing layouts. Copy determines composition, not the other way around.
-
-### Why Copy-First
-
-| Layout-First Problem | Copy-First Solution |
-|---------------------|-------------------|
-| "We need 3 cards here" → forces content into card format | Content determines whether cards are needed |
-| "Fill this hero with text" → headline retrofitted to space | Headline length and message determine hero layout |
-| "Add a subtitle here" → unnecessary text for layout symmetry | Only text that serves the user appears |
-| "We need more sections" → padding with filler content | Page length matches actual content value |
 
 ### Process
 
@@ -204,11 +181,7 @@ Copy and layout decisions are interdependent. Use this mapping:
 - [ ] No filler sections (every section serves a named purpose)
 ```
 
-## Content Design 2025
-
-### Content as a First-Class Design System Citizen
-
-Content decisions belong in the design system alongside color, spacing, and typography:
+## Content in the Design System
 
 | Content Component | Design System Entry | Implementation |
 |-------------------|--------------------|--------------------|
@@ -218,32 +191,7 @@ Content decisions belong in the design system alongside color, spacing, and typo
 | Loading messages | Pattern: `progressive verb + ...` | Token: `state.loading.{context}` |
 | Confirmation dialogs | Pattern: `specific action + consequence` | Token: `dialog.confirm.{action}` |
 
-```markdown
-## Integration Principles
-1. Content patterns live in the design system, not individual docs
-2. Copy decisions are versioned alongside component changes
-3. Content tokens propagate changes across all instances
-4. Copy reviews happen at the design-system level, not page-by-page
-```
-
-### Pattern Library Evolution — Principles-Based System
-
-Move from example libraries to principles that generate examples:
-
-```markdown
-## Old approach (example library)
-"Here are 50 approved button labels."
-
-## New approach (principles-based)
-Principle: "Button labels name the outcome, not the action."
-→ Generates: "Save changes", "Create project", "Delete account"
-→ Excludes: "Submit", "OK", "Click here"
-
-## Why This Matters
-- Examples go stale; principles stay current
-- Teams can generate new copy without asking for approval
-- Inconsistencies are visible: does this copy follow the principle?
-```
+Version copy decisions with the component change that uses them. Store principles that generate copy ("button labels name the outcome, not the action") instead of a list of approved strings.
 
 ### Content Tokenization
 
@@ -264,10 +212,6 @@ content.error.network = "Couldn't connect. Check your internet and try again."
 content.empty.search.noResults = "No results for '{query}'. Try different keywords."
 content.state.loading.default = "Loading..."
 
-## Benefits
-- Single update propagates across the product
-- Localization teams work from tokens, not files
-- A/B testing changes one token value across all instances
 ```
 
 ### UX Writing Effectiveness Metrics

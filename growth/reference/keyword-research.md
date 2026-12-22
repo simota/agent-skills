@@ -22,26 +22,6 @@ Build the keyword universe that drives both traditional SEO ranking and GEO (AI-
 
 Misclassification is the most common keyword-research failure: writing a buying-guide article for an informational query loses both rank and citation.
 
-### Modifiers That Reveal Intent
-
-| Modifier | Likely Intent |
-|----------|---------------|
-| how to, what, why, explain, tutorial, guide, definition | Informational |
-| login, signin, dashboard, [brand] + [feature] | Navigational |
-| best, top, vs, comparison, review, alternatives, "X or Y" | Commercial |
-| buy, price, pricing, cheap, discount, signup, free trial | Transactional |
-| near me, [city], [country] | Local / geographic |
-
-### Long-Tail Distribution
-
-Roughly 70% of all search queries are long-tail (3+ words, low individual volume). Long-tail traffic converts at 2.5–4× head-term rates and is significantly easier to rank for. A keyword universe weighted entirely toward head terms is a competition trap.
-
-| Tier | Word Count | Volume | Competition | Conversion |
-|------|-----------|--------|-------------|------------|
-| Head | 1–2 | High | Very High | Low |
-| Mid-tail | 2–4 | Medium | High | Medium |
-| Long-tail | 4–8 | Low–Medium | Low–Medium | High |
-
 ### SERP Feature Signals
 
 The SERP for a query tells you what content format the engine prefers:
@@ -49,7 +29,7 @@ The SERP for a query tells you what content format the engine prefers:
 | SERP Feature | Implication |
 |--------------|-------------|
 | Featured snippet | Direct-answer paragraph (40–60 words) wins |
-| People Also Ask | FAQ schema + Q&A subheadings work |
+| People Also Ask | Q&A subheadings work |
 | Video carousel | Embed video; pure text underranks |
 | Image pack | Original images required |
 | Product carousel | Product schema + price/rating |
@@ -99,7 +79,7 @@ AI prompts are typically 12–40 words, much longer than typed search. Capture t
 
 | Factor | Weight | Notes |
 |--------|--------|-------|
-| Reach | volume × CTR-by-rank-target | **2026 reality (AIO-present queries):** Seer Sept 2025 measured organic CTR collapse from 1.76% to 0.61% (-61%) on AIO queries; rebounded to 2.4% by Feb 2026. For non-AIO queries use ~30% CTR for #1, 15% for #2, 10% for #3. For AIO queries, separately model **Citation Rate** because being cited drives +35% organic clicks. [Source: Search Engine Land, https://searchengineland.com/google-ai-overviews-ctr-recovery-study-475566] |
+| Reach | volume × CTR-by-rank-target | For non-AIO queries use ~30% CTR for #1, 15% for #2, 10% for #3. For AIO-present queries, organic CTR is far lower: use a current study or Search Console data, and model **Citation Rate** separately. [Source: Search Engine Land, https://searchengineland.com/google-ai-overviews-ctr-recovery-study-475566] |
 | Impact | $ value per visitor × intent multiplier | Transactional 5×, Commercial 3×, Informational 1× |
 | Confidence | 0.4 / 0.7 / 0.9 by difficulty | DR mismatch reduces; topical authority match increases |
 | Effort | content + linking + technical, in person-days | Conservative estimate |
@@ -157,7 +137,7 @@ keyword_universe:
 - One page per query instead of one page per cluster — cannibalization splits authority.
 - Optimizing for volume alone, ignoring intent multiplier — high-traffic, low-revenue pages.
 - Using keyword tools' static "difficulty" score without inspecting the live SERP — tool scores lag SERP changes by 30–60 days.
-- Ignoring AI prompts — by 2026, AI search is 30%+ of all query traffic for many B2B verticals; prompts that don't appear in keyword tools never enter the roadmap.
+- Ignoring AI prompts — prompts that don't appear in keyword tools never enter the roadmap.
 - Refreshing the universe annually instead of quarterly — intent drift makes 6-month-old clusters unreliable.
 - Treating navigational queries as content opportunities — you cannot win [Brand X] queries from outside Brand X's site.
 
@@ -173,14 +153,3 @@ A keyword research deliverable is complete when:
 - RICE scoring applied; top-30 roadmap selected.
 - Brief generated for each top-30 cluster (intent, format, schema, AI prompts, word target).
 - Refresh cadence documented (90 days default).
-
-## References
-
-- Google Search Quality Rater Guidelines (2024 update) — official intent definitions.
-- Andrei Broder, "A Taxonomy of Web Search" (2002) — original informational/navigational/transactional model.
-- Ahrefs, *AI Overviews Reduce Clicks by 58%* (2025-12), https://ahrefs.com/blog/ai-overviews-reduce-clicks-update/
-- Aleyda Solis, *SEO Roadmap Methodology*.
-- Aggarwal et al., *GEO: Generative Engine Optimization* (SIGKDD 2024 / arXiv:2311.09735) — citation patterns vs traditional queries.
-- Seer Interactive AIO CTR studies (Sept 2025, Feb 2026 update) — post-AI-Overview CTR curves.
-- Semrush AIO prevalence study 2025 — appears in ~13% of queries (Nov 2025: 15.69%).
-- Tinuiti, *AI Citations Trends Q1 2026* — Reddit as growing AI-cited source post-Google×Reddit deal (2024-02).

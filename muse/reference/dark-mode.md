@@ -1,142 +1,61 @@
 # Dark Mode
 
-Purpose: Use this reference when implementing dark mode, choosing a theme strategy, adapting colors and elevation, or verifying accessibility in dark surfaces.
+Purpose: Use this reference when implementing dark mode, choosing a theme strategy, adapting colors and elevation, or auditing a dark theme that feels harsh, inaccessible, visually noisy, or structurally inconsistent.
 
 ## Contents
 
-- Checklist
-- Implementation strategies
-- Color adaptation rules
-- Theme toggle implementation
+- Anti-patterns
+- Contrast and glare targets
+- Implementation strategy
+- Edge cases to verify
 - Verification report format
 
-## Dark Mode Checklist
+## Anti-Patterns
 
-### Colors
+| ID | Anti-pattern | Signal | Correction |
+|----|--------------|--------|-----------|
+| `DM-01` | Pure black surfaces | Background uses `#000000` | Use dark gray such as `#121212+` |
+| `DM-02` | Insufficient contrast | Text fails WCAG AA | Enforce `4.5:1` for text and `3:1` for large text |
+| `DM-03` | Over-saturated accents | Light-mode accent copied directly to dark mode | Reduce saturation or chroma by `10-20%` and raise lightness when needed; keep the hue angle |
+| `DM-04` | Broken elevation | Surfaces look flat or indistinguishable | Express elevation through surface steps (`Surface-0` darkest to `Surface-3` lightest), not brighter shadows |
+| `DM-05` | Unadapted imagery | Light-background assets glow on dark screens | Provide dark variants or soften backgrounds |
+| `DM-06` | Forced dark mode | User cannot choose theme | Offer `System / Light / Dark`; listen to the system preference only in `System` |
+| `DM-07` | Invisible focus | Focus rings disappear in dark mode | Tokenize focus colors per theme |
 
-- Contrast meets WCAG AA: `4.5:1` for normal text, `3:1` for large text.
-- Avoid pure `#000000`; prefer dark grays such as `#121212+`.
-- Avoid pure white body text on dark surfaces and pure black body text on light surfaces unless explicitly justified and re-verified.
-- Adjust accent colors if glare appears.
-- Keep semantic roles stable across themes.
+## Contrast And Glare Targets
 
-### Images And Icons
+| UI role | Requirement |
+|--------|-------------|
+| Body text, links, actions, status text | `4.5:1+` |
+| Large text | `3:1+` |
 
-- Provide dark-appropriate logo or image treatment when light assets bloom.
-- Ensure icons remain legible on dark surfaces.
-- Avoid white-background imagery that glows excessively.
+- Comfortable contrast often falls around `7:1-12:1`; values `15:1+` can feel harsher than necessary on dark surfaces.
+- Background: `#121212-#1E1E1E`. Primary body text: `#E0E0E0-#F5F5F5`.
+- Body text size: `min 16px`; letter-spacing `0.01-0.02em` when needed for legibility.
+- In oklch, use lightness `≥ 0.8` behind black text and `≤ 0.3` behind white text, then measure the contrast.
+- Do not rely on color alone for meaning.
 
-### Components
+## Implementation Strategy
 
-- Verify surfaces, borders, dividers, and overlays at each elevation.
-- Ensure focus rings are visible in both themes.
-- Verify empty, loading, error, success, and disabled states.
+| Situation | Strategy |
+|-----------|----------|
+| Most projects, explicit toggle | CSS custom properties remapped under `[data-theme="dark"]` |
+| Follows the system setting only | `prefers-color-scheme` |
+| Simple light/dark pairs only | `light-dark()`; it replaces duplicated media-query blocks |
+| Project already uses Tailwind `dark:` | Keep that variant |
+| 3+ themes or brand variants | DTCG modes with `.resolver.json`, not `light-dark()` |
 
-### Edge Cases
+- Set `color-scheme` in every strategy: native controls follow it, and without `color-scheme: light dark` on `:root`, `light-dark()` always returns the light value.
+- Use shadow or surface elevation tokens, never hardcoded shadow values (`elevation-tokens.md`).
+- Keep semantic roles stable across themes; remap semantics, never component code.
 
-- Form controls
+## Edge Cases To Verify
+
+- Form controls, scrollbars, code blocks, syntax highlighting
 - Charts and data visualization
-- Scrollbars, code blocks, syntax highlighting
 - Modal backdrops and layered surfaces
-
-## Dark Mode Implementation Strategies
-
-### Strategy 1: CSS Custom Properties
-
-Recommended for most projects.
-
-```css
-:root {
-  --color-bg-surface: #ffffff;
-  --color-text-primary: #111827;
-}
-
-[data-theme="dark"] {
-  --color-bg-surface: #121212;
-  --color-text-primary: #f3f4f6;
-}
-```
-
-### Strategy 2: `prefers-color-scheme`
-
-Best when the product follows the system setting without a custom toggle.
-
-```css
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-bg-surface: #121212;
-    --color-text-primary: #f3f4f6;
-  }
-}
-```
-
-### Strategy 3: Tailwind Dark Mode
-
-```html
-<p class="text-gray-900 dark:text-gray-100">Content</p>
-```
-
-Use when the project already relies on Tailwind’s `dark:` variant.
-
-### Strategy 4: `color-scheme`
-
-Use to align browser-native controls with the active theme.
-
-```css
-html[data-theme="dark"] {
-  color-scheme: dark;
-}
-```
-
-## Color Adaptation Rules
-
-### Lightness Inversion Table
-
-| Light mode role | Dark mode counterpart | Notes |
-|-----------------|----------------------|-------|
-| Background | Dark surface | keep content readable first |
-| Gray-100 surface | Gray-700+ surface | maintain hierarchy |
-| Light border | Dark border | keep separation subtle |
-| Muted text | Higher-lightness muted text | maintain contrast |
-
-### Saturation And Glare
-
-- If an accent color feels harsh on dark surfaces, reduce saturation by `10-20%` and raise lightness slightly.
-- Preserve semantic meaning before visual novelty.
-
-### Shadow Adaptation
-
-- Shadows in dark mode often need lower opacity and stronger separation with surface layers.
-- Use shadow tokens or surface elevation tokens, not hardcoded shadow values.
-
-### Elevation In Dark Mode
-
-- Express hierarchy through surface lightness progression, not through brighter shadows alone.
-- Example: `Surface-0 (darkest) -> Surface-3 (lightest)` for layered components.
-
-## Theme Toggle Implementation
-
-Provide `System / Light / Dark` whenever the product allows explicit choice.
-
-### React Example
-
-```tsx
-function ThemeToggle() {
-  const setTheme = (theme: "system" | "light" | "dark") => {
-    document.documentElement.dataset.theme = theme;
-  };
-
-  return null;
-}
-```
-
-### System Preference Listener
-
-```ts
-window.matchMedia("(prefers-color-scheme: dark)");
-```
-
-Use it only if the selected mode is `system`.
+- Empty, loading, error, success, and disabled states
+- Logos and icons on dark surfaces
 
 ## Dark Mode Verification Report Format
 
@@ -154,49 +73,3 @@ Use it only if the selected mode is `system`.
 - Issues:
 - Recommendation:
 ```
-
-## `light-dark()` for Dark Mode Tokens
-
-The CSS `light-dark()` function (Baseline 2024) simplifies dark mode token definitions to a single declaration:
-
-```css
-:root {
-  color-scheme: light dark;
-
-  --bg-surface: light-dark(oklch(0.98 0.005 260), oklch(0.15 0.005 260));
-  --bg-elevated: light-dark(oklch(1.0 0 0), oklch(0.2 0.005 260));
-  --text-primary: light-dark(oklch(0.2 0.01 260), oklch(0.9 0.01 260));
-  --text-secondary: light-dark(oklch(0.4 0.01 260), oklch(0.7 0.01 260));
-  --border-default: light-dark(oklch(0.85 0.005 260), oklch(0.3 0.005 260));
-}
-```
-
-### Rules
-
-- Requires `color-scheme: light dark` on `:root` — without it, `light-dark()` always returns the light value.
-- Use for **simple light/dark pairs**. For multi-theme systems (3+ themes, brand variants), use DTCG modes with `.resolver.json`.
-- Combine with `color-mix()` for derived states: `color-mix(in oklch, light-dark(#333, #ccc), transparent 50%)`.
-- **Migration path**: Replace `@media (prefers-color-scheme: dark)` duplication with `light-dark()` when supporting only light/dark.
-
-## oklch Semantic Tokens for Dark Mode
-
-oklch provides perceptually uniform lightness, making light/dark mode token pairs more predictable:
-
-```css
-:root {
-  --color-bg-surface: oklch(0.98 0.005 260);
-  --color-text-primary: oklch(0.2 0.01 260);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-bg-surface: oklch(0.15 0.01 260);
-    --color-text-primary: oklch(0.95 0.005 260);
-  }
-}
-```
-
-Rules:
-- Keep the same hue angle across light/dark pairs for brand consistency.
-- Reduce chroma by 10-20% in dark mode to prevent glare on dark backgrounds.
-- Lightness ≥ 0.8 guarantees readable black text; lightness ≤ 0.3 guarantees readable white text.

@@ -206,10 +206,10 @@ export function functionA(param1: string, param2?: Options): Result
 grep -rl "from.*changed-module" src --include="*.ts"
 
 # Dependency tree
-npx madge --depends-on src/path/to/file.ts src/
+npx madge --extensions ts,tsx --depends path/to/file.ts src/
 
-# Reverse dependencies
-npx madge --why src/path/to/file.ts src/
+# Full module graph for transitive tracing
+npx madge --extensions ts,tsx --json src/
 ```
 ```
 

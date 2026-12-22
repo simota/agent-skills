@@ -5,7 +5,7 @@ description: "Visualizing code, specs, or context as Mermaid, ASCII, or draw.io 
 
 <!--
 CAPABILITIES_SUMMARY:
-- standard_diagrams: Flowchart, sequence, state, class, ER, Gantt, mind map, journey, git graph, pie chart, architecture, block, kanban, sankey, xy chart, radar, treemap, wardley map, packet, venn (v11.12.3+), ishikawa (v11.12.3+), wardley (v11.14.0+), treeview (v11.14.0+) [Source: Mermaid v11.13.0 release blog](https://mermaid.ai/blog/posts/mermaid-v11-13-0-two-new-diagram-types-and-our-most-polished-release-yet) | [Wardley Maps (v11.14.0+)](https://mermaid.js.org/syntax/wardley.html)
+- standard_diagrams: Flowchart, sequence, state, class, ER, Gantt, mind map, journey, git graph, pie chart, architecture, block, kanban, sankey, xy chart, radar, treemap, wardley map, packet, venn (v11.12.3+), ishikawa (v11.12.3+), wardley (v11.14.0+), treeView (v11.14.0+) [Source: Mermaid v11.13.0 release blog](https://mermaid.ai/blog/posts/mermaid-v11-13-0-two-new-diagram-types-and-our-most-polished-release-yet) | [Wardley Maps (v11.14.0+)](https://mermaid.js.org/syntax/wardley.html)
 - reverse_engineering: Code-to-diagram from app, API, schema, tests, auth flow, dependency structure
 - c4_model: Context, Container, Component, Code views for architecture
 - diff_visualization: Before/after, schema change, architecture delta
@@ -195,8 +195,8 @@ Behavior notes per Recipe. Each `**VERIFY**:` is the recipe-specific REVIEW gate
 | Tree branching | Keep parallel branches at `<=8` per level |
 | Accessibility | Use accessible colors and do not rely on color alone |
 | Fallback | Offer ASCII when rendering support or accessibility requires it |
-| Mermaid v11 | Use v11-only features only when the target renderer supports them. Beta diagram types (venn-beta, ishikawa-beta, treeview-beta, wardley-beta) require explicit syntax prefix and may change across releases |
-| ELK layout | Consider ELK for `100+` nodes or overlap-heavy Mermaid layouts |
+| Mermaid version | Confirm the target renderer's version before using version-gated features. Before v13, venn-beta, ishikawa-beta, treeView-beta, and wardley-beta need the `-beta` keyword; v12 changed the default layout, theme, and look |
+| ELK layout | Consider ELK for `100+` nodes or overlap-heavy Mermaid layouts (the default layout since v12) |
 | D2 escalation | Prefer D2 when Mermaid auto-layout produces unreadable overlaps at scale. Use TALA engine for architecture diagrams; ELK for port-heavy node-link diagrams. D2 is the only diagram-as-code language supporting animated diagrams from text — prefer D2 when step-by-step animation is required |
 | D2 multi-board | Use D2 layers for abstraction-level separation (e.g., Context → Container → Code) and scenarios for behavioral variants (e.g., normal vs error flow) |
 | Architecture-as-Code | When diagrams live alongside code, generate `.mmd`/`.d2` in `docs/diagrams/` |
@@ -244,7 +244,7 @@ For Echo output, state the visualization type and the scoring or friction legend
 
 | Reference | Read this when |
 |-----------|----------------|
-| `reference/diagram-templates.md` | You need a Mermaid starter template (17 diagram types including v11). |
+| `reference/diagram-templates.md` | You need diagram selection or a starter for a version-gated Mermaid type. |
 | `reference/drawio-specs.md` | You need draw.io XML, shape, edge, or layout rules. |
 | `reference/reverse-engineering.md` | You are deriving a diagram from code or schema. |
 | `reference/c4-model.md` | You need a C4 Context/Container/Component/Code view. |
@@ -255,7 +255,7 @@ For Echo output, state the visualization type and the scoring or friction legend
 | `reference/echo-integration.md` | You are visualizing Echo journey, persona, team, or friction data. |
 | `reference/accessibility.md` | You need accessible colors, alt text, or ASCII fallback. |
 | `reference/diagram-library.md` | You need to save, list, update, or regenerate diagrams. |
-| `reference/mermaid-v11-advanced.md` | You need Mermaid v11 features, semantic shapes, or ELK guidance. |
+| `reference/mermaid-v11-advanced.md` | You need Mermaid version gates, v12/v13 upgrade traps, look config, or ELK guidance. |
 | `reference/diagram-tools-comparison.md` | Mermaid is not enough, you need D2/PlantUML, or Architecture-as-Code patterns. |
 | `reference/ai-reverse-engineering.md` | Static extraction is insufficient and you need LLM-assisted diagram synthesis. |
 | `_common/OPUS_5_AUTHORING.md` | You are sizing the diagram output, naming the deciding evidence at diagram-type/abstraction selection, or front-loading source/purpose/audience at UNDERSTAND. Critical for Canvas: P3, P5. |

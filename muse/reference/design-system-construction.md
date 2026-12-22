@@ -78,34 +78,9 @@ Rules:
 
 ## Framework Integration
 
-### CSS Custom Properties
-
-- Default recommendation for broad compatibility.
-- Use them as the cross-framework token source.
-
-### Tailwind CSS v3
-
-- Map tokens into `theme.extend`.
-- Avoid duplicating token values in config and CSS if one source can generate both.
-
-### Tailwind CSS v4
-
-- Use `@theme` and generated CSS variables.
-- Keep semantic aliases visible in CSS-first config.
-
-### Panda CSS
-
-- Use `semanticTokens` for mode-aware values.
-- Avoid mixing Panda tokens with raw CSS values in components.
-
-### CSS Modules / Scoped Styles
-
-- Import and consume global tokens; do not recreate them locally.
-
-### Vue / Svelte
-
-- Keep tokens global and semantic.
-- Scope only component-specific aliases when required.
+- Default to CSS custom properties as the cross-framework token source.
+- Generate framework config (Tailwind `theme.extend` or `@theme`, Panda `semanticTokens`) from that source; never keep the same value in two files.
+- Scoped styles (CSS Modules, Vue, Svelte) consume global tokens and add only component aliases.
 
 ## Visualization Hooks
 

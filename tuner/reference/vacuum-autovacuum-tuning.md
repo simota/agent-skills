@@ -146,10 +146,11 @@ On very large tables, antiwraparound vacuum is expensive because it must scan ev
 |------|-------|---------|------|
 | VACUUM FULL | ACCESS EXCLUSIVE | Full table unavailable | Small tables, scheduled maintenance |
 | CLUSTER | ACCESS EXCLUSIVE | Full table unavailable | Rewrite by index, small/medium tables |
+| `REPACK (CONCURRENTLY)` (PG19+) | No blocking of reads or writes | Online | Large production tables; replaces the first two commands |
 | pg_repack | Brief locks at start/end | Online | Large production tables |
 | REINDEX CONCURRENTLY | No blocking | Online | Index bloat only |
 
-Default to `pg_repack` for bloated large tables in production; `VACUUM FULL` only during approved maintenance windows.
+For bloated large tables in production, default to `REPACK (CONCURRENTLY)` on PG19+ and to `pg_repack` on older majors; `VACUUM FULL` only during approved maintenance windows.
 
 ## Anti-Patterns
 

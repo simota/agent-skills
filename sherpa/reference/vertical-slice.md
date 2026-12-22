@@ -9,23 +9,6 @@ Purpose: Decompose work by end-to-end customer value ("vertical slice") instead 
 - **sherpa `atomic` (elsewhere)**: ≤15-min step breakdown *inside* a vertical slice.
 - **sherpa `epic` (elsewhere)**: Top-level epic decomposition. Vertical slicing is a strategy used inside epic breakdown.
 
-## Vertical vs Horizontal
-
-```
-HORIZONTAL (layer-first)           VERTICAL (feature-first)
-=========================          ==========================
-┌─────────────┐                    ┌───┐ ┌───┐ ┌───┐
-│  All UI     │ Sprint 1           │UI │ │UI │ │UI │ Sprint 1
-├─────────────┤                    │API│ │API│ │API│ delivers
-│  All API    │ Sprint 2           │DB │ │DB │ │DB │ Slice A,
-├─────────────┤                    └───┘ └───┘ └───┘ B, C
-│  All DB     │ Sprint 3            A    B    C
-└─────────────┘
-Ships nothing until               Each slice ships
-Sprint 3. No user                 working feature.
-feedback for months.              Feedback per sprint.
-```
-
 ## When Vertical Slicing Applies
 
 - **Product features** (user-facing).
@@ -96,22 +79,6 @@ A good vertical slice:
 | Slices that require each other to test | Not independent | Decouple or merge |
 | "Plumbing-only" slice | No user value | Attach plumbing to the first slice that needs it |
 
-## Example Re-slice
-
-### Horizontal (bad for product work)
-- Sprint 1: All DB tables for orders, products, users.
-- Sprint 2: All API endpoints.
-- Sprint 3: All UI screens.
-- Ships: nothing until Sprint 3.
-
-### Vertical (good for product work)
-- Slice 1: User can add a single product to cart (real product, hardcoded user, no checkout).
-- Slice 2: User can check out with a fake payment method.
-- Slice 3: Real payment via Stripe.
-- Slice 4: Real user auth.
-- Slice 5: Multi-product cart.
-- Ships: working (growing) feature each sprint.
-
 ## Slice Sizing Rubric
 
 | Size | Duration | Definition |
@@ -180,12 +147,3 @@ When `vertical-slice` completes, emit:
 - **Quality gates** per slice.
 - **Horizontal exceptions** if any, with integration plan.
 - **Handoff** to `atomic` for step-level detail.
-
-## References
-
-- Jeff Patton — *User Story Mapping* (slicing by user goal)
-- Mike Cohn — *User Stories Applied* (INVEST, vertical slicing)
-- Ron Jeffries — "Essential XP: Small Releases" (vertical slice practice)
-- Dan North — "Behavior-Driven Development" (acceptance test per slice)
-- Henrik Kniberg — Spotify "Scaling Agile" (slice granularity)
-- Allen Holub — Small batch / incremental delivery advocacy

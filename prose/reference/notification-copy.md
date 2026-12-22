@@ -146,8 +146,8 @@ Missing deeplink = tap drops user in home screen = low CTR.
 
 - Every channel must respect user preferences.
 - First-time push permission prompt must have a pre-permission UI explaining value.
-- Email unsubscribe = one-click (CAN-SPAM), accessible within 10 seconds.
-- SMS opt-out = reply "STOP" (honored within 24h per TCPA).
+- Email unsubscribe = one-click, visible in every marketing message.
+- SMS opt-out = reply "STOP". Honor it immediately; the US legal ceiling is 10 business days ([47 CFR 64.1200(a)(10)](https://docs.fcc.gov/public/attachments/FCC-24-24A1.pdf)). One confirmation text is allowed and must carry no marketing.
 - Never send further messages after opt-out.
 - In-app notification center: allow user to set quiet hours, types, and frequency.
 
@@ -232,12 +232,3 @@ When `notification` completes, emit:
 - **Telemetry plan** (Pulse events).
 - **Compliance checklist** (opt-in / opt-out / quiet hours / regional law).
 - **Handoffs**: gateway, Polyglot, Pulse, Growth, Cloak/Canon[regulatory].
-
-## References
-
-- Apple HIG — Notifications
-- Material Design — Notifications
-- CAN-SPAM / TCPA / CASL / GDPR / ePrivacy — opt-in and opt-out law
-- Intercom — "The Rules of Re-engagement" (notification cadence)
-- Airship / Braze / OneSignal — push notification best practices
-- Mailchimp / Litmus — email subject line and preheader studies

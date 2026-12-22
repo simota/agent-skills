@@ -29,20 +29,9 @@ REPORT   →  severity-ranked issues with heuristic citation, evidence, and fix 
          →  hand off fix candidates to Palette; critical issues to Judge for gating
 ```
 
-## The 10 Heuristics (Nielsen 1994, Refined 2020)
+## Heuristic Set
 
-| # | Heuristic | Core question | Common violations |
-|---|-----------|---------------|-------------------|
-| 1 | Visibility of system status | Does the UI tell users what's happening? | Silent loading, hidden progress, unclear save state |
-| 2 | Match real world | Does language match user mental models? | System jargon, reversed metaphors, cryptic icons |
-| 3 | User control and freedom | Can users undo / escape? | No cancel on long operations, no confirm-undo pair, forced paths |
-| 4 | Consistency and standards | Does it follow platform and product conventions? | Mixed button styles, inconsistent gestures, off-pattern modals |
-| 5 | Error prevention | Does it prevent errors before they occur? | Destructive actions without confirm, free-text where constrained input possible |
-| 6 | Recognition over recall | Are options visible rather than remembered? | Hidden menus, context-free icons, no recent/suggested values |
-| 7 | Flexibility and efficiency | Does it serve novice and expert? | No shortcuts, no power-user batch ops, one-path-only design |
-| 8 | Aesthetic and minimalist design | Is noise minimized? | Information overload, competing CTAs, decorative over functional |
-| 9 | Recognize, diagnose, recover from errors | Are errors plain-language, diagnostic, recoverable? | "Error 500", no next step, no retry |
-| 10 | Help and documentation | Is task-scoped help available? | Only general docs, no contextual tips, stale screenshots |
+Use Nielsen's 10 by number and official name (1 visibility of system status … 10 help and documentation). Cite the number in every finding.
 
 ## Severity Scale (Nielsen)
 
@@ -81,12 +70,10 @@ Cite the set used in the report header. Mixing sets without attribution masks do
 
 ## Anti-Patterns
 
-- One-evaluator reviews — single evaluators find ~35% of issues. Brand it "design review," not "heuristic evaluation."
 - Skipping the independent pass — group-first reviews anchor on the loudest voice and miss ~40% of unique issues.
 - Heuristic evaluation without task scenarios — open exploration misses context-dependent violations (state-specific, role-specific, frequency-specific).
 - Reporting violations without severity — forces stakeholders to triage, and high-severity items get lost among cosmetic notes.
 - Treating heuristic findings as empirical — they are predictive. Every critical finding should be validated with ≥5 real users before betting on the fix.
-- Applying Nielsen-10 to voice, games, or XR — generic heuristics miss domain-specific issues; use the matching extended set.
 - Omitting evaluator backgrounds — a heuristic review by 3 visual designers and a review by 1 visual + 1 a11y + 1 domain expert surface very different issues. Document the panel.
 
 ## Handoff

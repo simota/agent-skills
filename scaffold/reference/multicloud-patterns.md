@@ -18,7 +18,7 @@ Contents:
 | Kubernetes | EKS | GKE | AKS |
 | Object storage | S3 | Cloud Storage | Blob Storage |
 | Secrets | Secrets Manager | Secret Manager | Key Vault |
-| Terraform state | S3 + DynamoDB | GCS | Azure Blob |
+| Terraform state | S3 (`use_lockfile`) | GCS | Azure Blob |
 
 ## Backend Comparison
 

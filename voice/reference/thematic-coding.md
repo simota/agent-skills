@@ -68,19 +68,13 @@ For text feedback at scale, plot a saturation curve (cumulative unique codes vs.
 
 Below the lower bound, treat output as exploratory only. Above the upper bound, returns diminish — cohort-split instead.
 
-## 2026 LLM-Assisted Coding Stack
+## LLM-Assisted Coding
 
-By 2026 the discipline shifted from "code by hand" to **LLM-first / human-validated** coding for any dataset of `200+` responses. Practical tooling:
+For datasets of `200+` responses, code LLM-first and validate by hand. Use the analysis layer of the survey platform already in place, or a custom LLM pipeline when the taxonomy is proprietary or the industry is regulated. Always start from the locked phase-4 codebook, never from the tool's default categories.
 
-| Tool | Strength | Use when |
-|------|----------|----------|
-| **Thematic** | AI theme discovery + impact scoring against NPS / churn + collaborative theme editor | Default for ongoing CX programs that want auto-routing + business-language taxonomy |
-| **Buildbetter** | Conversation / call analysis + theme extraction | Sales calls, customer interviews at volume |
-| **Perspective AI** | Mid-market default; explainable scoring | Teams that need both theme + sentiment in one pass |
-| **Zonka / Qualaroo / Qualtrics XM** | LLM theme extraction layered on traditional survey platform | Teams already on a survey platform; avoid double-import |
-| **Custom Claude / GPT-4 / Gemini pipeline** | Maximum control; pair with codebook from `Codebook Discipline` below | Highly proprietary taxonomies, regulated industries |
-
-Quality bar from published benchmarks (2026): `~90-95%` theme-detection accuracy + sentiment on English B2B feedback when the LLM is given **a team-curated codebook**. Vendor-default categories rarely match how the business already discusses its product — always start from your `phase 4` locked codebook, not the tool's defaults.
+- Run at temperature 0 where the model supports it and require structured JSON output.
+- LLMs accelerate phase 2 (initial coding) but degrade phases 3-5 (theme construction) without human oversight.
+- Document LLM model, version, prompt, and seed in the report; LLM-coded studies are not reproducible without this.
 
 ### Human-in-the-Loop Discipline (mandatory)
 
@@ -108,13 +102,6 @@ For multi-coder studies, measure agreement before reporting:
 | Percent agreement | Quick directional check only | Not publishable alone — inflated by chance |
 
 Below the "acceptable" threshold, return to phase 5 to clarify code definitions, then re-code. Do NOT publish thematic results without an agreement statistic when ≥2 coders contributed.
-
-## LLM-Assisted Coding (Augment, Don't Replace)
-
-LLMs accelerate phase 2 (initial coding) but degrade phase 3-5 (theme construction) without human oversight (see Human-in-the-Loop Discipline above for the κ threshold and codebook-ownership rules).
-
-- Use LLMs to generate first-pass codes on raw segments at temperature 0; require structured JSON output.
-- Document LLM model, version, prompt, and seed in the report; LLM-coded studies are not reproducible without this.
 
 ## Anti-Patterns
 

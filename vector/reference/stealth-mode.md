@@ -53,51 +53,10 @@ Reference for Vector's `stealth` recipe. Covers TLS / JA3 / JA4 fingerprinting, 
 
 ## 3. Behavioral Humanization
 
-### Mouse movement
-```js
-async function humanMove(page, fromX, fromY, toX, toY, steps = 25) {
-  const cp1 = { x: fromX + (toX - fromX) * (0.3 + Math.random() * 0.2),
-                y: fromY + (toY - fromY) * (0.3 + Math.random() * 0.2) + 50 * (Math.random() - 0.5) };
-  const cp2 = { x: fromX + (toX - fromX) * (0.6 + Math.random() * 0.2),
-                y: fromY + (toY - fromY) * (0.6 + Math.random() * 0.2) - 30 * (Math.random() - 0.5) };
-  for (let i = 0; i <= steps; i++) {
-    const t = i / steps;
-    const x = (1 - t) ** 3 * fromX + 3 * (1 - t) ** 2 * t * cp1.x + 3 * (1 - t) * t ** 2 * cp2.x + t ** 3 * toX;
-    const y = (1 - t) ** 3 * fromY + 3 * (1 - t) ** 2 * t * cp1.y + 3 * (1 - t) * t ** 2 * cp2.y + t ** 3 * toY;
-    await page.mouse.move(x, y);
-    await new Promise(r => setTimeout(r, 8 + Math.random() * 12));
-  }
-}
-```
-
-### Dwell time (between hover and click)
-```js
-async function humanClick(page, selector) {
-  await page.locator(selector).hover();
-  await page.waitForTimeout(80 + Math.random() * 120);
-  await page.locator(selector).click();
-}
-```
-
-### Jittered request delay (replace fixed sleep)
-```js
-function jitter(baseMs, variancePercent = 30) {
-  const delta = baseMs * variancePercent / 100;
-  return baseMs + (Math.random() * 2 - 1) * delta;
-}
-await page.waitForTimeout(jitter(2000, 40));  // 1200-2800ms
-```
-
-### Scroll humanization
-```js
-async function humanScroll(page, totalY) {
-  const chunks = 8 + Math.floor(Math.random() * 5);
-  for (let i = 0; i < chunks; i++) {
-    await page.mouse.wheel(0, totalY / chunks);
-    await page.waitForTimeout(40 + Math.random() * 80);
-  }
-}
-```
+- Mouse: curved path in about 25 steps, 8-20ms apart.
+- Hover-to-click dwell: 80-200ms.
+- Request delay: jitter the base interval by 20-50%, never a fixed sleep.
+- Scroll: 8-12 chunks with 40-120ms pauses.
 
 ---
 
@@ -120,19 +79,6 @@ async function humanScroll(page, totalY) {
 ### Geo-matching
 - IP geo should match: target language, timezone (`Intl.DateTimeFormat().resolvedOptions().timeZone`), `navigator.language`, currency in cookies
 - Mismatch (US IP + JST timezone + English UA) = automation signal
-
-### Provider integration (example for Bright Data / Oxylabs)
-```js
-const browser = await chromium.launch({
-  proxy: {
-    server: 'http://brd.superproxy.io:33335',
-    username: `brd-customer-${id}-zone-${zone}-session-${Math.random().toString(36).slice(2)}`,
-    password: process.env.BRIGHTDATA_PASS,
-  },
-});
-```
-
----
 
 ## 5. Anti-Bot System Handling
 
@@ -168,43 +114,10 @@ const browser = await chromium.launch({
 
 ## 6. Playwright Stealth Setup
 
-### Recommended stack
-```bash
-npm i -D playwright playwright-extra puppeteer-extra-plugin-stealth
-```
-
-```js
-import { chromium } from 'playwright-extra';
-import StealthPlugin from 'puppeteer-extra-plugin-stealth';
-
-chromium.use(StealthPlugin());
-
-const browser = await chromium.launch({
-  headless: 'new',  // or false for debugging
-  args: [
-    '--disable-blink-features=AutomationControlled',
-    '--disable-features=IsolateOrigins,site-per-process',
-  ],
-});
-
-const context = await browser.newContext({
-  viewport: { width: 1920, height: 1080 },
-  userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36',
-  locale: 'ja-JP',
-  timezoneId: 'Asia/Tokyo',
-  permissions: ['geolocation'],
-  geolocation: { latitude: 35.6762, longitude: 139.6503 },
-});
-```
-
-### Patches that StealthPlugin handles
-- `navigator.webdriver` → `false`
-- WebGL vendor strings
-- Chrome runtime
-- Permissions API mock
-- iframe contentWindow
-- Plugin/MimeTypes consistency
-- Notification.permission default
+- `playwright-extra` with `puppeteer-extra-plugin-stealth`.
+- Playwright's default headless run uses `chromium-headless-shell`. Launch with `channel: 'chromium'` for the real browser's headless mode; `headless` takes a boolean only. [Source: [Playwright browsers](https://playwright.dev/docs/browsers)]
+- Leave the UA matching the actual binary version. A UA that claims another version contradicts the client hints and feature set.
+- Keep locale, timezone, geolocation, and proxy country consistent, with one identity per context.
 
 ---
 
@@ -217,24 +130,7 @@ Before deploying to production, validate stealth:
 
 ---
 
-## 8. Common Pitfalls
-
-| Pitfall | Detection | Avoidance |
-|---|---|---|
-| Headless-shell binary | Trivial — `HeadlessChrome` in UA, missing fonts | Use full Chromium with `headless: 'new'` |
-| Datacenter IP | IP reputation database hit | Residential proxy with geo-match |
-| `navigator.webdriver = true` | One-line JS check | StealthPlugin or manual override |
-| Fixed-interval requests | Behavioral fingerprint | Jitter (20-50% variance) |
-| Same User-Agent across 10K requests | Bot signal | Rotate per session within sane Chrome version range |
-| UA lying about version (Chrome 131 with Chrome 119 features) | Mismatch detection | Match UA to actual binary version |
-| 24/7 traffic | Behavioral pattern | Schedule active-hours only if mimicking human |
-| No referrer | Direct-bot signal | Set realistic referrer chain |
-| Identical cookie state across IPs | Account-sharing detection | One context per identity |
-| Missing client hints (Sec-CH-UA) | Older bot signature | Modern Playwright handles automatically |
-
----
-
-## 9. Decision Walkthrough Template
+## 8. Decision Walkthrough Template
 
 ```
 Target: ____________________
@@ -262,14 +158,3 @@ Logging:
   Refusal/exception log: .vector/refusal-log.md
   Request log: .vector/stealth-runs/<date>.jsonl
 ```
-
----
-
-## 10. References
-- Cloudflare Bot Management documentation
-- Akamai Bot Manager Premium overview
-- JA3 / JA4 fingerprinting (Salesforce / FoxIO)
-- `playwright-extra` and `puppeteer-extra-plugin-stealth` repositories
-- `curl-impersonate` (TLS fingerprint matching)
-- intoli.com and abrahamjuliot.github.io/creepjs (testing tools)
-- EU AI Act Article 53 (GPAI compliance with content owner opt-out signals)

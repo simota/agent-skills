@@ -71,8 +71,8 @@ Recommended: combine — light surface shifts for tiers 1-3, modest shadows for 
   "elevation": {
     "3": {
       "$value": [
-        { "color": "{shadow.color.umbra}", "offsetX": "0", "offsetY": "4px", "blur": "8px", "spread": "0" },
-        { "color": "{shadow.color.penumbra}", "offsetX": "0", "offsetY": "8px", "blur": "16px", "spread": "0" }
+        { "color": "{shadow.color.umbra}", "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 4, "unit": "px" }, "blur": { "value": 8, "unit": "px" }, "spread": { "value": 0, "unit": "px" } },
+        { "color": "{shadow.color.penumbra}", "offsetX": { "value": 0, "unit": "px" }, "offsetY": { "value": 8, "unit": "px" }, "blur": { "value": 16, "unit": "px" }, "spread": { "value": 0, "unit": "px" } }
       ],
       "$type": "shadow"
     }

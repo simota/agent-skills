@@ -3,38 +3,6 @@
 Purpose: Cohort analysis, churn scoring, drop-off diagnosis, and retention reporting.
 Contents: cohort template, risk signal scoring, churn tiers, recommended actions, report template.
 
-## Cohort Retention Analysis Template
-
-```markdown
-## Retention Analysis: [Product/Feature]
-
-### Cohort Retention Table
-| Cohort | Week 0 | Week 1 | Week 2 | Week 4 | Week 8 | Week 12 |
-|--------|--------|--------|--------|--------|--------|---------|
-| Jan W1 | 100% | 42% | 35% | 28% | 22% | 18% |
-| Jan W2 | 100% | 45% | 38% | 30% | 24% | 20% |
-| Feb W1 | 100% | 48% | 40% | 32% | - | - |
-
-### Key Metrics
-| Metric | Current | Target | Status |
-|--------|---------|--------|--------|
-| Day 1 Retention | [X%] | [Y%] | [Status] |
-| Week 1 Retention | [X%] | [Y%] | [Status] |
-| Month 1 Retention | [X%] | [Y%] | [Status] |
-| Month 3 Retention | [X%] | [Y%] | [Status] |
-
-### Drop-off Analysis
-| Period | Drop-off % | Primary Reason | Intervention |
-|--------|-----------|----------------|--------------|
-| Day 0-1 | [X%] | [Reason] | [Action] |
-| Day 1-7 | [X%] | [Reason] | [Action] |
-| Week 1-4 | [X%] | [Reason] | [Action] |
-
-### Retention Curve Shape
-- Flattening point: Week [X]
-- Target stable retention: [X%]
-```
-
 ## Churn Risk Scoring
 
 | Signal | Threshold | Score impact | Interpretation |

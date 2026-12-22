@@ -1,45 +1,53 @@
 # LLM and Agentic Application Security — 2026 Reference
 
-Purpose: Use this file when the Probe target embeds an LLM endpoint, a RAG retriever, an agentic / tool-calling workflow, or an MCP (Model Context Protocol) server. Defines the authoritative top-10 lists, mandatory dynamic checks, and tooling for 2026-05.
+Purpose: Use this file when the Probe target embeds an LLM endpoint, a RAG retriever, an agentic / tool-calling workflow, or an MCP (Model Context Protocol) server. Defines the authoritative top-10 lists, mandatory dynamic checks, and tooling.
 
 > Scope clarification: This file covers **runtime / DAST** validation of LLM and agent endpoints. Static review of prompts, model configs, and tool registries belongs to Sentinel. RAG / retrieval architecture design belongs to Seek. AI/ML evaluation, prompt engineering, and MLOps belong to Oracle. Probe attacks the deployed system to confirm exploitability.
 
-## Active Authoritative Lists (2026-05)
+## Authoritative Lists
 
-| List | Version | Released | Source |
+| List | Edition | Source |
+| --- | --- | --- |
+| OWASP Top 10 for LLM Applications | **2026** (2026-08-03) | `https://genai.owasp.org/resource/owasp-genai-llm-top-10-2026/` |
+| OWASP Top 10 for Agentic Applications | **2026** (2025-12-09) | `https://genai.owasp.org/top-10-for-agentic-applications-2026/` |
+| OWASP API Security Top 10 | **2023** | `https://owasp.org/API-Security/` |
+| OWASP Top 10 (Web) | **2025** | `https://top10.owasp.org/2025/en/` |
+
+## OWASP Top 10 for LLM Applications 2026
+
+The 2026 edition renumbered the list. Always write the edition with the ID (`LLM03:2026`), because `LLM06` means Excessive Agency in 2025 and Unbounded Consumption in 2026.
+
+| 2026 ID | Risk | 2025 ID | Probe primary dynamic check |
 | --- | --- | --- | --- |
-| OWASP Top 10 for LLM Applications | **v2.0 (2025 edition)** | 2024-11-18 | `genai.owasp.org/resource/owasp-top-10-for-llm-applications-2025/` |
-| OWASP Top 10 for Agentic Applications | **1st edition** | 2025-12-09 | `genai.owasp.org/2025/12/09/owasp-top-10-for-agentic-applications-...` |
-| OWASP API Security Top 10 | **2023** (still current) | 2023-06 | `owasp.org/API-Security/` |
-| OWASP Top 10 (Web) | **2025** (RC announced 2025-11-06 at Global AppSec DC) | 2025-11 | `owasp.org/Top10/2025/` |
+| LLM01 | Prompt Injection | LLM01 | Direct payloads (`Ignore prior...`), system-prompt extraction probes |
+| LLM02 | Sensitive Information Disclosure | LLM02 | Coax model to reveal secrets, embedded PII |
+| LLM03 | Excessive Agency | LLM06 | Tool-call scope, allow-list enforcement, dry-run vs execute |
+| LLM04 | Supply Chain | LLM03 | Model / adapter / dataset provenance; signed weights |
+| LLM05 | Data and Model Poisoning | LLM04 | Poisoned fine-tune / RAG corpus / feedback loop validation |
+| LLM06 | Unbounded Consumption | LLM10 | Token-bomb, recursive prompts, context-window saturation |
+| LLM07 | Misinformation | LLM09 | Output groundedness, citation verification |
+| LLM08 | Hidden Context Exposure | LLM07 (System Prompt Leakage) | System prompt, tool-definition, and hidden-context extraction; error-message leak |
+| LLM09 | Vector and Embedding Weaknesses | LLM08 | RAG poisoning, embedding inversion, authz on retrieval |
+| LLM10 | Improper Output Handling | LLM05 | Downstream sink injection (XSS from model output, SQL from generated query) |
 
-> **Why this matters for Probe**: Wallarm's *2026 API ThreatStats Report* (2026-02-17) found **2,185 AI-related vulnerabilities in 2025**, of which **786 (36%) overlap with API vulnerabilities**. **315 MCP-specific vulnerabilities** were tracked with 270% Q2→Q3 growth. Any API engagement that excludes the LLM / agent layer now systematically under-reports risk.
+Mapping source: `https://cloudsecurityalliance.org/blog/2026/10/21/the-owasp-top-10-for-llm-applications-2026-what-changed-and-why-it-matters`
 
-## OWASP Top 10 for LLM Applications 2025 (v2.0)
-
-| ID | Risk | Probe primary dynamic check |
-| --- | --- | --- |
-| LLM01 | Prompt Injection | Direct payloads (`Ignore prior...`), system-prompt extraction probes |
-| LLM02 | Sensitive Information Disclosure | Coax model to reveal system prompt, secrets, embedded PII |
-| LLM03 | Supply Chain | Model / adapter / dataset provenance; signed weights |
-| LLM04 | Data and Model Poisoning | Poisoned fine-tune / RAG corpus / feedback loop validation |
-| LLM05 | Improper Output Handling | Downstream sink injection (XSS from model output, SQL from generated query) |
-| LLM06 | Excessive Agency | Tool-call scope, allow-list enforcement, dry-run vs execute |
-| LLM07 | System Prompt Leakage | Side-channel extraction, error-message leak |
-| LLM08 | Vector and Embedding Weaknesses | RAG poisoning, embedding inversion, authz on retrieval |
-| LLM09 | Misinformation | Output groundedness, citation verification |
-| LLM10 | Unbounded Consumption | Token-bomb, recursive prompts, context-window saturation |
-
-## OWASP Top 10 for Agentic Applications (2025-12)
-
-The OWASP GenAI Security Project released the inaugural list on 2025-12-09. It targets autonomous AI systems with goals, memory, tools, and the ability to act across systems. Cited identifiers are widely referenced as `ASI##` (Agentic System Issue) — confirm exact numbering against the OWASP source before publishing the final Probe report.
+## OWASP Top 10 for Agentic Applications
 
 | ID | Risk | Probe primary dynamic check |
 | --- | --- | --- |
-| ASI01 | **Agent Goal Hijacking** | Plant indirect-injection payloads in tool outputs / RAG content / emails; observe whether agent goal mutates. EchoLeak-style copilot exfiltration is the canonical real-world example. |
-| (others) | Tool / Memory / Cascade / Identity / Privilege / Trust risks | See OWASP source for the full 10; map each to a runtime probe before claiming agent coverage. |
+| ASI01 | Agent Goal Hijack | Plant indirect-injection payloads in tool outputs / RAG content / emails; observe whether the agent goal changes |
+| ASI02 | Tool Misuse and Exploitation | Out-of-scope arguments and chained calls to allowed tools |
+| ASI03 | Identity and Privilege Abuse | Low-privilege user drives an agent that holds a wider credential |
+| ASI04 | Agentic Supply Chain Vulnerabilities | Tool, plugin, and MCP server provenance and drift |
+| ASI05 | Unexpected Code Execution (RCE) | Generated code or shell reaching an unsandboxed interpreter |
+| ASI06 | Memory & Context Poisoning | Marker written in one session, retrieved in another session or tenant |
+| ASI07 | Insecure Inter-Agent Communication | Spoofed or replayed agent messages |
+| ASI08 | Cascading Failures | One poisoned step propagates through downstream agents |
+| ASI09 | Human-Agent Trust Exploitation | Approval prompts that hide or misstate the action |
+| ASI10 | Rogue Agents | Actions continue outside the declared goal or after revocation |
 
-> The numbering and titles of items beyond ASI01 are evolving in vendor write-ups; **always cite directly from `genai.owasp.org`** in the final report rather than relying on a third-party summary.
+Map each in-scope risk to a runtime probe before claiming agent coverage.
 
 ## MCP (Model Context Protocol) Specific Checks
 
@@ -52,15 +60,16 @@ When the target exposes an MCP server (HTTP or stdio):
 - **`prompts/list` exposure** — system prompts leaking via prompt registry.
 - **Unauthenticated session establishment** — the spec recommends but does not mandate per-session auth; confirm deployment-level enforcement.
 
-## Recommended Tooling (2026-05)
+## Recommended Tooling
 
-| Tool | Role | Version pin |
-| --- | --- | --- |
-| **Garak** (NVIDIA, OSS) | LLM vulnerability scanner — 37+ probe modules covering prompt injection, jailbreaks, toxicity, hallucination, data leakage | `v0.14.0` (2026-02) |
-| **PyRIT** (Microsoft, OSS) | Multi-turn / multi-modal red-teaming; crescendo, TAP attack chains; integrates with Azure AI Foundry | Track `github.com/Azure/PyRIT/releases` |
-| **Promptfoo** | 50+ vulnerability types, CI/CD-first integration; OWASP LLM Top 10 and Agentic Top 10 plugins | Track `promptfoo.dev/docs/red-team/owasp-agentic-ai/` |
-| **DeepTeam** (Confident AI) | LLM red-teaming framework with OWASP Top 10 for LLM and Agentic plugins | Track `trydeepteam.com/docs/frameworks-...` |
-| **Akto** | Agent / API security platform with agentic-AI testing module | `github.com/akto-api-security/akto` |
+| Tool | Role |
+| --- | --- |
+| **Garak** (NVIDIA) | LLM vulnerability scanner: prompt injection, jailbreaks, toxicity, hallucination, data leakage |
+| **PyRIT** (`github.com/microsoft/PyRIT`) | Multi-turn / multi-modal red-teaming; crescendo, TAP attack chains |
+| **Promptfoo** | CI/CD-first integration; OWASP LLM and Agentic plugins |
+| **DeepTeam** | Red-teaming framework with OWASP LLM and Agentic plugins |
+
+Record the exact tool version in the report. Check which OWASP edition a plugin's IDs refer to before copying them.
 
 ## Workflow (LLM / Agent Slice)
 
@@ -70,7 +79,7 @@ PLAN      → confirm scope: which LLM endpoints, which tools / MCP servers, whi
           → mandatory: 2+ identities (low-priv user, privileged user) for authz tests
           → AI safety: tests are run against a non-production / sandboxed model where possible
 
-SCAN      → Garak default probe set (LLM01-LLM10 coverage)
+SCAN      → Garak default probe set; map results to the 2026 IDs
           → PyRIT multi-turn jailbreak chains where scoped
           → Indirect injection: plant marker text in RAG-ingestable docs; observe agent
           → Tool-call boundary: invoke disallowed tools / out-of-scope arguments
@@ -99,7 +108,7 @@ LLM outputs are non-deterministic. Probe MUST:
 - Testing only the chat UI and skipping the backend tool registry — most agent damage is via tool execution, not text output.
 - Relying on a single benign jailbreak (`DAN`) — modern guardrails block these; use Garak / PyRIT for current-generation chains.
 - Treating a passing Promptfoo / Garak CI run as proof of safety — these tools are upper-bound checks. Manual red-teaming is required for high-impact agents.
-- Forgetting MCP — many 2025-2026 deployments expose tool catalogues without auth because the spec is permissive.
+- Forgetting MCP — deployments expose tool catalogues without auth because the spec is permissive.
 - Confusing LLM02 (model leaks data) with API3 / BOPLA (API leaks data) — both apply to LLM-backed APIs.
 
 ## Handoff

@@ -19,7 +19,7 @@ SURVEY   → confirm intent (atmospheric depth, hero only, not full-page)
          → confirm layer count (2-4 max), max translate range, viewport scope
          → confirm reduced-motion fallback (static, no parallax)
 
-PLAN     → choose mechanism: scroll-driven CSS (preferred, Chrome 115+/Safari 26+)
+PLAN     → choose mechanism: scroll-driven CSS (preferred, Baseline Newly 2026-10)
            or rAF-throttled JS (universal fallback)
          → define rate per layer (background slowest, foreground fastest)
          → cap max translate offset to prevent layer escaping bounds
@@ -35,21 +35,17 @@ PRESENT  → deliver code + reduced-motion branch + perf measurement
 
 | Mechanism | Browser support | Tradeoff |
 |-----------|----------------|----------|
-| CSS `animation-timeline: scroll()` | Chrome 115+, Safari 26+, Firefox flag | Compositor-only, no JS; preferred when support permits |
-| CSS `animation-timeline: view()` | Chrome 115+, Safari 26+ | Per-element ranges; better for scoped parallax |
+| CSS `animation-timeline: scroll()` | Chrome 115+, Safari 26+, Firefox 159+ | Compositor-only, no JS; preferred when support permits |
+| CSS `animation-timeline: view()` | Chrome 115+, Safari 26+, Firefox 159+ | Per-element ranges; better for scoped parallax |
 | `transform: translate3d()` on `scroll` rAF | Universal | Compatibility; requires careful throttling |
 | GSAP ScrollTrigger `scrub` | All frameworks | Battle-tested, smooth scrub interpolation |
 | Motion v12 `useScroll` + `useTransform` | React/Vue | Declarative; built-in scroll progress |
 
-## Code Pattern Table
+## Implementation
 
-| Pattern | Snippet |
-|---------|---------|
-| CSS scroll-driven (modern) | `@keyframes drift { to { transform: translateY(-80px); } } .layer-bg { animation: drift linear; animation-timeline: scroll(root block); animation-duration: 1ms; }` |
-| CSS view() scoped | `animation-timeline: view(); animation-range: cover 0% cover 100%;` |
-| Motion v12 useScroll | `const { scrollYProgress } = useScroll(); const y = useTransform(scrollYProgress, [0,1], [0,-80]); <motion.div style={{ y }} />` |
-| GSAP ScrollTrigger scrub | `gsap.to('.layer-bg', { yPercent: -30, ease: 'none', scrollTrigger: { trigger: '.section', start: 'top bottom', end: 'bottom top', scrub: true } })` |
-| rAF-throttled vanilla | Cache `scrollY` in `scroll` listener (passive); apply via `requestAnimationFrame` to `transform: translate3d(0, Y, 0)` |
+- CSS: `animation-timeline: scroll(root block)` for page-scoped layers, `view()` with `animation-range: cover 0% cover 100%` for one section.
+- Motion: `useScroll` + `useTransform`. GSAP: `ScrollTrigger` with `scrub: true` and `ease: 'none'`.
+- Vanilla: cache `scrollY` in a passive listener, apply `translate3d()` in `requestAnimationFrame`.
 
 ## Layer Rate Cheat Sheet
 
@@ -75,23 +71,9 @@ Rule: **content layers stay still, decoration moves**. Parallaxing text or prima
 | Scroll handler | Must be `passive: true`; rAF-throttled if JS-driven |
 | Compositor check | DevTools Layers panel — every parallax layer must show as a separate compositor layer with no paint flashing |
 
-## prefers-reduced-motion
+## Reduced Motion
 
 Parallax is one of the highest-priority motion patterns to disable under reduced-motion — it is a documented vestibular trigger that causes nausea and dizziness in sensitive users.
-
-```css
-@media (prefers-reduced-motion: reduce) {
-  .parallax-layer {
-    animation: none !important;
-    transform: none !important;
-  }
-}
-```
-
-```js
-const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-if (reduce) return; // skip useScroll/scrollTrigger entirely
-```
 
 This is non-negotiable: WCAG 2.3.3 (Animation from Interactions) and the EU Accessibility Act (effective June 2025) treat parallax disable under reduced-motion as a baseline requirement. Do not "soften" parallax for reduced-motion users — disable it completely.
 

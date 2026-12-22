@@ -4,37 +4,11 @@ Purpose: load this when improving Sigil itself, not during ordinary skill genera
 
 ## Contents
 
-1. Prompt optimization
-2. Self-correction patterns
-3. Context engineering
-4. Automatic rule generation
-5. Feedback loop design
-6. Incremental roadmap
-
-## Prompt Optimization
-
-### DSPy-Style Optimization
-
-Use a closed loop:
-
-```text
-prompt -> run -> evaluate -> refine prompt -> run again
-```
-
-Potential Sigil uses:
-- improve `description` routing quality
-- compare template variants
-- refine discovery heuristics from outcomes
-
-### TextGrad-Style Optimization
-
-Treat review feedback as a natural-language gradient:
-
-```text
-initial prompt -> output -> critique -> updated prompt
-```
-
-Use this only when repeated critique clearly improves results.
+1. Self-correction patterns
+2. Context engineering
+3. Automatic rule generation
+4. Feedback loop design
+5. Incremental roadmap
 
 ## Self-Correction Patterns
 
@@ -76,20 +50,7 @@ Keep a compact rule set for self-review:
 
 ## Context Engineering
 
-### Spec-First Pattern
-
-```text
-spec -> local rules -> generation -> review -> feedback
-```
-
-Use this when the skill itself is complex or safety-sensitive.
-
 ### Context Budget
-
-| Context window | Suggested allocation |
-|----------------|----------------------|
-| `~200K` tokens | rules `5-10K`, code `150-180K`, output `10-40K` |
-| `~1M` tokens | rules `10-20K`, code `800-900K`, output `80-100K` |
 
 If a generated skill requires too much inline context, split or externalize detail into `reference/`.
 

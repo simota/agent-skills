@@ -2,20 +2,7 @@
 
 Purpose: load this when Frame must connect to the official Figma MCP server, choose tools, budget requests, troubleshoot extraction, or enforce permissions and security.
 
-Verified against Figma's official MCP documentation on 2026-08-19.
-
-## Contents
-
-- [Connection](#connection)
-- [Verification](#verification)
-- [Official tool inventory](#official-tool-inventory)
-- [Code Connect](#code-connect)
-- [Plans, seats, and rate limits](#plans-seats-and-rate-limits)
-- [Efficient extraction](#efficient-extraction)
-- [Error handling](#error-handling)
-- [Security](#security)
-- [Monitoring template](#monitoring-template)
-- [Key URLs](#key-urls)
+Verified against Figma's official MCP documentation on 2026-12-22.
 
 ## Connection
 
@@ -67,21 +54,19 @@ The official documentation currently lists the following tools. Availability is 
 | `get_metadata` | Retrieve lightweight node metadata before requesting expensive context. |
 | `get_screenshot` | Capture visual evidence for a node or selection. |
 | `get_variable_defs` | Retrieve variables and styles used by the selected design. |
-| `get_motion_context` | Retrieve motion and animation context where supported. |
+| `get_motion_context` | Retrieve keyframe animation data and snippets. |
 | `get_figjam` | Extract FigJam structure and visual context. |
-| `get_shader_effect` | Retrieve a specific shader effect definition. |
-| `get_shader_fill` | Retrieve a specific shader fill definition. |
-| `list_shader_effects` | List shader effects available to the current context. |
-| `list_shader_fills` | List shader fills available to the current context. |
-| `whoami` | Inspect authenticated identity, seat, and plan information. |
+| `get_comments` (remote only) | Read comment threads and feedback. |
+| `list_shaders`, `get_shader`, `list_file_shaders` | Discover and read shader effects and fills. |
+| `whoami` (remote only) | Inspect authenticated identity, seat, and plan information. |
 
-### Assets and libraries
+### Assets and libraries (remote only)
 
 | Tool | Use |
 |------|-----|
-| `download_assets` | Download design assets needed by an implementation workflow. |
-| `upload_assets` | Upload assets for a Figma workflow; treat as a state-changing action. |
-| `get_libraries` | Discover accessible libraries and their resources. |
+| `download_assets`, `export_video` | Download exports, original images, or an animated frame as MP4. |
+| `upload_assets` | Upload images and SVGs; treat as a state-changing action. |
+| `get_libraries` | Discover subscribed and available libraries. |
 | `search_design_system` | Search components, variables, and styles in accessible design systems. |
 
 ### Code Connect
@@ -90,18 +75,23 @@ The official documentation currently lists the following tools. Availability is 
 |------|-----|
 | `get_code_connect_map` | Read existing component-to-code mappings. |
 | `get_code_connect_suggestions` | Retrieve candidate mappings. |
-| `get_context_for_code_connect` | Retrieve context needed to create or evaluate mappings. |
+| `get_context_for_code_connect` (remote only) | Retrieve metadata needed to create or evaluate templates. |
 | `add_code_connect_map` | Add a mapping after explicit review. |
-| `send_code_connect_mappings` | Submit reviewed mappings. |
+| `send_code_connect_mappings` | Confirm reviewed mappings. |
 
-### Generation and canvas operations
+### Generation and canvas operations (remote only)
 
 | Tool | Use |
 |------|-----|
-| `generate_diagram` | Generate a FigJam diagram from a supported diagram description. |
-| `generate_figma_design` | Generate or capture design content into Figma. |
-| `create_new_file` | Create a new Figma Design or FigJam file. |
-| `use_figma` | Execute supported Figma operations against the canvas. |
+| `use_figma` | Create, edit, and inspect content on the canvas. |
+| `generate_figma_design` | Turn live web UI into design layers. |
+| `html_to_figma`, `send_code_to_figma` | Convert an HTML document or a local project into Figma content. |
+| `generate_diagram` | Generate a FigJam diagram from a description or Mermaid. |
+| `generate_image`, `generate_vector_illustration` | Generate assets; they spend Figma AI credits. |
+| `create_new_file`, `create_branch`, `save_file_version` | Create a file, branch a Design file, or save a named version. |
+| `set_comment_resolved_state` | Resolve or reopen a comment thread. |
+
+Before a large `use_figma` change, propose `create_branch` or `save_file_version` so that the change can be reverted.
 
 Write and generation tools require explicit user intent, correct permissions, and post-write verification. Return created file URLs or node IDs so the result can be audited.
 
@@ -134,14 +124,13 @@ Do not accept a suggestion based only on similar names. Confirm component identi
 
 Limits are determined by both plan and seat. A plan-only table is incomplete.
 
-| Access | Published limit |
-|--------|-----------------|
-| View or Collab seat | Up to 6 tool calls per month across plans. |
-| Dev or Full seat on Professional | 200 tool calls per day and 10 per minute. |
-| Dev or Full seat on Organization | 200 tool calls per day and 15 per minute. |
-| Dev or Full seat on Enterprise | 600 tool calls per day and 20 per minute. |
+| Seat | Starter | Professional / Education | Organization | Enterprise |
+|------|---------|--------------|--------------|------------|
+| View, Collab | 20 per month | 20 per month | 20 per month | 20 per month |
+| Dev | — | 200 per day | 200 per day | 600 per day |
+| Full | — | 5,000 per day | 7,500 per day | 10,000 per day |
 
-Check the official table for Starter and any changed limits before planning work. Figma documents specific exempt examples, including `add_code_connect_map`, `generate_figma_design`, and `whoami`; do not generalize that every write tool is exempt.
+Exempt from the limits: `whoami`, `add_code_connect_map`, `create_new_file`, `generate_figma_design`, and `send_feedback`. `use_figma` is not exempt; do not generalize that every write tool is. Check the official page for changed limits before planning a large extraction.
 
 Budgeting rules:
 
@@ -226,5 +215,5 @@ After two identical failures, stop retrying and diagnose the stable cause.
 - Overview: https://developers.figma.com/docs/figma-mcp-server/
 - Remote installation: https://developers.figma.com/docs/figma-mcp-server/remote-server-installation/
 - Tools and prompts: https://developers.figma.com/docs/figma-mcp-server/tools-and-prompts/
-- Plans, access, and permissions: https://developers.figma.com/docs/figma-mcp-server/plans-access-and-permissions/
+- Rate limits and access: https://developers.figma.com/docs/figma-mcp-server/rate-limits-access/
 - Code Connect: https://developers.figma.com/docs/code-connect/

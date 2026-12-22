@@ -2,27 +2,6 @@
 
 Purpose: load this when Frame must audit, suggest, map, sync, or maintain Code Connect relationships between Figma components and code.
 
-## Contents
-
-- [What is Code Connect?](#what-is-code-connect)
-- [Workflow](#workflow)
-- [Phase 1: AUDIT](#phase-1-audit)
-- [Phase 2: SUGGEST](#phase-2-suggest)
-- [Phase 3: MAP](#phase-3-map)
-- [Phase 4: SYNC](#phase-4-sync)
-- [Phase 5: MAINTAIN](#phase-5-maintain)
-- [Collaboration with Vitrine](#collaboration-with-vitrine)
-- [Best Practices](#best-practices)
-
-## What is Code Connect?
-
-Code Connect links Figma components to their code implementations, enabling:
-- Developers see relevant code snippets when inspecting Figma components
-- Designers see which components have been implemented
-- Teams track design-to-code coverage
-
----
-
 ## Workflow
 
 ```
@@ -41,18 +20,7 @@ AUDIT → SUGGEST → MAP → SYNC → MAINTAIN
 
 ## Phase 1: AUDIT
 
-```
-# Get all existing Code Connect mappings
-get_code_connect_map(
-  file_url="https://figma.com/file/XXX"
-)
-
-# Response includes:
-# - Component name and node_id
-# - Mapped code file path and export name
-# - Prop mappings (Figma prop → code prop)
-# - Last updated timestamp
-```
+Read existing mappings with `get_code_connect_map`: component and node ID, code path and export name, prop mappings, and last update.
 
 ### Audit Report Template
 
@@ -90,23 +58,11 @@ get_code_connect_map(
 
 ## Phase 2: SUGGEST
 
-```
-# Get AI suggestions for unmapped components
-get_code_connect_suggestions(
-  file_url="https://figma.com/file/XXX"
-)
-
-# Response includes:
-# - Suggested component-to-code matches
-# - Confidence level
-# - Prop mapping suggestions
-```
-
 ### Evaluating Suggestions
 
 | Confidence | Action |
 |-----------|--------|
-| **High** (>80%) | Accept directly, verify prop mappings |
+| **High** (>80%) | Accept after confirming component identity, source path, export, and prop mappings |
 | **Medium** (50-80%) | Review code file, confirm match |
 | **Low** (<50%) | Manual investigation needed |
 
@@ -114,42 +70,7 @@ get_code_connect_suggestions(
 
 ## Phase 3: MAP
 
-### Creating a Mapping
-
-```
-# Add a single component mapping
-add_code_connect_map(
-  file_url="https://figma.com/file/XXX",
-  component_node_id="COMPONENT_NODE_ID",
-  code_path="src/components/Button.tsx",
-  export_name="Button",
-  props={
-    "variant": {
-      "figma_prop": "Variant",
-      "code_prop": "variant",
-      "mapping": {
-        "Primary": "primary",
-        "Secondary": "secondary",
-        "Outline": "outline"
-      }
-    },
-    "size": {
-      "figma_prop": "Size",
-      "code_prop": "size",
-      "mapping": {
-        "Small": "sm",
-        "Medium": "md",
-        "Large": "lg"
-      }
-    },
-    "disabled": {
-      "figma_prop": "Disabled",
-      "code_prop": "disabled",
-      "type": "boolean"
-    }
-  }
-)
-```
+Call `add_code_connect_map` with the file, the component node ID, the code path, the export name, and one entry per prop: Figma prop, code prop, and value mapping. Read the live tool schema first; do not guess parameter names.
 
 ### Prop Mapping Types
 
@@ -166,15 +87,7 @@ add_code_connect_map(
 
 ## Phase 4: SYNC
 
-```
-# Push all mappings to Figma
-send_code_connect_mappings(
-  file_url="https://figma.com/file/XXX"
-)
-
-# This updates the Code Connect panel in Figma Dev Mode
-# Developers will see code snippets when inspecting components
-```
+`send_code_connect_mappings` publishes reviewed mappings to Dev Mode. For repository-owned mapping files, use `figma connect publish` instead.
 
 ### Pre-Sync Checklist
 

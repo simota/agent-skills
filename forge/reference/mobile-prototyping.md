@@ -13,7 +13,7 @@ If the hypothesis asks "does this flow feel right?" → `mobile`. If it asks "do
 
 | Framework | Pick when | Skip when |
 |-----------|-----------|-----------|
-| Expo (SDK 52+) | React knowledge, fastest bootstrap, Expo Go preview | Need custom native modules early |
+| Expo (current SDK) | React knowledge, fastest bootstrap, Expo Go preview (Expo Go runs the current SDK only) | Need custom native modules early |
 | React Native bare | Native module needed, custom build flavors | Single-session PoC — overkill |
 | Flutter | Team already fluent in Dart, motion-heavy UI | Team unfamiliar with Dart (time-box blown on syntax) |
 | Capacitor + React | Existing web app becoming mobile PoC | True native feel is the hypothesis |
@@ -46,24 +46,10 @@ PRESENT   →  ADOPT / ITERATE / DISCARD
 
 Never wire real permissions during STRIKE. Ship mocks that return instantly.
 
-```ts
-// stubs/camera.ts
-export async function takePhoto(): Promise<{ uri: string }> {
-  await new Promise(r => setTimeout(r, 400)); // mimic shutter delay
-  return { uri: 'https://picsum.photos/seed/photo/400/600' };
-}
-
-// stubs/location.ts
-export async function getLocation(): Promise<{ lat: number; lng: number }> {
-  return { lat: 35.6762, lng: 139.6503 }; // deterministic
-}
-
-// stubs/biometric.ts
-export async function authenticate(): Promise<boolean> {
-  await new Promise(r => setTimeout(r, 300));
-  return true; // always succeed in PoC
-}
-```
+- Put each capability in its own module (`stubs/camera`, `stubs/location`, `stubs/biometric`) with the async signature of the real API.
+- Return deterministic values: a bundled image, fixed coordinates, a success result. Do not load images from the network.
+- Add a short delay (300–400 ms) where the real API has one.
+- Biometric success is a demo value. Never let a stub guard real data.
 
 Swap stubs → real APIs only at the ADOPT boundary, and hand off to Native.
 
@@ -84,7 +70,7 @@ Default: **Expo Go over QR code**. If the hypothesis is "does the native API wor
 - ❌ Wire real push notifications "just to show it works" — permission dialog breaks demo.
 - ❌ Polish safe-area + keyboard avoidance + dark mode in one session.
 - ❌ Add a navigation library when 2 screens and `useState` would suffice.
-- ❌ Configure CodePush / OTA before knowing if the flow is kept.
+- ❌ Configure OTA updates (EAS Update) before knowing if the flow is kept.
 
 ## What Goes in the Handoff to Native
 

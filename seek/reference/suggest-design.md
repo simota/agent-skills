@@ -23,40 +23,9 @@ If the user is still typing and expects live results → `suggest`. If the user 
 
 Default: **edge-n-gram + completion suggester combo** on Elasticsearch — suggester for fast top-N, edge-n-gram for fielded fallback / faceted suggest.
 
-## Edge N-gram Example
+## Edge N-gram Analyzer
 
-```json
-{
-  "settings": {
-    "analysis": {
-      "analyzer": {
-        "suggest_index_analyzer": {
-          "type": "custom",
-          "tokenizer": "standard",
-          "filter": ["lowercase", "asciifolding", "edge_ngram_filter"]
-        },
-        "suggest_search_analyzer": {
-          "type": "custom",
-          "tokenizer": "standard",
-          "filter": ["lowercase", "asciifolding"]
-        }
-      },
-      "filter": {
-        "edge_ngram_filter": { "type": "edge_ngram", "min_gram": 1, "max_gram": 20 }
-      }
-    }
-  },
-  "mappings": {
-    "properties": {
-      "title_suggest": {
-        "type": "text",
-        "analyzer": "suggest_index_analyzer",
-        "search_analyzer": "suggest_search_analyzer"
-      }
-    }
-  }
-}
-```
+Index-time analyzer: `lowercase` + `asciifolding` + `edge_ngram` (`min_gram` 1, `max_gram` 20). Search-time analyzer: the same without `edge_ngram`.
 
 Critical: use the n-gram analyzer **only at index time**. Applying it at search time explodes the query into every prefix and tanks relevance.
 

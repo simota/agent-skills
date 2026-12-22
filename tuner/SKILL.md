@@ -12,9 +12,10 @@ CAPABILITIES_SUMMARY:
 - schema_optimization: Optimize schema design for query performance including partitioning and MVs
 - database_profiling: Profile database workload patterns and connection pool utilization
 - pg18_optimization: Leverage PostgreSQL 18 features (AIO, skip scan, parallel GIN builds, virtual generated columns)
+- pg19_optimization: Apply PostgreSQL 19 deltas (REPACK CONCURRENTLY, plan advice, JIT-off default, AIO worker scaling) and the PG18 → PG19 upgrade checks
 - mysql_hypergraph: Evaluate MySQL 9.7+ Hypergraph optimizer for multi-table join workloads; validate with EXPLAIN FORMAT=TREE
-- pgvector_iterative_scan: Diagnose and fix filtered vector search using pgvector 0.8+ hnsw.iterative_scan and halfvec storage optimization
-- percona_toolkit_integration: Use pt-query-digest (Percona Toolkit 3.7.1) for MySQL slow-log aggregation; pg_qualstats+hypopg for PostgreSQL index advising
+- pgvector_iterative_scan: Diagnose and fix filtered vector search using pgvector hnsw.iterative_scan (default on from 1.0) and halfvec storage optimization
+- percona_toolkit_integration: Use pt-query-digest (Percona Toolkit) for MySQL slow-log aggregation; pg_qualstats+hypopg for PostgreSQL index advising
 - ai_assisted_analysis: AI-driven execution plan interpretation and index recommendation from query patterns
 - fix_prompt_generation: Pair every actionable finding with a paste-ready LLM Fix Prompt (query, plan, workload context, acceptance criteria, ruled-out alternatives) so a downstream agent (Builder/Schema/Bolt) can act without manual reformulation — see § LLM Fix Prompt Generation
 
@@ -127,11 +128,11 @@ Full table with per-signal meaning, version-specific tuning, and sources -> `ref
 | ORM overhead becomes critical | `1000+ RPS` API paths |
 | OFFSET pagination degradation | table `> 5K rows` with deep pages -> keyset/cursor |
 | P99 latency concern | `> 200ms` user-facing, `> 500ms` background |
-| Connection pool exhaustion risk | `> 80%` sustained utilization (PgBouncer `<50` clients, PgCat `>50` or read/write split, Supavisor serverless) |
+| Connection pool exhaustion risk | `> 80%` sustained utilization (pooler choice: `reference/connection-pool-tuning.md`) |
 | Statistics staleness | `n_dead_tup > 10%` of `n_live_tup` -> ANALYZE or check autovacuum |
 | Index bloat concern | index `> 2x` expected size -> `REINDEX CONCURRENTLY` |
 | pgvector index selection | `> 500K` vectors -> HNSW default (~15x QPS vs IVFFlat); IVFFlat only when build time or memory dominates |
-| pgvector overfiltering risk | any WHERE filter on a vector query -> `hnsw.iterative_scan = 'relaxed_order'` (0.8+) |
+| pgvector overfiltering risk | any WHERE filter on a vector query -> `hnsw.iterative_scan = 'relaxed_order'` (set explicitly on 0.8; on by default from 1.0) |
 | MySQL Hypergraph optimizer | MySQL 9.7+ with complex multi-table joins -> `optimizer_switch='hypergraph_optimizer=on'` |
 
 **Production-safety pointers**: `CREATE INDEX CONCURRENTLY` in production, always (see Never, above). MVs suit repeated aggregates/dashboards, never real-time data (`reference/materialized-views-partitioning.md`). PostgreSQL 18+ specifics — AIO (up to 3× I/O throughput on sequential/bitmap heap scans), skip scan, parallel GIN builds, `uuidv7()`, virtual generated columns, and the `pg_upgrade` statistics-preservation sequence — live in `reference/postgresql-18-performance.md` and `reference/slow-query-benchmarks.md`. Extended statistics from `CREATE STATISTICS` are **NOT** preserved by `pg_upgrade` — rebuild them before blaming stats for PG18+ regressions.
@@ -193,6 +194,7 @@ For natural-language input without an explicit subcommand. Subcommand match wins
 | `vector`, `pgvector`, `embedding` | `index` (see `reference/vector-search-query-optimization.md`) |
 | `cloud db`, `Aurora`, `Neon` | `plan` (see `reference/cloud-db-optimization-patterns.md`) |
 | `PostgreSQL 18`, `AIO`, `skip scan` | `plan` (see `reference/postgresql-18-performance.md`) |
+| `PostgreSQL 19`, `REPACK`, `pg_plan_advice` | `plan` (see `reference/postgresql-19-performance.md`) |
 | unclear request | Clarify scope, then `explain` (default) |
 
 ## Subcommand Dispatch
@@ -227,9 +229,9 @@ Suppress the block — with a one-line reason in the report — when Schema owns
 |------|-------------------|
 | [workflow-detail.md](reference/workflow-detail.md) | You need the full required-checks detail for an ANALYZE/DIAGNOSE/OPTIMIZE/VALIDATE/PRESENT phase |
 | [explain-analyze-guide.md](reference/explain-analyze-guide.md) | You need DB-specific `EXPLAIN` commands, plan nodes, or red-flag thresholds |
-| [optimization-patterns.md](reference/optimization-patterns.md) | You need rewrite patterns, missing-index checks, or unused-index checks |
+| [optimization-patterns.md](reference/optimization-patterns.md) | You need missing-index or unused-index screening thresholds, or the index recommendation template |
 | [materialized-views-partitioning.md](reference/materialized-views-partitioning.md) | You need MV or partitioning decision rules, DDL, or maintenance guidance |
-| [slow-query-benchmarks.md](reference/slow-query-benchmarks.md) | You need slow-query logging or benchmark commands |
+| [slow-query-benchmarks.md](reference/slow-query-benchmarks.md) | You need slow-query capture, benchmark commands, or the full threshold and safety-rule tables |
 | [n1-detection-cache-orm.md](reference/n1-detection-cache-orm.md) | You need N+1 detection, cache decision rules, or ORM eager-loading patterns |
 | [db-specific-query-visualization.md](reference/db-specific-query-visualization.md) | You need PostgreSQL/MySQL/SQLite tuning baselines or Canvas query-plan visualization |
 | [connection-pool-tuning.md](reference/connection-pool-tuning.md) | You need connection-pool sizing or pooler selection (Quick-Start) or in-depth pool tuning — lifetime coordination, prepared-statement cache, leak detection, HikariCP/PgBouncer knobs (Deep Dive) |
@@ -237,11 +239,11 @@ Suppress the block — with a one-line reason in the report — when Schema owns
 | [vacuum-autovacuum-tuning.md](reference/vacuum-autovacuum-tuning.md) | You need VACUUM/autovacuum tuning, bloat detection, freeze horizon, or statistics-target guidance |
 | [performance-report-template.md](reference/performance-report-template.md) | You need the exact output schema for a performance report |
 | [query-index-anti-patterns.md](reference/query-index-anti-patterns.md) | You need `QA-01..06` or `IA-01..06` screening and production index safety rules |
-| [orm-performance-pitfalls.md](reference/orm-performance-pitfalls.md) | You need ORM-specific risk screening, raw-SQL switch criteria, or 2025 ORM comparison |
+| [orm-performance-pitfalls.md](reference/orm-performance-pitfalls.md) | You need ORM-specific risk screening, raw-SQL switch criteria, or ORM selection |
 | [postgresql-17-performance.md](reference/postgresql-17-performance.md) | You need PostgreSQL 17-specific optimizer changes or upgrade checks |
 | [postgresql-18-performance.md](reference/postgresql-18-performance.md) | You need PostgreSQL 18 AIO, skip scan, or upgrade planning |
-| [postgresql-19-preview.md](reference/postgresql-19-preview.md) | You need PG19 Beta evaluation, PG18 → PG19 migration posture, or release-timeline planning (not GA yet — forward planning only) |
-| [db-monitoring-observability.md](reference/db-monitoring-observability.md) | You need monitoring pillars, alert thresholds, or dashboard guidance |
+| [postgresql-19-performance.md](reference/postgresql-19-performance.md) | You need PostgreSQL 19 behavior changes, adoption posture, or PG18 → PG19 upgrade validation |
+| [db-monitoring-observability.md](reference/db-monitoring-observability.md) | You need alert thresholds or the advisor-tool contract |
 | [vector-search-query-optimization.md](reference/vector-search-query-optimization.md) | You need pgvector tuning, HNSW/IVFFlat parameters, or filtered vector search |
 | [cloud-db-optimization-patterns.md](reference/cloud-db-optimization-patterns.md) | You need Aurora QPM, Neon cold-start tuning, or cloud DB selection guidance |
 | [fix-prompt-generation.md](reference/fix-prompt-generation.md) | You are authoring the `## LLM Fix Prompt` block, choosing a Tuner-specific verb (OPTIMIZE-QUERY / ADD-INDEX / BREAKING-OPTIMIZE / MIGRATE-WORKLOAD / INVESTIGATE-FURTHER / MITIGATE), or deciding whether to suppress for Schema/Bolt handoff or analysis-only scope |

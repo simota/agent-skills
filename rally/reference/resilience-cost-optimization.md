@@ -14,18 +14,11 @@
 
 ### Layer 1: Retry
 
-| Strategy | Use when |
-|----------|----------|
-| Immediate retry | almost never |
-| Fixed interval | recovery time is known |
-| Exponential backoff | most retryable network calls |
-| Exponential backoff + jitter | preferred default |
-
-Hard rule: do not retry non-idempotent operations.
+Exponential backoff + jitter by default. Hard rule: do not retry non-idempotent operations.
 
 ### Layer 2: Fallback
 
-Fallbacks may switch to cached data, reduced functionality, or a simpler plan. The fallback must be simpler and more reliable than the primary path.
+The fallback must be simpler and more reliable than the primary path.
 
 ### Layer 3: Circuit Breaker
 
@@ -55,7 +48,7 @@ Use compensation when the session fails mid-flight.
 
 | Phase | Normal action | Compensation |
 |-------|---------------|--------------|
-| `SPAWN` | `TeamCreate + Task` | `shutdown_request + TeamDelete` |
+| `SPAWN` | `Agent` spawn | `shutdown_request` to every teammate |
 | `ASSIGN` | `TaskCreate` | `TaskUpdate (deleted)` |
 | `MONITOR` | `TaskList` supervision | replacement spawn or shutdown |
 | `SYNTHESIZE` | merge results | escalate manual merge |
@@ -105,7 +98,7 @@ Reserve a `1.5x` safety margin.
 | Teammate hang | DM nudge | scope-reduced retry | replacement spawn | shutdown + report |
 | Task failure | context-augmented retry | scope-reduced retry | skip + report | manual escalation |
 | Ownership conflict | re-partition | sequentialize | interface separation | manual merge |
-| All teammates fail | `TeamDelete` | single-session fallback | — | report alternatives |
+| All teammates fail | shut down all teammates | single-session fallback | — | report alternatives |
 
 ### Work Stealing
 

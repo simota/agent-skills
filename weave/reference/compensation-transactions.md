@@ -189,19 +189,6 @@ On crash/restart:
 - siege concurrency (race/deadlock review of Saga log)
 ```
 
-## Common Pitfalls
-
-| Pitfall | Fix |
-|---------|-----|
-| No compensation defined for email step | Use semantic compensation + note limitations |
-| Same idempotency key for forward and compensation | Use distinct prefixes |
-| Compensation not idempotent | Redesign to be safe under repeated execution |
-| Retry compensation forever | Cap attempts, escalate to human |
-| No Saga log persistence | Crash loses state; always persist |
-| Ignoring LIFO order | State inconsistencies leak |
-| Compensation fires before forward completes | Only compensate steps with confirmed success |
-| No failure-of-compensation escalation path | State drifts silently |
-
 ## Deliverable Contract
 
 When `compensation` completes, emit:
@@ -213,12 +200,3 @@ When `compensation` completes, emit:
 - **Failure-of-compensation escalation path** (retries, runbook, mark-done).
 - **Semantic compensation section** for un-undoable operations.
 - **Handoffs**: saga, retry, Triage, Mend, Prose, Builder, siege.
-
-## References
-
-- Garcia-Molina, Salem (1987) — "Sagas" (original paper)
-- Chris Richardson — "Microservices Patterns" (Saga + compensation)
-- Azure Architecture Center — Compensating Transaction pattern
-- AWS Step Functions — compensating Lambda patterns
-- Temporal.io — long-running workflow compensation
-- Stripe — Idempotency key design

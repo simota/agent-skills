@@ -90,13 +90,6 @@ Before committing to a niche, validate:
 
 ## Competitive Differentiation Analysis
 
-### Personal SWOT Template
-
-| | Positive | Negative |
-|---|----------|----------|
-| **Internal** | **Strengths**: Technical skills, experience, track record, network | **Weaknesses**: Areas lacking experience, weak spots |
-| **External** | **Opportunities**: Market trends, untapped niches | **Threats**: Increasing competition, technology obsolescence |
-
 ### Differentiation Matrix
 
 Compare against 3-5 peers in your target niche:
@@ -136,15 +129,3 @@ Phase 3 (Month 7-12): Shift emphasis — new niche becomes primary, old becomes 
 | Individual → Manager | | "テックリードが学んだエンジニアリングマネジメント" (Engineering management lessons from a tech lead) |
 
 **Rule:** Never abandon existing authority abruptly. Bridge content lets you carry your audience.
-
----
-
-## Positioning Anti-Patterns
-
-| Anti-Pattern | Signal | Fix |
-|-------------|--------|-----|
-| **Generic Expert** | "I can do everything" (e.g. "何でもできます") | Apply Tech×Domain×Perspective framework |
-| **Tech-Only Identity** | "I'm a Rust engineer" (e.g. "Rustエンジニアです") — no domain/perspective | Add domain and perspective dimensions |
-| **Trend Chaser** | Positioning changes with every hype cycle | Commit to a niche for 12+ months |
-| **Copycat Position** | Identical to a well-known engineer | Find your unique perspective angle |
-| **Aspirational Fraud** | Positioning based on desired, not actual expertise | Base on current achievements, add growth goals separately |

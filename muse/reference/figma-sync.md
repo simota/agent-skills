@@ -2,7 +2,7 @@
 
 Purpose: Use this reference when syncing Figma variables or Token Studio with code, generating DTCG tokens, or automating token diffs in CI.
 
-> **2026 baseline.** Adopt the **W3C Design Tokens Community Group (DTCG) stable format** as the on-disk source of truth — `$value` / `$type` / `$description` / `$extensions` with the `$`-prefix discipline (spec reached first stable version on 2025-10-28). The Figma side uses **Figma Variables** for simple flows and **Tokens Studio** when you need GitHub sync, multi-platform export, or CI/CD wiring. Style Dictionary v5+ and Terrazzo consume DTCG natively without legacy-format adapters. See `token-system.md` for the broader framing.
+> **Baseline.** Adopt the **W3C Design Tokens Community Group (DTCG) stable format** as the on-disk source of truth — `$value` / `$type` / `$description` / `$extensions` with the `$`-prefix discipline (spec reached first stable version on 2025-10-28). The Figma side uses **Figma Variables** for simple flows and **Tokens Studio** when you need GitHub sync, multi-platform export, or CI/CD wiring. Style Dictionary v5+ and Terrazzo read DTCG files. See `token-system.md` for the broader framing.
 
 ## Contents
 
@@ -23,22 +23,6 @@ Purpose: Use this reference when syncing Figma variables or Token Studio with co
 5. Run visual regression when token changes affect UI surfaces.
 
 ## Figma Variables Structure
-
-```json
-{
-  "colors": {
-    "primitive": {
-      "gray-100": { "value": "#f3f4f6", "type": "color" }
-    },
-    "semantic": {
-      "bg-primary": { "value": "{colors.primitive.gray-100}", "type": "color" }
-    }
-  },
-  "spacing": {
-    "6": { "value": "24px", "type": "dimension" }
-  }
-}
-```
 
 Rules:
 
@@ -65,7 +49,6 @@ export default {
 };
 ```
 
-Use v5 for native DTCG support where possible.
 
 ## Token Studio For Figma
 
@@ -75,21 +58,6 @@ Use v5 for native DTCG support where possible.
 - Keep theme variants explicit.
 - Sync via Git when the team expects code-first review.
 
-### Token Studio JSON
-
-```json
-{
-  "global": {
-    "color": {
-      "bg-primary": {
-        "value": "{color.gray.100}",
-        "type": "color"
-      }
-    }
-  }
-}
-```
-
 ### Git Sync
 
 - Commit token source files, not only generated assets.
@@ -97,21 +65,6 @@ Use v5 for native DTCG support where possible.
 - Tag breaking token changes with the lifecycle and semver context.
 
 ## CI/CD Automation
-
-### GitHub Actions Example
-
-```yaml
-name: sync-tokens
-on:
-  workflow_dispatch:
-jobs:
-  sync:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: npm run tokens:build
-      - run: npm run test:visual
-```
 
 Rules:
 
@@ -148,71 +101,18 @@ npm run test:visual
 - Action Required:
 ```
 
-## Style Dictionary v4
+## Style Dictionary Version Notes
 
-| Change | v3 | v4 |
-|--------|----|----|
-| Module format | CommonJS | ES Modules |
-| Instantiation | object | `new StyleDictionary()` |
-| Core methods | synchronous | async/await |
-| Token identification | CTI structure | `$type` property |
-| Hook naming | `transformer`/`formatter` | `transform`/`format` |
+- v3 → v4 moved to ES modules, `new StyleDictionary()`, and async methods; hooks were renamed (`transformer` → `transform`, `formatter` → `format`). Migrate with `npx codemod styledictionary/4/migration-recipe`.
+- v5 support for DTCG 2025.10 is still in progress ([status](https://styledictionary.com/info/dtcg/)). Before adopting object values for color or dimension, build one token of each type and check the output.
 
-DTCG-aware configuration:
-```js
-import StyleDictionary from 'style-dictionary';
+## Figma Variables Limits
 
-const sd = new StyleDictionary({
-  source: ['tokens/**/*.tokens.json'],
-  preprocessors: ['tokens-studio'],
-  platforms: {
-    css: {
-      transformGroup: 'css',
-      buildPath: 'dist/css/',
-      files: [{
-        destination: 'tokens.css',
-        format: 'css/variables',
-        options: { outputReferences: true }
-      }]
-    }
-  }
-});
-
-await sd.hasInitialized;
-await sd.buildAllPlatforms();
-```
-
-Auto-migration from v3:
-```bash
-npx codemod styledictionary/4/migration-recipe
-```
-
-Note: v4 had only partial DTCG support. v5 supports DTCG 2025.10 dimension object values and all 14 DTCG color spaces; resolver module support is still in progress.
-
-## Figma Variables Engine (2025-2026 Enhancements)
-
-### Mode, Scope, and Cross-File Reference Improvements
-
-- **Enhanced Modes**: Variables support unlimited modes per collection (previously 4 for non-Enterprise). Enables density, brand, and a11y modes simultaneously.
-- **Scoping**: Variables can be scoped to specific properties (fill, stroke, spacing, etc.) to prevent misuse.
-- **Cross-File References**: Variables from published libraries can be referenced and overridden in consuming files without breaking the chain.
-
-### Figma Native Git Integration
-
-Figma files can now be branched, committed, and merged directly with GitHub/GitLab:
-
-- **Branch**: Create a Figma branch linked to a git branch
-- **Commit**: Token changes generate diffs reviewable in PR
-- **Merge**: Design token updates flow bidirectionally between Figma and code
-- **Impact**: Eliminates manual token export → commit → push workflow
-
-### AI-Generated Design Tokens
-
-Figma Make can analyze designs and generate token definitions:
-
-- Extracts color, spacing, typography patterns into structured tokens
-- Outputs to DTCG-compatible format
-- **Rule**: Always review AI-generated tokens against existing token architecture. Auto-generated tokens often create duplicates or miss semantic intent.
+- Modes per collection depend on the plan: Starter none, Professional 10, Organization 20, Enterprise unlimited with extended collections ([plans](https://help.figma.com/hc/en-us/articles/360040328273-Figma-plans-and-features)).
+- Scope each variable to specific properties (fill, stroke, spacing) to prevent misuse.
+- Variables from published libraries can be referenced in consuming files without breaking the chain.
+- Sync with Git goes through the Variables REST API ([example workflows](https://github.com/figma/variables-github-action-example)) or a plugin such as Tokens Studio.
+- Review AI-generated tokens against the existing architecture before accepting them: they often create duplicates or miss semantic intent.
 
 ## Figma Extended Collections (Enterprise, November 2025+)
 

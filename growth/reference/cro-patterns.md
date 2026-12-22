@@ -1,6 +1,6 @@
 # CRO (Conversion Rate Optimization) Patterns
 
-## 2026 Benchmarks (CRO planning baseline)
+## Benchmarks (planning baseline, 2026 studies)
 
 | Metric | 2026 figure | Source |
 |--------|------------|--------|
@@ -15,152 +15,22 @@
 [Source: Searchlab — *CRO Statistics 2026*, https://searchlab.nl/en/statistics/conversion-optimization-statistics-2026]
 [Source: Digital Applied — *Form Conversion Rate Benchmarks 2026*, https://www.digitalapplied.com/blog/form-conversion-rate-benchmarks-2026-data-points]
 
-> **Tooling note (2025-09):** OpenAI acquired **Statsig for $1.1B** (all-stock) on 2025-09-02, with founder Vijaye Raji becoming OpenAI's CTO of Applications. Statsig continues to operate independently for external customers, but expect roadmap drift toward OpenAI-centric features; teams locked into Statsig should monitor pricing and Enterprise SLAs. Alternatives: GrowthBook (OSS), Optimizely Feature Experimentation, LaunchDarkly, Eppo, VWO. [Source: CNBC, https://www.cnbc.com/2025/09/02/openai-buys-statsig-for-1point1-billion-hires-ceo-as-applications-exec.html]
+## Local Defaults
 
-## CTA Best Practices
+- CTA: action verb plus value ("Start free trial", not "Submit"), minimum 44x44px target, one primary action per view.
+- Scarcity and urgency claims, customer counts, logos, and ratings must be true and verifiable. An invented "3 spots left" is a dark pattern and is prohibited.
+- Exit intent: `mouseout` detection does not work on touch devices.
+- Personalization: at minimum, separate first-time, returning, ad-referred, and AI-referred visitors. Render the neutral variant on the server so that personalization causes no layout shift.
 
-| Element | Best Practice | Example |
-|---------|--------------|---------|
-| Copy | Action-oriented verb | "Start free trial" not "Submit" |
-| Color | High contrast to background | Primary brand color |
-| Size | Large enough to tap (44x44px min) | Full-width on mobile |
-| Position | Above the fold, after value prop | Hero section |
-| Urgency | Time/scarcity when genuine | "3 spots left" |
+## Test Method Selection
 
-## Form Optimization
+| Method | Use when |
+|--------|----------|
+| Fixed-split A/B | The decision needs an unbiased effect estimate (default; significance rules are in `SKILL.md`) |
+| Multi-armed bandit | Short-lived campaigns where regret matters more than learning; do not report its lift as an A/B result |
 
-1. Reduce fields to minimum required
-2. Use inline validation (not on submit)
-3. Show progress for multi-step forms
-4. Auto-focus first field
-5. Use appropriate input types (email, tel, etc.)
+Hand statistical design to `Experiment`.
 
-## Exit Intent Detection
+## Micro-Conversion Scoring
 
-```typescript
-document.addEventListener('mouseout', (e) => {
-  if (e.clientY < 0) {
-    showRetentionOverlay();
-  }
-});
-```
-
-## Social Proof Patterns
-- Customer count: "Join 10,000+ teams"
-- Logos: Trusted by [Company logos]
-- Testimonials: Quote with photo and name
-- Rating: "4.8/5 from 500+ reviews"
-
-## 2026 CRO Trends
-
-### AI-Powered Personalization
-
-Dynamically optimize content per user segment in real time. AI search visitors convert at ~4.4× the rate of traditional organic search traffic — segment AI-referred visitors and serve high-intent CTAs first. Reported up to 200% conversion lift in e-commerce when combined with funnel-stage personalization.
-
-```typescript
-interface UserSegment {
-  industry: string;
-  plan: 'free' | 'pro' | 'enterprise';
-  visitCount: number;
-}
-
-interface HeroContent {
-  headline: string;
-  cta: string;
-  socialProof: string;
-}
-
-function getPersonalizedHero(segment: UserSegment): HeroContent {
-  if (segment.plan === 'enterprise') {
-    return {
-      headline: 'Scale securely across your entire organization',
-      cta: 'Talk to sales',
-      socialProof: 'Trusted by Fortune 500 companies',
-    };
-  }
-  if (segment.visitCount === 0) {
-    return {
-      headline: 'Get started in 5 minutes',
-      cta: 'Start free trial',
-      socialProof: 'Join 50,000+ teams',
-    };
-  }
-  return {
-    headline: 'Welcome back — pick up where you left off',
-    cta: 'Continue',
-    socialProof: '4.8/5 from 2,000+ reviews',
-  };
-}
-```
-
-### Multi-Armed Bandit Testing
-
-Unlike A/B tests with fixed 50/50 splits, bandit algorithms dynamically shift traffic to the best-performing variant.
-
-```typescript
-interface Variant {
-  id: string;
-  conversions: number;
-  impressions: number;
-}
-
-// Thompson Sampling: choose variant with probability proportional to posterior
-function selectVariant(variants: Variant[]): string {
-  const samples = variants.map(v => {
-    // Beta distribution sample approximation
-    const alpha = v.conversions + 1;
-    const beta = v.impressions - v.conversions + 1;
-    return { id: v.id, sample: sampleBeta(alpha, beta) };
-  });
-  return samples.reduce((best, curr) => curr.sample > best.sample ? curr : best).id;
-}
-
-function sampleBeta(alpha: number, beta: number): number {
-  // Approximation using gamma samples
-  const x = gammaSample(alpha);
-  const y = gammaSample(beta);
-  return x / (x + y);
-}
-
-function gammaSample(shape: number): number {
-  // Marsaglia and Tsang method (simplified)
-  return -Math.log(Math.random()) * shape;
-}
-```
-
-### Micro-Conversion Optimization
-
-Track small intent signals (demo views, chat interactions, scroll depth) as leading indicators before the primary conversion.
-
-```typescript
-type MicroConversionEvent =
-  | { type: 'demo_watched'; durationMs: number }
-  | { type: 'chat_opened'; source: string }
-  | { type: 'pricing_scrolled'; reachedBottom: boolean }
-  | { type: 'feature_hovered'; featureId: string };
-
-function trackMicroConversion(event: MicroConversionEvent): void {
-  // Score each micro-conversion by predicted downstream value
-  const scores: Record<MicroConversionEvent['type'], number> = {
-    demo_watched: 10,
-    chat_opened: 7,
-    pricing_scrolled: 5,
-    feature_hovered: 2,
-  };
-
-  const score = scores[event.type];
-  const currentScore = Number(sessionStorage.getItem('intent_score') ?? '0');
-  sessionStorage.setItem('intent_score', String(currentScore + score));
-
-  // Trigger high-intent CTAs when score crosses threshold
-  if (currentScore + score >= 20) {
-    showHighIntentCTA();
-  }
-
-  navigator.sendBeacon('/analytics', JSON.stringify({ ...event, score }));
-}
-
-function showHighIntentCTA(): void {
-  document.getElementById('sticky-cta')?.classList.remove('hidden');
-}
-```
+Default intent weights: demo watched `10`, chat opened `7`, pricing page read to the end `5`, feature hovered `2`. Show a high-intent CTA at a session score of `>= 20`. Track these events only with the consent that applies to analytics (`code-standards.md`), and calibrate the weights against downstream conversion.

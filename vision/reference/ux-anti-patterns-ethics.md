@@ -58,7 +58,7 @@ Contents:
 - default settings should favor the user, especially for privacy
 - motion-heavy proposals must specify reduced-motion behavior
 
-## Ethical AI Design Principles (2025-2026)
+## Ethical AI Design Principles
 
 6. Disclose AI involvement: users must know when content or decisions are AI-generated.
 7. Provide explainability: AI outputs must be explainable at a level appropriate to context.

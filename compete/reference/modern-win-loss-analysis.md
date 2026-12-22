@@ -2,15 +2,6 @@
 
 Purpose: Use this file when Compete must explain why deals were won or lost, identify repeated decision factors, or feed market learning back into strategy.
 
-## Contents
-
-- core pillars
-- evidence hierarchy
-- benchmarks
-- interview techniques
-- hybrid data model
-- feedback loop
-
 ## Four Pillars
 
 | Pillar | Meaning | Effect |
@@ -49,29 +40,7 @@ Rule:
 
 ## Interview Techniques
 
-### Five Whys
-
-Use this to turn surface reasons into root decision drivers.
-
-```text
-Why did they choose the competitor?
--> Because the feature set felt stronger.
--> Which feature mattered most?
--> Dashboard customization.
--> Why did that matter?
--> It automated weekly executive reporting.
--> Root need: reporting automation.
-```
-
-### Laddering
-
-Move from feature -> consequence -> personal value.
-
-| Level | Question | Example answer |
-|---|---|---|
-| Attribute | What mattered? | API flexibility |
-| Consequence | What did that enable? | easier integration |
-| Value | Why did that matter personally? | better team productivity and recognition |
+Use Five Whys to reach the root need and Laddering (attribute -> consequence -> value) to reach the personal driver. Record both in the template below.
 
 ## Hybrid Win-Loss Model
 

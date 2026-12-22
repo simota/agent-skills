@@ -154,11 +154,3 @@ Handoff:
   □ Artisan (production component impl)
   □ Vitrine (Storybook stories per variant)
 ```
-
----
-
-## 8. References
-- Figma Variant property guide
-- Figma MCP `get_design_context` schema
-- Code Connect template authoring (frame components)
-- Frame's `code-connect` recipe (reverse direction: code → Figma mapping)

@@ -19,50 +19,14 @@ Purpose: Use this file when Flow work must match a specific frontend framework o
 | Next.js | CSS or Motion; `@view-transition` for MPA | Shared layout, page choreography | same as React |
 | Astro | CSS first, `@view-transition { navigation: auto }` | Cross-page progressive enhancement | media query |
 
-## Motion v12 (formerly Framer Motion)
+## Library Selection
 
-Motion v12 changed the import path and added several features.
-
-### Import Path Change
-
-```tsx
-// Before (framer-motion)
-// import { motion } from 'framer-motion'
-
-// After (motion v12+)
-import { motion, AnimatePresence, useAnimate } from 'motion/react'
-```
-
-### New Features
-
-```tsx
-// oklch/oklab color space animation
-<motion.div
-  animate={{ color: 'oklch(0.7 0.15 220)' }}
-  transition={{ duration: 0.3 }}
-/>
-
-// Axis-limited layout animation
-<motion.div layout="y" />
-
-// Layout anchor
-<motion.div layout layoutAnchor="top" />
-```
-
-### WAAPI Integration
-
-Motion v12 automatically switches between requestAnimationFrame and Web Animations API based on the animated properties. Hardware-accelerated properties (`transform`, `opacity`) use WAAPI for better performance.
-
-## MPA View Transitions (Astro / Next.js)
-
-### Astro
-
-```css
-/* Astro: use CSS instead of ViewTransitions component */
-@view-transition {
-  navigation: auto;
-}
-```
+| Situation | Choice |
+|---|---|
+| Hover, state, simple entry | CSS, no library |
+| Vanilla JS, simple animation | `animate` from `motion` (WAAPI-based) |
+| React / Vue, springs, layout, gestures | Motion (`motion/react`, `motion-v`); `framer-motion` is the old package name |
+| Complex timeline, pin or scrub sequences | GSAP 3.13+ (all plugins free, commercial use included) [Source: [GSAP 3.13](https://gsap.com/blog/3-13/)] |
 
 ## Implementation Rules
 
@@ -72,47 +36,3 @@ Motion v12 automatically switches between requestAnimationFrame and Web Animatio
 - Svelte: use built-in transitions before custom functions.
 - Vanilla: prefer WAAPI over ad hoc `setTimeout` choreography.
 - Next.js and Astro: use View Transitions as progressive enhancement, not a hard dependency.
-
-## Motion One (WAAPI-Based Lightweight Alternative)
-
-Motion One uses the Web Animations API natively — smaller bundle, browser-level performance.
-
-```js
-import { animate } from "motion";
-
-animate(".box", { transform: "translateX(100px)" }, { duration: 0.5, easing: "ease-out" });
-```
-
-| Aspect | Motion One | Motion v12 | GSAP |
-|--------|-----------|------------|------|
-| Bundle | ~3.8KB | ~18KB | ~28KB |
-| Engine | WAAPI native | JS-driven | JS-driven |
-| React integration | Vanilla / adapters | First-class | Plugin |
-| Spring physics | Via `linear()` CSS | Built-in | CustomEase |
-| Best for | Lightweight vanilla JS | React/Vue production | Complex timelines |
-
-### Selection Rule
-
-- Vanilla JS project, simple animations → Motion One
-- React/Vue project, spring physics → Motion v12
-- Complex timeline, scroll-triggered sequences → GSAP (all plugins free since Webflow acquisition 2024)
-
-## Reduced Motion Example
-
-```tsx
-import { useReducedMotion } from "motion/react";
-
-const shouldReduceMotion = useReducedMotion();
-
-<motion.div
-  initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 16 }}
-  animate={shouldReduceMotion ? { opacity: 1 } : { opacity: 1, y: 0 }}
-  transition={{ duration: shouldReduceMotion ? 0.12 : 0.24 }}
-/>
-```
-
-```html
-<div class="motion-safe:animate-slide-up motion-reduce:animate-none">
-  Accessible animation
-</div>
-```

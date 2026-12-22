@@ -1,6 +1,6 @@
 # Cache Strategy
 
-Purpose: Design `actions/cache` entries that maximize hit rate while staying under the 10 GB per-repository budget. Cache layout is a correctness concern — a wrong key either misses (slow) or hits the wrong payload (broken).
+Purpose: Design `actions/cache` entries that maximize hit rate while staying under the per-repository budget. Cache layout is a correctness concern — a wrong key either misses (slow) or hits the wrong payload (broken).
 
 ## Scope Boundary
 
@@ -9,11 +9,11 @@ Purpose: Design `actions/cache` entries that maximize hit rate while staying und
 
 ## Repository Cache Facts
 
-- Total budget: **10 GB per repository**. Oldest entries evict first when full.
-- Idle eviction: entries not accessed for **7 days** are removed.
+- Total budget: **10 GB per repository** by default; admins can raise it, and usage above 10 GB is billed. Least recently used entries evict first when full. [Source: [caching reference](https://docs.github.com/en/actions/reference/workflows-and-actions/dependency-caching)]
+- Idle eviction: entries not accessed for **7 days** are removed (retention is configurable).
 - Entries are keyed per branch with fallback to the default branch — PR caches read from the base branch automatically.
 - Cross-OS entries are incompatible; the OS token in the key prevents silent corruption.
-- `actions/cache@v4`+ uses the new cache service backend (the legacy backend is retired; `v3` was EOL'd). Plan for `v5` everywhere — `v4` runs on the Node 20 runtime, which GitHub removed from runners on 2026-09-16.
+- Use `actions/cache@v5` or later: `v4` targets the Node 20 runtime, which GitHub removed from runners on 2026-09-23.
 
 ## Key Design
 
@@ -92,7 +92,7 @@ Language `setup-*` actions ship built-in caching that handles key construction f
 ```yaml
 - uses: actions/setup-node@v5
   with:
-    node-version: 22
+    node-version: 24
     cache: pnpm
     cache-dependency-path: pnpm-lock.yaml
 ```
@@ -121,20 +121,20 @@ Never stack `setup-node` cache + overlapping `actions/cache` on the same path �
   run: echo "::notice::cache-hit=${{ steps.cache.outputs.cache-hit }}"
 ```
 
-Route hit-rate to Actions Data Stream (S3 / Azure Event Hub) for workflow-level dashboards. A hit rate below 70% on a stable lockfile indicates key design problems (over-specific key, missing `restore-keys`).
+A hit rate below 70% on a stable lockfile indicates key design problems (over-specific key, missing `restore-keys`).
 
 ## Eviction Management
 
-The 10 GB cap is firm. When a repo hits it:
+When a repo hits its cap:
 
-1. Largest caches evict first (Next.js `.next/cache` can be 500 MB+).
+1. Least recently used entries evict first; a few large caches (Next.js `.next/cache` can be 500 MB+) cause thrashing.
 2. Idle-7-days caches evict regardless of size.
 3. Dead branches hold caches until branch deletion → enable branch-delete cache cleanup.
 
 Tactics:
 
 - Cap expensive caches: only cache `~/.next/cache` on `push: main`, skip on PR.
-- Prune via `gh actions-cache delete` in a scheduled job.
+- Prune via `gh cache delete` in a scheduled job.
 - For transient branches, key by `${{ github.ref_name }}` only when the cache is small.
 
 ## Anti-Patterns

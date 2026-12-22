@@ -1,8 +1,8 @@
 # LP Copy Authoring Reference
 
-Purpose: Author LP copy that converts — headline, hero body, value prop, benefit blocks, microcopy. Copy is the LP's load-bearing element; layout is scaffolding for words. This reference covers headline formulas (PAS / BAB / 4U), hero-section copy anatomy, value-prop clarity tests, microcopy patterns (button text, tooltips, helper text), readability targets, and LP-context tone and voice.
+Purpose: Author LP copy that converts — headline, hero body, value prop, benefit blocks, microcopy. Copy is the LP's load-bearing element; layout is scaffolding for words.
 
-> **2026 traffic mix: LPs are read by AI agents, not only humans.** A meaningful share of LP visits comes from generative engines (ChatGPT, Perplexity, Claude, Gemini, Google AI Overviews) summarising the page to answer a user query elsewhere. Published 2025–2026 retail data shows AI-driven traffic up `~693%` YoY and ChatGPT referrals converting `~31%` higher than non-branded organic. Two implications for LP copy:
+> **LPs are read by AI agents, not only humans.** Generative engines summarise the page to answer a user query elsewhere. Two implications for LP copy:
 >
 > 1. **Lead with the answer.** The headline + sub-head + first benefit block must be self-contained enough to be quoted verbatim by an AI engine without context. PAS / BAB / 4U formulas still apply; the cut-off for "summarisable answer" is the first 80–120 visible words.
 > 2. **Attribute every claim.** Statistics need a named source, testimonials need a real name + title + company. Unsourced claims are silently demoted by AI summarisers and never make it into the citation. See `trust-signal-placement.md` for the source-attribution rules.
@@ -29,12 +29,6 @@ Use when audience is problem-aware (knows the pain, searching for relief).
 [Problem statement] → [Consequence / urgency] → [Solution framing]
 ```
 
-Example:
-
-- Problem: `Your team is still chasing invoices in spreadsheets.`
-- Agitate: `Every lost invoice is revenue that walks away.`
-- Solution: `[Product] automates collections so you get paid on time.`
-
 Headline candidate: **"Stop losing revenue to lost invoices."**
 
 ### BAB — Before · After · Bridge
@@ -44,12 +38,6 @@ Use when transformation is tangible and demonstrable (before-state and after-sta
 ```
 [Before — current painful state] → [After — desired state] → [Bridge — the product]
 ```
-
-Example:
-
-- Before: 4 hours of weekly reporting.
-- After: Reports auto-generated in 3 minutes.
-- Bridge: AI-driven reporting that learns your metrics.
 
 Headline candidate: **"From 4-hour reports to 3 minutes."**
 
@@ -121,13 +109,7 @@ Run the draft through all four before committing.
 
 Every feature statement must be rewritten as a benefit. A feature describes the product; a benefit describes the reader's post-purchase life.
 
-| Feature (what it has) | Benefit (what the reader gets) |
-|----------------------|-------------------------------|
-| "256-bit SSL encryption" | "Bank-level data protection for your customers" |
-| "OAuth 2.0 support" | "Users log in with Google — one less password to forget" |
-| "99.99% uptime SLA" | "Your store stays open even when we push updates" |
-| "10M-row data exports" | "Export an entire year of analytics to a CSV — without chunking" |
-| "Realtime sync" | "Your team sees the same data at the same time, no refresh" |
+Example: "99.99% uptime SLA" → "Your store stays open even when we push updates".
 
 **Rule:** Feature is fine as a supporting detail under the benefit, never as the benefit itself.
 
@@ -201,10 +183,6 @@ LPs live on a compressed trust timeline — every word must earn the next. Defau
 
 - ❌ Headline with two value props connected by "and" — forces the reader to choose what matters.
 - ❌ Starting the headline with the company name.
-- ❌ Adjective-stacked benefits: "revolutionary, innovative, best-in-class platform" (all three words do zero work).
-- ❌ "The [category] for [audience]" as the only positioning. Copies every competitor.
-- ❌ Sub-head that repeats the headline with different words.
-- ❌ Feature-listing where benefits are required (pricing page is fine; LP hero is not).
 - ❌ "We" / "our" dominance — count pronouns; if "we" > "you", rewrite.
 - ❌ Passive-voice testimonials: "This product was found useful" → "I cut my close time in half."
 - ❌ CTA copy as a direction ("Click here", "Scroll down") — direction is the UI's job, not the copy's.

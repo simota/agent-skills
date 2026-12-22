@@ -10,14 +10,6 @@ Purpose: Author accessibility-grade captions for demo videos. Cover SRT / WebVTT
 - **polyglot (elsewhere)**: i18n for multi-locale captions.
 - **prose (elsewhere)**: UX copy guidelines (different domain).
 
-## Why Captions
-
-- **Accessibility**: WCAG 1.2.2 Level A requires captions for prerecorded video with audio; 1.2.4 Level AA for live
-- **Sound-off viewing**: LinkedIn / X autoplay without audio; 85% of video viewed muted on social
-- **Comprehension**: Non-native speakers, accents, technical jargon
-- **SEO**: Search engines index captions → better discovery
-- **Legal**: ADA (US), EAA (EU) mandate accessible video for public sector + e-commerce
-
 ## Formats
 
 | Format | Extension | Use case |
@@ -30,42 +22,6 @@ Purpose: Author accessibility-grade captions for demo videos. Cover SRT / WebVTT
 | **SCC** | .scc | US broadcast closed captions |
 
 Default for web: **WebVTT**. Fallback for maximum compatibility: **SRT**.
-
-### SRT Example
-
-```
-1
-00:00:00,000 --> 00:00:03,500
-Welcome to Acme. Let me show you
-how it works.
-
-2
-00:00:03,500 --> 00:00:07,000
-Click settings in the top-right
-to open the configuration panel.
-```
-
-### WebVTT Example
-
-```
-WEBVTT
-
-00:00:00.000 --> 00:00:03.500
-Welcome to Acme. Let me show you
-how it works.
-
-00:00:03.500 --> 00:00:07.000 align:center line:90%
-Click settings in the top-right
-to open the configuration panel.
-
-NOTE
-Section: Onboarding
-
-00:00:07.000 --> 00:00:10.000 position:50% size:60%
-<c.highlight>[Music fades]</c>
-```
-
-WebVTT adds positioning, styling cues (CSS classes via `<c.name>`), regions, chapters, and notes.
 
 ## Reading Speed Target
 
@@ -101,17 +57,6 @@ Line breaks should be linguistically natural (after comma, before preposition, b
 
 Closed is preferred when platform supports toggle. Open for social media autoplay.
 
-## Forced Captions Examples
-
-```
-[phone rings]
-[crowd cheering]
-[whispers in Japanese] Kochira desu.
-♪ upbeat electronic music ♪
-```
-
-Sound-effect descriptions and non-dialog audio cues are required per WCAG 1.2.2.
-
 ## Auto-Generation (2026)
 
 | Tool | WER (approx) | Speed | Best for |
@@ -144,53 +89,9 @@ human QC pass       →   fix homophones, product names, punctuation
 
 For multilingual: GPT-4o (source-aware translation) outperforms DeepL on demo-context idioms, but DeepL is faster for bulk locale fan-out. Always human-review **product names** in target languages.
 
-## FFmpeg Auto-Caption Pipeline
-
-```bash
-# Extract audio from video
-ffmpeg -i demo.mp4 -vn -acodec pcm_s16le -ar 16000 -ac 1 audio.wav
-
-# Transcribe with Whisper
-whisper audio.wav --model large-v3 --language en --output_format vtt
-
-# Result: audio.vtt (needs QC before use)
-
-# Embed as soft-subtitle track
-ffmpeg -i demo.mp4 -i audio.vtt \
-  -c:v copy -c:a copy -c:s webvtt \
-  demo_captioned.mp4
-```
-
 ## Burning In Captions (Open)
 
-For social video:
-
-```bash
-# Using subtitles filter
-ffmpeg -i demo.mp4 -vf \
-  "subtitles=captions.vtt:force_style='FontName=Helvetica,FontSize=22,PrimaryColour=&Hffffff,BackColour=&H80000000,BorderStyle=3,Outline=1,Shadow=0'" \
-  -c:a copy demo_captioned.mp4
-```
-
-Font: sans-serif (Helvetica, Arial, Inter), 22-28pt for 1080p.
-Background: semi-transparent black for contrast.
-Outline: 1px for readability.
-
-## Styling (WebVTT CSS)
-
-```css
-::cue {
-  background: rgba(0, 0, 0, 0.75);
-  color: white;
-  font-family: Inter, sans-serif;
-  font-size: 1.4em;
-}
-
-::cue(.highlight) {
-  color: #ffd700;
-  font-weight: bold;
-}
-```
+Burn in with the ffmpeg `subtitles` filter: sans-serif, 22-28pt at 1080p, white text on a semi-transparent black background, 1px outline.
 
 ## WCAG Compliance
 
@@ -379,29 +280,3 @@ When `captions` completes, emit:
 - **QC checklist** result.
 - **Localization plan** if multi-language.
 - **Handoffs**: cue voiceover, cue thumbnail, polyglot, Builder.
-
-## References
-
-- WCAG 2.1 Guideline 1.2 Time-based Media — w3.org/TR/WCAG21
-- WebVTT spec — w3.org/TR/webvtt1/
-- SRT de-facto spec — matroska.org/technical/subtitles.html
-- TTML2 / IMSC — w3.org/TR/ttml2/
-- BBC Subtitle Guidelines — bbc.github.io/subtitle-guidelines
-- Netflix Timed Text Style Guide — partnerhelp.netflixstudios.com/hc/en-us/articles/217350977
-- FCC closed captioning rules — fcc.gov
-- ADA (US) accessibility — ada.gov
-- EAA (EU) — European Accessibility Act (2025)
-- OpenAI Whisper — github.com/openai/whisper
-- Deepgram Nova-3 — deepgram.com
-- Rev.ai — rev.ai
-- Azure Speech-to-Text — azure.microsoft.com/products/ai-services/ai-speech
-- Google Cloud STT v2 — cloud.google.com/speech-to-text
-- Descript — descript.com
-- ffmpeg subtitles / assin — ffmpeg.org/ffmpeg-filters.html
-- "Subtitle Readability Research" — BBC R&D papers
-- "Captioning Key" — DCMP (Described and Captioned Media Program)
-- Closed Caption Style Guide — Media Access Group / WGBH
-- 3PlayMedia — 3playmedia.com (professional captioning service)
-- Kapwing / Amara — online caption editors
-- Subtitle Edit — nikse.dk/subtitleedit (open-source)
-- Aegisub — aegisub.org (advanced ASS editor)

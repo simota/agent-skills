@@ -4,21 +4,11 @@ Purpose: Define how Cast validates personas with triangulation, survey evidence,
 
 ## Contents
 
-1. Why validation matters
-2. Triangulation patterns
-3. Survey thresholds
-4. Clustering guidance
-5. Synthetic persona rules
-6. Validation statuses
-
-## Why Validation Matters
-
-Validation exists to avoid:
-
-- proto-personas treated as facts
-- confirmation bias from creators
-- over-generalizing from too little data
-- stale personas surviving market or product change
+1. Triangulation patterns
+2. Survey thresholds
+3. Clustering guidance
+4. Synthetic persona rules
+5. Validation statuses
 
 ## Triangulation Patterns
 
@@ -70,7 +60,7 @@ Validation exists to avoid:
 - Never treat them as substitutes for real user validation.
 - Keep synthetic and real-data-backed personas explicitly separated.
 
-### Algorithmic Fidelity (research baseline as of 2026-05)
+### Algorithmic Fidelity (research baseline)
 
 When LLM-generated personas are used as synthetic survey respondents or simulated users, evaluate them against the "algorithmic fidelity" concept (Argyle et al., 2023; subsequent work through 2025-2026): the extent to which LLM outputs conditioned on a sociodemographic backstory actually reproduce the beliefs / attitudes / response patterns of the target sub-population.
 
@@ -135,7 +125,6 @@ Causes: too many personas, stale personas, personas not used in real decisions, 
 
 Use anti-personas to define who the product should not optimize for. Identify mismatched segments, document why out-of-scope, record cost/risk, keep separate from primary personas, revisit during strategy shifts.
 
-
 ---
 
 ## Evaluation Completeness Dimensions (SKILL.md excerpt)
@@ -165,4 +154,3 @@ Flag personas that pass subjective review but lack evidence on `2+` dimensions.
 - Persona files: `.agents/personas/{service}/{persona}.md`
 - Archive path: `.agents/personas/_archive/`
 - Lifecycle states: `draft`, `active`, `evolved`, `archived`
-

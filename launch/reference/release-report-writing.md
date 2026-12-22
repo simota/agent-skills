@@ -2,39 +2,7 @@
 
 Purpose: Use this reference when Launch must produce release notes or changelog entries that are readable, category-accurate, and audience-fit.
 
-Spec versions:
-- Keep a Changelog 1.1.0 (`keepachangelog.com/en/1.1.0/`) remains the canonical structural spec; 1.1.1 (2023-03-05) added Arabic translation without normative changes.
-- Conventional Commits 1.0.0 (`conventionalcommits.org`) remains the canonical commit syntax.
-- Ecosystem update (2024-2026): `semantic-release` continues as the conventional-commits-driven release automation; `changesets` is the dominant alternative for monorepos requiring explicit intent files; GitHub Actions–native automation via `release-please` is now widely documented.
-
-## Contents
-
-- Keep a Changelog principles
-- Conventional Commits mapping
-- Audience split
-- Anti-patterns
-- Launch quality gates
-- Automation toolchain
-
-## Keep a Changelog Principles
-
-- Changelogs are for humans.
-- Every version gets an entry.
-- Group similar changes together.
-- Latest release appears first.
-- Include release date.
-- Use linkable version headers when possible.
-
-## Categories
-
-| Category | Use for |
-|----------|---------|
-| `Added` | New features |
-| `Changed` | Behavior or performance changes |
-| `Deprecated` | Features scheduled for removal |
-| `Removed` | Deleted capabilities |
-| `Fixed` | Bug fixes |
-| `Security` | Security fixes |
+Structure follows Keep a Changelog 1.1.0 (`Added`, `Changed`, `Deprecated`, `Removed`, `Fixed`, `Security`; latest first, ISO dates); commit syntax follows Conventional Commits 1.0.0.
 
 ## Conventional Commits Mapping
 
@@ -75,13 +43,13 @@ Internal-only types (`refactor`, `docs`, `test`, `chore`, `ci`, `build`, `style`
 - If breaking changes exist, highlight them explicitly.
 - If the report is customer-facing, rewrite implementation detail into user-facing impact language.
 
-## Automation Toolchain (2026)
+## Automation Toolchain
 
-| Tool | Strength | When to recommend |
-|------|----------|-------------------|
-| `semantic-release` | Fully automated from Conventional Commit history; chooses next SemVer + generates changelog | Mature single-package repos with strict commit hygiene |
-| `release-please` (Google) | GitHub Actions–native; opens a Release PR with proposed changelog and version bump | Teams that want a human checkpoint before publish |
-| `changesets` | Per-PR intent files instead of commit parsing; monorepo-native | Monorepos (Nx, pnpm workspaces, Turborepo) with independent package versioning |
-| `git-cliff` | Configurable Conventional Commits → CHANGELOG generator in Rust; fast for large histories | Self-hosted CI without Node toolchain |
+| Tool | When to recommend |
+|------|-------------------|
+| `semantic-release` | Mature single-package repos with strict commit hygiene |
+| `release-please` | Teams that want a human checkpoint (Release PR) before publish |
+| `changesets` | Monorepos with independent package versioning |
+| `git-cliff` | Self-hosted CI without a Node toolchain |
 
-Launch produces the changelog content; the actual `bump+publish` step belongs to Launch (release execution). When recommending a tool, capture commit-style adherence, monorepo posture, and whether the team prefers automation or PR-based human review.
+When recommending a tool, capture commit-style adherence, monorepo posture, and whether the team prefers automation or PR-based human review.

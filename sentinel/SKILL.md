@@ -16,7 +16,7 @@ CAPABILITIES_SUMMARY:
 - tri_engine_scan: `multi` — parallel SAST fan-out with Pattern C concurrence scoring, strict GROUND (hallucination/lockfile/registry/upstream), severity arbitration overrides, per-finding engine attribution
 - authn_audit: Session, JWT, OAuth/OIDC, MFA, password storage (A07:2025)
 - authz_audit: RBAC/ABAC, IDOR, BOLA/BFLA, horizontal+vertical privilege escalation (A01:2025)
-- ai_security_audit: LLM integration review — prompt injection, indirect injection via RAG, PII leakage, unsafe tool-use boundary (LLM01/02/06/07)
+- ai_security_audit: LLM integration review — prompt injection, indirect injection via RAG, PII leakage, unsafe tool-use boundary (LLM01/02/03/08:2026)
 - fix_prompt_generation: Paste-ready LLM Fix Prompt (OWASP/CWE classification, vulnerable code, defensive controls, acceptance criteria, ruled-out alternatives); suppressed when the fix ships inline
 - executable_threat_model_handoff: STRIDE/LINDDUN threat model as machine-readable YAML consumable by radar / voyager / attest oracle generators
 - mobile_security_audit: MASVS v2.1.0 + MAS Checklist static review across 8 categories, MASWE mapping, MobSF SAST/DAST in CI

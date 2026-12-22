@@ -95,23 +95,26 @@ Prioritization factors: CVSS + EPSS + runtime reachability + exploit maturity + 
 
 - SPDX, CycloneDX, SWID
 
-### CISA 2025 Minimum Elements (Updated)
+### CISA 2026 Minimum Elements (final, 2026-07-29)
+
+Replaces the 2021 NTIA baseline. CISA sets no compliance deadline; the force comes from procurement rules and the EU CRA.
 
 - Software Producer, Component Name, Version
-- Unique Identifiers (CPE, PURL, SWID)
+- At least one machine-processable identifier per component (CPE, PURL, SWID)
 - Dependency Relationship
-- **Component Hash** (new requirement)
-- **License Information** (new requirement)
+- **Component Hash** (new)
+- **License Information** (new)
+- **Digital signature and SBOM generation record** (new)
 - Tool Name, Generation Timestamp
 - Known unknowns disclosure
 
 ### EU Cyber Resilience Act (CRA) — two-stage timeline
 
-- **2026-09-11**: vulnerability reporting and incident notification obligations take effect. 24h Early warning + 72h Full notification via the ENISA Single Reporting Platform. SBOM and a vulnerability-management process must already be operational by this date to meet the reporting cadence, even though SBOM is not yet a free-standing legal requirement.
-- **2027-12-11**: main obligations apply — machine-readable SBOM (CycloneDX or SPDX), lifecycle security, technical documentation, and CE marking.
+- **In force since 2026-09-11**: manufacturers report actively exploited vulnerabilities and severe incidents through the ENISA Single Reporting Platform. 24h early warning, 72h full notification, then a final report within 14 days after a corrective measure is available (vulnerabilities) or one month after the 72h notification (incidents). SBOM is not yet a free-standing legal requirement, but the cadence cannot be met without one and a vulnerability-management process.
+- **2027-12-11**: main obligations apply and reporting extends to open-source software stewards — machine-readable SBOM (CycloneDX or SPDX), lifecycle security, technical documentation, and CE marking.
 - Coverage: at minimum top-level dependencies, with transitive depth recommended.
 - Must be available for authority submission on request.
-- [Source: digital-strategy.ec.europa.eu — CRA Reporting obligations](https://digital-strategy.ec.europa.eu/en/policies/cra-reporting), [keysight.com — One-Year Countdown](https://www.keysight.com/blogs/en/tech/nwvs/2025/09/11/one-year-countdown-to-eu-cra-compliance-september-11-2026-changes-everything)
+- [Source: digital-strategy.ec.europa.eu — CRA Reporting obligations](https://digital-strategy.ec.europa.eu/en/policies/cra-reporting)
 
 ### Generation Commands
 
@@ -135,7 +138,7 @@ trivy fs . --format cyclonedx --output sbom.json                  # Trivy
 | Maven Central | Sigstore since 2025 |
 | GitLab CI/CD (npm Trusted Publishing) | **GA 2026-01** |
 
-**Cosign v3** is current: mandates TSA-signed timestamps, emits OCI 1.1 referrers bundle format, integrates with **Rekor v2 GA** (Trillian-Tessera tile-based log + Witness append-only guarantees). [Source: blog.sigstore.dev — Cosign v3, Rekor v2 GA]
+**Cosign v3** is current: mandates TSA-signed timestamps, emits OCI 1.1 referrers bundle format, supports **Rekor v2** (tile-based log with witnessing). Rekor v1 remains the default log of the public-good instance because v2 breaks client behavior, so verification must accept both. [Source: blog.sigstore.dev]
 
 ### SLSA Framework v1.2
 
@@ -146,7 +149,7 @@ trivy fs . --format cyclonedx --output sbom.json                  # Trivy
 | L2 | Signed provenance from build service |
 | L3 | Verified and hardened build platform |
 
-**v1.2 (RC2)** is the current public spec target — restructured the Source Track L2/L3 and clarified Build isolation requirements (v1.0 and v1.1 are superseded). [Source: slsa.dev/spec/v1.2/whats-new]
+**v1.2 (Approved)** is the current spec — Source Track L2 covers history and provenance, L3 continuous enforcement of technical controls. The table shows the Build track, which ends at L3 (v1.0 and v1.1 are superseded). [Source: slsa.dev/spec/v1.2/whats-new]
 
 **provenance-attestation gap (2026)**: sigstore-js → npm dependency coverage shows ~7.2% provenance attachment; poetry → PyPI shows ~32.7%. PyPI leads npm in attestation density — factor this into trust-model assumptions per ecosystem.
 
@@ -158,30 +161,15 @@ trivy fs . --format cyclonedx --output sbom.json                  # Trivy
 
 1. **SHA-pin all third-party actions** — tags are mutable and can be rewritten
    ```yaml
-   uses: actions/checkout@a5ac7e51b41094c92402da3b24376905380afc29  # v4.2.2
+   uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683  # v4.2.2
    ```
 2. **Use OIDC tokens** instead of static secrets for cloud auth
 3. **Set `GITHUB_TOKEN` to `read-only`** default; grant write per-job
 4. **Isolate untrusted code** (external PRs) in restricted environments
 
-### CI Pipeline Template
+### CI Gate
 
-```yaml
-name: Supply Chain Security
-on: [push, pull_request]
-
-jobs:
-  sca-scan:
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@a5ac7e51b41094c92402da3b24376905380afc29
-      - run: npm audit --audit-level=high
-      - run: npx @cyclonedx/cyclonedx-npm > sbom.json
-      - run: npm ci --ignore-scripts
-      - run: npx license-checker --failOn "GPL-3.0;AGPL-3.0"
-```
+The supply-chain job runs with `permissions: contents: read` and contains: audit at `high`, SBOM generation, install with `--ignore-scripts`, license check failing on `GPL-3.0` / `AGPL-3.0`.
 
 ### Dependency Workflow
 
@@ -210,4 +198,4 @@ Forbidden: ignoring lockfiles in git, non-deterministic installs in CI.
 - **OWASP Agentic Skills Top 10** — SKILL.md distribution channel threats; complements the `chain` agent in this repo. [Source: owasp.org/www-project-agentic-skills-top-10]
 - **OWASP Top 10 for Agentic Applications (2026)** — ASI04 Agentic Supply Chain Vulnerabilities provides the application-side framework for agent dep / MCP / weight registry attacks. [Source: genai.owasp.org]
 
-**Source:** [OWASP A03:2025 Supply Chain](https://owasp.org/Top10/2025/A03_2025-Software_Supply_Chain_Failures/) · [CISA 2025 SBOM Requirements](https://www.cisa.gov/resources-tools/resources/2025-minimum-elements-software-bill-materials-sbom) · [CISA tj-actions Alert](https://www.cisa.gov/news-events/alerts/2025/03/18/supply-chain-compromise-third-party-tj-actionschanged-files-cve-2025-30066-and-reviewdogaction) · [Socket Slopsquatting](https://socket.dev/blog/slopsquatting-how-ai-hallucinations-are-fueling-a-new-class-of-supply-chain-attacks) · [Sonatype Q2 2025 Malware Index](https://www.sonatype.com/press-releases/q2-2025-open-source-malware-index) · [SLSA v1.2 What's New](https://slsa.dev/spec/v1.2/whats-new) · [EU CRA Reporting](https://digital-strategy.ec.europa.eu/en/policies/cra-reporting) · [Rekor v2 GA](https://blog.sigstore.dev/rekor-v2-ga/) · [Cosign v3](https://blog.sigstore.dev/cosign-3-0-available/) · [PhantomRaven](https://www.endorlabs.com/learn/return-of-phantomraven) · [Mini Shai-Hulud](https://www.stepsecurity.io/blog/a-mini-shai-hulud-has-appeared) · [Shai-Hulud 3.0 Golden Path](https://www.kodemsecurity.com/resources/guess-whos-back-shai-hulud-3-0-the-golden-path) · [LiteLLM TeamPCP](https://securitylabs.datadoghq.com/articles/litellm-compromised-pypi-teampcp-supply-chain-campaign/) · [Malicious Rust Crates](https://socket.dev/blog/5-malicious-rust-crates-posed-as-time-utilities-to-exfiltrate-env-files) · [BufferZoneCorp Ruby/Go](https://socket.dev/blog/malicious-ruby-gems-and-go-modules-steal-secrets-poison-ci) · [CVE-2026-33056 cargo tar](https://blog.rust-lang.org/2026/03/21/cve-2026-33056/) · [Trivy DH/GHCR](https://www.docker.com/blog/trivy-kics-and-the-shape-of-supply-chain-attacks-so-far-in-2026/) · [CVE-2026-5189 Nexus](https://support.sonatype.com/hc/en-us/articles/50817138825491-CVE-2026-5189-Nexus-Repository-3-Hardcoded-Credential-in-Internal-Database-Component-2026-04-15)
+**Source:** [OWASP A03:2025 Supply Chain](https://owasp.org/Top10/2025/A03_2025-Software_Supply_Chain_Failures/) · [CISA 2026 SBOM Minimum Elements](https://www.cyber.gov.au/publication/2026-minimum-elements-for-a-software-bill-of-materials-sbom) · [CISA tj-actions Alert](https://www.cisa.gov/news-events/alerts/2025/03/18/supply-chain-compromise-third-party-tj-actionschanged-files-cve-2025-30066-and-reviewdogaction) · [Socket Slopsquatting](https://socket.dev/blog/slopsquatting-how-ai-hallucinations-are-fueling-a-new-class-of-supply-chain-attacks) · [Sonatype Q2 2025 Malware Index](https://www.sonatype.com/press-releases/q2-2025-open-source-malware-index) · [SLSA v1.2 What's New](https://slsa.dev/spec/v1.2/whats-new) · [EU CRA Reporting](https://digital-strategy.ec.europa.eu/en/policies/cra-reporting) · [Rekor v2 GA](https://blog.sigstore.dev/rekor-v2-ga/) · [Cosign v3](https://blog.sigstore.dev/cosign-3-0-available/) · [PhantomRaven](https://www.endorlabs.com/learn/return-of-phantomraven) · [Mini Shai-Hulud](https://www.stepsecurity.io/blog/a-mini-shai-hulud-has-appeared) · [Shai-Hulud 3.0 Golden Path](https://www.kodemsecurity.com/resources/guess-whos-back-shai-hulud-3-0-the-golden-path) · [LiteLLM TeamPCP](https://securitylabs.datadoghq.com/articles/litellm-compromised-pypi-teampcp-supply-chain-campaign/) · [Malicious Rust Crates](https://socket.dev/blog/5-malicious-rust-crates-posed-as-time-utilities-to-exfiltrate-env-files) · [BufferZoneCorp Ruby/Go](https://socket.dev/blog/malicious-ruby-gems-and-go-modules-steal-secrets-poison-ci) · [CVE-2026-33056 cargo tar](https://blog.rust-lang.org/2026/03/21/cve-2026-33056/) · [Trivy DH/GHCR](https://www.docker.com/blog/trivy-kics-and-the-shape-of-supply-chain-attacks-so-far-in-2026/) · [CVE-2026-5189 Nexus](https://support.sonatype.com/hc/en-us/articles/50817138825491-CVE-2026-5189-Nexus-Repository-3-Hardcoded-Credential-in-Internal-Database-Component-2026-04-15)

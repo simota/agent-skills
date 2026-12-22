@@ -26,27 +26,14 @@ Tab order must follow visual reading order. A mismatched DOM order is the most c
 
 ## Focus Ring Requirements
 
-WCAG 2.2 SC 2.4.11 (Focus Not Obscured) and SC 2.4.13 (Focus Appearance) raised the bar.
+SC 2.4.11 (Focus Not Obscured, AA) is mandatory. SC 2.4.13 (Focus Appearance) is AAA; its numbers are the Palette default.
 
 - Outline thickness ≥ 2px, contrast ratio ≥ 3:1 against both focused element and adjacent background.
 - Focus ring must not be hidden behind sticky headers, cookie banners, or chat widgets.
 - Never use `outline: none` without a replacement — `:focus-visible` + custom ring is the correct pattern.
 - Offset focus ring from the target by 2–4px so it doesn't get visually eaten by adjacent borders.
 
-```css
-/* Default: visible focus ring, only for keyboard users */
-:focus-visible {
-  outline: 2px solid var(--color-focus);
-  outline-offset: 2px;
-  border-radius: inherit;
-}
-
-/* Never this */
-*:focus { outline: none; }
-
-/* Sticky header must reserve space — prevents SC 2.4.11 violation */
-main { scroll-padding-top: var(--header-height); }
-```
+- Reserve sticky-header space with `scroll-padding-top` to prevent SC 2.4.11 violations.
 
 ## Shortcut System Design
 
@@ -63,29 +50,11 @@ Rules:
 - Respect browser/OS reserved combos: never override `Cmd+W`, `Cmd+T`, `Cmd+R`, `Ctrl+F` for unrelated actions.
 - Provide both Mac and Windows/Linux hints in UI: `⌘K` / `Ctrl+K`. Detect platform via `navigator.platform` or `navigator.userAgentData.platform`.
 
-## Modifier-Key Conventions
-
-| Action | macOS | Windows/Linux |
-|--------|-------|---------------|
-| Primary modifier | `⌘` (Cmd) | `Ctrl` |
-| Secondary modifier | `⌥` (Option) | `Alt` |
-| Select range | `⇧` (Shift) | `Shift` |
-| Multi-select | `⌘` click | `Ctrl` click |
-| Context menu | `⌃` click or two-finger | Right-click / `Menu` key |
-
 Never hardcode `Ctrl` in UI labels — it's wrong on macOS and teaches users the wrong muscle memory.
 
 ## Roving Tabindex (Composite Widgets)
 
 Toolbars, menus, radio groups, grids, and tab lists should occupy **one** tab stop, then use arrow keys to move focus internally.
-
-```html
-<div role="toolbar" aria-label="Formatting">
-  <button tabindex="0">Bold</button>
-  <button tabindex="-1">Italic</button>
-  <button tabindex="-1">Underline</button>
-</div>
-```
 
 On ArrowRight/Left: move `tabindex="0"` to the next button, focus it, set the previous to `tabindex="-1"`. This is the pattern specified in WAI-ARIA Authoring Practices for toolbars, menus, tablists, treeviews, and grids.
 

@@ -145,23 +145,7 @@ A.md → B.md → A.md  (cycle)
 A.md → B.md → C.md → A.md  (cycle)
 ```
 
-### Detection script (bash, conceptual)
-```bash
-#!/bin/bash
-# scripts/check-cycles.sh
-declare -A graph
-for f in $(find .claude -name '*.md'); do
-  for ref in $(grep -oE '@\S+\.md' "$f" | tr -d '@'); do
-    graph["$f"]+="$ref "
-  done
-done
-# DFS cycle detection
-# (full implementation: prefer madge or a Python/Node script)
-```
-
-Run on pre-commit if rule-file edits happen frequently.
-
----
+Run cycle detection on pre-commit if rule-file edits happen frequently.
 
 ## 6. Sharding Strategy Decision Matrix
 
@@ -171,7 +155,7 @@ Run on pre-commit if rule-file edits happen frequently.
 | Mature, large team | Axis A + Axis D (domain × audience) | Reduces irrelevant context per agent |
 | Cache-cost dominated | Axis C (change frequency) | Maximize cache hit rate |
 | Workflow-heavy (CI/CD pipeline) | Axis B (lifecycle phase) | Aligns with stage gates |
-| Polyglot monorepo | Axis A at root, language-specific in packages | See `monorepo-topology.md` |
+| Polyglot monorepo | Axis A at root, language-specific in packages | See `llm-monorepo-topology.md` |
 
 ---
 
@@ -184,7 +168,7 @@ Run on pre-commit if rule-file edits happen frequently.
 | Imports resolve | Grep for `@.claude/rules/` and verify each file exists |
 | No cycles | Run cycle detection script |
 | Cache prefix stable | Check that lines 1-50 of root CLAUDE.md haven't moved |
-| LLM agent finds rules | Discovery test (see `audit-checklist.md`) |
+| LLM agent finds rules | Discovery test (see `llm-structure-audit.md`) |
 | Override chain works | Test with package-level CLAUDE.md present |
 
 ---
@@ -241,11 +225,3 @@ Verification:
   □ Cache prefix stable
   □ Discovery test passes
 ```
-
----
-
-## 10. References
-- Anthropic prompt cache documentation
-- Claude Code `@import` syntax
-- madge (cycle detection for JS/TS, adaptable concept)
-- Hone skill (density audit complement)

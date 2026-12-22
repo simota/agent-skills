@@ -76,24 +76,10 @@ Omit `--model`. Authentication and model selection are resolved from the subscri
 ### Canonical Commands
 
 ```bash
-# Headless branch review in plan mode (read-only)
-claude -p "Review the diff between HEAD and its upstream base. Report bugs, security issues, logic errors, and intent misalignment by severity. Use a fresh perspective — do not assume any prior context." --permission-mode plan
-
-# Headless with JSON output for CI
-claude -p "Review the current branch diff. Return findings as JSON." --permission-mode plan
-
 # Strict-schema JSON for deterministic ingestion
 claude -p "Review the current branch diff and return findings matching the provided schema." \
   --permission-mode plan \
   --json-schema '{"type":"object","properties":{"findings":{"type":"array","items":{"type":"object","properties":{"severity":{"type":"string","enum":["CRITICAL","HIGH","MEDIUM","LOW","INFO"]},"file":{"type":"string"},"line":{"type":"integer"},"issue":{"type":"string"},"evidence":{"type":"string"},"suggested_fix":{"type":"string"}},"required":["severity","file","issue"]}}},"required":["findings"]}'
-
-# With a custom reviewer agent declared inline
-claude -p "Use the reviewer agent to review the current branch diff for bugs, security, and logic errors." \
-  --permission-mode plan \
-  --agents '{"reviewer":{"description":"Independent code reviewer focused on correctness and security","prompt":"You are a senior code reviewer. Provide severity-ranked findings with file:line, evidence, and suggested fixes. Do not suggest style-only changes.","tools":["Read","Grep","Glob","Bash"]}}'
-
-# Resume a PR-linked session (PR was created via `gh pr create` from a prior claude session)
-claude --from-pr 1234 -p "Continue the review on this PR-linked session. Re-check open concerns and report new issues since the last turn." --permission-mode plan
 ```
 
 ---
@@ -156,42 +142,17 @@ claude -p "Activate the security-review skill and review pending changes on the 
 
 Route CRITICAL/HIGH findings to Sentinel per SKILL.md collaboration.
 
-### 7. Intent-Alignment Review
+### 7-11. Focused Reviews
 
-```bash
-claude -p "Verify code changes on the current branch match the stated intent. Flag unrelated changes, scope creep, and missing changes implied by the description. Intent: <paste PR title + description here>." --permission-mode plan
-```
+Run recipe 1 with the focus text below in the prompt.
 
-### 8. AI-Generated Code Scrutiny
-
-```bash
-claude -p "Elevated scrutiny for AI-generated code on the current branch. Check (1) logic errors at boundaries and edges, (2) missing input validation and sanitization, (3) hallucinated imports/APIs/classes — verify every imported symbol exists in the codebase, (4) security shortcuts (hardcoded values, permissive CORS, credential exposure), (5) absent defenses (missing parameterized queries, missing URL allowlists), (6) performance anti-patterns (N+1, missing pagination, synchronous blocking)." --permission-mode plan
-```
-
-### 9. Framework-Specific Review
-
-```bash
-# React / Next.js
-claude -p "React/Next.js focus for the current branch: hook dependency arrays, effect cleanup, server/client boundary ('use client'), data fetching in server components, hydration mismatches, memoization correctness." --permission-mode plan
-
-# TypeScript
-claude -p "TypeScript focus: unsafe 'as' casts, 'any' escapes, discriminated union exhaustiveness, nullability, generic constraints." --permission-mode plan
-
-# Go
-claude -p "Go focus: error wrapping, goroutine leaks, channel close semantics, context propagation, race conditions." --permission-mode plan
-```
-
-### 10. Consistency Audit
-
-```bash
-claude -p "Consistency audit across files touched on the current branch: error handling, null-safety, async patterns, naming, imports, error types. Flag outliers when a dominant pattern (≥70%) exists." --permission-mode plan
-```
-
-### 11. Test Quality Review
-
-```bash
-claude -p "Test quality focus on test files changed on the current branch: isolation, flakiness risk, edge case coverage, mock fidelity, readability. Flag tests that depend on ordering, shared state, time, or network." --permission-mode plan
-```
+| # | Focus | Prompt text |
+|---|-------|-------------|
+| 7 | Intent alignment | `Verify code changes on the current branch match the stated intent. Flag unrelated changes, scope creep, and missing changes implied by the description. Intent: <paste PR title + description here>.` |
+| 8 | AI-generated code | `Elevated scrutiny for AI-generated code: (1) logic errors at boundaries, (2) missing input validation, (3) hallucinated imports/APIs/classes — verify every imported symbol exists in the codebase, (4) security shortcuts, (5) absent defenses, (6) performance anti-patterns (N+1, missing pagination, synchronous blocking).` |
+| 9 | Framework | Take the focus text from `framework-reviews.md` |
+| 10 | Consistency audit | `Consistency audit across files touched on the current branch: error handling, null-safety, async patterns, naming, imports, error types. Flag outliers when a dominant pattern (≥70%) exists.` |
+| 11 | Test quality | `Test quality focus on changed test files: isolation, flakiness risk, edge case coverage, mock fidelity. Flag tests that depend on ordering, shared state, time, or network.` |
 
 ### 12. Project-Guideline-Gated Review
 
@@ -230,24 +191,7 @@ for file in $(git diff --name-only origin/main...HEAD); do
 done
 ```
 
-`--max-budget-usd` caps fan-out spend for automation safety.
-
----
-
-## Prompt Structure (Official Best Practice)
-
-Align with Anthropic's Best Practices guide. Effective Claude Code prompts follow:
-
-| Element | Purpose |
-|---------|---------|
-| **Scope the task** | Which files, which branch, which diff range |
-| **Point to sources** | Reference files with `@path/to/file`, link to related git history, CLAUDE.md rules |
-| **Reference existing patterns** | Name a file that exemplifies the expected style |
-| **Describe the symptom + fixed state** | For regressions: what broke + what "fixed" looks like |
-
-Use `@` to reference files inline — Claude reads them before responding, preserving context efficiency. Keep `CLAUDE.md` lean; rely on the session default and project memory rather than restating conventions per prompt.
-
----
+`--max-budget-usd` caps fan-out spend for automation safety. Never use `--dangerously-skip-permissions` or `--allow-dangerously-skip-permissions` for a review, and never pair `plan` mode with a prompt that asks for edits.
 
 ## Interactive Slash Commands
 
@@ -257,7 +201,7 @@ Inside an active `claude` session:
 |---------|-------|
 | `/review` | Built-in PR review skill (reviews pending changes) |
 | `/security-review` | Built-in security review skill (security-focused) |
-| `/trail` (or `Esc` `Esc`) | Trail conversation/code to an earlier checkpoint — useful when review correction loops pollute context |
+| `/rewind` (or `Esc` `Esc` on an empty prompt) | Rewind conversation/code to an earlier checkpoint — useful when review correction loops pollute context |
 | `/clear` | Reset context entirely between unrelated review tasks |
 | `/compact <instructions>` | Targeted compaction (e.g., `/compact Focus on review findings`) |
 
@@ -285,33 +229,6 @@ User request → check environment →
 
 Default headless runs pair with `--permission-mode plan`. For fully unattended CI, prefer `dontAsk` with a narrow `--allowedTools` allowlist. Use `auto` only when the user has a qualifying plan AND the review must run tools beyond reading.
 
----
-
-## Do / Don't
-
-### Do
-
-- Keep authentication implicit via subscription login; never export `ANTHROPIC_API_KEY` or `ANTHROPIC_AUTH_TOKEN` for this flow.
-- Inherit the authorized session model; do not add an unrequested model override.
-- Always enforce a fresh review context: subagent delegation (interactive) or `-p` + plan mode (headless). Main-context review is forbidden by Judge's Core Contract.
-- Pair `-p` with `--permission-mode plan` for read-only safety.
-- Reference files with `@path/to/file` instead of pasting contents — preserves context.
-- Use `--json-schema` when CI needs deterministic parsing.
-- Cap fan-out with `--max-budget-usd`.
-- Use `/clear` between unrelated reviews when interactive; in headless, each `-p` invocation is already a fresh session.
-
-### Don't
-
-- Don't set `ANTHROPIC_API_KEY`, `ANTHROPIC_AUTH_TOKEN`, or cloud provider credentials — subscription login is already active.
-- Don't pass `--bare` — it bypasses subscription auth and forces API-key mode.
-- Don't override the model with `--model`.
-- Don't run Claude-based review in the main conversation context (self-bias invalidates findings).
-- Don't combine `--permission-mode plan` with tool-mutating requests — the run will stall.
-- Don't use `--dangerously-skip-permissions` or `--allow-dangerously-skip-permissions` for reviews — review tasks never justify disabling permissions.
-- Don't combine `--permission-mode auto` with non-interactive `-p` unless you accept that the run aborts when the classifier repeatedly blocks actions.
-
----
-
 ## Troubleshooting
 
 | Symptom | Likely cause | Action |
@@ -319,7 +236,7 @@ Default headless runs pair with `--permission-mode plan`. For fully unattended C
 | `command not found: claude` | CLI not installed or not on `$PATH` | Ask the user to install; fall back to Codex |
 | OAuth / login prompt in headless | Subscription session expired | Instruct the user to run `claude` once interactively to re-login; do not supply API keys |
 | Review stalls with permission requests | Missing `--permission-mode plan` (or `auto`) in headless | Re-run with `--permission-mode plan`; permission prompts block in `-p` mode |
-| Empty or shallow findings | Prompt too vague, CLAUDE.md missing, or context starved | Add goal/scope/pattern references per the Prompt Structure table |
+| Empty or shallow findings | Prompt too vague, CLAUDE.md missing, or context starved | Add goal/scope/pattern references (files, branch, diff range, a file that shows the expected pattern, and for regressions the symptom plus the fixed state) |
 | JSON output malformed | No `--json-schema` and prompt didn't pin the schema | Add `--json-schema '<schema>'` or `--output-format json` with explicit schema in the prompt |
 | Self-biased findings | Review ran in the main context | Re-run via `-p` headless or delegate to a subagent; main-context review is forbidden |
 | Hits `--max-budget-usd` cap | Fan-out too large or prompt too expensive | Narrow scope, lower effort, or raise the budget deliberately |

@@ -127,12 +127,6 @@ Add later as needed:
 - `shared/` when duplication appears
 - stronger module boundaries at `100+` files
 
-Avoid:
-- designing the full structure on day one
-- copying another project’s tree wholesale
-- creating many empty folders
-- adding tools with no immediate use
-
 ## 7. Grove Integration
 
 Use this reference in Grove as follows:

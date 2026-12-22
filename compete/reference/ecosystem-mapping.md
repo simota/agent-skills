@@ -2,40 +2,11 @@
 
 Purpose: Use this file when Compete must analyze platform ecosystems, network effects, partnership landscapes, integration moats, or adjacent market threats.
 
-## Contents
-
-- Ecosystem analysis framework
-- Network effect classification
-- Platform ecosystem mapping
-- Partnership and integration analysis
-- Cross-market subsidization detection
-- Ecosystem health metrics
-- Templates
-
-## Ecosystem Analysis Framework
-
-### Why Ecosystem Analysis Matters
-
-Traditional competitive analysis compares Company A vs Company B. But in platform economies, the unit of competition is the ecosystem, not the company. A firm's competitive advantage includes its partners, integrations, developer community, and data network effects.
-
-### Three Lenses
-
-| Lens | Question | Output |
-|---|---|---|
-| **Structure** | Who are the players and how are they connected? | Ecosystem map with node relationships |
-| **Dynamics** | How do value and influence flow? | Value flow diagram with directionality |
-| **Trajectory** | Where is the ecosystem heading? | Evolution forecast with tipping points |
+Three lenses: **structure** (players and connections), **dynamics** (value and influence flow), **trajectory** (evolution and tipping points).
 
 ## Network Effect Classification
 
-| Type | Definition | Strength indicator | Example |
-|---|---|---|---|
-| **Direct** (same-side) | More users → more value for each user | User growth rate, engagement per user | Social networks, messaging |
-| **Indirect** (cross-side) | More users on side A → more value for side B | Marketplace liquidity, match rate | Marketplaces, app stores |
-| **Data** | More usage → better product via data/ML | Model accuracy, personalization quality | Search, recommendation engines |
-| **Content** | More users → more content → more users | UGC volume, content diversity | YouTube, Stack Overflow |
-| **Integration** | More integrations → more sticky → more integrations | Integration count, API call volume | Salesforce, Slack |
-| **Protocol/Standard** | Adoption creates lock-in through compatibility | Adoption rate, switching cost | USB, TCP/IP, file formats |
+Classify each effect as Direct, Indirect, Data, Content, Integration, or Protocol/Standard.
 
 ### Network Effect Strength Assessment
 
@@ -90,16 +61,6 @@ Vulnerability: [what could weaken the strongest effect]
 - Disintermediation risk: [high/medium/low — can participants bypass the platform?]
 ```
 
-### Platform Power Assessment
-
-| Dimension | Low power | High power |
-|---|---|---|
-| Switching cost | Data portable, standards-based | Proprietary format, deep integration |
-| Multi-homing | Easy to use multiple platforms | Exclusive or high friction |
-| Value capture | Platform shares most value | Platform extracts disproportionate rent |
-| Governance | Open, predictable rules | Opaque, frequently changing |
-| API stability | Stable, versioned, backward-compatible | Frequent breaking changes |
-
 ## Partnership and Integration Analysis
 
 ### Partnership Landscape Mapping
@@ -128,10 +89,6 @@ Vulnerability: [what could weaken the strongest effect]
 ```
 
 ## Cross-Market Subsidization Detection
-
-### Why This Matters
-
-Platform companies often price below cost in one market to capture value in an adjacent market. Recognizing this pattern is critical for competitive response.
 
 ### Detection Signals
 

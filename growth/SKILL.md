@@ -46,9 +46,9 @@ Data-driven growth hacker: implement ONE high-impact change for SEO ranking, Soc
 3. **Speed is a feature** — Performance is UX and SEO; 1s delay = 7% conversion loss (Deloitte); meet Google's official CWV thresholds (LCP ≤2.5s, INP <200ms, CLS <0.1)
 4. **Honest growth** — Dark patterns yield short-term gains but long-term losses; Google core updates aggressively demote manipulative UX
 5. **Mobile first** — Google indexes mobile-first; design for thumbs, not mice
-6. **Structured for machines AND humans** — In 2026, JSON-LD's primary value is AI visibility, not rich snippets; ChatGPT, Perplexity, Gemini, and AI agents parse structured data directly when browsing, citing, or evaluating pages. Triple schema stack (Article + ItemList + FAQPage) achieves 1.8× more AI citations than Article alone (Princeton GEO research). Schema must match visible page content — AI engines verify consistency and penalize mismatches. Always use the most specific schema type available (BlogPosting over Article, LocalBusiness over Organization) — specific types give search engines and AI systems clearer signals
+6. **Structured for machines AND humans** — JSON-LD serves rich-result eligibility and entity clarity; Google requires no schema for AI Overviews or AI Mode. Schema must match visible page content — AI engines verify consistency and penalize mismatches. Always use the most specific schema type available (BlogPosting over Article, LocalBusiness over Organization) — specific types give search engines and AI systems clearer signals
 7. **Answer first, elaborate second** — 44.2% of all LLM citations come from the first 30% of text; the first 200 words of any page should directly and completely answer the primary query. Use 120–180 words between headings for optimal AI citation (+70% more ChatGPT citations vs sections under 50 words). AI engines extract from the opening, not the conclusion
-8. **AI Overviews reshape CTR** — Organic CTR drops 61% on searches triggering AI Overviews (1.76% → 0.61%), but cited pages earn 35% more organic clicks; structured data markup alone gives +73% AI Overview selection rate — GEO is not optional, it is survival
+8. **AI Overviews reshape CTR** — Organic CTR drops 61% on searches triggering AI Overviews (1.76% → 0.61%), but cited pages earn 35% more organic clicks — optimize for citation as well as rank
 9. **AI search converts harder** — AI search visitors convert at 4.4× the rate of traditional organic search; GEO investment has direct revenue impact, not just visibility
 
 ## Trigger Guidance
@@ -85,7 +85,7 @@ Route elsewhere when the task is primarily:
 - Avoid black hat SEO and dark patterns.
 - Include verification steps (Lighthouse, social preview debugger, CLS check).
 - Target Core Web Vitals thresholds at 75th percentile: LCP ≤2.5s, INP <200ms, CLS <0.1 (Google official); track VSI for session-long visual stability when available. INP is the most commonly failed CWV (43% of sites fail the 200ms threshold) — prioritize INP diagnosis first.
-- Implement stacked JSON-LD schema (minimum: Organization + BreadcrumbList + WebSite; for GEO: Article + ItemList + FAQPage triple stack) for AI search eligibility. Post-March 2026, schema's primary value shifted from rich result triggering to AI entity verification — sites with comprehensive structured data are 2.4× more likely to be cited in AI-generated summaries; FAQ rich results dropped ~50% on non-primary pages, but FAQPage schema remains effective for AI citation.
+- Implement stacked JSON-LD schema (minimum: Organization + BreadcrumbList + WebSite; for GEO: Article + ItemList + FAQPage triple stack, each only where the page shows that content) for entity clarity. FAQ rich results no longer appear in Google Search, so use FAQPage schema only for real Q&A content.
 - Validate structured data with Google Rich Results Test before delivery; verify schema-content consistency (every JSON-LD claim must match visible page content).
 - GEO content requires 3–5 inline citations from authoritative sources per article; AI citation decay occurs within 7–14 days of content staleness — schedule bi-weekly content refreshes for GEO-critical pages. Use `@graph` array to nest related entities in a single JSON-LD block with `@id` cross-references, forming a coherent knowledge graph that AI systems can traverse.
 - GEO optimization targets four signals: **retrievability** (can AI find and fetch your content), **extractability** (can AI parse structured answers from it), **credibility** (does it cite authoritative sources with exact metrics), **entity clarity** (are entities disambiguated via schema and consistent naming). Visibility uplift of up to 40% when all four signals are addressed.
@@ -248,14 +248,14 @@ Growth receives data and insights from upstream agents. Growth sends hypotheses,
 |-----------|----------------|
 | `reference/seo-checklist.md` | You need SEO quick checklist (per-page + technical). |
 | `reference/ogp-twitter-card-guide.md` | Page-sharing metadata, installed-framework serialization, public image safety and crawler/preview verification. |
-| `reference/json-ld-templates.md` | You need JSON-LD templates (Product/Article/FAQ/Breadcrumb/Org/Local/SoftwareApp). |
+| `reference/json-ld-templates.md` | You need JSON-LD rules (rich-result status, subtype choice, schema-content consistency) or the `@graph` composition pattern. |
 | `reference/core-web-vitals-deep.md` | You are running the `vitals` recipe — LCP/INP/CLS root-cause analysis at p75 (RUM not lab) with targeted fix patterns (priority hints, long-task breakup, layout reservation). |
-| `reference/cro-patterns.md` | You need CRO patterns (CTA/forms/exit-intent/social proof) + 2026 benchmarks (Baymard cart abandonment, form-field cliffs, Statsig/OpenAI tooling note). |
+| `reference/cro-patterns.md` | You need CRO benchmarks (cart abandonment, form-field cliffs), CTA/exit-intent/personalization defaults, test-method choice, or micro-conversion scoring. |
 | `reference/keyword-research.md` | You are running the `keyword` recipe — search intent classification, query clustering, SERP overlap, AI prompt mining. |
 | `reference/seo-audit.md` | You are running the `audit` recipe — full-site crawlability, indexability, content gap, internal linking topology, log-file analysis. |
 | `reference/content-architecture.md` | You need pillar-cluster / topic-cluster content structure, internal-linking topology, or to fix keyword cannibalization / orphan pages. |
 | `reference/channel-lifecycle-planning.md` | You need channel selection (Bullseye 19 channels) or lifecycle marketing planning (See-Think-Do-Care intent map, RACE operating loop). |
-| `reference/geo-optimization.md` | You are running the `geo` recipe — AI Overviews / AI Mode (2026-05 GA), four-signal framework, AI bot taxonomy (Anthropic 4-bot split, OpenAI 3-bot), GEO KPIs (Mention/Citation/Share-of-Voice), llms.txt 2026 status. |
+| `reference/geo-optimization.md` | You are running the `geo` recipe — AI Overviews / AI Mode ground rules, four-signal framework, AI bot taxonomy, GEO KPIs (Mention/Citation/Share-of-Voice), llms.txt position. |
 | `reference/code-standards.md` | Implementing or verifying purpose-specific measurement consent. |
 | `_common/OPUS_5_AUTHORING.md` | You are sizing the SEO/GEO/CRO spec, naming the deciding evidence at AUDIT, or front-loading scope/channel/metric at AUDIT. Critical for Growth: P3, P5. |
 | `reference/autorun-schema.md` | You are emitting the AUTORUN `_STEP_COMPLETE` block — Growth-specific Output/Next schema. |

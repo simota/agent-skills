@@ -10,7 +10,7 @@ Purpose: Secure GitHub Actions workflows against supply-chain compromise, privil
 - Safe scripting
 - OIDC
 - Supply-chain defenses
-- 2026 security roadmap (preview / roadmap features)
+- Platform controls
 - Governance checklist
 
 ## Threat Model
@@ -48,7 +48,7 @@ Common grants:
 
 Never use `permissions: write-all`.
 
-Upcoming separation (2026 roadmap): write access to a repository will no longer grant secret management permissions. Plan to move secret rotation responsibilities to a dedicated custom role before scoped secrets reach GA.
+GitHub has announced that repository write access will stop granting secret management. Keep secret rotation in a dedicated custom role.
 
 ## SHA Pinning
 
@@ -65,9 +65,9 @@ Upcoming separation (2026 roadmap): write access to a repository will no longer 
 - uses: actions/checkout@<full-40-char-sha>   # v6.0.2
 ```
 
-Enforce centrally (GA Aug 2025): the GitHub Actions "allowed actions and reusable workflows" policy now ships a SHA-pinning enforcement checkbox at enterprise, organization, and repository levels, plus a blocklist syntax (`!owner/action`) evaluated last so a compromised dependency can be killed in seconds. The policy walks the full dependency tree, including transitive sub-actions individual workflows cannot control.
+Enforce centrally: the GitHub Actions "allowed actions and reusable workflows" policy now ships a SHA-pinning enforcement checkbox at enterprise, organization, and repository levels, plus a blocklist syntax (`!owner/action`) evaluated last so a compromised dependency can be killed in seconds. The policy walks the full dependency tree, including transitive sub-actions individual workflows cannot control.
 
-The 2026 roadmap extends this with **workflow dependency locking** — a `dependencies:` section in workflow YAML that pins every direct and transitive action by SHA, reviewable via PR diff like `go.sum`. Target: public preview within 3-6 months of the March 2026 announcement, GA roughly 6 months out. Adopt it as soon as it ships and stop relying on best-effort SHA pinning of top-level actions only.
+Lock transitive actions with a **workflow dependency lockfile** (GA 2026-10-28): `gh actions-lock` generates `.github/workflows/actions.lock`, Dependabot updates it in the same PR, and the "Require lockfile" policy enforces it. It does not pin reusable-workflow calls, so keep those on a full SHA. [Source: [workflow dependency lockfiles](https://docs.github.com/en/actions/concepts/security/workflow-dependency-lockfiles)]
 
 If you inherit legacy config such as `aquasecurity/trivy-action@master`, treat it as technical debt and replace it with a full SHA pin before trusting the workflow.
 
@@ -109,9 +109,9 @@ Prefer workload identity federation to stored cloud keys.
 
 Grant `id-token: write` only to jobs that actually mint cloud credentials. Always pin the `audience` to a deployment-target-specific value and verify it server-side — generic audiences are the foothold most fork-PR token theft attacks rely on.
 
-**Repository custom property claims (GA April 2026):** OIDC tokens now embed any custom property assigned to the repository (prefixed `repo_property_<key>`). Use this to write attribute-based trust policies (`repo_property_environment: prod`, `repo_property_team: payments`) once at the cloud provider and stop maintaining repo-name allowlists. Configure which properties appear in tokens from the OIDC settings page at repo / org / enterprise level.
+**Repository custom property claims:** OIDC tokens now embed any custom property assigned to the repository (prefixed `repo_property_<key>`). Use this to write attribute-based trust policies (`repo_property_environment: prod`, `repo_property_team: payments`) once at the cloud provider and stop maintaining repo-name allowlists. Configure which properties appear in tokens from the OIDC settings page at repo / org / enterprise level.
 
-**Immutable subject claims (April 2026):** newer subject claim shapes are stable and will not silently change for a given (repo, ref, environment) tuple, so trust policies pinned to `repo:org/name:environment:prod` remain reliable across platform updates. Pin `sub`, not just `repository`.
+**Immutable subject claims:** newer subject claim shapes are stable and will not silently change for a given (repo, ref, environment) tuple, so trust policies pinned to `repo:org/name:environment:prod` remain reliable across platform updates. Pin `sub`, not just `repository`.
 
 ## Supply-Chain Defenses
 
@@ -126,7 +126,7 @@ Recommended controls (always pin to a SHA; version tags below are for readabilit
 | Secret scanning | `gitleaks/gitleaks-action@v2` |
 | Scorecard | weekly OpenSSF Scorecard run |
 | SARIF upload | `github/codeql-action/upload-sarif@v3` |
-| Allowed Actions policy + SHA-pin enforcement | org settings → Actions → Policies (GA Aug 2025) |
+| Allowed Actions policy + SHA-pin enforcement | org settings → Actions → Policies |
 
 Verify attestations at consumption time with `gh attestation verify <artifact> --repo <owner>/<repo>` (or the equivalent OCI command). Generating attestations without anyone verifying them is theater.
 
@@ -142,28 +142,22 @@ Real incidents to keep in mind:
 - PhantomRaven 2nd-4th waves (Nov 2025 - Feb 2026, 88 packages): Remote Dynamic Dependencies (RDD) — an HTTP URL declared as a dependency, fetched and executed during `npm install`. Counter with `npm config set ignore-scripts true` and rejecting non-registry URLs in any dep field.
 - GhostAction secret-exfiltration campaign + Nx-style `pull_request_target` + unsanitized-input attacks remain active templates.
 
-## 2026 Security Roadmap (Preview / Roadmap Features)
+## Platform Controls
 
-GitHub announced a five-pillar Actions security roadmap in March 2026. Adopt these as they leave preview; design new workflows so adoption is a config flip, not a rewrite.
-
-| Pillar | Status (May 2026) | What it gives you |
+| Control | Status (2026-12) | Use |
 |--------|--------------------|-------------------|
-| Workflow dependency locking (`dependencies:`) | Roadmap → public preview within 3-6 mo | go.sum-style SHA lockfile covering direct + transitive actions, reviewable in PR diff |
-| Policy-driven execution controls | Roadmap → public preview within 3-6 mo | Ruleset-based controls over who can trigger workflows and which events are permitted; "evaluate" mode to dry-run policies |
-| Scoped secrets | Roadmap → public preview within 3-6 mo | Secrets bound to specific repos / branches / environments / reusable workflows; ends implicit inheritance |
-| Native egress firewall | Roadmap → public preview within 6-9 mo | L7 firewall outside the runner VM, immutable from inside; monitor mode first, then enforce allowlists |
-| Immutable releases (action publishing) | Future / no timeline | Stricter publishing requirements so tags cannot be silently force-pushed |
-| Actions Data Stream | Roadmap → public preview within 3-6 mo, GA 6-9 mo | Near real-time telemetry to S3 / Azure Event Hub correlated per workflow / job / step |
+| Workflow dependency lockfile | GA 2026-10-28 | SHA lock over direct + transitive actions |
+| Workflow execution protections | GA 2026-09-17 | Actor and event rules, targetable per workflow file; run in evaluate mode before enforcing |
+| Actions network firewall | Technical preview, logging only | Observe egress; enforcement still needs `step-security/harden-runner` |
+| Scoped secrets, Actions Data Stream | Announced; no release found | Design only: declare explicit `secrets:` in reusable workflows instead of `secrets: inherit` |
 
-Operational guidance:
-- Turn on the egress firewall in **monitor mode** first, launch the allowlist from a 2-week observed-traffic sample, then flip to enforcement.
-- Treat scoped secrets as the end of `secrets: inherit` in reusable workflows. Refactor callees to declare an explicit `secrets:` block now so the migration is non-breaking.
-- Wire Data Stream into the same SIEM that consumes cloud audit logs; correlate OIDC `sub` claims with runner-side step telemetry to catch token theft within minutes.
+- Launch any egress allowlist from a 2-week observed-traffic sample, then flip to enforcement.
+- Correlate OIDC `sub` claims with runner step telemetry in the SIEM that already holds cloud audit logs.
 
 ## Governance Checklist
 
 - all third-party actions are SHA-pinned
-- org-level "require SHA pinning" policy is enabled (GA Aug 2025)
+- org-level "require SHA pinning" policy is enabled
 - Dependabot or Renovate updates GitHub Actions dependencies
 - workflow defaults to read-only or empty permissions (`permissions: {}` at top)
 - `actionlint` (and `zizmor` if you maintain a large fleet) runs in CI for `.github/workflows/`
@@ -179,7 +173,6 @@ Operational guidance:
 - artifact attestations are generated for release artifacts and verified at consumption (`gh attestation verify`)
 - Scorecard, secret scanning, and provenance are enabled where appropriate
 
-
 ---
 
 ## Supply-Chain Rules Long Form (SKILL.md excerpt)
@@ -188,4 +181,4 @@ Operational guidance:
 
 - **Shai-Hulud 3.0 "The Golden Path"** now invokes Bun via `bun_installer.js` during `npm install`. Treat any unexpected `bun` runtime invocation during install as a high-signal IOC; gate self-hosted runners' egress and audit `npm pkg get scripts.preinstall scripts.postinstall` for every direct dep on bootstrap — full incident detail in `reference/gha-security-hardening.md`.
 
-- **Forbid preinstall/postinstall in CI installs** by default: pin `npm config set ignore-scripts true` (or `pnpm install --ignore-scripts` / `yarn install --ignore-scripts`) for the install step; allowlist trusted packages explicitly via pnpm's `pnpm.allowBuilds` or equivalent. This blocks Remote Dynamic Dependencies (RDD) attacks (PhantomRaven waves — see `reference/gha-security-hardening.md`), where an HTTP URL outside the registry is declared as a dependency and fetched/executed at install.
+- **Forbid preinstall/postinstall in CI installs** by default: pin `npm config set ignore-scripts true` (or `pnpm install --ignore-scripts` / `yarn install --ignore-scripts`) for the install step; allowlist trusted packages explicitly via pnpm `allowBuilds` or npm 12 `allowScripts`. This blocks Remote Dynamic Dependencies (RDD) attacks (PhantomRaven waves — see `reference/gha-security-hardening.md`), where an HTTP URL outside the registry is declared as a dependency and fetched/executed at install.

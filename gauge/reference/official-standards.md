@@ -59,7 +59,7 @@ Official standards reference used by Gauge in the CLASSIFY / RECOMMEND phases.
 
 | Field | Format | Constraint | Validation Rule |
 |-------|--------|-----------|----------------|
-| `name` | `kebab-case` | No spaces, no capitals, no underscores | Regex: `^[a-z0-9]+(-[a-z0-9]+)*$` |
+| `name` | `kebab-case` | ≤ 64 chars; no spaces, no capitals, no underscores | Regex: `^[a-z0-9]+(-[a-z0-9]+)*$` |
 | `description` | Free text | ≤ 1024 chars, no XML tags (`<` `>`) | Must include WHAT + WHEN (trigger phrases) |
 
 ### Security Restrictions
@@ -188,7 +188,7 @@ placed early, and a bundled script wherever the check can be made deterministic.
 **Causes**: Skill content too large, too many skills enabled, no progressive disclosure
 
 **Solutions**:
-1. Optimize SKILL.md to under 5,000 words
+1. Keep the SKILL.md body under 500 lines ([best practices](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/best-practices)); the 2025 guide states the same limit as 5,000 words
 2. Move details to `reference/`
 3. If 20-50+ skills are enabled simultaneously, enable selectively
 4. Group related features with Skill packs

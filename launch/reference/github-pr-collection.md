@@ -2,23 +2,7 @@
 
 Purpose: Use these commands when Launch must fetch PR data safely, filter it precisely, or aggregate it into report-ready structures.
 
-Reference version: gh CLI v2.92.0 is the current release as of 2026-04-28 (`github.com/cli/cli/releases/tag/v2.92.0`). Notable recent additions documented in upstream release notes:
-- v2.90.0 (2026-04-16): `gh skill` public-preview command group for agent-skill management; `gh extension install` no longer requires authentication.
-- v2.88.0 (2026-03-10): `--add-reviewer @copilot` flag enables GitHub Copilot Code Review on PRs.
-- v2.88-2.89: improved `gh agent-task list/view` JSON support for agent-driven workflows.
-- `gh attestation verify` / `gh attestation download` have been generally available since 2024-07 (`github.blog/security/supply-chain-security/configure-github-artifact-attestations-for-secure-cloud-native-delivery/`).
-- The official GitHub Copilot CLI extension (`gh-copilot`) remains the canonical surface for natural-language gh queries.
-
-## Contents
-
-- Preflight checks
-- Core PR fetch patterns
-- Filter dimensions
-- Date filtering
-- Aggregation snippets
-- Release-note data
-- Rate-limit aware execution
-- Adjacent commands (attestation, skill, agent-task, Copilot review)
+`gh` flags and JSON fields are model-known; confirm them with `gh <command> --help` on the installed version.
 
 ## Preflight Checks
 
@@ -32,9 +16,7 @@ gh api rate_limit --jq '.resources.core.remaining'
 
 Use `gh repo view -R owner/repo --json nameWithOwner` when the repository is not the current checkout.
 
-## Core PR Fetch Patterns
-
-### Standard PR list
+## Core PR Fetch Pattern
 
 ```bash
 gh pr list \
@@ -43,104 +25,13 @@ gh pr list \
   --json number,title,state,author,createdAt,updatedAt,mergedAt,additions,deletions,changedFiles,labels,url
 ```
 
-### Merged PRs only
+Narrow with `--state merged`, `--author`, `--label`, `--base`, `-R owner/repo` or `--search`. `gh pr list` has no date-range flag: use `--search "merged:>=YYYY-MM-DD merged:<=YYYY-MM-DD"`, or filter the JSON with `jq`. macOS and Linux `date` differ (`date -v-7d` vs `date -d '7 days ago'`).
 
-```bash
-gh pr list \
-  --state merged \
-  --limit 100 \
-  --json number,title,author,createdAt,mergedAt,additions,deletions,changedFiles,labels,url
-```
+A result whose length equals `--limit` is truncated; raise the limit or split the period before aggregating.
 
-### Repository-scoped query
+## Size Buckets
 
-```bash
-gh pr list \
-  -R owner/repo \
-  --state merged \
-  --limit 100 \
-  --json number,title,author,createdAt,mergedAt,additions,deletions,changedFiles,labels,url
-```
-
-## Filter Dimensions
-
-| Filter | Example | Use when |
-|--------|---------|----------|
-| State | `--state merged` | Building release notes or completed-work reports |
-| Author | `--author simota` | Building an individual report |
-| Label | `--label bug` | Narrowing to a category or release subset |
-| Base branch | `--base main` | Limiting to a release or trunk branch |
-| Search | `--search "label:feature review:approved"` | Combining advanced GitHub search filters |
-| Repo | `-R owner/repo` | Working outside the current checkout |
-
-## Date Filtering
-
-`gh pr list` does not provide a native date-range flag. Filter after retrieval with `jq`.
-
-### Cross-platform start-date helper
-
-```bash
-# macOS
-start_date="$(date -v-7d +%Y-%m-%d)"
-
-# Linux
-start_date="$(date -d '7 days ago' +%Y-%m-%d)"
-```
-
-### Filter merged PRs by date
-
-```bash
-gh pr list --state merged --limit 200 --json number,title,author,mergedAt |
-  jq --arg start "$start_date" '[.[] | select(.mergedAt >= $start)]'
-```
-
-### Filter created PRs by date
-
-```bash
-gh pr list --state all --limit 200 --json number,title,state,author,createdAt |
-  jq --arg start "$start_date" '[.[] | select(.createdAt >= $start)]'
-```
-
-## Aggregation Snippets
-
-### Count by author
-
-```bash
-gh pr list --state merged --limit 200 --json author |
-  jq 'group_by(.author.login) | map({author: .[0].author.login, count: length})'
-```
-
-### Count by label
-
-```bash
-gh pr list --state merged --limit 200 --json labels |
-  jq '[.[].labels[].name] | group_by(.) | map({label: .[0], count: length})'
-```
-
-### Size distribution
-
-```bash
-gh pr list --state merged --limit 200 --json additions,deletions |
-  jq 'map((.additions + .deletions) as $size |
-    if $size < 50 then "XS"
-    elif $size < 200 then "S"
-    elif $size < 500 then "M"
-    elif $size < 1000 then "L"
-    else "XL" end
-  ) | group_by(.) | map({size: .[0], count: length})'
-```
-
-### Change volume by author
-
-```bash
-gh pr list --state merged --limit 200 --json author,additions,deletions |
-  jq 'group_by(.author.login)
-    | map({
-        author: .[0].author.login,
-        additions: (map(.additions) | add),
-        deletions: (map(.deletions) | add)
-      })'
-```
+Additions + deletions: XS `< 50`, S `< 200`, M `< 500`, L `< 1000`, XL otherwise.
 
 ## Release Notes Data
 
@@ -178,16 +69,6 @@ GitHub rate-limit constants (`docs.github.com/en/rest/using-the-rest-api/rate-li
 
 For retries, backoff, health checks, and graceful degradation, read `github-report-error-handling.md`.
 
-## Adjacent Commands
+## Read-Only Boundary
 
-Read-only commands Launch may pair with PR collection:
-
-| Command | Purpose | Availability |
-|---------|---------|--------------|
-| `gh attestation verify <artifact> --owner <org>` | Verify Sigstore-backed build provenance for a release asset | GA since 2024-07 |
-| `gh attestation download <artifact> --repo <owner/repo>` | Pull attestation JSON for archival/audit | GA since 2024-07 |
-| `gh agent-task list --json` | Inspect agent-driven task runs alongside PRs | v2.88+ JSON support |
-| `gh skill search <query>` / `gh skill preview <ref>` | Survey agent-skill assets for inventory reports (read-only) | v2.90+ public preview |
-| `gh pr view <num> --json reviews,reviewRequests` | Inspect Copilot-Code-Review comments (read but never act on) | v2.88+ with `@copilot` reviewer |
-
-Launch must remain read-only: never run `gh attestation` write operations, `gh skill install/publish/update`, or any `gh pr edit --add-reviewer` flag — those mutate repository state.
+Launch may read `gh attestation verify` / `download` results, `gh agent-task list`, and `gh pr view <num> --json reviews,reviewRequests`. It must remain read-only: never run `gh skill install/publish/update`, or any `gh pr edit --add-reviewer` flag — those mutate repository state.

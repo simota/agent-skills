@@ -47,14 +47,14 @@ Reference impact:
 | Over-agenting | simple work gets too many agents | start with one agent or a smaller team |
 | Ambiguous roles | multiple agents act as the same specialist | separate role, scope, and ownership |
 | Unlimited autonomy | loops or cost blow-up | set iteration and cost limits |
-| Nested teams | recursive `TeamCreate` | enforce one team per session |
+| Nested teams | teammate tries to spawn teammates | enforce one team per session |
 | Wrong framework choice | Rally used for non-parallel work | route by requirement, not trend |
 
 ### Communication Anti-Patterns
 
 | Anti-pattern | Symptom | Countermeasure |
 |--------------|---------|----------------|
-| Broadcast overuse | noisy, expensive updates | DM by default |
+| Team-wide message overuse | noisy, expensive updates | message only affected teammates |
 | Excess context transfer | teammates receive full history | pass only necessary context |
 | Hidden decisions | black-box coordination | use `TaskList`, reports, and explicit summaries |
 | Human overtrust | recommendations accepted blindly | keep HITL checkpoints |
@@ -68,7 +68,7 @@ Reference impact:
 | Team on sequential work | staged dependency chain | keep it in one session or pipeline |
 | Nested team creation | teammate opens another team | one session, one team |
 | Idle treated as failure | unnecessary intervention | `idle` is normal waiting |
-| `TeamDelete` without shutdown | active members remain | shutdown all teammates first |
+| Finishing without shutdown | active members remain | shut down all teammates before reporting done |
 
 ## Maker-Checker Rules
 
