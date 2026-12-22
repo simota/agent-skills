@@ -24,7 +24,7 @@ Claude Code, Codex CLI, and agy have repository installer targets. Gemini CLI an
 |---------|-------------|-----------|-----|
 | User settings | `~/.claude/settings.json` | `~/.codex/config.toml` | `~/.gemini/antigravity-cli/settings.json` |
 | Project settings | `.claude/settings.json`; local overrides `.claude/settings.local.json` | `.codex/config.toml` in trusted projects | Verify active project settings with the installed CLI; do not copy Gemini CLI paths blindly |
-| Project rules | `CLAUDE.md` only — `AGENTS.md` is loaded only if `CLAUDE.md` imports it (`@AGENTS.md`); this repository's `CLAUDE.md` does not | `AGENTS.md` and applicable ancestor instructions | Verify loaded rules; apply this repository's `AGENTS.md` and agy-specific deltas |
+| Project rules | `CLAUDE.md` only — `AGENTS.md` is loaded only if `CLAUDE.md` imports it (`@AGENTS.md`) | `AGENTS.md` and applicable ancestor instructions | Verify loaded rules; apply the repository's `AGENTS.md`, if any, and agy-specific deltas |
 | MCP | `.mcp.json` project; user/local MCP config in `~/.claude.json` | `[mcp_servers.<name>]` in `config.toml` | `~/.gemini/config/mcp_config.json`; project `.agents/mcp_config.json` |
 
 Inspect only non-secret configuration needed for the task. Never recursively read auth stores, credentials, tokens, shell environments, or private global instructions merely to detect a runtime. Managed policy and enforced permissions cannot be overridden by a skill or AUTORUN mode.
@@ -127,7 +127,7 @@ Use the installed client's documented schema, not a combined cross-client config
 
 ## 7. Context Rules Files (Authority Order)
 
-The host controls which files it loads; the repository defines the precedence of its own rules. Consult `AGENTS.md` and `_common/OPERATIONAL.md` for class precedence. Do not claim that a file name alone is universally auto-loaded or that a tool-specific delta can override security, legal, or architecture constraints.
+The host controls which files it loads; the repository defines the precedence of its own rules. Consult `_common/OPERATIONAL.md` for class precedence. Do not claim that a file name alone is universally auto-loaded or that a tool-specific delta can override security, legal, or architecture constraints.
 
 ### Recommended Authoring Pattern
 

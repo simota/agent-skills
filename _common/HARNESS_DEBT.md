@@ -127,7 +127,7 @@ of a past one.
 | Derived asset | Source (authoritative) | Rule | Freshness check |
 |---------------|------------------------|------|-----------------|
 | `compass/reference/recipes-directory.md` | each `SKILL.md` `## Recipes` table | `_common/scripts/generate-recipes-directory.py` | re-run; diff must be empty |
-| Every skill-count claim (`README.md`, `CLAUDE.md`, `AGENTS.md`, `_common/SKILL_PACKS.md`, `_common/RECIPES.md`, `compass/SKILL.md`, `compass/reference/cache-format.md`, `nexus/reference/task-battery.md`) | the skill directory listing | manual restatement | `ls -d */SKILL.md \| wc -l` equals every stated number |
+| Every skill-count claim (`README.md`, `_common/SKILL_PACKS.md`, `_common/RECIPES.md`, `compass/SKILL.md`, `compass/reference/cache-format.md`, `nexus/reference/task-battery.md`) | the skill directory listing | manual restatement | `ls -d */SKILL.md \| wc -l` equals every stated number |
 | `nexus/SKILL.md` Recipe Registry allowlist | `nexus/reference/recipes-index.md` Subcommand column | manual restatement | the two token sets are equal |
 | `CAPABILITIES_SUMMARY` block in each `SKILL.md` | that skill's own body | manual restatement | every summarized capability is still claimed in the body |
 | `.claude/compass-cache.md` | `compass/reference/catalog.md` | `/compass refresh` | regenerate rather than hand-edit |
