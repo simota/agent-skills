@@ -4,9 +4,23 @@ Purpose: Use this file for technical requirements, interfaces, measurable NFRs, 
 
 Contents:
 
+- requirement ID ranges
 - full SRS template
 - canonical performance, security, and reliability examples
 - SRS quality checklist
+
+## Requirement IDs
+
+PRD and SRS requirements share the `REQ-`/`CFR-` prefixes of `_common/TRACEABILITY.md`, so the number tells them apart: `001-099` is a PRD requirement, `101` and up is an SRS requirement. Section 9 links each SRS ID to the PRD ID it comes from.
+
+| SRS section | IDs |
+|-------------|-----|
+| 3 Functional | `REQ-101` and up |
+| 6.1 Performance | `CFR-101` to `CFR-199` |
+| 6.2 Security | `CFR-201` to `CFR-299` |
+| 6.3 Reliability | `CFR-301` to `CFR-399` |
+| 6.4 Scalability | `CFR-401` to `CFR-499` |
+| 6.5 Maintainability | `CFR-501` to `CFR-599` |
 
 ## Template
 
@@ -54,7 +68,7 @@ Contents:
 
 ## 3. Functional Requirements
 ### 3.1 [Feature Area]
-#### `FR-001`: [Requirement title]
+#### `REQ-101`: [Requirement title]
 - Input: [request or event]
 - Processing: [key business rule]
 - Output: [response or side effect]
@@ -68,7 +82,7 @@ Contents:
   - Then a token is returned
   - And the token expires in `24 hours`
 
-#### `FR-002`: [Requirement title]
+#### `REQ-102`: [Requirement title]
 - ...
 
 ## 4. Data Requirements
@@ -110,37 +124,37 @@ Failure:
 ### 6.1 Performance
 | ID | Metric | Target |
 |----|--------|--------|
-| `NFR-P001` | Login API response time | `p95 < 200ms` |
-| `NFR-P002` | Token validation | `p95 < 50ms` |
-| `NFR-P003` | Concurrent logins | `100/sec` |
+| `CFR-101` | Login API response time | `p95 < 200ms` |
+| `CFR-102` | Token validation | `p95 < 50ms` |
+| `CFR-103` | Concurrent logins | `100/sec` |
 
 ### 6.2 Security
 | ID | Requirement | Target |
 |----|-------------|--------|
-| `NFR-S001` | Password hashing | `bcrypt`, cost `12` |
-| `NFR-S002` | Token encryption | `JWT` with `RS256` |
-| `NFR-S003` | Rate limiting | `10 req/min per IP` |
-| `NFR-S004` | Audit logging | all auth events |
+| `CFR-201` | Password hashing | `bcrypt`, cost `12` |
+| `CFR-202` | Token encryption | `JWT` with `RS256` |
+| `CFR-203` | Rate limiting | `10 req/min per IP` |
+| `CFR-204` | Audit logging | all auth events |
 
 ### 6.3 Reliability
 | ID | Requirement | Target |
 |----|-------------|--------|
-| `NFR-R001` | Availability | `99.9%` |
-| `NFR-R002` | MTTR | `< 5 min` |
-| `NFR-R003` | Data durability | `99.999%` |
+| `CFR-301` | Availability | `99.9%` |
+| `CFR-302` | MTTR | `< 5 min` |
+| `CFR-303` | Data durability | `99.999%` |
 
 ### 6.4 Scalability
 | ID | Requirement | Target |
 |----|-------------|--------|
-| `NFR-SC001` | Horizontal scaling | auto-scale at `70% CPU` |
-| `NFR-SC002` | Database connections | pool size `20-100` |
+| `CFR-401` | Horizontal scaling | auto-scale at `70% CPU` |
+| `CFR-402` | Database connections | pool size `20-100` |
 
 ### 6.5 Maintainability
 | ID | Requirement | Target |
 |----|-------------|--------|
-| `NFR-M001` | Code coverage | `> 80%` |
-| `NFR-M002` | Documentation | all public APIs |
-| `NFR-M003` | Logging | structured JSON logs |
+| `CFR-501` | Code coverage | `> 80%` |
+| `CFR-502` | Documentation | all public APIs |
+| `CFR-503` | Logging | structured JSON logs |
 
 ## 7. Constraints
 ### 7.1 Technical Constraints
@@ -162,13 +176,13 @@ Failure:
 ### 8.2 Dependencies
 | ID | Dependency | Owner | Status | Used By |
 |----|------------|-------|--------|---------|
-| `D-001` | User table schema | Schema | Done | `FR-001` |
-| `D-002` | JWT signing keys | DevOps | Pending | `FR-001` |
+| `D-001` | User table schema | Schema | Done | `REQ-101` |
+| `D-002` | JWT signing keys | DevOps | Pending | `REQ-101` |
 
 ## 9. Traceability Matrix
 | PRD Requirement | SRS Requirement | Test Cases | Design |
 |-----------------|-----------------|------------|--------|
-| `REQ-001` | `FR-001` | `TC-001`, `TC-002` | `HLD-3.1` |
+| `REQ-001` | `REQ-101` | `TC-001`, `TC-002` | `HLD-3.1` |
 
 ## 10. Appendix
 - state diagrams
@@ -178,7 +192,8 @@ Failure:
 
 ## SRS Quality Checklist
 
-- [ ] All functional requirements have IDs (`FR-XXX`)
+- [ ] Functional requirements have `REQ-NNN` IDs and non-functional requirements have `CFR-NNN` IDs
+- [ ] No SRS ID reuses a PRD number
 - [ ] NFRs are measurable
 - [ ] Error codes and statuses are explicit
 - [ ] Interface contracts include request, success, and failure shapes

@@ -17,7 +17,7 @@ Purpose: Use this file when building or validating IDs, link syntax, traceabilit
 |---|---|---|---|
 | `L1` | `US-XXX` | `US-001` | user story |
 | `L1` | `REQ-XXX` | `REQ-001` | functional requirement |
-| `L1` | `NFR-XXX` | `NFR-001` | non-functional requirement |
+| `L1` | `CFR-XXX` | `CFR-001` | non-functional requirement |
 | `L2-Dev` | `API-XXX` | `API-001` | API specification |
 | `L2-Dev` | `DATA-XXX` | `DATA-001` | data model |
 | `L2-Design` | `DESIGN-XXX` | `DESIGN-001` | design requirement |

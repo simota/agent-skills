@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Fixed — contradictions between instruction pages (2026-12-22)
+
+- **Behaviour change (`scribe`): the templates emit `REQ-`/`CFR-` IDs instead of the legacy `FR-`/`NFR-`.** PRD requirements use `001-099` and SRS requirements start at `101`, so the two stay distinct. Legacy IDs are still accepted on read.
+
 ### Changed — model-known and outdated reference content removed (2026-12-22)
 
 - 659 candidate references were reviewed. Tutorials, definitions and standard code samples were cut; thresholds, routing, handoffs, output templates, safety rules and version traps stay. Seven files are gone: six merged into a sibling or dropped, and `tuner/reference/postgresql-19-preview.md` replaced by `postgresql-19-performance.md`.

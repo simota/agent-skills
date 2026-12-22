@@ -20,7 +20,7 @@ Contents:
 | Version | v0.1 |
 | Status | Draft |
 | Related Design | `HLD/LLD-[name]` |
-| Related Requirements | `REQ/FR` links |
+| Related Requirements | `REQ/CFR` links |
 
 ## Pre-Implementation
 ### Requirements Verification
@@ -41,7 +41,7 @@ Contents:
 ## Implementation Phase
 ### Core Implementation
 - [ ] `IMPL-001`: [deliverable] -> reference `REQ-001`
-- [ ] `IMPL-002`: [deliverable] -> reference `FR-002`
+- [ ] `IMPL-002`: [deliverable] -> reference `REQ-102`
 
 ### Data Layer
 - [ ] Schema or migration work complete
