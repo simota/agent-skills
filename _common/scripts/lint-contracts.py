@@ -37,6 +37,15 @@ Checks:
   CD-6  Every `_common/*.md` declares its tier, and the tier is one OPERATIONAL.md
         defines. An undeclared or misspelt tier makes CD-1 and the precedence order
         in OPERATIONAL.md unable to see the file at all.
+  CD-7  Every owned SKILL.md names `_common/BOUNDARIES.md`; one whose `Writes Code`
+        cell there is not `Never` also names `_common/CODE_QUALITY.md`.
+        CODE_QUALITY_GAPS lists the skills that predate the check; an entry that
+        no longer has the gap fails. Adding an entry is a review decision; nothing blocks it.
+  CD-8  A `_common/*.md` or SKILL.md absent from `unbudgeted.txt` fills in the four
+        Complexity Budget fields (`_common/HARNESS_DEBT.md` 3b). An entry that names
+        no file, or one that has since gained the fields, fails.
+  CD-9  Every global skill is named on each hand-maintained roster surface
+        (ROSTER_SURFACES). Counts and `index.html` are the catalog tests' business.
 
 Severity tiers:
   --severity warning  (default)  print findings, exit 0
@@ -100,6 +109,22 @@ TIER_LINE = re.compile(r"\*\*Tier:\*\*\s*`?([a-z]+)`?")
 #: The tiers `OPERATIONAL.md` § Contract Precedence defines. Any other word is a
 #: typo, and a misspelt `spine` would drop the file out of CD-1 and CD-2 unseen.
 TIERS = ("spine", "domain", "orchestration", "authoring")
+
+#: Skills that write code without naming `_common/CODE_QUALITY.md` (CD-7).
+CODE_QUALITY_GAPS = frozenset({
+    "architect", "canon", "canvas", "cloak", "cue", "experiment", "gateway", "growth", "hone",
+    "ink", "launch", "ledger", "muse", "palette", "prose", "pulse", "quill", "seek",
+    "sentinel", "sigil", "stage", "vitrine", "voice", "weave",
+})
+ROLE_ROW = re.compile(r"^\|\s*\*\*([\w-]+)\*\*.*\|\s*([^|]+?)\s*\|\s*$", re.M)
+
+#: Hand-maintained lists that a new skill must be added to (CD-9).
+ROSTER_SURFACES = ("README.md", "README_ja.md", "compass/reference/catalog.md",
+                   "_common/SKILL_PACKS.md", "_common/BOUNDARIES.md")
+
+#: Files older than the Complexity Budget requirement (CD-8).
+UNBUDGETED = COMMON / "scripts" / "unbudgeted.txt"
+BUDGET_FIELDS = ("failure", "effect", "owner", "removal")
 
 #: The authoritative spine roster: the Contract Precedence entry that enumerates it.
 SPINE_ROSTER_LINE = re.compile(r"^\d+\.\s+\*\*The spine\*\*(.+)$", re.M)
@@ -366,6 +391,60 @@ def check_tier_declarations(tiers: dict[str, str | None], findings: list) -> Non
                              f"(expected one of: {', '.join(TIERS)})"))
 
 
+def check_required_links(skills: list[Path], findings: list) -> None:
+    """CD-7."""
+    writers = {
+        name.lower()
+        for name, writes in ROLE_ROW.findall(read(COMMON / "BOUNDARIES.md"))
+        if not writes.startswith("Never")
+    }
+    for skill in skills:
+        text = read(skill / "SKILL.md")
+        if "_common/BOUNDARIES.md" not in text:
+            findings.append(("P1", "CD-7", f"{skill.name}/SKILL.md does not name `_common/BOUNDARIES.md`"))
+        gap = skill.name in writers and "_common/CODE_QUALITY.md" not in text
+        if gap and skill.name not in CODE_QUALITY_GAPS:
+            findings.append(("P1", "CD-7", f"{skill.name}/SKILL.md writes code but does not name "
+                             "`_common/CODE_QUALITY.md`"))
+        elif not gap and skill.name in CODE_QUALITY_GAPS:
+            findings.append(("P1", "CD-7", f"{skill.name} no longer has a gap; remove it from CODE_QUALITY_GAPS"))
+
+
+def check_rosters(findings: list) -> None:
+    """CD-9."""
+    for surface in ROSTER_SURFACES:
+        listed = {name.lower() for name in re.findall(r"(?:\*\*|`)([\w-]+)(?:\*\*|`)", read(REPO_ROOT / surface))}
+        for skill in _corpus.iter_skill_dirs(REPO_ROOT):
+            if skill.name not in listed:
+                findings.append(("P1", "CD-9", f"{surface} does not list `{skill.name}`"))
+
+
+def has_budget(text: str) -> bool:
+    """Whether all four fields carry a value other than the template's `[...]` placeholder."""
+    return all(
+        re.search(rf"^[ \t>|*-]*`?{field}`?\**[ \t]*(?:[:|]|--|—)[*\s]*(?![\[*\s])\S", text, re.M | re.I)
+        for field in BUDGET_FIELDS
+    )
+
+
+def check_budgets(skills: list[Path], findings: list) -> None:
+    """CD-8."""
+    governed = {
+        path.relative_to(REPO_ROOT).as_posix(): path
+        for path in [*COMMON.glob("*.md"), *(skill / "SKILL.md" for skill in skills)]
+    }
+    exempt = set(read(UNBUDGETED).split())
+    for name in sorted(exempt - governed.keys()):
+        findings.append(("P1", "CD-8", f"unbudgeted.txt lists `{name}`, which does not exist"))
+    for name, path in sorted(governed.items()):
+        budgeted = has_budget(read(path))
+        if not budgeted and name not in exempt:
+            findings.append(("P1", "CD-8", f"{name} is new and lacks a filled-in "
+                             f"{' / '.join(BUDGET_FIELDS)} budget"))
+        elif budgeted and name in exempt:
+            findings.append(("P1", "CD-8", f"{name} has a budget; remove it from unbudgeted.txt"))
+
+
 def print_report(matrix: dict[str, dict[str, int]], skills: list[Path]) -> None:
     print(f"Spine delivery across {len(skills)} owned skills (depth = hops from SKILL.md)\n")
     print(f"  {'contract':26} {'direct':>7} {'depth2+':>8} {'unreached':>10}")
@@ -404,6 +483,9 @@ def main() -> int:
     check_orphans(graph, skills, findings)
     check_resolution(skills, findings)
     check_tier_declarations(tiers, findings)
+    check_required_links(skills, findings)
+    check_budgets(skills, findings)
+    check_rosters(findings)
 
     if not findings:
         print(f"lint-contracts: OK ({len(skills)} skills, {len(tiers)} contracts, {len(spine)} spine)")

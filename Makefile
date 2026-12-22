@@ -44,7 +44,8 @@ help:
 	@echo "make test-catalog   run only the fast catalog regression tests"
 	@echo "make check          validate + test — what CI runs"
 	@echo "make hooks          install the pre-commit hook: validate + test-catalog,"
-	@echo "                    or check when code or a file the tests read is staged"
+	@echo "                    or check when code or a file the tests read is staged;"
+	@echo "                    and the commit-msg hook: lint-commits"
 	@echo ""
 	@echo "repo                $$REPO"
 
@@ -175,6 +176,7 @@ validate:
 	@python3 "$$SCRIPTS/lint-instructions.py" --severity error
 	@python3 "$$SCRIPTS/lint-contracts.py" --severity error
 	@python3 "$$SCRIPTS/lint-lessons.py" --severity error
+	@python3 "$$SCRIPTS/lint-credentials.py" --severity error
 	@python3 "$$SCRIPTS/task-battery-check.py" --severity error
 	@python3 "$$SCRIPTS/generate-index-subcommands.py" --check
 	@python3 "$$SCRIPTS/generate-recipes-directory.py" --check
@@ -208,10 +210,18 @@ test-catalog:
 check: validate test
 
 hooks:
-	@set -e; hook=$$(git rev-parse --git-path hooks/pre-commit); \
-	if [ -L "$$hook" ] || { [ -e "$$hook" ] && ! grep -Fqx '# installed by `make hooks`' "$$hook"; }; then \
-	  echo "ERROR   $$hook already exists — preserve or integrate your custom hook before installing"; exit 1; fi; \
+	@set -e; hook=$$(git rev-parse --git-path hooks/pre-commit); msg=$$(git rev-parse --git-path hooks/commit-msg); \
+	for h in "$$hook" "$$msg"; do \
+	  if [ -L "$$h" ] || { [ -e "$$h" ] && ! grep -Fqx '# installed by `make hooks`' "$$h"; }; then \
+	    echo "ERROR   $$h already exists — preserve or integrate your custom hook before installing"; exit 1; fi; \
+	done; \
 	mkdir -p "$$(dirname "$$hook")"; \
+	printf '%s\n' \
+	  '#!/bin/sh' \
+	  '# installed by `make hooks`' \
+	  'exec python3 "$$(git rev-parse --show-toplevel)/_common/scripts/lint-commits.py" --message "$$1"' \
+	  > "$$msg"; \
+	chmod +x "$$msg"; \
 	stamp=$$($(hook_stamp)); \
 	printf '%s\n' \
 	  '#!/bin/sh' \

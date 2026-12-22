@@ -14,7 +14,7 @@ Validates every SKILL.md against the rules defined in `_common/RECIPES.md`:
             reviewed skills (REC04_REVIEWED) → INFO while at or below the reviewed
             count; warns again if the count grows past it
   R-REC-05: `## Recipes` is present (ERROR). lint-frontmatter ST1 states the
-            requirement but is advisory, and a skill without the exact heading
+            requirement, and a skill without the exact heading
             (`## Recipes (Subcommands)` included) skips every rule above, so the
             requirement blocks here
 
