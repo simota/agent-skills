@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Fixed — checkers read past a file they may not open (2026-12-22)
+
+- `routing-oracle.py` RO-9 to RO-11 and `lint-credentials.py` no longer stop at the first file or directory the operating system refuses to read, such as a `*secrets*` name in a sandboxed shell. Every other file is checked, and each unread path is its own blocking finding (`unreadable-file`, CR-3).
+
 ### Changed — model-known and outdated reference content removed (2026-12-22)
 
 - 659 candidate references were reviewed. Tutorials, definitions and standard code samples were cut; thresholds, routing, handoffs, output templates, safety rules and version traps stay. Seven files are gone: six merged into a sibling or dropped, and `tuner/reference/postgresql-19-preview.md` replaced by `postgresql-19-performance.md`.

@@ -4,6 +4,7 @@ Refuse credentials in the corpus.
 
   CR-1  no file holds a string in a provider's live-credential format
   CR-2  no agent or cloud login file (`auth.json`, `.credentials.json`, ...) is in the tree
+  CR-3  no file or directory was left unscanned because it cannot be read
 
 Exit codes: 0 clean, 1 findings under `--severity error`.
 
@@ -39,7 +40,13 @@ CREDENTIAL = re.compile(
 
 def findings(root: Path) -> list[str]:
     found = []
-    for directory, names, files in os.walk(root):
+
+    def report_unread(path: Path, error: OSError) -> None:
+        found.append(f"CR-3: {path.relative_to(root)} was not scanned, "
+                     f"{error.__class__.__name__}: {error.strerror}")
+
+    for directory, names, files in os.walk(
+            root, onerror=lambda error: report_unread(Path(error.filename), error)):
         names[:] = [n for n in names if n not in SKIPPED_DIRS and not (Path(directory) / n).is_symlink()]
         for name in files:
             path = Path(directory) / name
@@ -47,9 +54,13 @@ def findings(root: Path) -> list[str]:
             if name in LOGIN_FILES:
                 found.append(f"CR-2: {relative} is a login file")
                 continue
-            if path.is_symlink():
+            try:
+                if path.is_symlink():
+                    continue
+                data = path.read_bytes()
+            except OSError as error:
+                report_unread(path, error)
                 continue
-            data = path.read_bytes()
             match = CREDENTIAL.search(data)
             if match:
                 line = data.count(b"\n", 0, match.start()) + 1

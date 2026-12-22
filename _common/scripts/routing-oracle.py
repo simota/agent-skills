@@ -149,6 +149,10 @@ single ERROR line with its traceback on stderr, and the remaining checks still
 run. It blocks under --severity error and strict, so incomplete verification
 never appears clean; --severity warning still exits 0.
 
+Unreadable files: RO-9, RO-10 and RO-11 report a corpus file or directory the
+operating system refuses to read as one `unreadable-file` ERROR naming its path,
+and still check every other file.
+
 Exit codes:
   0  no blocking findings under the chosen severity
   1  blocking findings present
@@ -214,6 +218,25 @@ def safe_check(fn, findings: list[Finding]):
             f"check crashed and was skipped: {e.__class__.__name__}: {e}",
         ))
         traceback.print_exc(file=sys.stderr)
+
+
+def _report_unreadable(path: Path, error: OSError, findings: list[Finding]) -> None:
+    """Record `path` as unread, once however many checks try it."""
+    finding = Finding(
+        "unreadable-file", "ERROR",
+        f"{path.relative_to(REPO_ROOT).as_posix()}: not checked, "
+        f"{error.__class__.__name__}: {error.strerror}",
+    )
+    if str(finding) not in map(str, findings):
+        findings.append(finding)
+
+
+def _read_or_report(path: Path, findings: list[Finding]) -> str | None:
+    try:
+        return path.read_text(encoding="utf-8")
+    except OSError as error:
+        _report_unreadable(path, error, findings)
+        return None
 
 
 def _resolve_ref(raw_path: str, referencing_file: Path) -> Path:
@@ -657,11 +680,14 @@ def check_confidence_gate_shape(findings: list[Finding]):
 RECIPE_HINT_RE = re.compile(r"(?<![A-Za-z0-9])([A-Za-z][A-Za-z0-9]*)\[([a-z0-9][a-z0-9-]*)\]")
 
 
-def _dispatchable_tokens(skill_md: Path) -> set[str] | None:
+def _dispatchable_tokens(skill_md: Path, findings: list[Finding]) -> set[str] | None:
     """Tokens a skill dispatches: its labelled allowlist, its Recipe-table
     Subcommand column, and backticked tokens on `alias` lines of `## Recipes`.
     None when the skill has no Recipes section (nothing to check against)."""
-    recipes = read_markdown_section(skill_md.read_text(encoding="utf-8"), "Recipes")
+    skill_text = _read_or_report(skill_md, findings)
+    if skill_text is None:
+        return None
+    recipes = read_markdown_section(skill_text, "Recipes")
     if recipes is None:
         return None
     tokens = set(dispatch_allowlist(recipes) or [])
@@ -677,7 +703,7 @@ def _dispatchable_tokens(skill_md: Path) -> set[str] | None:
     return tokens or None
 
 
-def _reference_markdown(skill_dir: Path) -> list[Path]:
+def _reference_markdown(skill_dir: Path, findings: list[Finding]) -> list[Path]:
     """Every `.md` under `skill_dir/reference/`, nested directories included.
 
     Symlinks are not followed: skills link `_common/` and sibling skills' trees
@@ -688,11 +714,21 @@ def _reference_markdown(skill_dir: Path) -> list[Path]:
     if not reference.is_dir() or reference.is_symlink():
         return []
     found = []
-    for directory, _, names in os.walk(reference):
+
+    def report_directory(error: OSError) -> None:
+        _report_unreadable(Path(error.filename), error, findings)
+
+    for directory, _, names in os.walk(reference, onerror=report_directory):
         for name in names:
             path = Path(directory) / name
-            if name.endswith(".md") and not path.is_symlink() \
-                    and not _corpus.is_excluded_path(path, REPO_ROOT):
+            if not name.endswith(".md"):
+                continue
+            try:
+                linked = path.is_symlink()
+            except OSError as error:
+                _report_unreadable(path, error, findings)
+                continue
+            if not linked and not _corpus.is_excluded_path(path, REPO_ROOT):
                 found.append(path)
     return sorted(found)
 
@@ -732,7 +768,7 @@ def check_recipe_hint_subcommands(findings: list[Finding]):
                 if skill_md is None:
                     continue
                 if agent.lower() not in allow_cache:
-                    allow_cache[agent.lower()] = _dispatchable_tokens(skill_md)
+                    allow_cache[agent.lower()] = _dispatchable_tokens(skill_md, findings)
                 allowed = allow_cache[agent.lower()]
                 if allowed is None:
                     continue
@@ -777,7 +813,7 @@ def check_corpus_subcommand_references(findings: list[Finding]):
     allowed: dict[str, set[str]] = {}
     modes: dict[str, dict[str, str]] = {}  # skill -> {mode: owning subcommand}
     for name, skill_md in skills.items():
-        tokens = _dispatchable_tokens(skill_md)
+        tokens = _dispatchable_tokens(skill_md, findings)
         if tokens is None:
             continue
         allowed[name] = tokens
@@ -795,7 +831,7 @@ def check_corpus_subcommand_references(findings: list[Finding]):
     files: list[Path] = []
     for skill_md in skills.values():
         files.append(skill_md)
-        files.extend(_reference_markdown(skill_md.parent))
+        files.extend(_reference_markdown(skill_md.parent, findings))
     files.extend(sorted((REPO_ROOT / "_common").glob("*.md")))
 
     checked = 0
@@ -804,7 +840,10 @@ def check_corpus_subcommand_references(findings: list[Finding]):
         if path.name == "CHANGELOG.md" or _corpus.is_excluded_path(path, REPO_ROOT):
             continue
         rel = path.relative_to(REPO_ROOT)
-        text = without_fenced_examples(path.read_text(encoding="utf-8"))
+        content = _read_or_report(path, findings)
+        if content is None:
+            continue
+        text = without_fenced_examples(content)
         for number, line in enumerate(text.splitlines(), 1):
             for match in BOLD_SUBCOMMAND_RE.finditer(line):
                 name, token = match.group(1).lower(), match.group(2)
@@ -876,7 +915,7 @@ HANDOFF_SUFFIXES = frozenset({"HANDOFF"})
 
 RENAME_ROW_RE = re.compile(r"\|\s*`([a-z0-9-]+)`\s*→\s*`[a-z0-9-]+`")
 
-def _retired_endpoint_names() -> set[str]:
+def _retired_endpoint_names(findings: list[Finding]) -> set[str]:
     """Names a token may still carry after a skill left: archived skill
     directories, the packages removed from the archive, and the old side of
     every `old → new` rename in CHANGELOG.md."""
@@ -885,8 +924,8 @@ def _retired_endpoint_names() -> set[str]:
     if archive.is_dir():
         names |= {p.name for p in archive.iterdir() if p.is_dir()}
     changelog = REPO_ROOT / "CHANGELOG.md"
-    if changelog.is_file():
-        names |= set(RENAME_ROW_RE.findall(changelog.read_text(encoding="utf-8")))
+    if changelog in REPO_ROOT.iterdir():
+        names |= set(RENAME_ROW_RE.findall(_read_or_report(changelog, findings) or ""))
     return {name.upper().replace("-", "_") for name in names}
 
 
@@ -895,17 +934,20 @@ def check_handoff_token_endpoints(findings: list[Finding]):
     pseudo-endpoint, own-Recipe transition, or reviewed legacy alias)."""
     skills = _live_skills()
     names = {name.upper().replace("-", "_") for name in skills}
-    retired = _retired_endpoint_names() - names
+    retired = _retired_endpoint_names(findings) - names
     own_tokens: dict[str, set[str]] = {}
     checked = 0
     bad: list[str] = []
     for name, skill_md in skills.items():
-        own = {token.upper().replace("-", "_") for token in (_dispatchable_tokens(skill_md) or ())}
-        for path in [skill_md, *_reference_markdown(skill_md.parent)]:
+        own = {token.upper().replace("-", "_") for token in (_dispatchable_tokens(skill_md, findings) or ())}
+        for path in [skill_md, *_reference_markdown(skill_md.parent, findings)]:
             if _corpus.is_excluded_path(path, REPO_ROOT):
                 continue
             rel = path.relative_to(REPO_ROOT).as_posix()
-            for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+            content = _read_or_report(path, findings)
+            if content is None:
+                continue
+            for number, line in enumerate(content.splitlines(), 1):
                 for match in HANDOFF_TOKEN_RE.finditer(line):
                     token = match.group(0)
                     sender = match.group(1).split("_")[0]
