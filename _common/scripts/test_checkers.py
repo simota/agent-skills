@@ -198,7 +198,25 @@ class TestInstructionDrift(CheckerCase):
     """`lint-instructions.py`. I1 is here in three phrasings because its
     original form matched none of them -- a matcher that recognises no claim
     reports OK over every claim, which is the failure mode the whole file is
-    about."""
+    about. The instruction files are fixtures: these cases test the checker, so
+    editing or deleting the repository's own files must not break them."""
+
+    FIXTURES = {
+        "CLAUDE.md": "90のグローバルスキルと、このリポジトリ専用の3スキル。\n\n"
+                     "- `_common/PROJECT_LOCAL_SKILLS.md`\n- `_common/scripts/_corpus.py`\n"
+                     "- Git: @_common/GIT_GUIDELINES.md\n",
+        "AGENTS.md": "A repository of 90 global specialist skill agents plus 3 repository-local operating extensions.\n",
+    }
+
+    def setUp(self) -> None:
+        super().setUp()
+        for name, text in self.FIXTURES.items():
+            path = self.repo / name
+            if path.exists():
+                self.addCleanup(path.write_text, path.read_text(encoding="utf-8"), encoding="utf-8")
+            else:
+                self.addCleanup(path.unlink)
+            path.write_text(text, encoding="utf-8")
 
     def test_a_global_skill_count_that_drifts_fails(self):
         self.edit("CLAUDE.md", "90のグローバルスキル", "88のグローバルスキル")
@@ -994,8 +1012,8 @@ class TestRecipeValidator(CheckerCase):
         self.assertNotIn("RECOMMENDED for Tier 1-2", out)
 
     def test_a_suffixed_recipes_heading_fails(self):
-        """R-REC-05. ST1 is advisory, and a suffixed heading is not `## Recipes`,
-        so every Recipe rule was skipped for the skill and validate passed."""
+        """R-REC-05. A suffixed heading is not `## Recipes`, so every Recipe rule
+        was skipped for the skill and validate passed."""
         self.edit("scout/SKILL.md", "## Recipes", "## Recipes (Subcommands)")
         self.expect_caught("validate-recipes.py", "R-REC-05", "--severity", "error")
 

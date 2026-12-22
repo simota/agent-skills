@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Changed — repository conventions enforced by checks (2026-12-22)
+
+- **Removed: `AGENTS.md`, `CLAUDE.md` and `docs/REPOSITORY_GUIDE.md`.** The rules a check can hold moved into the checks below; the remaining sentences did not improve two benchmark tasks run three times each.
+- `lint-commits.py` checks type, subject length, tool metadata and actor names in the commit-msg hook (`make hooks`) and in CI, PR title included.
+- **Behaviour change (checkers): `lint-frontmatter.py` H1–H4 and ST1 and `routing-oracle.py` RO-5 now block.**
+- `lint-contracts.py` CD-7 (required contract links), CD-8 (Complexity Budget of new contracts and skills) and CD-9 (roster surfaces); `lint-credentials.py`; a test that fails when a documented rule has no failing case.
+
 ### Changed — instructions refreshed for current models (2026-12-22)
 
 - **Behaviour change (`nexus`): a chain step no longer always spawns an agent.** Nexus spawns for independent verification, parallel write ownership, or work large enough to repay a new session, and runs small steps inline with the specialist's SKILL.md loaded. Independent verification (Q9) is unchanged.

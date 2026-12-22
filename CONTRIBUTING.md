@@ -1,7 +1,5 @@
 # Contributing / コントリビューションガイド
 
-リポジトリ構造・正本・検証の全体像は [`docs/REPOSITORY_GUIDE.md`](docs/REPOSITORY_GUIDE.md) も参照してください。
-
 ## Issue
 
 ### バグ報告
@@ -42,7 +40,7 @@ make check
 | `make test` | 検証スクリプトと周辺ツールの回帰テストを実行 |
 | `make test-catalog` | `index.html` と README を各 `SKILL.md` と照合する高速なカタログ回帰テストだけを実行 |
 | `make check` | `make validate` + `make test`。PR 前の標準コマンド |
-| `make hooks` | リポジトリ管理の pre-commit hook を有効化。毎回 `validate` と `test-catalog`、検査コードやテストが読むファイルに触れたコミットでは `check` を走らせる |
+| `make hooks` | リポジトリ管理の pre-commit hook を有効化。毎回 `validate` と `test-catalog`、検査コードやテストが読むファイルに触れたコミットでは `check` を走らせる。コミットメッセージは `lint-commits.py` が検査する |
 
 個別 lint コマンドの羅列をドキュメント側で正本化せず、通常は `make check` を実行してください。検証スクリプトが増減した場合は `Makefile`・CI・hook/installer fixture を同時に更新します。
 
@@ -124,7 +122,6 @@ Route elsewhere when the task is primarily:
    - `index.html`（`const AGENTS` 配列・英訳・カテゴリ件数・件数を記載した全テキスト。`SUBCOMMANDS` は生成物なので手で編集しない）
    - `compass/reference/catalog.md`（カテゴリ節とその件数）
    - `_common/SKILL_PACKS.md`（最低1つのPack、またはoptional／explicit-only配置に登録する）
-   - `AGENTS.md` / `CLAUDE.md` のスキル数
 5. Recipes や routing を追加・変更した場合は、それぞれの参照ファイル・ルーティング面を同期し、生成物を再生成する（`python3 _common/scripts/generate-index-subcommands.py`、`python3 _common/scripts/generate-recipes-directory.py`）
 6. `make check` を通す
 7. warning が残る場合は、その warning の仕様に従ってレビュー済み例外として根拠を残す。単に検証を迂回しない
@@ -195,7 +192,7 @@ Examples:
 - [ ] Boundaries（Always/Ask/Never）が明確
 - [ ] AUTORUN Support / Nexus Hub Mode が必要な契約どおりに記述されている
 - [ ] グローバルロスター変更時、`README.md` / `README_ja.md` と関連レジストリを同期した
-- [ ] `index.html`, `compass/reference/catalog.md`, `_common/SKILL_PACKS.md`, `AGENTS.md`, `CLAUDE.md` のうち影響範囲を更新した
+- [ ] `index.html`, `compass/reference/catalog.md`, `_common/SKILL_PACKS.md` のうち影響範囲を更新した
 - [ ] project-local 変更時、`.claude/skills/*` と `.agents/skills/*` が一致し、共有 symlink が解決する
 - [ ] Recipes / routing / shared contract の変更面を同期した
 - [ ] `make check` が通る

@@ -520,7 +520,7 @@ def check_roster_completeness(findings: list[Finding]):
 
     if orphans:
         findings.append(Finding(
-            "RO-5", "WARNING",
+            "RO-5", "ERROR",
             f"{len(orphans)} skill(s) with no routing surface in routing-matrix.md or signal-keywords.md: {', '.join(orphans)}",
         ))
 

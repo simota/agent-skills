@@ -38,7 +38,7 @@ Use existing least-privilege grants. Normal headless operation does not require 
 
 ### A7. GEMINI.md / AGENTS.md Authority
 
-Verify which instruction files the installed runtime loads. Apply this repository's AGENTS.md and applicable tool-specific deltas without assuming Gemini CLI's historical loading behavior. Rule-class precedence in `_common/OPERATIONAL.md` still protects security, legal, and repository-wide architecture constraints.
+Verify which instruction files the installed runtime loads. Apply the repository's AGENTS.md, if any, and applicable tool-specific deltas without assuming Gemini CLI's historical loading behavior. Rule-class precedence in `_common/OPERATIONAL.md` still protects security, legal, and repository-wide architecture constraints.
 
 ### A8. Structured Output via Artifact + Gemini JSON Discipline
 

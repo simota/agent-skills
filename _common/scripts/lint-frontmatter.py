@@ -25,7 +25,7 @@ Checks (all derived from official Anthropic Agent Skills spec + repository conve
       standardized empirically at >=90% frequency across the corpus, not hardcoded
       by convention alone
 
-All H1-H3/ST1 findings are presence-only checks (P2, non-blocking) — quality
+All H1-H4/ST1 findings are presence-only checks (P1, blocking) — quality
 judgment on marker *content* stays with the Gauge agent's H1-H3 checklist items.
 
 Severity tiers:
@@ -364,26 +364,26 @@ def lint_skill(skill_dir: Path, report: Report) -> None:
     structural_markup = without_inline_code(structural_text)
     cap_match = CAPABILITIES_SUMMARY_PATTERN.search(structural_markup)
     if not cap_match:
-        report.add(Finding(name, "H1", "P2",
+        report.add(Finding(name, "H1", "P1",
                            "CAPABILITIES_SUMMARY HTML comment block not found", rel, 1))
     else:
         # Literal comment examples inside code spans are part of the capability
         # description. Mask them before looking for the actual closing tag.
         comment_end = structural_markup.find("-->", cap_match.end())
         if comment_end == -1:
-            report.add(Finding(name, "H1", "P2",
+            report.add(Finding(name, "H1", "P1",
                                "CAPABILITIES_SUMMARY HTML comment block is not closed", rel, 1))
         block = structural_text[cap_match.start():comment_end if comment_end != -1 else len(structural_text)]
         if "COLLABORATION_PATTERNS:" not in block:
-            report.add(Finding(name, "H2", "P2",
+            report.add(Finding(name, "H2", "P1",
                                "COLLABORATION_PATTERNS marker missing inside "
                                "CAPABILITIES_SUMMARY block", rel, 1))
         if "PROJECT_AFFINITY:" not in block:
-            report.add(Finding(name, "H3", "P2",
+            report.add(Finding(name, "H3", "P1",
                                "PROJECT_AFFINITY marker missing inside "
                                "CAPABILITIES_SUMMARY block", rel, 1))
         if "BIDIRECTIONAL_PARTNERS:" not in block:
-            report.add(Finding(name, "H4", "P2",
+            report.add(Finding(name, "H4", "P1",
                                "BIDIRECTIONAL_PARTNERS marker missing inside "
                                "CAPABILITIES_SUMMARY block", rel, 1))
 
@@ -403,7 +403,7 @@ def lint_skill(skill_dir: Path, report: Report) -> None:
         and not any(alt in present_headings for alt in HEADING_EQUIVALENTS.get(h, ()))
     ]
     if missing_headings:
-        report.add(Finding(name, "ST1", "P2",
+        report.add(Finding(name, "ST1", "P1",
                            f"missing required section heading(s): {missing_headings}",
                            rel, body_start))
 
