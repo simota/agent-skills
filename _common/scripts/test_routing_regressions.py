@@ -11,6 +11,7 @@ import contextlib
 import importlib.util
 import io
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -35,6 +36,7 @@ directory = load_script("generate-recipes-directory.py")
 routing = load_script("routing-oracle.py")
 battery = load_script("task-battery-check.py")
 economy = load_script("token-economy.py")
+credentials = load_script("lint-credentials.py")
 
 TABLE = "| Recipe | Subcommand | Default? |\n|---|---|---|\n| Bug | `bug` | ✓ |\n"
 
@@ -233,6 +235,108 @@ class TestTokenAccounting(TempCase):
             self.write(filename, json.dumps(record) + "\n")
         turns, missing, spawns, synthetic = economy.load_turns(self.root, economy.Report())
         self.assertEqual((len(turns), missing, spawns, synthetic), (1, 0, 1, 0))
+
+
+class TestUnreadableFiles(TempCase):
+    """`PermissionError` is patched in: a sandbox denies `lstat` itself, which
+    `chmod 000` cannot reproduce, and root reads a `chmod 000` file anyway."""
+
+    DENIED = "gear/reference/denied.md"
+
+    def setUp(self):
+        super().setUp()
+        self.write("gear/SKILL.md", "## Recipes\n" + TABLE)
+        self.write("zen/SKILL.md", "## Recipes\n" + TABLE)
+        self.write(self.DENIED, "GEAR_TO_ZEN\n")
+        self.write("zen/reference/bad.md", "`zen[nope]` and ZEN_TO_MISSING_HANDOFF\n")
+        self.write("_common/SHARED.md", "`gear[wrong]`\n")
+        self.write("CHANGELOG.md", "| `old` → `gear` |\n")
+
+    @contextlib.contextmanager
+    def deny(self, relative, *calls):
+        denied = self.root / relative
+
+        def refuse(original):
+            def call(path, *args, **kwargs):
+                if path == denied:
+                    raise PermissionError(1, "Operation not permitted", str(path))
+                return original(path, *args, **kwargs)
+            return call
+
+        with contextlib.ExitStack() as patches:
+            for name in calls:
+                patches.enter_context(patch.object(Path, name, refuse(getattr(Path, name))))
+            yield
+
+    def run_oracle(self, severity="error"):
+        checks = ("check_corpus_subcommand_references", "check_handoff_token_endpoints")
+        others = [name for name in vars(routing) if name.startswith("check_") and name not in checks]
+        out, err = io.StringIO(), io.StringIO()
+        with contextlib.ExitStack() as stack:
+            stack.enter_context(patch.object(routing, "REPO_ROOT", self.root))
+            for name in others:
+                stack.enter_context(patch.object(routing, name, lambda findings: None))
+            stack.enter_context(patch.object(sys, "argv", ["routing-oracle.py", "--severity", severity]))
+            stack.enter_context(contextlib.redirect_stdout(out))
+            stack.enter_context(contextlib.redirect_stderr(err))
+            code = routing.main()
+        self.assertEqual(err.getvalue(), "")
+        return code, out.getvalue()
+
+    def test_oracle_reports_a_denied_file_once_and_reads_the_rest(self):
+        for calls in (("lstat", "is_symlink", "read_text"), ("read_text",)):
+            with self.subTest(calls=calls), self.deny(self.DENIED, *calls):
+                code, out = self.run_oracle()
+                self.assertEqual(code, 1)
+                self.assertNotIn("check crashed", out)
+                self.assertEqual(out.count(self.DENIED), 1, out)
+                self.assertIn(f"[ERROR] unreadable-file: {self.DENIED}: ", out)
+                self.assertIn("zen/reference/bad.md:1: `zen[nope]`", out)
+                self.assertIn("_common/SHARED.md:1: `gear[wrong]`", out)
+                self.assertIn("zen/reference/bad.md:1: `ZEN_TO_MISSING`", out)
+
+    def test_an_unreadable_file_alone_blocks_error_mode(self):
+        self.write("zen/reference/bad.md", "`zen[bug]` and ZEN_TO_GEAR\n")
+        self.write("_common/SHARED.md", "`gear[bug]`\n")
+        self.assertEqual(self.run_oracle(), (0, "\nRouting Oracle: 0 errors | 0 warnings\n"))
+        with self.deny(self.DENIED, "is_symlink", "read_text"):
+            code, out = self.run_oracle()
+            self.assertEqual((code, out.count("[ERROR]")), (1, 1), out)
+            self.assertEqual(self.run_oracle("warning")[0], 0)
+
+    def test_oracle_reports_a_directory_it_cannot_list(self):
+        self.write("gear/reference/nested/deep.md", "text\n")
+        listing = os.scandir
+
+        def scandir(path):
+            if Path(path) == self.root / "gear/reference/nested":
+                raise PermissionError(1, "Operation not permitted", str(path))
+            return listing(path)
+
+        with patch.object(os, "scandir", scandir):
+            code, out = self.run_oracle()
+        self.assertEqual(code, 1)
+        self.assertEqual(out.count("gear/reference/nested: "), 1, out)
+        self.assertIn("zen/reference/bad.md:1: `zen[nope]`", out)
+
+    def test_oracle_reports_any_other_unreadable_corpus_file_once(self):
+        for relative in ("gear/SKILL.md", "_common/SHARED.md", "CHANGELOG.md"):
+            with self.subTest(relative=relative), self.deny(relative, "read_text"):
+                code, out = self.run_oracle()
+                self.assertEqual(code, 1)
+                self.assertNotIn("check crashed", out)
+                self.assertEqual(out.count(f"unreadable-file: {relative}: "), 1, out)
+                self.assertIn("zen/reference/bad.md:1: `zen[nope]`", out)
+
+    def test_credentials_reports_a_denied_file_and_scans_the_rest(self):
+        """CR-3. The key is assembled at run time so this file does not match itself."""
+        self.write("zen/reference/key.md", "AKIA" + "Q" * 16 + "\n")
+        for calls in (("is_symlink", "read_bytes"), ("read_bytes",)):
+            with self.subTest(calls=calls), self.deny(self.DENIED, *calls):
+                found = credentials.findings(self.root)
+                self.assertEqual(len(found), 2, found)
+                self.assertTrue(found[0].startswith("CR-1: zen/reference/key.md:1"), found)
+                self.assertTrue(found[1].startswith(f"CR-3: {self.DENIED} "), found)
 
 
 if __name__ == "__main__":

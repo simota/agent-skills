@@ -158,7 +158,7 @@ Focus: persona-behavior profile for audience-tuned recording.
 - [contrast, font size, motion sensitivity, screen reader compatibility]
 
 ### Cue Guidance
-- Use `personaFill()` / `personaWait()` helpers from `implementation-patterns.md`
+- Map the profile to the recording knobs and typing delays in `reference/demo-implementation-patterns.md` → Persona-Aware Demo Recording
 - Persona-specific overlay style: [calmer / bolder / clearer]
 - Output directory: `demos/output/[persona]/`
 ```

@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Fixed — contradictions between instruction pages (2026-12-22)
+
+- **Behaviour change (`scribe`): the templates emit `REQ-`/`CFR-` IDs instead of the legacy `FR-`/`NFR-`.** PRD requirements use `001-099` and SRS requirements start at `101`, so the two stay distinct. Legacy IDs are still accepted on read.
+- `cue` demo pages point at existing files and sections instead of the removed `personaFill()`, `personaWait()` and cursor helpers.
+- `tome` asks for the audience level when detection confidence is `LOW`, the scale the detection reports, instead of below 0.6.
+
+### Fixed — checkers read past a file they may not open (2026-12-22)
+
+- `routing-oracle.py` RO-9 to RO-11 and `lint-credentials.py` no longer stop at the first file or directory the operating system refuses to read, such as a `*secrets*` name in a sandboxed shell. Every other file is checked, and each unread path is its own blocking finding (`unreadable-file`, CR-3).
+
 ### Changed — model-known and outdated reference content removed (2026-12-22)
 
 - 659 candidate references were reviewed. Tutorials, definitions and standard code samples were cut; thresholds, routing, handoffs, output templates, safety rules and version traps stay. Seven files are gone: six merged into a sibling or dropped, and `tuner/reference/postgresql-19-preview.md` replaced by `postgresql-19-performance.md`.

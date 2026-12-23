@@ -20,7 +20,7 @@ Contents:
 | Version | v0.1 |
 | Status | Draft |
 | Audience | QA, Dev |
-| Related Requirements | [REQ/FR links] |
+| Related Requirements | [REQ/CFR links] |
 
 ## Change History
 | Date | Version | Author | Change |
@@ -40,22 +40,22 @@ Contents:
 ### Positive Tests
 | ID | Requirement | Scenario | Expected Result |
 |----|-------------|----------|-----------------|
-| `TC-001` | `FR-001` | valid login | token returned |
+| `TC-001` | `REQ-101` | valid login | token returned |
 
 ### Negative Tests
 | ID | Requirement | Scenario | Expected Result |
 |----|-------------|----------|-----------------|
-| `TC-N001` | `FR-001` | wrong password | `AUTH_002` |
+| `TC-N001` | `REQ-101` | wrong password | `AUTH_002` |
 
 ### Boundary Tests
 | ID | Requirement | Scenario | Expected Result |
 |----|-------------|----------|-----------------|
-| `TC-B001` | `FR-001` | password length = 8 | accepted |
+| `TC-B001` | `REQ-101` | password length = 8 | accepted |
 
 ### Accessibility Tests
 | ID | Requirement | Scenario | Expected Result |
 |----|-------------|----------|-----------------|
-| `TC-A001` | `NFR-A001` | screen reader login flow | labels announced |
+| `TC-A001` | `CFR-005` | screen reader login flow | labels announced |
 
 ## 4. Test Data
 ### Valid Data Set
@@ -83,8 +83,8 @@ Contents:
 ## 7. Traceability Matrix
 | Requirement | Test Cases | Status |
 |-------------|------------|--------|
-| `FR-001` | `TC-001`, `TC-N001` | Ready |
-| `NFR-P001` | `TC-P001` | Ready |
+| `REQ-101` | `TC-001`, `TC-N001` | Ready |
+| `CFR-101` | `TC-P001` | Ready |
 
 ## 8. Test Execution
 | Test Case | Status | Notes |

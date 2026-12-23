@@ -84,23 +84,23 @@ So that [benefit]
 
 ## 4. Non-Functional Requirements
 ### 4.1 Performance
-**NFR-001**: Response time
+**CFR-001**: Response time
 - p95 latency: [target]
 
 ### 4.2 Security
-**NFR-002**: Authentication
+**CFR-002**: Authentication
 - JWT token expiry: `24 hours`
 
 ### 4.3 Scalability
-**NFR-003**: Load capacity
+**CFR-003**: Load capacity
 - [concurrency / throughput target]
 
 ### 4.4 Availability
-**NFR-004**: Uptime
+**CFR-004**: Uptime
 - [availability target]
 
 ### 4.5 Accessibility
-**NFR-005**: WCAG compliance
+**CFR-005**: WCAG compliance
 - [target level]
 
 ## 5. Acceptance Criteria
@@ -204,7 +204,7 @@ As a [user], I want [goal], so that [benefit].
 
 ## PRD Quality Checklist
 
-- [ ] All requirements have IDs (`REQ-XXX`)
+- [ ] All requirements have IDs (`REQ-XXX` functional, `CFR-XXX` non-functional)
 - [ ] Every requirement maps to acceptance criteria
 - [ ] `Non-Goals` is present
 - [ ] Success metrics are measurable

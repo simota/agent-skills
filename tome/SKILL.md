@@ -158,7 +158,7 @@ Route elsewhere:
 | Commit messages are empty or unhelpful | Infer intent from code changes; mark ALL inferences explicitly |
 | Binary files in diff | Skip binary files; note their presence and describe purpose from context |
 | Change scope exceeds 100 files | Ask user to narrow scope or propose module-based grouping |
-| Audience level not specified | Run Auto Audience Detection; if confidence < 0.6, ask user |
+| Audience level not specified | Run Auto Audience Detection; if confidence is `LOW`, ask user |
 | Previous learning doc exists for same component | Offer Incremental Update mode |
 | Multiple PRs/commits requested | Offer Batch Series mode |
 | Article platform is unspecified | Infer from explicit publication context; otherwise ask before drafting |

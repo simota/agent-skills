@@ -91,7 +91,7 @@ Boring middle sections (data loading, API roundtrips) get 2–4× speed-up. Crit
 The cursor is the camera. Move it deliberately:
 - Hover before clicking (200–400ms) — signals intent.
 - Slow approach to the Aha button.
-- Cursor halo / pulse on key interactive elements (`implementation-patterns.md` → Cursor helpers).
+- Cursor halo / pulse on key interactive elements (`reference/demo-implementation-patterns.md` → Interaction Feedback).
 
 ---
 
@@ -119,7 +119,7 @@ hook
 | **Result** | 40–55s | Emotional payoff | Green checkmarks across all envs, founder's reaction |
 | **CTA** | 55–60s | Single next step | "Try it free → acme.dev/migrate" |
 
-Skip phases as the archetype dictates (`storytelling-archetypes.md`): a 30s social hook collapses Pain into Hook; a 180s walkthrough expands Solution into multiple chapters.
+Skip phases as the archetype dictates (`reference/demo-storytelling-archetypes.md`): a 30s social hook collapses Pain into Hook; a 180s walkthrough expands Solution into multiple chapters.
 
 ---
 
