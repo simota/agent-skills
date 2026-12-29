@@ -135,3 +135,20 @@ ls src/components/*.tsx | head -5
 | Pattern violations | Specific file:line citations |
 | Recommendations | Actionable, not vague |
 | Test requirements | Specific test cases suggested |
+
+## Risk Adjustments
+
+| Signal | Effect |
+|--------|--------|
+| ≥ 15 files affected | recommend PR splitting via Guardian |
+| PR size | target ≤ 200 LOC; above 400 LOC a split is mandatory |
+| ≥ 3 changes to a file in the last 30 days | raise risk at any depth level |
+| Coverage < 80% in changed files | mandatory test additions via Radar |
+| L3+ dependencies found | lower the confidence rating, recommend manual verification |
+| Cross-service boundary | scope factor +2 |
+| Module with ≥ 20 dependents, or ≥ 3 architectural boundaries crossed | CRITICAL |
+| AI-assisted change to a shared or core module | senior review, extra depth level |
+| CRAP score ≥ 30 in a changed method | high change risk (complexity 16-20 needs ≥ 71% coverage, 26-30 needs 100%) |
+| Risk score ≥ 9 | route to Sentinel and Beacon in parallel |
+
+**Multi-agent system changes:** treat communication between agents as zero trust. Validate identity, freshness of intent, capability claims and authority; grant the least autonomy the task needs, scoped just in time, with auditable configuration and human approval for changes. Source: [OWASP Top 10 for Agentic Applications 2026](https://genai.owasp.org/resource/owasp-top-10-for-agentic-applications-for-2026/).

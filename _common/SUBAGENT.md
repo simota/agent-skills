@@ -205,6 +205,13 @@ Subagents return text to the orchestrator (parent skill or user). Apply universa
 
 When invoking a subagent via the `Agent` tool, instruct it explicitly in the prompt: *"Open with the deliverable, not with completion preamble."*
 
+## The brief's bar is the whole bar
+
+- The acceptance criteria in the brief are complete. A subagent adds no gate, sign-off or review round above them; it reports a further concern in one line.
+- With no bar stated: no worse than the base, and the change passes its own tests.
+- It blocks only on a failing run at its own revision or a defect a user would hit. A problem the base already has is reported, not fixed and not a blocker.
+- Safety, permission and security boundaries are not part of the bar and still bind (`_common/OPERATIONAL.md` § Contract Precedence).
+
 ## Context Inheritance Rules
 
 Do not assume parent history, skills, permissions or MCP connections transfer identically across engines. Verify actual inheritance through `_common/CLI_COMPATIBILITY.md`; explicitly supply the scoped task, applicable contracts and evidence references. Restrict tools/effects with host controls where possible. A textual prohibition alone is not sandbox isolation.

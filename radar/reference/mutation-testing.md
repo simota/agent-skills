@@ -65,6 +65,7 @@ Local (module-scoped) thresholds:
 
 - **Critical modules** (payments, auth, data integrity): fail CI under **85% mutation score**, target **95%**.
 - **Standard modules**: fail under **60%**, target **75%**.
+- Reading a score: `90%+` excellent, `75-89%` good, `60-74%` acceptable, `< 60%` poor.
 - **Legacy / exploratory**: measure only; no gate.
 
 PR-tier mutation job: scope to git-diff changed files only; keep wall time < 5 min. Full-suite runs belong to nightly — escalate to Siege for the program design.

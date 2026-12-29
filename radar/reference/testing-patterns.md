@@ -28,6 +28,7 @@ Purpose: Radar defaults that remain after removing model-known AAA, naming, and 
 ## Verification
 
 - One observable behavior per test unless assertions describe one atomic outcome.
+- Keep a new test under `50` lines when practical.
 - No real network, clock, random seed, or shared mutable fixture in deterministic unit tests.
 - Coverage commands come from package scripts or repository config, not invented defaults.
 - Route production seams exposed by test design to Zen; route CI runner/caching constraints to Gear.

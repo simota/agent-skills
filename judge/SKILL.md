@@ -138,7 +138,7 @@ Default tri-engine flow: `SCOPE → PREFLIGHT → FAN-OUT → NORMALIZE → CLUS
 | `NORMALIZE` | Parse JSON outputs into a unified list tagged with source engine; free-form → re-emit JSON. |
 | `CLUSTER` | Group findings on the same defect: same file + line range overlap (±3) + same issue_class. One defect = one cluster. |
 | `SCORE` | Label clusters: tri-engine: 3/3 CONFIRMED · 2/3 LIKELY · 1/3 CANDIDATE; dual-engine: 2/2 CONFIRMED · 1/2 CANDIDATE. |
-| `GROUND` | Main context verifies each CANDIDATE against actual code -> VERIFIED / REJECTED / NEEDS-INFO. Never delegated. |
+| `GROUND` | Main context verifies each CANDIDATE against actual code -> VERIFIED / REJECTED / NEEDS-INFO; a correctness finding is reproduced by a run where the code can run. Never delegated. |
 | `ARBITRATE` | Resolve severity conflicts; choose remediation agent (Builder / Sentinel / Zen / Radar / Atlas). |
 | `FILTER` | Keep VERIFIED/CONFIRMED + severity `>=MEDIUM` + concrete fix + not mitigated + not style-only. Exception: LOW lean -> condensed leanness-notes, never discarded. |
 | `REPORT` | Emit filtered set with engine concurrence tags + condensed rejection ledger. No raw engine output. |

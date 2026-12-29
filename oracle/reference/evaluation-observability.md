@@ -6,6 +6,7 @@ Purpose: Use this file when you are designing evaluation suites, CI gates, rollo
 - Eval dataset stratification and slices
 - Scenario generation (how cases are produced)
 - Release gate as conjunction
+- Comparing two variants (prompt, skill or instruction text)
 - LLM-as-judge anti-patterns
 - Task metrics
 - CI/CD and rollout gates
@@ -164,13 +165,36 @@ else:                             accept_for_canary
 
 **Change one variable at a time.** Model, prompt, and retrieval index moved together cannot be attributed when quality shifts.
 
+## Comparing Two Variants
+
+For a change to a prompt, a skill or instruction text. Skip it for a mechanical fix, and use only the
+controls that could change the decision to ship.
+
+1. **Register before the first scored run:** variants, tasks, checks, exclusion rule, and the margin that
+   decides. Pair the variant with the unmodified control on the same `(task, model)` cells.
+2. **Pilot the control for floor and ceiling.** A task every arm passes, or every arm fails, adds zero to
+   the difference. Replace it before scaling up, and report how many scored tasks still sat at either end.
+3. **Add a negative-control task** the edit should not affect when the edit could over-trigger or bloat
+   unrelated work. For an edit with several parts, also run it with parts left out, so a dead clause does
+   not ship with a useful one.
+4. **Keep the candidate unaware.** No `eval`, `judge`, `rubric`, `benchmark` or `candidate` in any path,
+   file or prompt it sees, and no request to list the rules it applied.
+5. **Isolate the text under test.** An installed copy of the same skill or plugin loads beside the variant
+   unless it is turned off; confirm from the run's own record which copy loaded.
+6. **Check adherence and contamination in the transcript, never by self-report:** the treatment opened the
+   variant, and the control read no sibling variant, git history or other run. Report totals over every
+   assigned run before any subset of runs that complied.
+7. **Report stop reasons beside every rate.** A run cut off by a turn, context or time cap is counted apart
+   from a failed attempt. Two or more fresh runs per cell; a gap inside the run-to-run spread is
+   inconclusive. Replaying the same seed is not a new run.
+
 ## LLM-as-Judge Anti-Patterns
 
 | ID | Anti-pattern | Mitigation |
 |----|--------------|------------|
 | `EV-01` | self-evaluation | different judge model or human review |
-| `EV-02` | position bias | randomize order and repeat |
-| `EV-03` | verbosity bias | score conciseness explicitly |
+| `EV-02` | position bias | judge each pair in both orders; a verdict that flips with the order is a tie |
+| `EV-03` | verbosity bias | score conciseness explicitly; check whether the winners are simply the longer outputs |
 | `EV-04` | no rubric | use anchored scoring rubrics |
 | `EV-05` | single judge | use `3+` judges or mixed review |
 | `EV-06` | no ground truth | provide reference answers |

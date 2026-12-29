@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ## [Unreleased]
 
+### Changed — evidence rules for evals, reviews, impact analysis and delegation (2026-12-30)
+
+Adapted from `cursor/plugins` pstack 0.15.51 (MIT).
+
+- `oracle` has a procedure for comparing two prompt or skill variants: register first, pilot for floor and ceiling, negative control, isolation from an installed copy, adherence read from the transcript, stop reasons beside each rate. A pair verdict that flips with the order is a tie.
+- **Behaviour change (`ripple`): the report names the one fact the change is safe because of, proven by a run or labelled `unproven`.** An unproven fact rules out an unconditional Go. A scratch proof script in a temporary directory is the one exception to "no code".
+- **Behaviour change (`judge`): a correctness finding is reproduced by a run where the code can run.** A finding that cannot be run ships as `evidence: read-only` with the reason; lean, style and design findings are exempt.
+- `_common/SUBAGENT.md`: the brief's acceptance bar is complete, so a subagent adds no gate or review round above it. Safety and permission boundaries still bind.
+- `radar` judges each test against two imagined edits: broken behavior must fail it, changed internals must not.
+- `radar` and `ripple` bodies are about 34% and 43% shorter. Every recipe, its dispatch notes and its reference file stay. General testing advice, industry statistics and tables the references already hold are gone; the agent-readable output rules moved to `radar/reference/test-selection-strategy.md`, and the risk adjustments and agentic rules to `ripple/reference/analysis-techniques.md`.
+- The trim was compared with the untrimmed bodies on five scripted tasks. The first comparison failed its margin with a harness that blocked test runs (Haiku 5.5 mean 85.9 before, 80.5 after). With that repaired and the text unchanged it passed: 88.7 before, 91.2 after on Haiku 5.5 (8 runs per task), 99.1 on both on Sonnet 5.6 (2 runs). Only the default recipes and `flaky` were measured.
+
 ### Fixed — contradictions between instruction pages (2026-12-22)
 
 - **Behaviour change (`scribe`): the templates emit `REQ-`/`CFR-` IDs instead of the legacy `FR-`/`NFR-`.** PRD requirements use `001-099` and SRS requirements start at `101`, so the two stay distinct. Legacy IDs are still accepted on read.
