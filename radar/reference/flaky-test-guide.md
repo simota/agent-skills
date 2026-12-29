@@ -74,6 +74,7 @@ cargo nextest run --retries 0 -j 1
 
 - If a suite is flaky and root cause is still unknown after repeated runs, collect logs and move to `FLAKY` mode.
 - If retries hide a real functional failure, remove retries and investigate immediately.
+- Start an investigation when the flaky rate passes `2%` over a rolling window.
 - If the flaky rate exceeds `5%`, treat it as a release-risk issue, not a local annoyance.
 
 ## Quarantine-First Policy

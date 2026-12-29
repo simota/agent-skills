@@ -19,6 +19,7 @@ Use this template when the focus is on:
 **Proposed Change:** [Brief description of the change]
 **Target File(s):** [Primary file(s) being modified]
 **Change Type:** [New Feature | Modification | Refactoring | Deletion | Rename]
+**Safe because:** [the one fact the verdict rests on] — [`proven`: command + output | `unproven`: why]
 
 ---
 

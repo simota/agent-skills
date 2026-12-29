@@ -152,7 +152,8 @@ Grounding is the Judge's own work in the main context — do not delegate this s
    - **Is there already a mitigation upstream?** (input validation earlier, type guard, framework guarantee, dead-code path, test-only file)
    - **Is the "fix" correctness-bearing or style-only?** Style-only belongs to Zen — drop for Judge output.
    - **Does the suggested fix actually address the stated issue?** If the fix is unrelated, treat the finding as unverified.
-3. Mark each as `VERIFIED` / `LIKELY-VERIFIED` (keep), `REJECTED` (drop with reason), or `NEEDS-INFO` (escalate — ask the user). Use `LIKELY-VERIFIED` for 2/3 clusters that passed the lightweight check; use `VERIFIED` for 1/3 CANDIDATE clusters that passed the stricter check.
+3. **Reproduce a correctness finding.** Where the code can run, prove it with a failing test, a command or a repro script in a temporary directory. Record the command, the output it printed, and the output the intent requires. If the run shows correct behavior, reject the finding. If it cannot be run, ship it with `evidence: read-only` and the reason. Lean, style and design findings are exempt.
+4. Mark each as `VERIFIED` / `LIKELY-VERIFIED` (keep), `REJECTED` (drop with reason), or `NEEDS-INFO` (escalate — ask the user). Use `LIKELY-VERIFIED` for 2/3 clusters that passed the lightweight check; use `VERIFIED` for 1/3 CANDIDATE clusters that passed the stricter check.
 
 For CONFIRMED findings, do a lightweight spot-check: read the first CONFIRMED finding's site to confirm the engines didn't all share the same hallucination. Beyond that, trust 3/3 concurrence.
 
